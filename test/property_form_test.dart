@@ -17,7 +17,7 @@ Future<void> openPropertyForm(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('transaction type must be explicitly selected', (tester) async {
+  testWidgets('property category and transaction must be explicitly selected', (tester) async {
     await openPropertyForm(tester);
     await scrollFormTo(tester, find.byKey(const Key('property-save')));
     await tester.tap(find.byKey(const Key('property-save')));
