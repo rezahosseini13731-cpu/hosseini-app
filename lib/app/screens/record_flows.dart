@@ -167,18 +167,30 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
     return m == null ? double.infinity : double.tryParse(m.group(0)!) ?? double.infinity;
   }
 
-  bool matches(PropertyRecord p) => [
-    p.title, p.neighborhood, p.type, p.size, p.price, p.status, p.deal, p.notes,
-    p.details.usage, p.details.frontage, p.details.landArea, p.details.buildingArea,
-  ].join(' ').toLowerCase().contains(query.trim().toLowerCase());
+  bool matches(PropertyRecord p) {
+    final offerText = DemoRecords.instance.offersFor(p.id)
+        .map((offer) => '${offer.deal} ${offer.price} ${offer.status}').join(' ');
+    return [
+      p.title, p.neighborhood, p.type, p.size, p.status, p.notes, offerText,
+      p.details.usage, p.details.frontage, p.details.landArea, p.details.buildingArea,
+    ].join(' ').toLowerCase().contains(query.trim().toLowerCase());
+  }
+
+  String priceFor(PropertyRecord p) {
+    final linked = DemoRecords.instance.offersFor(p.id);
+    final selected = dealFilter == 'همه معاملات'
+        ? linked
+        : linked.where((offer) => offer.deal == dealFilter).toList();
+    return selected.isEmpty ? '' : selected.first.price;
+  }
 
   List<PropertyRecord> results(List<PropertyRecord> all) {
     final global = query.trim().isNotEmpty && !searchWithinFilters;
     final found = all.where((p) => global ? matches(p) :
-      (dealFilter == 'همه معاملات' || p.deal == dealFilter) &&
+      (dealFilter == 'همه معاملات' || DemoRecords.instance.offersFor(p.id).any((offer) => offer.deal == dealFilter)) &&
       (typeFilter == 'همه' || p.type == typeFilter) &&
       (query.trim().isEmpty || matches(p))).toList();
-    if (sortBy == 'قیمت') found.sort((a,b) => number(a.price).compareTo(number(b.price)));
+    if (sortBy == 'قیمت') found.sort((a,b) => number(priceFor(a)).compareTo(number(priceFor(b))));
     else if (sortBy == 'متراژ') found.sort((a,b) => number(a.size).compareTo(number(b.size)));
     else found.sort((a,b) => b.id.compareTo(a.id));
     return found;
@@ -216,7 +228,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
     builder: (context, _) {
       final all = DemoRecords.instance.properties, rows = results(DemoRecords.instance.properties);
       final counts = <String,int>{for (final t in propertyTypes) t: all.where((p) =>
-        (dealFilter == 'همه معاملات' || p.deal == dealFilter) &&
+        (dealFilter == 'همه معاملات' || DemoRecords.instance.offersFor(p.id).any((offer) => offer.deal == dealFilter)) &&
         (!searchWithinFilters || query.isEmpty || matches(p)) && p.type == t).length};
       final active = dealFilter != 'همه معاملات' || typeFilter != 'همه' || sortBy != 'جدیدترین';
       return ListView(
@@ -308,7 +320,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
               Text('فیلترها را تغییر بده یا عبارت جست‌وجو را پاک کن.',
                 style: TextStyle(color: HColors.muted, fontSize: 11)),
             ]),
-          ) else for (final p in rows) _PropertyFileTile(property: p, cardView: cardView),
+          ) else for (final p in rows) _PropertyFileTile(property: p, cardView: cardView, selectedDeal: dealFilter),
           const SizedBox(height: 12),
           const Text('این فهرست هنوز از داده‌های نمونه و موقت استفاده می‌کند. پیشنهادهای فروش و اجاره در مدل مستقل معامله در مراحل بعدی تکمیل می‌شوند.',
             textAlign: TextAlign.center, style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.7)),
@@ -319,12 +331,21 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
 }
 
 class _PropertyFileTile extends StatelessWidget {
-  const _PropertyFileTile({required this.property, required this.cardView});
+  const _PropertyFileTile({required this.property, required this.cardView, required this.selectedDeal});
   final PropertyRecord property;
   final bool cardView;
+  final String selectedDeal;
 
   @override Widget build(BuildContext context) {
     final p = property;
+    final linkedOffers = DemoRecords.instance.offersFor(p.id);
+    final shownOffers = selectedDeal == 'همه معاملات'
+        ? linkedOffers
+        : linkedOffers.where((offer) => offer.deal == selectedDeal).toList();
+    final dealLabel = shownOffers.map((offer) => offer.deal).toSet().join(' و ');
+    final priceLabel = shownOffers.length == 1
+        ? shownOffers.first.price
+        : '${shownOffers.length} پیشنهاد معامله';
     return Card(
       margin: const EdgeInsets.only(bottom: 10), clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -348,9 +369,9 @@ class _PropertyFileTile extends StatelessWidget {
               const SizedBox(height: 6),
               Row(children: [
                 Text('${p.size} متر', style: const TextStyle(color: HColors.muted, fontSize: 11)),
-                const Spacer(), Text(p.deal, style: const TextStyle(color: HColors.teal, fontSize: 11)),
+                const Spacer(), Text(dealLabel, style: const TextStyle(color: HColors.teal, fontSize: 11)),
               ]),
-              const SizedBox(height: 6), Text(p.price, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 6), Text(priceLabel, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
             ])),
         ]) : ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
@@ -358,7 +379,7 @@ class _PropertyFileTile extends StatelessWidget {
             decoration: BoxDecoration(color: HColors.teal.withValues(alpha: .11), borderRadius: BorderRadius.circular(12)),
             child: const Icon(Icons.apartment_rounded, color: HColors.teal)),
           title: Text(p.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
-          subtitle: Text('${p.type} · ${p.neighborhood} · ${p.size} متر\n${p.price}',
+          subtitle: Text('${p.type} · ${p.neighborhood} · ${p.size} متر\n${priceLabel}',
             style: const TextStyle(fontSize: 10, height: 1.7)),
           isThreeLine: true, trailing: const Icon(Icons.chevron_left_rounded, color: HColors.muted),
         ),
@@ -426,7 +447,16 @@ class PropertyDetailScreen extends StatelessWidget {
           const SizedBox(height: 5),
           Text('${p.neighborhood} · ${p.type}', style: const TextStyle(color: HColors.muted)),
           const SizedBox(height: 14),
-          _InfoCard(items: [('نوع معامله', p.deal), ('متراژ اصلی', '${p.size} متر'), ('قیمت اعلامی', p.price), ('وضعیت', p.status)]),
+          _InfoCard(items: [('متراژ اصلی', '${p.size} متر'), ('وضعیت ملک', p.status)]),
+          if (DemoRecords.instance.offersFor(p.id).isNotEmpty) ...[
+            const SizedBox(height: 12),
+            const SectionHeading(title: 'پیشنهادهای معامله'),
+            for (final offer in DemoRecords.instance.offersFor(p.id))
+              Card(child: ListTile(
+                title: Text(offer.deal, style: const TextStyle(fontWeight: FontWeight.w800)),
+                subtitle: Text('${offer.price} · وضعیت پیشنهاد: ${offer.status}'),
+              )),
+          ],
           if (_propertyDetailItems(p).isNotEmpty) ...[
             const SizedBox(height: 12),
             _InfoCard(items: _propertyDetailItems(p)),
@@ -521,7 +551,11 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   late final title = TextEditingController(text: widget.existing?.title ?? '');
   late final neighborhood = TextEditingController(text: widget.existing?.neighborhood ?? '');
   late final size = TextEditingController(text: widget.existing?.size ?? '');
-  late final price = TextEditingController(text: widget.existing?.price ?? '');
+  late final price = TextEditingController(
+    text: widget.existing == null
+        ? ''
+        : (DemoRecords.instance.primaryOfferFor(widget.existing!.id)?.price ?? ''),
+  );
   late final notes = TextEditingController(text: widget.existing?.notes ?? '');
   late final buildingAge = TextEditingController(text: widget.existing?.details.buildingAge ?? '');
   late final floor = TextEditingController(text: widget.existing?.details.floor ?? '');
@@ -544,7 +578,9 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   late final goodwill = TextEditingController(text: widget.existing?.details.goodwill ?? '');
   late final rentalIncome = TextEditingController(text: widget.existing?.details.rentalIncome ?? '');
   late String type = widget.existing == null ? '' : _normalizeType(widget.existing?.type);
-  late String deal = widget.existing?.deal ?? '';
+  late String deal = widget.existing == null
+      ? ''
+      : (DemoRecords.instance.primaryOfferFor(widget.existing!.id)?.deal ?? '');
   late String status = widget.existing?.status ?? 'فعال';
   late String participationIntent = widget.existing?.details.participationIntent ?? 'نامشخص';
 
@@ -703,10 +739,15 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       rentalIncome: isEstate ? rentalIncome.text.trim() : '',
       participationIntent: isOld ? participationIntent : 'نامشخص',
     );
-    final value = PropertyRecord(id: old?.id ?? 0, title: title.text.trim(), type: type, deal: deal,
-      neighborhood: neighborhood.text.trim(), size: size.text.trim(), price: price.text.trim(),
+    final value = PropertyRecord(id: old?.id ?? 0, title: title.text.trim(), type: type,
+      neighborhood: neighborhood.text.trim(), size: size.text.trim(),
       status: status, notes: notes.text.trim(), details: details);
-    if (old == null) { DemoRecords.instance.addProperty(value); } else { DemoRecords.instance.updateProperty(value); }
+    if (old == null) {
+      DemoRecords.instance.addProperty(value, deal: deal, price: price.text.trim());
+    } else {
+      DemoRecords.instance.updateProperty(value);
+      DemoRecords.instance.updatePrimaryOffer(old.id, deal: deal, price: price.text.trim());
+    }
     Navigator.pop(context);
   }
   @override Widget build(BuildContext context) => Scaffold(
