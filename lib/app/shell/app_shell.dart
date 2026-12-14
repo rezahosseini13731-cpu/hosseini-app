@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/hosseini_theme.dart';
 import '../screens/screens.dart';
-import '../screens/record_flows.dart';
+import '../screens/record_flows.dart' show PropertyFormScreen, PersonFormScreen;
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
