@@ -49,15 +49,23 @@ void main() {
     expect(find.text('همه معاملات'), findsOneWidget);
     expect(find.text('فروش'), findsOneWidget);
     expect(find.text('اجاره'), findsOneWidget);
+    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, -900));
+    await tester.pumpAndSettle();
     expect(find.text('دفتر اداری نوساز'), findsOneWidget);
 
+    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, 900));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('files-category-مسکونی')));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, -900));
     await tester.pumpAndSettle();
     expect(find.text('دفتر اداری نوساز'), findsNothing);
 
+    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, 900));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('files-category-مسکونی')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('files-view-mode')));
+    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, -900));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.view_list_rounded));
     await tester.pumpAndSettle();
@@ -108,6 +116,8 @@ void main() {
     await tester.pumpAndSettle();
     await scrollFormTo(tester, find.byKey(const Key('property-save')));
     await tester.tap(find.byKey(const Key('property-save')));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, -900));
     await tester.pumpAndSettle();
     expect(find.text('دفتر تست UI'), findsOneWidget);
   });
