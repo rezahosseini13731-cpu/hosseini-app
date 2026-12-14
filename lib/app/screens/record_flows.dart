@@ -377,10 +377,17 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     if (!formKey.currentState!.validate()) return;
     final old = widget.existing;
     final details = PropertyDetails(
-      buildingAge: buildingAge.text.trim(), floor: floor.text.trim(), unitCount: unitCount.text.trim(),
-      bedrooms: bedrooms.text.trim(), parking: parking.text.trim(), elevator: elevator.text.trim(),
-      storage: storage.text.trim(), ceilingHeight: ceilingHeight.text.trim(), landArea: landArea.text.trim(),
-      buildingArea: buildingArea.text.trim(), frontage: frontage.text.trim(),
+      buildingAge: (isApartment || isOffice || isIndependent) ? buildingAge.text.trim() : '',
+      floor: (isApartment || isOffice) ? floor.text.trim() : '',
+      unitCount: (isApartment || isOffice) ? unitCount.text.trim() : '',
+      bedrooms: isApartment ? bedrooms.text.trim() : '',
+      parking: (isApartment || isOffice || isIndependent) ? parking.text.trim() : '',
+      elevator: (isApartment || isOffice) ? elevator.text.trim() : '',
+      storage: (isApartment || isOffice) ? storage.text.trim() : '',
+      ceilingHeight: isOffice ? ceilingHeight.text.trim() : '',
+      landArea: (isIndependent || isLand || isOld) ? landArea.text.trim() : '',
+      buildingArea: (isIndependent || isOld) ? buildingArea.text.trim() : '',
+      frontage: (isIndependent || isLand || isOld) ? frontage.text.trim() : '',
       participationIntent: isOld ? participationIntent : 'نامشخص',
     );
     final value = PropertyRecord(id: old?.id ?? 0, title: title.text.trim(), type: type, deal: deal,
