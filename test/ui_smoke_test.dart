@@ -7,7 +7,7 @@ Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
   final scrollable = find.descendant(
     of: formList,
     matching: find.byType(Scrollable),
-  );
+  ).first;
   await tester.scrollUntilVisible(target, 250, scrollable: scrollable);
 }
 
