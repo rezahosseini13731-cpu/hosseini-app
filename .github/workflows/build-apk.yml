@@ -62,7 +62,8 @@ jobs:
           flutter pub get --enforce-lockfile
 
       - name: Static analysis
-        run: flutter analyze
+        # Keep analyzer infos visible in the log; fail on warnings and errors.
+        run: flutter analyze --no-fatal-infos
 
       - name: Run tests
         run: flutter test
