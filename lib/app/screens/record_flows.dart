@@ -84,52 +84,232 @@ class DemoRecords extends ChangeNotifier {
   }
 }
 
+
 class PropertiesScreen extends StatefulWidget {
   const PropertiesScreen({super.key});
   @override State<PropertiesScreen> createState() => _PropertiesScreenState();
 }
+
 class _PropertiesScreenState extends State<PropertiesScreen> {
-  String query = '', dealFilter = 'همه', typeFilter = 'همه';
+  String query = '', dealFilter = 'همه معاملات', typeFilter = 'همه', sortBy = 'جدیدترین';
+  bool cardView = true, searchWithinFilters = false;
+
+  static const icons = <String, IconData>{
+    'اداری': Icons.business_center_outlined, 'مسکونی': Icons.home_outlined,
+    'تجاری': Icons.storefront_outlined, 'مستغلات': Icons.apartment_rounded,
+    'ویلایی': Icons.villa_outlined, 'زمین': Icons.landscape_outlined,
+    'کلنگی': Icons.construction_outlined,
+  };
+
+  String digits(String v) => v.replaceAll('۰','0').replaceAll('۱','1').replaceAll('۲','2')
+    .replaceAll('۳','3').replaceAll('۴','4').replaceAll('۵','5').replaceAll('۶','6')
+    .replaceAll('۷','7').replaceAll('۸','8').replaceAll('۹','9');
+
+  double number(String v) {
+    final m = RegExp(r'\d+(?:\.\d+)?').firstMatch(digits(v).replaceAll(',', '').replaceAll('٬', ''));
+    return m == null ? double.infinity : double.tryParse(m.group(0)!) ?? double.infinity;
+  }
+
+  bool matches(PropertyRecord p) => [
+    p.title, p.neighborhood, p.type, p.size, p.price, p.status, p.deal, p.notes,
+    p.details.usage, p.details.frontage, p.details.landArea, p.details.buildingArea,
+  ].join(' ').toLowerCase().contains(query.trim().toLowerCase());
+
+  List<PropertyRecord> results(List<PropertyRecord> all) {
+    final global = query.trim().isNotEmpty && !searchWithinFilters;
+    final found = all.where((p) => global ? matches(p) :
+      (dealFilter == 'همه معاملات' || p.deal == dealFilter) &&
+      (typeFilter == 'همه' || p.type == typeFilter) &&
+      (query.trim().isEmpty || matches(p))).toList();
+    if (sortBy == 'قیمت') found.sort((a,b) => number(a.price).compareTo(number(b.price)));
+    else if (sortBy == 'متراژ') found.sort((a,b) => number(a.size).compareTo(number(b.size)));
+    else found.sort((a,b) => b.id.compareTo(a.id));
+    return found;
+  }
+
+  void advanced() {
+    showModalBottomSheet<void>(
+      context: context, showDragHandle: true,
+      builder: (sheet) => StatefulBuilder(builder: (context, update) => SafeArea(
+        child: Padding(padding: const EdgeInsets.all(20), child: Column(
+          mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text('فیلترهای پیشرفته', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 12),
+            const Text('مرتب‌سازی'),
+            Wrap(spacing: 7, children: ['جدیدترین','آخرین به‌روزرسانی','قیمت','متراژ'].map((v) =>
+              ChoiceChip(label: Text(v), selected: sortBy == v, onSelected: (_) {
+                update(() => sortBy = v); setState(() {});
+              })).toList()),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('جست‌وجو فقط در محدوده فیلترهای انتخاب‌شده'),
+              value: searchWithinFilters,
+              onChanged: (v) { update(() => searchWithinFilters = v); setState(() {}); },
+            ),
+            FilledButton(onPressed: () => Navigator.pop(sheet), child: const Text('اعمال')),
+          ],
+        )),
+      )),
+    );
+  }
+
   @override Widget build(BuildContext context) => AnimatedBuilder(
     animation: DemoRecords.instance,
     builder: (context, _) {
-      final rows = DemoRecords.instance.properties.where((p) =>
-        (dealFilter == 'همه' || p.deal == dealFilter) &&
-        (typeFilter == 'همه' || p.type == typeFilter) &&
-        '${p.title} ${p.neighborhood} ${p.type} ${p.size} ${p.price}'.toLowerCase().contains(query.toLowerCase())).toList();
-      return ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 100), children: [
-        const SectionHeading(title: 'پرونده املاک', subtitle: 'جست‌وجو، دسته‌بندی و مدیریت فایل‌ها'),
-        TextField(onChanged: (v) => setState(() => query = v),
-          decoration: const InputDecoration(hintText: 'عنوان، محله یا مشخصات', prefixIcon: Icon(Icons.search_rounded))),
-        const SizedBox(height: 10),
-        Wrap(spacing: 8, children: ['همه', 'فروش', 'اجاره'].map((v) =>
-          ChoiceChip(label: Text(v), selected: dealFilter == v, onSelected: (_) => setState(() => dealFilter = v))).toList()),
-        const SizedBox(height: 10),
-        DropdownButtonFormField<String>(
-          key: const Key('property-type-filter'),
-          initialValue: typeFilter,
-          decoration: const InputDecoration(labelText: 'دسته‌بندی نوع ملک'),
-          items: ['همه', ...propertyTypes].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-          onChanged: (v) => setState(() => typeFilter = v ?? 'همه'),
-        ),
-        const SizedBox(height: 12),
-        Text('${rows.length} پرونده نمونه', style: const TextStyle(color: HColors.muted, fontSize: 12)),
-        const SizedBox(height: 8),
-        for (final p in rows) Card(margin: const EdgeInsets.only(bottom: 9), child: ListTile(
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PropertyDetailScreen(id: p.id))),
-          contentPadding: const EdgeInsets.all(12),
-          leading: Container(width: 46, height: 46, decoration: BoxDecoration(color: HColors.teal.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
-            child: const Icon(Icons.apartment_rounded, color: HColors.teal)),
-          title: Text(p.title, style: const TextStyle(fontWeight: FontWeight.bold)),
-          subtitle: Text('${p.neighborhood} · ${p.size} متر\n${p.price}', style: const TextStyle(height: 1.7)),
-          isThreeLine: true,
-          trailing: Text(p.deal, style: const TextStyle(color: HColors.gold, fontSize: 11, fontWeight: FontWeight.bold)))),
-        if (rows.isEmpty) const Padding(padding: EdgeInsets.all(28), child: Text('موردی با این مشخصات پیدا نشد.', textAlign: TextAlign.center)),
-        const Text('تمام پرونده‌های این نسخه نمونه و موقت هستند؛ اطلاعات واقعی وارد نکنید.', textAlign: TextAlign.center,
-          style: TextStyle(color: HColors.muted, fontSize: 11)),
-      ]);
-    });
+      final all = DemoRecords.instance.properties, rows = results(DemoRecords.instance.properties);
+      final counts = <String,int>{for (final t in propertyTypes) t: all.where((p) =>
+        (dealFilter == 'همه معاملات' || p.deal == dealFilter) &&
+        (!searchWithinFilters || query.isEmpty || matches(p)) && p.type == t).length};
+      final active = dealFilter != 'همه معاملات' || typeFilter != 'همه' || sortBy != 'جدیدترین';
+      return ListView(
+        key: const Key('files-screen'),
+        padding: const EdgeInsets.fromLTRB(18,8,18,112),
+        children: [
+          const SectionHeading(title: 'پرونده املاک', subtitle: 'جست‌وجو و مدیریت فایل‌ها'),
+          TextField(
+            key: const Key('files-search'), onChanged: (v) => setState(() => query = v),
+            decoration: InputDecoration(
+              hintText: 'جست‌وجوی عنوان، محله یا مشخصات', prefixIcon: const Icon(Icons.search_rounded),
+              suffixIcon: query.isEmpty ? null : IconButton(
+                tooltip: 'پاک‌کردن جست‌وجو', onPressed: () => setState(() => query = ''),
+                icon: const Icon(Icons.close_rounded)),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(children: [
+            const Text('نوع معامله', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            const Spacer(),
+            IconButton(key: const Key('files-advanced-filters'), tooltip: 'فیلترهای پیشرفته',
+              onPressed: advanced, icon: const Icon(Icons.tune_rounded)),
+          ]),
+          Wrap(spacing: 8, children: ['همه معاملات','فروش','اجاره'].map((v) =>
+            ChoiceChip(label: Text(v), selected: dealFilter == v,
+              onSelected: (_) => setState(() => dealFilter = v))).toList()),
+          const SizedBox(height: 16),
+          Row(children: [
+            const Expanded(child: Text('دسته‌بندی فایل‌ها', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
+            Text('${rows.length} فایل', style: const TextStyle(fontSize: 11, color: HColors.muted)),
+          ]),
+          const SizedBox(height: 8),
+          GridView.builder(
+            key: const Key('files-category-grid'), shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(), itemCount: propertyTypes.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2, mainAxisSpacing: 8, crossAxisSpacing: 8, childAspectRatio: 2.45),
+            itemBuilder: (context, i) {
+              final t = propertyTypes[i], selected = typeFilter == t;
+              return Material(
+                color: selected ? HColors.teal.withValues(alpha: .13) : Theme.of(context).colorScheme.surface,
+                borderRadius: BorderRadius.circular(15),
+                child: InkWell(
+                  key: Key('files-category-$t'), borderRadius: BorderRadius.circular(15),
+                  onTap: () => setState(() => typeFilter = selected ? 'همه' : t),
+                  child: Padding(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    child: Row(children: [
+                      Icon(icons[t], color: selected ? HColors.teal : HColors.muted, size: 22),
+                      const SizedBox(width: 7),
+                      Expanded(child: Text(t, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12, fontWeight: selected ? FontWeight.w800 : FontWeight.w600))),
+                      Text('${counts[t]}', style: const TextStyle(fontSize: 11, color: HColors.muted)),
+                    ])),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 16),
+          Row(children: [
+            Expanded(child: Text(typeFilter == 'همه' ? 'نتایج فایل‌ها' : 'فایل‌های $typeFilter',
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
+            SegmentedButton<bool>(
+              key: const Key('files-view-mode'), showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: true, icon: Icon(Icons.grid_view_rounded, size: 17)),
+                ButtonSegment(value: false, icon: Icon(Icons.view_list_rounded, size: 19)),
+              ],
+              selected: {cardView}, onSelectionChanged: (v) => setState(() => cardView = v.first),
+            ),
+          ]),
+          if (active || query.isNotEmpty) Wrap(spacing: 5, children: [
+            if (dealFilter != 'همه معاملات') InputChip(label: Text(dealFilter),
+              onDeleted: () => setState(() => dealFilter = 'همه معاملات')),
+            if (typeFilter != 'همه') InputChip(label: Text(typeFilter),
+              onDeleted: () => setState(() => typeFilter = 'همه')),
+            if (query.isNotEmpty) InputChip(label: Text('جست‌وجو: $query'),
+              onDeleted: () => setState(() => query = '')),
+            if (sortBy != 'جدیدترین') InputChip(label: Text('مرتب‌سازی: $sortBy'),
+              onDeleted: () => setState(() => sortBy = 'جدیدترین')),
+          ]),
+          const SizedBox(height: 8),
+          Text('${rows.length} پرونده', style: const TextStyle(color: HColors.muted, fontSize: 11)),
+          const SizedBox(height: 7),
+          if (rows.isEmpty) const Padding(
+            padding: EdgeInsets.symmetric(vertical: 28),
+            child: Column(children: [
+              Icon(Icons.search_off_rounded, size: 34, color: HColors.muted),
+              SizedBox(height: 8), Text('فایلی با این مشخصات پیدا نشد.'),
+              Text('فیلترها را تغییر بده یا عبارت جست‌وجو را پاک کن.',
+                style: TextStyle(color: HColors.muted, fontSize: 11)),
+            ]),
+          ) else for (final p in rows) _PropertyFileTile(property: p, cardView: cardView),
+          const SizedBox(height: 12),
+          const Text('این فهرست هنوز از داده‌های نمونه و موقت استفاده می‌کند. پیشنهادهای فروش و اجاره در مدل مستقل معامله در مراحل بعدی تکمیل می‌شوند.',
+            textAlign: TextAlign.center, style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.7)),
+        ],
+      );
+    },
+  );
 }
+
+class _PropertyFileTile extends StatelessWidget {
+  const _PropertyFileTile({required this.property, required this.cardView});
+  final PropertyRecord property;
+  final bool cardView;
+
+  @override Widget build(BuildContext context) {
+    final p = property;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10), clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PropertyDetailScreen(id: p.id))),
+        child: cardView ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Container(height: 100, decoration: const BoxDecoration(gradient: LinearGradient(
+            begin: Alignment.topRight, end: Alignment.bottomLeft,
+            colors: [Color(0xFF243B43), Color(0xFF718B86)])),
+            child: Stack(children: [
+              const Positioned(left: 17, top: 12, child: Icon(Icons.apartment_rounded, color: Colors.white24, size: 76)),
+              Positioned(right: 12, top: 11, child: DecoratedBox(
+                decoration: BoxDecoration(color: Colors.black26, borderRadius: BorderRadius.circular(18)),
+                child: Padding(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                  child: Text(p.type, style: const TextStyle(color: Colors.white, fontSize: 10))))),
+              Positioned(right: 13, bottom: 10, child: Text(p.neighborhood,
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700))),
+            ])),
+          Padding(padding: const EdgeInsets.fromLTRB(13,10,13,12), child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(p.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+              const SizedBox(height: 6),
+              Row(children: [
+                Text('${p.size} متر', style: const TextStyle(color: HColors.muted, fontSize: 11)),
+                const Spacer(), Text(p.deal, style: const TextStyle(color: HColors.teal, fontSize: 11)),
+              ]),
+              const SizedBox(height: 6), Text(p.price, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            ])),
+        ]) : ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+          leading: Container(width: 43, height: 43,
+            decoration: BoxDecoration(color: HColors.teal.withValues(alpha: .11), borderRadius: BorderRadius.circular(12)),
+            child: const Icon(Icons.apartment_rounded, color: HColors.teal)),
+          title: Text(p.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+          subtitle: Text('${p.type} · ${p.neighborhood} · ${p.size} متر\n${p.price}',
+            style: const TextStyle(fontSize: 10, height: 1.7)),
+          isThreeLine: true, trailing: const Icon(Icons.chevron_left_rounded, color: HColors.muted),
+        ),
+      ),
+    );
+  }
+}
+
 class PeopleScreen extends StatefulWidget {
   const PeopleScreen({super.key});
   @override State<PeopleScreen> createState() => _PeopleScreenState();
