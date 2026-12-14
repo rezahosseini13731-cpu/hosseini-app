@@ -21,18 +21,28 @@ const List<String> propertyTypes = [
   'اداری', 'مسکونی', 'تجاری', 'مستغلات', 'ویلایی', 'زمین', 'کلنگی',
 ];
 class PropertyRecord {
-  const PropertyRecord({required this.id, required this.title, required this.type, required this.deal,
-    required this.neighborhood, required this.size, required this.price, required this.status,
+  const PropertyRecord({required this.id, required this.title, required this.type,
+    required this.neighborhood, required this.size, required this.status,
     this.notes = '', this.details = const PropertyDetails()});
   final int id;
-  final String title, type, deal, neighborhood, size, price, status, notes;
+  final String title, type, neighborhood, size, status, notes;
   final PropertyDetails details;
-  PropertyRecord copyWith({String? title, String? type, String? deal, String? neighborhood,
-    String? size, String? price, String? status, String? notes, PropertyDetails? details}) => PropertyRecord(
-      id: id, title: title ?? this.title, type: type ?? this.type, deal: deal ?? this.deal,
+  PropertyRecord copyWith({String? title, String? type, String? neighborhood,
+    String? size, String? status, String? notes, PropertyDetails? details}) => PropertyRecord(
+      id: id, title: title ?? this.title, type: type ?? this.type,
       neighborhood: neighborhood ?? this.neighborhood, size: size ?? this.size,
-      price: price ?? this.price, status: status ?? this.status, notes: notes ?? this.notes,
-      details: details ?? this.details);
+      status: status ?? this.status, notes: notes ?? this.notes, details: details ?? this.details);
+}
+
+class OfferRecord {
+  const OfferRecord({required this.id, required this.propertyId, required this.deal,
+    required this.price, required this.status});
+  final int id, propertyId;
+  final String deal, price, status;
+
+  OfferRecord copyWith({String? deal, String? price, String? status}) => OfferRecord(
+    id: id, propertyId: propertyId, deal: deal ?? this.deal,
+    price: price ?? this.price, status: status ?? this.status);
 }
 
 class PersonRecord {
@@ -49,28 +59,75 @@ class PersonRecord {
 class DemoRecords extends ChangeNotifier {
   DemoRecords._();
   static final instance = DemoRecords._();
-  int _nextPropertyId = 5, _nextPersonId = 4;
+  int _nextPropertyId = 5, _nextOfferId = 5, _nextPersonId = 4;
   final List<PropertyRecord> properties = [
-    const PropertyRecord(id: 1, title: 'دفتر اداری نوساز', type: 'اداری', deal: 'فروش', neighborhood: 'ونک', size: '۱۸۵', price: '۱۲۵ میلیارد تومان', status: 'فعال'),
-    const PropertyRecord(id: 2, title: 'واحد اداری بازسازی‌شده', type: 'اداری', deal: 'اجاره', neighborhood: 'جردن', size: '۱۳۰', price: 'رهن ۵ میلیارد · اجاره ۱۲۰ میلیون', status: 'فعال'),
-    const PropertyRecord(id: 3, title: 'مستقلات اداری', type: 'مستغلات', deal: 'فروش', neighborhood: 'پارک‌وی', size: '۲۴۰', price: 'قیمت توافقی', status: 'نیازمند بررسی'),
-    const PropertyRecord(id: 4, title: 'واحد اداری لوکس', type: 'اداری', deal: 'اجاره', neighborhood: 'محمودیه', size: '۱۶۰', price: 'رهن ۸ میلیارد · اجاره ۸۰ میلیون', status: 'فعال'),
+    const PropertyRecord(id: 1, title: 'دفتر اداری نوساز', type: 'اداری', neighborhood: 'ونک', size: '۱۸۵', status: 'فعال'),
+    const PropertyRecord(id: 2, title: 'واحد اداری بازسازی‌شده', type: 'اداری', neighborhood: 'جردن', size: '۱۳۰', status: 'فعال'),
+    const PropertyRecord(id: 3, title: 'مستقلات اداری', type: 'مستغلات', neighborhood: 'پارک‌وی', size: '۲۴۰', status: 'نیازمند بررسی'),
+    const PropertyRecord(id: 4, title: 'واحد اداری لوکس', type: 'اداری', neighborhood: 'محمودیه', size: '۱۶۰', status: 'فعال'),
+  ];
+  final List<OfferRecord> offers = [
+    const OfferRecord(id: 1, propertyId: 1, deal: 'فروش', price: '۱۲۵ میلیارد تومان', status: 'فعال'),
+    const OfferRecord(id: 2, propertyId: 2, deal: 'اجاره', price: 'رهن ۵ میلیارد · اجاره ۱۲۰ میلیون', status: 'فعال'),
+    const OfferRecord(id: 3, propertyId: 3, deal: 'فروش', price: 'قیمت توافقی', status: 'فعال'),
+    const OfferRecord(id: 4, propertyId: 4, deal: 'اجاره', price: 'رهن ۸ میلیارد · اجاره ۸۰ میلیون', status: 'فعال'),
   ];
   final List<PersonRecord> people = [
     const PersonRecord(id: 1, name: 'مشتری نمونه اول', phone: '۰۹۱۲ ۰۰۰ ۰۰۰۱', roles: {'مشتری'}, areas: 'ونک و جردن'),
     const PersonRecord(id: 2, name: 'مالک نمونه دوم', phone: '۰۹۱۲ ۰۰۰ ۰۰۰۲', roles: {'مالک'}, areas: 'پارک‌وی'),
     const PersonRecord(id: 3, name: 'شخص نمونه سوم', phone: '۰۹۳۵ ۰۰۰ ۰۰۰۳', roles: {'مالک', 'مشتری'}, areas: 'محمودیه'),
   ];
-  void addProperty(PropertyRecord value) {
-    properties.insert(0, PropertyRecord(id: _nextPropertyId++, title: value.title, type: value.type,
-      deal: value.deal, neighborhood: value.neighborhood, size: value.size, price: value.price,
-      status: value.status, notes: value.notes, details: value.details));
+  List<OfferRecord> offersFor(int propertyId) =>
+      offers.where((offer) => offer.propertyId == propertyId).toList(growable: false);
+
+  OfferRecord? primaryOfferFor(int propertyId) {
+    final matches = offersFor(propertyId);
+    return matches.isEmpty ? null : matches.first;
+  }
+
+  void addOffer({required int propertyId, required String deal, required String price,
+    String status = 'فعال'}) {
+    if (!properties.any((property) => property.id == propertyId)) {
+      throw ArgumentError.value(propertyId, 'propertyId', 'Property does not exist');
+    }
+    offers.insert(0, OfferRecord(id: _nextOfferId++, propertyId: propertyId,
+      deal: deal, price: price, status: status));
     notifyListeners();
   }
+
+  void updateOffer(OfferRecord value) {
+    final index = offers.indexWhere((offer) => offer.id == value.id);
+    if (index < 0) throw ArgumentError.value(value.id, 'id', 'Offer does not exist');
+    if (!properties.any((property) => property.id == value.propertyId)) {
+      throw ArgumentError.value(value.propertyId, 'propertyId', 'Property does not exist');
+    }
+    offers[index] = value;
+    notifyListeners();
+  }
+
+  void addProperty(PropertyRecord value, {required String deal, required String price}) {
+    final id = _nextPropertyId++;
+    properties.insert(0, PropertyRecord(id: id, title: value.title, type: value.type,
+      neighborhood: value.neighborhood, size: value.size, status: value.status,
+      notes: value.notes, details: value.details));
+    offers.insert(0, OfferRecord(id: _nextOfferId++, propertyId: id,
+      deal: deal, price: price, status: 'فعال'));
+    notifyListeners();
+  }
+
   void updateProperty(PropertyRecord value) {
     final i = properties.indexWhere((e) => e.id == value.id);
     if (i >= 0) properties[i] = value;
     notifyListeners();
+  }
+
+  void updatePrimaryOffer(int propertyId, {required String deal, required String price}) {
+    final existing = primaryOfferFor(propertyId);
+    if (existing == null) {
+      addOffer(propertyId: propertyId, deal: deal, price: price);
+    } else {
+      updateOffer(existing.copyWith(deal: deal, price: price));
+    }
   }
   void addPerson(PersonRecord value) {
     people.insert(0, PersonRecord(id: _nextPersonId++, name: value.name, phone: value.phone,
