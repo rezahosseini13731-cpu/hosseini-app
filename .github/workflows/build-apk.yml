@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: debug-apk-\${{ github.ref }}
+  group: debug-apk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -24,7 +24,7 @@ jobs:
     steps:
       - name: Require explicit owner approval
         env:
-          BUILD_APPROVED: \${{ inputs.build_approved }}
+          BUILD_APPROVED: ${{ inputs.build_approved }}
         run: |
           if [ "$BUILD_APPROVED" != "true" ]; then
             echo "::error::Owner approval is required before creating an APK."
