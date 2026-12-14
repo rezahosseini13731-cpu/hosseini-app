@@ -61,7 +61,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('دفتر اداری نوساز'), findsOneWidget);
 
-    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, 900));
+    await tester.ensureVisible(find.byKey(const Key('files-category-مسکونی')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('files-category-مسکونی')));
     await tester.pumpAndSettle();
