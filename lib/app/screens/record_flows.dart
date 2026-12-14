@@ -85,11 +85,27 @@ class DemoRecords extends ChangeNotifier {
     return matches.isEmpty ? null : matches.first;
   }
 
+  void _validateOffer({required String deal, required String price, required String status}) {
+    if (deal != 'فروش' && deal != 'اجاره') {
+      throw ArgumentError.value(deal, 'deal', 'Offer type must be sale or rent');
+    }
+    if (price.trim().isEmpty) {
+      throw ArgumentError.value(price, 'price', 'Offer price or terms are required');
+    }
+    final allowedStatuses = deal == 'فروش'
+        ? ['فعال', 'متوقف', 'فروخته‌شده', 'ناموجود', 'بایگانی']
+        : ['فعال', 'متوقف', 'اجاره‌رفته', 'ناموجود', 'بایگانی'];
+    if (!allowedStatuses.contains(status)) {
+      throw ArgumentError.value(status, 'status', 'Status is not valid for this offer type');
+    }
+  }
+
   void addOffer({required int propertyId, required String deal, required String price,
     String status = 'فعال'}) {
     if (!properties.any((property) => property.id == propertyId)) {
       throw ArgumentError.value(propertyId, 'propertyId', 'Property does not exist');
     }
+    _validateOffer(deal: deal, price: price, status: status);
     offers.insert(0, OfferRecord(id: _nextOfferId++, propertyId: propertyId,
       deal: deal, price: price, status: status));
     notifyListeners();
@@ -101,11 +117,13 @@ class DemoRecords extends ChangeNotifier {
     if (!properties.any((property) => property.id == value.propertyId)) {
       throw ArgumentError.value(value.propertyId, 'propertyId', 'Property does not exist');
     }
+    _validateOffer(deal: value.deal, price: value.price, status: value.status);
     offers[index] = value;
     notifyListeners();
   }
 
   void addProperty(PropertyRecord value, {required String deal, required String price}) {
+    _validateOffer(deal: deal, price: price, status: 'فعال');
     final id = _nextPropertyId++;
     properties.insert(0, PropertyRecord(id: id, title: value.title, type: value.type,
       neighborhood: value.neighborhood, size: value.size, status: value.status,
