@@ -18,7 +18,7 @@ This private repository contains an early Flutter UI foundation for the HOSSEINI
 
 ## UI status
 
-The current active UI is a modular visual foundation with Persian RTL navigation, Material 3 light/dark themes, and first-pass screens. All property records, people, counts, dates, and tasks shown in the UI are mock values. The create-item sheet opens validated property/person forms. Records exist only in process memory and reset when the app process ends; no permanent save occurs.
+The current active UI is a modular visual foundation with Persian RTL navigation, Material 3 light/dark themes, and first-pass screens. Persian Material, Widgets, and Cupertino localization delegates are registered. Property creation requires the owner to choose the transaction type explicitly; it is not preselected. All property records, people, counts, dates, and tasks shown in the UI are mock values. The create-item sheet opens validated property/person forms. Records exist only in process memory and reset when the app process ends; no permanent save occurs.
 
 The old prototype is retained for reference and matching-test continuity. It used `shared_preferences` for plaintext storage and copied photos to app documents without an approved encrypted media policy. **Do not enter real customer, owner, or property information into that prototype.**
 
