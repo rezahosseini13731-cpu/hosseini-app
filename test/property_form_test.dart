@@ -19,6 +19,7 @@ void main() {
     expect(find.text('مساحت زمین (مترمربع)'), findsOneWidget);
     expect(find.text('عرض بر (متر)'), findsOneWidget);
     expect(find.text('تمایل مالک به مشارکت'), findsOneWidget);
+    expect(find.text('نامشخص', skipOffstage: false), findsOneWidget);
     expect(find.text('ثبت ملک کلنگی به‌معنی تمایل به مشارکت نیست؛ این گزینه باید جداگانه و صریح مشخص شود.'), findsOneWidget);
   });
 
