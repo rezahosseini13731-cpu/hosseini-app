@@ -43,9 +43,9 @@ The conservative matching helper rejects known contradictions, keeps missing val
 
 ## Build and verification policy
 
-No APK is built automatically. The GitHub Actions workflow is manual-only and requires `build_approved=true`. It also requires a reviewed `pubspec.lock`, successful `flutter analyze`, and successful `flutter test`. The lockfile must be generated and reviewed using Flutter 3.50.2; do not hand-write it.
+No APK is built automatically. The GitHub Actions workflow is manual-only and requires `build_approved=true` plus the approved `work/foundation-hardening` source branch. It resolves dependencies with Flutter 3.50.2, creates a lockfile inside the CI run, enforces that lockfile for the remainder of that run, and uploads the generated lockfile as a short-lived artifact. This makes an individual run internally consistent but does **not** pin dependency versions across separate runs. Before source approval/merge, the generated lockfile must be reviewed and committed.
 
-The workflow creates an Android debug APK only. It has not been run as part of this UI increment. Do not trigger it, merge the PR, publish, release, or deploy without explicit owner approval.
+The workflow creates an Android debug APK only; it is not a signed production release. The latest recorded CI run (#14) passed static analysis but failed tests because Persian Material/Cupertino localization delegates were missing. The delegates have now been added on the working branch; a fresh test run is still required. No APK has been produced by that failed run.
 
 ## Product architecture
 
@@ -57,4 +57,4 @@ The target is a Flutter mobile app for Android and iOS, backed by FastAPI. The s
 2. Keep `main` untouched until reviewed and explicitly approved by the owner.
 3. Never commit databases, backups, customer data, private media, secrets, signing keys, or local environment files.
 4. Do not modify the approved reference database, backup, backend, or migrations during Flutter UI work.
-5. Do not build an APK, publish, release, deploy, or merge without explicit owner approval.
+5. Do not merge, publish, release, or deploy without explicit owner approval.
