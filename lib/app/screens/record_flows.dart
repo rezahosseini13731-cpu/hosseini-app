@@ -36,9 +36,9 @@ class DemoRecords extends ChangeNotifier {
     const PropertyRecord(id: 4, title: 'واحد اداری لوکس', type: 'اداری', deal: 'اجاره', neighborhood: 'محمودیه', size: '۱۶۰', price: 'رهن ۸ میلیارد · اجاره ۸۰ میلیون', status: 'فعال'),
   ];
   final List<PersonRecord> people = [
-    const PersonRecord(id: 1, name: 'مشتری نمونه اول', phone: '۰۹۱۲ *** ۱۲۳۴', roles: {'مشتری'}, areas: 'ونک و جردن'),
-    const PersonRecord(id: 2, name: 'مالک نمونه دوم', phone: '۰۹۱۲ *** ۵۶۷۸', roles: {'مالک'}, areas: 'پارک‌وی'),
-    const PersonRecord(id: 3, name: 'شخص نمونه سوم', phone: '۰۹۳۵ *** ۹۰۱۲', roles: {'مالک', 'مشتری'}, areas: 'محمودیه'),
+    const PersonRecord(id: 1, name: 'مشتری نمونه اول', phone: '۰۹۱۲ ۰۰۰ ۰۰۰۱', roles: {'مشتری'}, areas: 'ونک و جردن'),
+    const PersonRecord(id: 2, name: 'مالک نمونه دوم', phone: '۰۹۱۲ ۰۰۰ ۰۰۰۲', roles: {'مالک'}, areas: 'پارک‌وی'),
+    const PersonRecord(id: 3, name: 'شخص نمونه سوم', phone: '۰۹۳۵ ۰۰۰ ۰۰۰۳', roles: {'مالک', 'مشتری'}, areas: 'محمودیه'),
   ];
   void addProperty(PropertyRecord value) {
     properties.insert(0, PropertyRecord(id: _nextPropertyId++, title: value.title, type: value.type,
@@ -260,12 +260,12 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
         items: ['فروش', 'اجاره'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
         onChanged: (v) => setState(() => deal = v ?? deal)),
       const SizedBox(height: 12),
-      TextFormField(controller: neighborhood, validator: requiredValue, decoration: const InputDecoration(labelText: 'محله')),
+      TextFormField(key: const Key('property-neighborhood'), controller: neighborhood, validator: requiredValue, decoration: const InputDecoration(labelText: 'محله')),
       const SizedBox(height: 12),
-      TextFormField(controller: size, validator: requiredValue, keyboardType: TextInputType.number,
+      TextFormField(key: const Key('property-size'), controller: size, validator: requiredValue, keyboardType: TextInputType.number,
         decoration: const InputDecoration(labelText: 'متراژ (متر)')),
       const SizedBox(height: 12),
-      TextFormField(controller: price, validator: requiredValue, decoration: const InputDecoration(labelText: 'قیمت یا شرایط مالی', hintText: 'به تومان')),
+      TextFormField(key: const Key('property-price'), controller: price, validator: requiredValue, decoration: const InputDecoration(labelText: 'قیمت یا شرایط مالی', hintText: 'به تومان')),
       const SizedBox(height: 12),
       DropdownButtonFormField<String>(value: status, decoration: const InputDecoration(labelText: 'وضعیت پرونده'),
         items: ['فعال', 'متوقف', 'فروخته‌شده', 'اجاره‌رفته', 'ناموجود', 'بایگانی'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
@@ -318,7 +318,7 @@ class _PersonFormScreenState extends State<PersonFormScreen> {
       TextFormField(key: const Key('person-name'), controller: name, validator: requiredValue,
         decoration: const InputDecoration(labelText: 'نام و نام خانوادگی')),
       const SizedBox(height: 12),
-      TextFormField(controller: phone, validator: validatePhone, keyboardType: TextInputType.phone,
+      TextFormField(key: const Key('person-phone'), controller: phone, validator: validatePhone, keyboardType: TextInputType.phone,
         decoration: const InputDecoration(labelText: 'شماره تماس')),
       const SizedBox(height: 18),
       const Text('نقش‌های این شخص', style: TextStyle(fontWeight: FontWeight.w700)),
