@@ -33,6 +33,11 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
 
+      - name: Generate Android and iOS scaffolding and launcher icons
+        run: |
+          flutter create --platforms=android,ios --project-name hosseini_app .
+          dart run flutter_launcher_icons
+
       - name: Static analysis
         run: flutter analyze --no-fatal-infos
 
