@@ -8,7 +8,8 @@ This private repository contains an early Flutter UI foundation for the HOSSEINI
 - App setup and navigation: `lib/app/`
 - Shared Material 3 themes: `lib/core/theme/hosseini_theme.dart`
 - Reusable UI components: `lib/core/widgets/`
-- Initial dashboard, properties, people, calendar, and assistant screens: `lib/app/screens/screens.dart`
+- Initial dashboard, calendar, and assistant screens: `lib/app/screens/screens.dart`
+- In-memory property/person list, detail, create, and edit flows: `lib/app/screens/record_flows.dart`
 - Archived earlier prototype: `lib/legacy/prototype_app.dart`
 - Conservative matching regression tests: `test/matching_test.dart`
 - UI architecture notes: `docs/UI_ARCHITECTURE.md`
@@ -17,7 +18,7 @@ This private repository contains an early Flutter UI foundation for the HOSSEINI
 
 ## UI status
 
-The current active UI is a modular visual foundation with Persian RTL navigation, Material 3 light/dark themes, and first-pass screens. All property records, people, counts, dates, and tasks shown in the UI are mock values. The create-item sheet is a placeholder and does not save anything.
+The current active UI is a modular visual foundation with Persian RTL navigation, Material 3 light/dark themes, and first-pass screens. All property records, people, counts, dates, and tasks shown in the UI are mock values. The create-item sheet opens validated property/person forms. Records exist only in process memory and reset when the app process ends; no permanent save occurs.
 
 The old prototype is retained for reference and matching-test continuity. It used `shared_preferences` for plaintext storage and copied photos to app documents without an approved encrypted media policy. **Do not enter real customer, owner, or property information into that prototype.**
 
