@@ -354,9 +354,9 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   }
   String? requiredPositiveNumber(String? v) =>
       v == null || v.trim().isEmpty ? 'این فیلد الزامی است.' : positiveNumber(v);
-  Widget _field(TextEditingController controller, String label, {String? Function(String?)? validator, TextInputType? keyboardType}) =>
+  Widget _field(TextEditingController controller, String label, {Key? key, String? Function(String?)? validator, TextInputType? keyboardType}) =>
     Padding(padding: const EdgeInsets.only(top: 12), child: TextFormField(
-      controller: controller, validator: validator, keyboardType: keyboardType,
+      key: key, controller: controller, validator: validator, keyboardType: keyboardType,
       decoration: InputDecoration(labelText: label)));
   Widget _choice(String label, String value, List<String> options, ValueChanged<String?> onChanged) =>
     Padding(padding: const EdgeInsets.only(top: 12), child: DropdownButtonFormField<String>(
@@ -481,9 +481,9 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
         items: propertyTypes.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
         onChanged: (v) => setState(() => type = v ?? type)),
       _choice('نوع معامله', deal, ['فروش','اجاره'], (v) => setState(() => deal = v ?? deal)),
-      _field(neighborhood, 'محله', validator: requiredValue),
-      _field(size, 'متراژ اصلی (مترمربع)', validator: requiredPositiveNumber, keyboardType: TextInputType.number),
-      _field(price, 'قیمت یا شرایط مالی (تومان)', validator: requiredValue),
+      _field(neighborhood, 'محله', key: const Key('property-neighborhood'), validator: requiredValue),
+      _field(size, 'متراژ اصلی (مترمربع)', key: const Key('property-size'), validator: requiredPositiveNumber, keyboardType: TextInputType.number),
+      _field(price, 'قیمت یا شرایط مالی (تومان)', key: const Key('property-price'), validator: requiredValue),
       ..._specificFields(),
       const SizedBox(height: 16),
       _choice('وضعیت پرونده', status, ['فعال','متوقف','فروخته‌شده','اجاره‌رفته','ناموجود','بایگانی'], (v) => setState(() => status = v ?? status)),
