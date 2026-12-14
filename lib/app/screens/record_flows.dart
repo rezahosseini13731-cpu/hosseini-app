@@ -6,13 +6,20 @@ class PropertyDetails {
   const PropertyDetails({
     this.buildingAge = '', this.floor = '', this.unitCount = '', this.bedrooms = '',
     this.parking = '', this.elevator = '', this.storage = '', this.ceilingHeight = '',
-    this.landArea = '', this.buildingArea = '', this.frontage = '',
-    this.participationIntent = 'نامشخص',
+    this.usableCeilingHeight = '', this.landArea = '', this.buildingArea = '',
+    this.frontage = '', this.doorwayWidth = '', this.landLength = '', this.landWidth = '',
+    this.floorCount = '', this.yardArea = '', this.usage = '', this.goodwill = '',
+    this.rentalIncome = '', this.participationIntent = 'نامشخص',
   });
   final String buildingAge, floor, unitCount, bedrooms, parking, elevator, storage;
-  final String ceilingHeight, landArea, buildingArea, frontage, participationIntent;
+  final String ceilingHeight, usableCeilingHeight, landArea, buildingArea;
+  final String frontage, doorwayWidth, landLength, landWidth, floorCount, yardArea;
+  final String usage, goodwill, rentalIncome, participationIntent;
 }
 
+const List<String> propertyTypes = [
+  'اداری', 'مسکونی', 'تجاری', 'مستغلات', 'ویلایی', 'زمین', 'کلنگی',
+];
 class PropertyRecord {
   const PropertyRecord({required this.id, required this.title, required this.type, required this.deal,
     required this.neighborhood, required this.size, required this.price, required this.status,
@@ -82,20 +89,29 @@ class PropertiesScreen extends StatefulWidget {
   @override State<PropertiesScreen> createState() => _PropertiesScreenState();
 }
 class _PropertiesScreenState extends State<PropertiesScreen> {
-  String query = '', filter = 'همه';
+  String query = '', dealFilter = 'همه', typeFilter = 'همه';
   @override Widget build(BuildContext context) => AnimatedBuilder(
     animation: DemoRecords.instance,
     builder: (context, _) {
       final rows = DemoRecords.instance.properties.where((p) =>
-        (filter == 'همه' || p.deal == filter) &&
+        (dealFilter == 'همه' || p.deal == dealFilter) &&
+        (typeFilter == 'همه' || p.type == typeFilter) &&
         '${p.title} ${p.neighborhood} ${p.type} ${p.size} ${p.price}'.toLowerCase().contains(query.toLowerCase())).toList();
       return ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 100), children: [
-        const SectionHeading(title: 'پرونده املاک', subtitle: 'جست‌وجو، بررسی و مدیریت فایل‌ها'),
+        const SectionHeading(title: 'پرونده املاک', subtitle: 'جست‌وجو، دسته‌بندی و مدیریت فایل‌ها'),
         TextField(onChanged: (v) => setState(() => query = v),
           decoration: const InputDecoration(hintText: 'عنوان، محله یا مشخصات', prefixIcon: Icon(Icons.search_rounded))),
         const SizedBox(height: 10),
         Wrap(spacing: 8, children: ['همه', 'فروش', 'اجاره'].map((v) =>
-          ChoiceChip(label: Text(v), selected: filter == v, onSelected: (_) => setState(() => filter = v))).toList()),
+          ChoiceChip(label: Text(v), selected: dealFilter == v, onSelected: (_) => setState(() => dealFilter = v))).toList()),
+        const SizedBox(height: 10),
+        DropdownButtonFormField<String>(
+          key: const Key('property-type-filter'),
+          value: typeFilter,
+          decoration: const InputDecoration(labelText: 'دسته‌بندی نوع ملک'),
+          items: ['همه', ...propertyTypes].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+          onChanged: (v) => setState(() => typeFilter = v ?? 'همه'),
+        ),
         const SizedBox(height: 12),
         Text('${rows.length} پرونده نمونه', style: const TextStyle(color: HColors.muted, fontSize: 12)),
         const SizedBox(height: 8),
@@ -114,7 +130,6 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
       ]);
     });
 }
-
 class PeopleScreen extends StatefulWidget {
   const PeopleScreen({super.key});
   @override State<PeopleScreen> createState() => _PeopleScreenState();
@@ -223,22 +238,27 @@ class PersonDetailScreen extends StatelessWidget {
 List<(String, String)> _propertyDetailItems(PropertyRecord p) {
   final d = p.details;
   final items = <(String, String)>[];
-  void add(String label, String value) { if (value.trim().isNotEmpty) items.add((label, value)); }
+  void add(String label, String value) { if (value.trim().isNotEmpty && value != 'نامشخص') items.add((label, value)); }
   if (d.buildingAge.isNotEmpty) add('سن بنا', '${d.buildingAge} سال');
   if (d.floor.isNotEmpty) add('طبقه', d.floor);
   if (d.unitCount.isNotEmpty) add('تعداد واحد', d.unitCount);
   if (d.bedrooms.isNotEmpty) add('اتاق خواب', d.bedrooms);
-  if (d.parking.isNotEmpty && d.parking != 'نامشخص') add('پارکینگ', d.parking);
-  if (d.elevator.isNotEmpty && d.elevator != 'نامشخص') add('آسانسور', d.elevator);
-  if (d.storage.isNotEmpty && d.storage != 'نامشخص') add('انباری', d.storage);
-  if (d.ceilingHeight.isNotEmpty) add('ارتفاع سقف', '${d.ceilingHeight} متر');
+  add('پارکینگ', d.parking); add('آسانسور', d.elevator); add('انباری', d.storage);
+  if (d.ceilingHeight.isNotEmpty) add('ارتفاع سقف اصلی', '${d.ceilingHeight} متر');
+  if (d.usableCeilingHeight.isNotEmpty) add('ارتفاع مفید زیر سقف کاذب', '${d.usableCeilingHeight} متر');
   if (d.landArea.isNotEmpty) add('مساحت زمین', '${d.landArea} مترمربع');
-  if (d.buildingArea.isNotEmpty) add('زیربنای موجود', '${d.buildingArea} مترمربع');
+  if (d.buildingArea.isNotEmpty) add('زیربنا', '${d.buildingArea} مترمربع');
   if (d.frontage.isNotEmpty) add('عرض بر', '${d.frontage} متر');
+  if (d.doorwayWidth.isNotEmpty) add('عرض دهنه', '${d.doorwayWidth} متر');
+  if (d.landLength.isNotEmpty) add('طول زمین', '${d.landLength} متر');
+  if (d.landWidth.isNotEmpty) add('عرض زمین', '${d.landWidth} متر');
+  if (d.floorCount.isNotEmpty) add('تعداد طبقات', d.floorCount);
+  if (d.yardArea.isNotEmpty) add('مساحت حیاط', '${d.yardArea} مترمربع');
+  add('کاربری', d.usage); add('سرقفلی', d.goodwill);
+  if (d.rentalIncome.isNotEmpty) add('درآمد اجاره‌ای', d.rentalIncome);
   if (p.type == 'کلنگی' && d.participationIntent != 'نامشخص') add('تمایل به مشارکت', d.participationIntent);
   return items;
 }
-
 class _InfoCard extends StatelessWidget {
   const _InfoCard({required this.items});
   final List<(String, String)> items;
@@ -274,32 +294,44 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   late final elevator = TextEditingController(text: widget.existing?.details.elevator ?? '');
   late final storage = TextEditingController(text: widget.existing?.details.storage ?? '');
   late final ceilingHeight = TextEditingController(text: widget.existing?.details.ceilingHeight ?? '');
+  late final usableCeilingHeight = TextEditingController(text: widget.existing?.details.usableCeilingHeight ?? '');
   late final landArea = TextEditingController(text: widget.existing?.details.landArea ?? '');
   late final buildingArea = TextEditingController(text: widget.existing?.details.buildingArea ?? '');
   late final frontage = TextEditingController(text: widget.existing?.details.frontage ?? '');
+  late final doorwayWidth = TextEditingController(text: widget.existing?.details.doorwayWidth ?? '');
+  late final landLength = TextEditingController(text: widget.existing?.details.landLength ?? '');
+  late final landWidth = TextEditingController(text: widget.existing?.details.landWidth ?? '');
+  late final floorCount = TextEditingController(text: widget.existing?.details.floorCount ?? '');
+  late final yardArea = TextEditingController(text: widget.existing?.details.yardArea ?? '');
+  late final usage = TextEditingController(text: widget.existing?.details.usage ?? '');
+  late final goodwill = TextEditingController(text: widget.existing?.details.goodwill ?? '');
+  late final rentalIncome = TextEditingController(text: widget.existing?.details.rentalIncome ?? '');
   late String type = _normalizeType(widget.existing?.type);
   late String deal = widget.existing?.deal ?? 'فروش';
   late String status = widget.existing?.status ?? 'فعال';
   late String participationIntent = widget.existing?.details.participationIntent ?? 'نامشخص';
 
   static String _normalizeType(String? value) {
-    if (value == 'آپارتمان مسکونی') return 'آپارتمان';
+    if (value == 'آپارتمان مسکونی') return 'مسکونی';
     if (value == 'اداری/تجاری') return 'اداری';
-    if (value == 'مستقلات/ویلا') return 'مستقلات';
+    if (value == 'مستقلات/ویلا') return 'ویلایی';
+    if (value == 'مستقلات') return 'مستغلات';
     if (value == 'کلنگی/مشارکت') return 'کلنگی';
-    return ['آپارتمان', 'اداری', 'مستقلات', 'زمین', 'کلنگی'].contains(value) ? value! : 'اداری';
+    return propertyTypes.contains(value) ? value! : 'اداری';
   }
-  bool get isApartment => type == 'آپارتمان';
   bool get isOffice => type == 'اداری';
-  bool get isIndependent => type == 'مستقلات';
+  bool get isResidential => type == 'مسکونی';
+  bool get isCommercial => type == 'تجاری';
+  bool get isEstate => type == 'مستغلات';
+  bool get isVilla => type == 'ویلایی';
   bool get isLand => type == 'زمین';
   bool get isOld => type == 'کلنگی';
 
   @override void dispose() {
     for (final c in [title, neighborhood, size, price, notes, buildingAge, floor, unitCount,
-      bedrooms, parking, elevator, storage, ceilingHeight, landArea, buildingArea, frontage]) {
-      c.dispose();
-    }
+      bedrooms, parking, elevator, storage, ceilingHeight, usableCeilingHeight, landArea,
+      buildingArea, frontage, doorwayWidth, landLength, landWidth, floorCount, yardArea,
+      usage, goodwill, rentalIncome]) { c.dispose(); }
     super.dispose();
   }
   String? requiredValue(String? v) => v == null || v.trim().isEmpty ? 'این فیلد الزامی است.' : null;
@@ -334,51 +366,71 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
 
   List<Widget> _specificFields() {
     final fields = <Widget>[];
-    if (isApartment) {
+    if (isOffice) {
       fields.addAll([
-        const Padding(padding: EdgeInsets.only(top: 22), child: Text('مشخصات آپارتمان مسکونی', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+        const Padding(padding: EdgeInsets.only(top: 22), child: Text('مشخصات ملک اداری', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
         _field(buildingAge, 'سن بنا (سال)', validator: nonNegativeNumber, keyboardType: TextInputType.number),
         _field(floor, 'طبقه', keyboardType: TextInputType.number),
-        _field(unitCount, 'تعداد واحد در ساختمان', validator: positiveNumber, keyboardType: TextInputType.number),
-        _field(bedrooms, 'تعداد اتاق خواب', validator: nonNegativeNumber, keyboardType: TextInputType.number),
+        _field(parking, 'توضیحات پارکینگ (اختیاری)'),
+        _choice('آسانسور', elevator.text.isEmpty ? 'نامشخص' : elevator.text, ['نامشخص','دارد','ندارد'], (v) { elevator.text = v ?? 'نامشخص'; setState(() {}); }),
+      ]);
+    } else if (isResidential) {
+      fields.addAll([
+        const Padding(padding: EdgeInsets.only(top: 22), child: Text('مشخصات ملک مسکونی', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+        _field(buildingAge, 'سن بنا (سال)', validator: nonNegativeNumber, keyboardType: TextInputType.number),
+        _field(floor, 'طبقه', keyboardType: TextInputType.number),
+        _field(bedrooms, 'تعداد اتاق', validator: nonNegativeNumber, keyboardType: TextInputType.number),
         _choice('پارکینگ', parking.text.isEmpty ? 'نامشخص' : parking.text, ['نامشخص','دارد','ندارد'], (v) { parking.text = v ?? 'نامشخص'; setState(() {}); }),
         _choice('آسانسور', elevator.text.isEmpty ? 'نامشخص' : elevator.text, ['نامشخص','دارد','ندارد'], (v) { elevator.text = v ?? 'نامشخص'; setState(() {}); }),
         _choice('انباری', storage.text.isEmpty ? 'نامشخص' : storage.text, ['نامشخص','دارد','ندارد'], (v) { storage.text = v ?? 'نامشخص'; setState(() {}); }),
       ]);
-    } else if (isOffice) {
+    } else if (isCommercial) {
       fields.addAll([
-        const Padding(padding: EdgeInsets.only(top: 22), child: Text('مشخصات اداری / تجاری', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
-        _field(buildingAge, 'سن بنا (سال)', validator: nonNegativeNumber, keyboardType: TextInputType.number),
-        _field(floor, 'طبقه', keyboardType: TextInputType.number),
-        _field(unitCount, 'تعداد واحد در ساختمان', validator: positiveNumber, keyboardType: TextInputType.number),
-        _field(ceilingHeight, 'ارتفاع سقف (متر)', validator: positiveNumber, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
-        _choice('پارکینگ', parking.text.isEmpty ? 'نامشخص' : parking.text, ['نامشخص','دارد','ندارد'], (v) { parking.text = v ?? 'نامشخص'; setState(() {}); }),
-        _choice('آسانسور', elevator.text.isEmpty ? 'نامشخص' : elevator.text, ['نامشخص','دارد','ندارد'], (v) { elevator.text = v ?? 'نامشخص'; setState(() {}); }),
-        _choice('انباری', storage.text.isEmpty ? 'نامشخص' : storage.text, ['نامشخص','دارد','ندارد'], (v) { storage.text = v ?? 'نامشخص'; setState(() {}); }),
-      ]);
-    } else if (isIndependent) {
-      fields.addAll([
-        const Padding(padding: EdgeInsets.only(top: 22), child: Text('مشخصات مستقلات / ویلا', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
-        _field(landArea, 'مساحت زمین (مترمربع)', validator: positiveNumber, keyboardType: TextInputType.number),
-        _field(buildingArea, 'زیربنای کل (مترمربع)', validator: positiveNumber, keyboardType: TextInputType.number),
-        _field(buildingAge, 'سن بنا (سال)', validator: nonNegativeNumber, keyboardType: TextInputType.number),
+        const Padding(padding: EdgeInsets.only(top: 22), child: Text('مشخصات ملک تجاری', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+        _field(usage, 'نوع کاربری'),
+        _field(goodwill, 'وضعیت یا مبلغ سرقفلی'),
         _field(frontage, 'عرض بر (متر)', validator: positiveNumber, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+        _field(doorwayWidth, 'عرض دهنه (متر)', validator: positiveNumber, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+        _field(ceilingHeight, 'ارتفاع سقف اصلی (متر)', validator: positiveNumber, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+        _field(usableCeilingHeight, 'ارتفاع مفید زیر سقف کاذب (متر)', validator: positiveNumber, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+      ]);
+    } else if (isEstate) {
+      fields.addAll([
+        const Padding(padding: EdgeInsets.only(top: 22), child: Text('مشخصات مستغلات', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+        _field(unitCount, 'تعداد واحدها', validator: positiveNumber, keyboardType: TextInputType.number),
+        _field(buildingArea, 'مجموع زیربنا (مترمربع)', validator: positiveNumber, keyboardType: TextInputType.number),
+        _field(rentalIncome, 'درآمد اجاره‌ای فعلی'),
+      ]);
+    } else if (isVilla) {
+      fields.addAll([
+        const Padding(padding: EdgeInsets.only(top: 22), child: Text('مشخصات خانه و ویلا', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+        _field(landArea, 'مساحت زمین (مترمربع)', validator: positiveNumber, keyboardType: TextInputType.number),
+        _field(buildingArea, 'زیربنا (مترمربع)', validator: positiveNumber, keyboardType: TextInputType.number),
+        _field(floorCount, 'تعداد طبقات', validator: positiveNumber, keyboardType: TextInputType.number),
+        _field(yardArea, 'مساحت حیاط (مترمربع)', validator: positiveNumber, keyboardType: TextInputType.number),
         _choice('پارکینگ', parking.text.isEmpty ? 'نامشخص' : parking.text, ['نامشخص','دارد','ندارد'], (v) { parking.text = v ?? 'نامشخص'; setState(() {}); }),
       ]);
     } else if (isLand) {
       fields.addAll([
         const Padding(padding: EdgeInsets.only(top: 22), child: Text('مشخصات زمین', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
-        _field(landArea, 'مساحت زمین (مترمربع)', validator: requiredPositiveNumber,
+        _field(landArea, 'مساحت زمین (مترمربع)', validator: requiredPositiveNumber, keyboardType: TextInputType.number),
         _field(frontage, 'عرض بر (متر)', validator: positiveNumber, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+        _field(landLength, 'طول زمین (متر)', validator: positiveNumber, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+        _field(landWidth, 'عرض زمین (متر)', validator: positiveNumber, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+        _field(usage, 'کاربری زمین'),
       ]);
     } else if (isOld) {
       fields.addAll([
-        const Padding(padding: EdgeInsets.only(top: 22), child: Text('مشخصات کلنگی / مشارکت', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
-        _field(landArea, 'مساحت زمین (مترمربع)', validator: requiredPositiveNumber),
+        const Padding(padding: EdgeInsets.only(top: 22), child: Text('مشخصات ملک کلنگی', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+        _field(landArea, 'مساحت زمین (مترمربع)', validator: requiredPositiveNumber, keyboardType: TextInputType.number),
         _field(buildingArea, 'زیربنای موجود (مترمربع)', validator: positiveNumber, keyboardType: TextInputType.number),
-        _field(frontage, 'عرض بر (متر)', validator: requiredPositiveNumber,
+        _field(frontage, 'عرض بر (متر)', validator: requiredPositiveNumber, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+        _field(landLength, 'طول زمین (متر)', validator: positiveNumber, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+        _field(landWidth, 'عرض زمین (متر)', validator: positiveNumber, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+        _field(floorCount, 'تعداد طبقات موجود', validator: positiveNumber, keyboardType: TextInputType.number),
+        _field(buildingAge, 'سن بنای موجود (سال)', validator: nonNegativeNumber, keyboardType: TextInputType.number),
         _choice('تمایل مالک به مشارکت', participationIntent, ['نامشخص','دارد','ندارد'], (v) => setState(() => participationIntent = v ?? 'نامشخص')),
-        const Padding(padding: EdgeInsets.only(top: 8), child: Text('ثبت ملک کلنگی به‌معنی تمایل به مشارکت نیست؛ این گزینه باید جداگانه و صریح مشخص شود.', style: TextStyle(color: HColors.muted, fontSize: 11))),
+        const Padding(padding: EdgeInsets.only(top: 8), child: Text('کلنگی بودن ملک به‌معنی تمایل مالک به مشارکت نیست؛ این موضوع مستقل و صریح ثبت می‌شود.', style: TextStyle(color: HColors.muted, fontSize: 11))),
       ]);
     }
     return fields;
@@ -388,17 +440,26 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     if (!formKey.currentState!.validate()) return;
     final old = widget.existing;
     final details = PropertyDetails(
-      buildingAge: (isApartment || isOffice || isIndependent) ? buildingAge.text.trim() : '',
-      floor: (isApartment || isOffice) ? floor.text.trim() : '',
-      unitCount: (isApartment || isOffice) ? unitCount.text.trim() : '',
-      bedrooms: isApartment ? bedrooms.text.trim() : '',
-      parking: (isApartment || isOffice || isIndependent) ? parking.text.trim() : '',
-      elevator: (isApartment || isOffice) ? elevator.text.trim() : '',
-      storage: (isApartment || isOffice) ? storage.text.trim() : '',
-      ceilingHeight: isOffice ? ceilingHeight.text.trim() : '',
-      landArea: (isIndependent || isLand || isOld) ? landArea.text.trim() : '',
-      buildingArea: (isIndependent || isOld) ? buildingArea.text.trim() : '',
-      frontage: (isIndependent || isLand || isOld) ? frontage.text.trim() : '',
+      buildingAge: (isOffice || isResidential || isOld) ? buildingAge.text.trim() : '',
+      floor: (isOffice || isResidential) ? floor.text.trim() : '',
+      unitCount: isEstate ? unitCount.text.trim() : '',
+      bedrooms: isResidential ? bedrooms.text.trim() : '',
+      parking: (isResidential || isOffice || isVilla) ? parking.text.trim() : '',
+      elevator: (isResidential || isOffice) ? elevator.text.trim() : '',
+      storage: isResidential ? storage.text.trim() : '',
+      ceilingHeight: isCommercial ? ceilingHeight.text.trim() : '',
+      usableCeilingHeight: isCommercial ? usableCeilingHeight.text.trim() : '',
+      landArea: (isVilla || isLand || isOld) ? landArea.text.trim() : '',
+      buildingArea: (isEstate || isVilla || isOld) ? buildingArea.text.trim() : '',
+      frontage: (isCommercial || isLand || isOld) ? frontage.text.trim() : '',
+      doorwayWidth: isCommercial ? doorwayWidth.text.trim() : '',
+      landLength: (isLand || isOld) ? landLength.text.trim() : '',
+      landWidth: (isLand || isOld) ? landWidth.text.trim() : '',
+      floorCount: (isVilla || isOld) ? floorCount.text.trim() : '',
+      yardArea: isVilla ? yardArea.text.trim() : '',
+      usage: (isCommercial || isLand) ? usage.text.trim() : '',
+      goodwill: isCommercial ? goodwill.text.trim() : '',
+      rentalIncome: isEstate ? rentalIncome.text.trim() : '',
       participationIntent: isOld ? participationIntent : 'نامشخص',
     );
     final value = PropertyRecord(id: old?.id ?? 0, title: title.text.trim(), type: type, deal: deal,
@@ -415,8 +476,9 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       TextFormField(key: const Key('property-title'), controller: title, validator: requiredValue,
         decoration: const InputDecoration(labelText: 'عنوان پرونده')),
       const SizedBox(height: 12),
-      DropdownButtonFormField<String>(value: type, decoration: const InputDecoration(labelText: 'گروه ملک'),
-        items: ['آپارتمان', 'اداری', 'مستقلات', 'زمین', 'کلنگی'].map((v) => DropdownMenuItem(value: v, child: Text(v == 'آپارتمان' ? 'آپارتمان مسکونی' : v == 'اداری' ? 'اداری / تجاری' : v == 'مستقلات' ? 'مستقلات / ویلا' : v == 'کلنگی' ? 'کلنگی / مشارکت' : v))).toList(),
+      DropdownButtonFormField<String>(key: const Key('property-type'), value: type,
+        decoration: const InputDecoration(labelText: 'دسته‌بندی نوع ملک'),
+        items: propertyTypes.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
         onChanged: (v) => setState(() => type = v ?? type)),
       _choice('نوع معامله', deal, ['فروش','اجاره'], (v) => setState(() => deal = v ?? deal)),
       _field(neighborhood, 'محله', validator: requiredValue),
@@ -436,7 +498,6 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     ])),
   );
 }
-
 class PersonFormScreen extends StatefulWidget {
   const PersonFormScreen({super.key, this.existing});
   final PersonRecord? existing;
