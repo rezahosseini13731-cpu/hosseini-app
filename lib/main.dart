@@ -80,29 +80,6 @@ String priceText(Item p) => p['deal'] == 'اجاره'
     ? 'رهن ${money(p['deposit'])}\nاجاره ${money(p['rent'])}'
     : money(p['price']);
 
-/// امتیاز فقط از معیارهای مشخص؛ مقدار خالی صفر حساب نمی‌شود.
-(int, int) match(Item p, Item c) {
-  if ((p['deal'] == 'اجاره') != (c['deal'] == 'اجاره')) return (0, 0);
-  var ok = 0, all = 0;
-  void check(bool known, bool Function() test) {
-    if (!known) return;
-    all++;
-    if (test()) ok++;
-  }
-
-  check(c['area'] != null, () => p['area'] == c['area']);
-  final size = number(p['size']), min = number(c['size']);
-  check(size != null && min != null, () => size! >= min!);
-  final budget = number(c['budget']);
-  double? cost = number(p['price']);
-  if (p['deal'] == 'اجاره') {
-    final d = number(p['deposit']), r = number(p['rent']);
-    cost = d == null || r == null ? null : d + r * 1000 / rentFactor;
-  }
-  check(budget != null && cost != null, () => cost! <= budget!);
-  return (ok, all);
-}
-
 class F {
   final String key, label;
   final List<String>? options;
