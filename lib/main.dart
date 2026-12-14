@@ -356,7 +356,7 @@ class _ShellState extends State<Shell> {
           if (status == 'نامنطبق') continue;
           rows.add(box(
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('\${c['title']} ← \${p['title']}',
+              Text('${c['title']} ← ${p['title']}',
                   style: const TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
               Text(status,
