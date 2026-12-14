@@ -180,6 +180,7 @@ class _ShellState extends State<Shell> {
         final raw = p.getString(k);
         if (raw != null) data[k] = List<Item>.from(jsonDecode(raw));
       }
+      if (!mounted) return;
       setState(() => prefs = p);
     });
   }
@@ -191,9 +192,7 @@ class _ShellState extends State<Shell> {
     final list = data[kind]!;
     setState(() {
       final i = old == null ? -1 : list.indexOf(old);
-      if (result == 'delete') {
-        if (i >= 0) list.removeAt(i);
-      } else if (i >= 0) {
+      if (i >= 0) {
         list[i] = result as Item;
       } else {
         list.insert(0, result as Item);
