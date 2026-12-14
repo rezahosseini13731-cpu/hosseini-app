@@ -45,7 +45,7 @@ The conservative matching helper rejects known contradictions, keeps missing val
 
 No APK is built automatically. The GitHub Actions workflow is manual-only and requires `build_approved=true` plus the approved `work/foundation-hardening` source branch. It resolves dependencies with Flutter 3.50.2, creates a lockfile inside the CI run, enforces that lockfile for the remainder of that run, and uploads the generated lockfile as a short-lived artifact. This makes an individual run internally consistent but does **not** pin dependency versions across separate runs. Before source approval/merge, the generated lockfile must be reviewed and committed.
 
-The workflow creates an Android debug APK only; it is not a signed production release. The latest recorded CI run (#14) passed static analysis but failed tests because Persian Material/Cupertino localization delegates were missing. The delegates have now been added on the working branch; a fresh test run is still required. No APK has been produced by that failed run.
+The workflow creates an Android debug APK only; it is not a signed production release. CI run #20 resolved dependencies and passed static analysis, but 3 of 15 tests failed because the test helper searched for a Scrollable below a ListView even though the Scrollable is an ancestor. The helper now uses ensureVisible, and the property form now uses an eager SingleChildScrollView/Column so off-screen required fields participate in Form validation. New property records must explicitly select both category and transaction type. These fixes are committed on the working branch and require a fresh CI run. No APK has been produced yet.
 
 ## Product architecture
 
