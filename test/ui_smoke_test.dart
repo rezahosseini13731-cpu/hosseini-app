@@ -1,8 +1,16 @@
-import 'package:flutter/widgets.dart' show Key;
+import 'package:flutter/material.dart' show Key, MaterialLocalizations, Scaffold;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hosseini_app/app/hosseini_app.dart';
 
 void main() {
+  testWidgets('Persian Material localizations are available', (tester) async {
+    await tester.pumpWidget(const HosseiniApp());
+    await tester.pumpAndSettle();
+
+    final context = tester.element(find.byType(Scaffold).first);
+    expect(MaterialLocalizations.of(context).localeName, 'fa');
+  });
+
   testWidgets('dashboard renders the HOSSEINI UI foundation', (tester) async {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
