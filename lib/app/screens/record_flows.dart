@@ -121,14 +121,6 @@ class DemoRecords extends ChangeNotifier {
     notifyListeners();
   }
 
-  void updatePrimaryOffer(int propertyId, {required String deal, required String price}) {
-    final existing = primaryOfferFor(propertyId);
-    if (existing == null) {
-      addOffer(propertyId: propertyId, deal: deal, price: price);
-    } else {
-      updateOffer(existing.copyWith(deal: deal, price: price));
-    }
-  }
   void addPerson(PersonRecord value) {
     people.insert(0, PersonRecord(id: _nextPersonId++, name: value.name, phone: value.phone,
       roles: Set.unmodifiable(value.roles), areas: value.areas, notes: value.notes));
@@ -855,7 +847,6 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       DemoRecords.instance.addProperty(value, deal: deal, price: price.text.trim());
     } else {
       DemoRecords.instance.updateProperty(value);
-      DemoRecords.instance.updatePrimaryOffer(old.id, deal: deal, price: price.text.trim());
     }
     Navigator.pop(context);
   }
@@ -875,11 +866,14 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
         decoration: const InputDecoration(labelText: 'دسته‌بندی نوع ملک', hintText: 'انتخاب کنید'),
         items: propertyTypes.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
         onChanged: (v) => setState(() => type = v ?? '')),
-      _choice('نوع معامله', deal, ['فروش','اجاره'], (v) => setState(() => deal = v ?? deal),
-        key: const Key('property-deal'), required: true),
+      if (widget.existing == null) ...[
+        _choice('نوع معامله', deal, ['فروش','اجاره'], (v) => setState(() => deal = v ?? deal),
+          key: const Key('property-deal'), required: true),
+      ],
       _field(neighborhood, 'محله', key: const Key('property-neighborhood'), validator: requiredValue),
       _field(size, 'متراژ اصلی (مترمربع)', key: const Key('property-size'), validator: requiredPositiveNumber, keyboardType: TextInputType.number),
-      _field(price, 'قیمت یا شرایط مالی (تومان)', key: const Key('property-price'), validator: requiredValue),
+      if (widget.existing == null)
+        _field(price, 'قیمت یا شرایط مالی (تومان)', key: const Key('property-price'), validator: requiredValue),
       ..._specificFields(),
       const SizedBox(height: 16),
       _choice('وضعیت پرونده', status, ['فعال','متوقف','فروخته‌شده','اجاره‌رفته','ناموجود','بایگانی'], (v) => setState(() => status = v ?? status)),
