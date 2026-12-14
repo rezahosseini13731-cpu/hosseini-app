@@ -348,7 +348,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     } else if (isOffice) {
       fields.addAll([
         const Padding(padding: EdgeInsets.only(top: 22), child: Text('مشخصات اداری / تجاری', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
-        _field(buildingAge, 'سن بنا (سال)', validator: positiveNumber, keyboardType: TextInputType.number),
+        _field(buildingAge, 'سن بنا (سال)', validator: nonNegativeNumber, keyboardType: TextInputType.number),
         _field(floor, 'طبقه', keyboardType: TextInputType.number),
         _field(unitCount, 'تعداد واحد در ساختمان', validator: positiveNumber, keyboardType: TextInputType.number),
         _field(ceilingHeight, 'ارتفاع سقف (متر)', validator: positiveNumber, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
@@ -361,7 +361,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
         const Padding(padding: EdgeInsets.only(top: 22), child: Text('مشخصات مستقلات / ویلا', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
         _field(landArea, 'مساحت زمین (مترمربع)', validator: positiveNumber, keyboardType: TextInputType.number),
         _field(buildingArea, 'زیربنای کل (مترمربع)', validator: positiveNumber, keyboardType: TextInputType.number),
-        _field(buildingAge, 'سن بنا (سال)', validator: positiveNumber, keyboardType: TextInputType.number),
+        _field(buildingAge, 'سن بنا (سال)', validator: nonNegativeNumber, keyboardType: TextInputType.number),
         _field(frontage, 'عرض بر (متر)', validator: positiveNumber, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
         _choice('پارکینگ', parking.text.isEmpty ? 'نامشخص' : parking.text, ['نامشخص','دارد','ندارد'], (v) { parking.text = v ?? 'نامشخص'; setState(() {}); }),
       ]);
@@ -374,7 +374,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     } else if (isOld) {
       fields.addAll([
         const Padding(padding: EdgeInsets.only(top: 22), child: Text('مشخصات کلنگی / مشارکت', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
-        _field(landArea, 'مساحت زمین (مترمربع)', validator: requiredValue),
+        _field(landArea, 'مساحت زمین (مترمربع)', validator: requiredPositiveNumber),
         _field(buildingArea, 'زیربنای موجود (مترمربع)', validator: positiveNumber, keyboardType: TextInputType.number),
         _field(frontage, 'عرض بر (متر)', validator: requiredPositiveNumber,
         _choice('تمایل مالک به مشارکت', participationIntent, ['نامشخص','دارد','ندارد'], (v) => setState(() => participationIntent = v ?? 'نامشخص')),
