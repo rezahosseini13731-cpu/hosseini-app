@@ -31,9 +31,13 @@ void main() {
     await tester.tap(find.byKey(const Key('property-save')));
     await tester.pumpAndSettle();
 
+    await scrollFormTo(tester, find.byKey(const Key('property-type')));
+    expect(find.text('دسته‌بندی نوع ملک'), findsOneWidget);
+    expect(find.text('این فیلد الزامی است.'), findsAtLeastNWidgets(1));
+
     await scrollFormTo(tester, find.byKey(const Key('property-deal')));
     expect(find.text('نوع معامله'), findsOneWidget);
-    expect(find.text('این فیلد الزامی است.'), findsAtLeastNWidgets(1));
+    expect(find.text('این فیلد الزامی است.'), findsAtLeastNWidgets(2));
   });
 
   testWidgets('old-property form keeps participation intent explicitly unknown', (tester) async {
