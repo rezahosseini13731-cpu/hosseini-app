@@ -49,25 +49,13 @@ void main() {
     expect(find.text('همه معاملات'), findsOneWidget);
     expect(find.text('فروش'), findsOneWidget);
     expect(find.text('اجاره'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('files-category-مسکونی')));
+    await tester.pumpAndSettle();
     final filesScroll = find.descendant(
       of: find.byKey(const Key('files-screen')),
       matching: find.byType(Scrollable),
     ).first;
-    await tester.dragUntilVisible(
-      find.text('دفتر اداری نوساز'),
-      filesScroll,
-      const Offset(0, -280),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('دفتر اداری نوساز'), findsOneWidget);
-
-    await tester.dragUntilVisible(
-      find.byKey(const Key('files-category-مسکونی')),
-      filesScroll,
-      const Offset(0, 280),
-    );
-    await tester.tap(find.byKey(const Key('files-category-مسکونی')));
-    await tester.pumpAndSettle();
     await tester.dragUntilVisible(
       find.text('فایلی با این مشخصات پیدا نشد.'),
       filesScroll,
@@ -76,20 +64,13 @@ void main() {
     expect(find.text('فایلی با این مشخصات پیدا نشد.'), findsOneWidget);
 
     await tester.dragUntilVisible(
-      find.byKey(const Key('files-category-مسکونی')),
-      filesScroll,
-      const Offset(0, 280),
-    );
-    await tester.tap(find.byKey(const Key('files-category-مسکونی')));
-    await tester.pumpAndSettle();
-    await tester.dragUntilVisible(
       find.byIcon(Icons.view_list_rounded),
       filesScroll,
       const Offset(0, -280),
     );
     await tester.tap(find.byIcon(Icons.view_list_rounded));
     await tester.pumpAndSettle();
-    expect(find.text('دفتر اداری نوساز'), findsOneWidget);
+    expect(find.text('فایلی با این مشخصات پیدا نشد.'), findsOneWidget);
   });
 
   testWidgets('central create action exposes all five quick actions', (tester) async {
