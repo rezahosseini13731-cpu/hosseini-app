@@ -49,7 +49,11 @@ void main() {
     expect(find.text('همه معاملات'), findsOneWidget);
     expect(find.text('فروش'), findsOneWidget);
     expect(find.text('اجاره'), findsOneWidget);
-    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, -900));
+    await tester.dragUntilVisible(
+      find.text('دفتر اداری نوساز'),
+      find.byKey(const Key('files-screen')),
+      const Offset(0, -280),
+    );
     await tester.pumpAndSettle();
     expect(find.text('دفتر اداری نوساز'), findsOneWidget);
 
@@ -65,8 +69,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('files-category-مسکونی')));
     await tester.pumpAndSettle();
-    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, -900));
-    await tester.pumpAndSettle();
+    await tester.dragUntilVisible(
+      find.byIcon(Icons.view_list_rounded),
+      find.byKey(const Key('files-screen')),
+      const Offset(0, -280),
+    );
     await tester.tap(find.byIcon(Icons.view_list_rounded));
     await tester.pumpAndSettle();
     expect(find.text('دفتر اداری نوساز'), findsOneWidget);
