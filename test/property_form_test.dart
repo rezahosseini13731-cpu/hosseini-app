@@ -15,7 +15,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('نوع معامله'), findsOneWidget);
-    expect(find.text('این فیلد الزامی است.'), findsAtLeastNWidgets(1));
+    expect(find.text('این فیلد الزامی است.'), findsNWidgets(5));
   });
 
   testWidgets('old-property form keeps participation intent explicitly unknown', (tester) async {
