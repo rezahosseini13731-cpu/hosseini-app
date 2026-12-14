@@ -107,7 +107,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const Key('property-type-filter'),
-          value: typeFilter,
+          initialValue: typeFilter,
           decoration: const InputDecoration(labelText: 'دسته‌بندی نوع ملک'),
           items: ['همه', ...propertyTypes].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
           onChanged: (v) => setState(() => typeFilter = v ?? 'همه'),
@@ -307,7 +307,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   late final goodwill = TextEditingController(text: widget.existing?.details.goodwill ?? '');
   late final rentalIncome = TextEditingController(text: widget.existing?.details.rentalIncome ?? '');
   late String type = _normalizeType(widget.existing?.type);
-  late String deal = widget.existing?.deal ?? 'فروش';
+  late String deal = widget.existing?.deal ?? '';
   late String status = widget.existing?.status ?? 'فعال';
   late String participationIntent = widget.existing?.details.participationIntent ?? 'نامشخص';
 
@@ -358,9 +358,13 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     Padding(padding: const EdgeInsets.only(top: 12), child: TextFormField(
       key: key, controller: controller, validator: validator, keyboardType: keyboardType,
       decoration: InputDecoration(labelText: label)));
-  Widget _choice(String label, String value, List<String> options, ValueChanged<String?> onChanged) =>
+  Widget _choice(String label, String value, List<String> options, ValueChanged<String?> onChanged,
+      {Key? key, bool required = false}) =>
     Padding(padding: const EdgeInsets.only(top: 12), child: DropdownButtonFormField<String>(
-      value: value, decoration: InputDecoration(labelText: label),
+      key: key,
+      initialValue: value.isEmpty ? null : value,
+      validator: required ? (v) => v == null ? 'این فیلد الزامی است.' : null : null,
+      decoration: InputDecoration(labelText: label, hintText: value.isEmpty ? 'انتخاب کنید' : null),
       items: options.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
       onChanged: onChanged));
 
@@ -476,11 +480,12 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       TextFormField(key: const Key('property-title'), controller: title, validator: requiredValue,
         decoration: const InputDecoration(labelText: 'عنوان پرونده')),
       const SizedBox(height: 12),
-      DropdownButtonFormField<String>(key: const Key('property-type'), value: type,
+      DropdownButtonFormField<String>(key: const Key('property-type'), initialValue: type,
         decoration: const InputDecoration(labelText: 'دسته‌بندی نوع ملک'),
         items: propertyTypes.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
         onChanged: (v) => setState(() => type = v ?? type)),
-      _choice('نوع معامله', deal, ['فروش','اجاره'], (v) => setState(() => deal = v ?? deal)),
+      _choice('نوع معامله', deal, ['فروش','اجاره'], (v) => setState(() => deal = v ?? deal),
+        key: const Key('property-deal'), required: true),
       _field(neighborhood, 'محله', key: const Key('property-neighborhood'), validator: requiredValue),
       _field(size, 'متراژ اصلی (مترمربع)', key: const Key('property-size'), validator: requiredPositiveNumber, keyboardType: TextInputType.number),
       _field(price, 'قیمت یا شرایط مالی (تومان)', key: const Key('property-price'), validator: requiredValue),
