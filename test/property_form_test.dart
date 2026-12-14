@@ -10,7 +10,7 @@ Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
 Future<void> openPropertyForm(WidgetTester tester) async {
   await tester.pumpWidget(const HosseiniApp());
   await tester.pumpAndSettle();
-  await tester.tap(find.byTooltip('ایجاد مورد جدید'));
+  await tester.tap(find.byTooltip('ثبت مورد جدید'));
   await tester.pumpAndSettle();
   await tester.tap(find.text('ثبت ملک'));
   await tester.pumpAndSettle();
