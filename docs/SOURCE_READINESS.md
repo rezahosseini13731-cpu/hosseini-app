@@ -23,11 +23,13 @@ This checklist tracks source preparation separately from APK creation. **This do
 
 ## Latest CI verification snapshot
 
-- Run #14: dependency resolution succeeded.
-- Run #14: `flutter analyze --no-fatal-infos` succeeded.
-- Run #14: `flutter test` failed because the active Persian locale had no registered Material/Cupertino localization delegates. This was the common root cause behind the widget-test failures.
-- Localization fix committed as `c82ff925f08ca87df5eab4f96de814e08b6b0ff1`; explicit transaction selection and test/workflow/documentation alignment were added in subsequent commits. A fresh CI run is still required to verify all changes.
-- No APK was produced by run #14.
+- Run #20: dependency resolution succeeded.
+- Run #20: `flutter analyze --no-fatal-infos` succeeded (13 informational deprecation notices remain; no analyzer warnings/errors blocked the run).
+- Run #20: 12 of 15 tests passed; 3 widget tests failed in the shared test scrolling helper with `Bad state: No element`.
+- Root cause: the helper searched for a `Scrollable` as a descendant of `ListView`, but Flutter's `Scrollable` is an ancestor of the list.
+- The helper now uses `tester.ensureVisible`. The property form was also changed from a lazy `ListView` to an eager `SingleChildScrollView` + `Column`, ensuring all form validators are mounted when Save is pressed.
+- New property creation now requires explicit selection of both the seven-category property type and sale/rent transaction type; a regression test covers both.
+- These fixes are committed on `work/foundation-hardening`; a fresh CI run is required. No APK has been produced yet.
 
 ## Required before source can be considered build-ready
 
