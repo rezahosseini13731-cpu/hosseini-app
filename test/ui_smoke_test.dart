@@ -17,20 +17,26 @@ void main() {
     expect(find.text('پرونده املاک'), findsOneWidget);
   });
 
-  testWidgets('create sheet opens validated property form', (tester) async {
+  testWidgets('property form validates and adds an in-memory record', (tester) async {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('ایجاد مورد جدید'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('ثبت ملک'));
     await tester.pumpAndSettle();
-    expect(find.text('ثبت ملک جدید'), findsOneWidget);
     await tester.tap(find.byKey(const Key('property-save')));
     await tester.pumpAndSettle();
     expect(find.text('این فیلد الزامی است.'), findsAtLeastNWidgets(1));
+    await tester.enterText(find.byKey(const Key('property-title')), 'دفتر تست UI');
+    await tester.enterText(find.byKey(const Key('property-neighborhood')), 'ونک');
+    await tester.enterText(find.byKey(const Key('property-size')), '۱۲۰');
+    await tester.enterText(find.byKey(const Key('property-price')), 'قیمت توافقی');
+    await tester.tap(find.byKey(const Key('property-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('دفتر تست UI'), findsOneWidget);
   });
 
-  testWidgets('create sheet opens person form', (tester) async {
+  testWidgets('person form supports both owner and customer roles', (tester) async {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('ایجاد مورد جدید'));
@@ -38,6 +44,13 @@ void main() {
     await tester.tap(find.text('ثبت شخص یا مشتری'));
     await tester.pumpAndSettle();
     expect(find.text('ثبت شخص جدید'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('person-name')), 'شخص تست UI');
+    await tester.enterText(find.byKey(const Key('person-phone')), '09120000004');
+    await tester.tap(find.text('مالک'));
+    await tester.tap(find.text('مشتری'));
+    await tester.tap(find.byKey(const Key('person-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('شخص تست UI'), findsOneWidget);
   });
 
   testWidgets('assistant entry opens the assistant placeholder', (tester) async {
