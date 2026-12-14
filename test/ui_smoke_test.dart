@@ -40,6 +40,10 @@ void main() {
     await tester.enterText(find.byKey(const Key('property-neighborhood')), 'ونک');
     await tester.enterText(find.byKey(const Key('property-size')), '۱۲۰');
     await tester.enterText(find.byKey(const Key('property-price')), 'قیمت توافقی');
+    await tester.tap(find.byKey(const Key('property-deal')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('فروش').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('property-save')));
     await tester.pumpAndSettle();
     expect(find.text('دفتر تست UI'), findsOneWidget);
