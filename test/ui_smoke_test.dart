@@ -1,6 +1,15 @@
-import 'package:flutter/material.dart' show Key, Localizations, MaterialLocalizations, Scaffold;
+import 'package:flutter/material.dart' show Key, Localizations, MaterialLocalizations, Scaffold, ListView, Scrollable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hosseini_app/app/hosseini_app.dart';
+
+Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
+  final formList = find.byType(ListView).last;
+  final scrollable = find.descendant(
+    of: formList,
+    matching: find.byType(Scrollable),
+  );
+  await tester.scrollUntilVisible(target, 250, scrollable: scrollable);
+}
 
 void main() {
   testWidgets('Persian Material localizations are available', (tester) async {
@@ -34,17 +43,26 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('ثبت ملک'));
     await tester.pumpAndSettle();
+
+    await scrollFormTo(tester, find.byKey(const Key('property-save')));
     await tester.tap(find.byKey(const Key('property-save')));
     await tester.pumpAndSettle();
+
+    await scrollFormTo(tester, find.byKey(const Key('property-title')));
     expect(find.text('این فیلد الزامی است.'), findsAtLeastNWidgets(1));
     await tester.enterText(find.byKey(const Key('property-title')), 'دفتر تست UI');
+    await scrollFormTo(tester, find.byKey(const Key('property-neighborhood')));
     await tester.enterText(find.byKey(const Key('property-neighborhood')), 'ونک');
+    await scrollFormTo(tester, find.byKey(const Key('property-size')));
     await tester.enterText(find.byKey(const Key('property-size')), '۱۲۰');
+    await scrollFormTo(tester, find.byKey(const Key('property-price')));
     await tester.enterText(find.byKey(const Key('property-price')), 'قیمت توافقی');
+    await scrollFormTo(tester, find.byKey(const Key('property-deal')));
     await tester.tap(find.byKey(const Key('property-deal')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('فروش').last);
     await tester.pumpAndSettle();
+    await scrollFormTo(tester, find.byKey(const Key('property-save')));
     await tester.tap(find.byKey(const Key('property-save')));
     await tester.pumpAndSettle();
     expect(find.text('دفتر تست UI'), findsOneWidget);
