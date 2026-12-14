@@ -10,6 +10,8 @@
 - App-wide page transitions use a consistent iOS-inspired motion treatment on Android and iOS.
 - Create sheet lists the five approved quick actions. Property and customer forms are connected; visit, follow-up, and note actions are visibly present but are not yet operational.
 - Files workspace now includes global search, sale/rent transaction filters, all seven always-visible category tiles and counts, selectable category filters, active-filter chips, a separate advanced-filter sheet, sort controls, card/list presentation, and an empty state.
+- Property and offer records are now separate in-memory models. A property can own multiple sale/rent offers; the Files filter selects properties by linked offers without duplicating the physical property. Property status and each offer status are independent.
+- Property detail shows linked offers and supports adding/editing each offer through a dedicated flow. Property editing no longer edits offer terms.
 - The current file cards use restrained visual placeholders, not actual property photography. Real media/cover-photo handling remains future work.
 
 ## Product boundaries
@@ -24,7 +26,7 @@ All active screens still use mock or in-memory UI state. No backend, production 
 ## Files workspace limitations
 - Category counts are derived from the current in-memory sample records, not production data.
 - Search, category, transaction, sort, and layout controls are UI behavior over the current prototype records only.
-- The current prototype still stores a single `deal` value on `PropertyRecord`. This is not the approved domain model. A physical property must eventually own multiple independent `Offer` records, and transaction filtering/status changes must operate on offers without duplicating or deactivating the physical property.
+- The current prototype now stores `PropertyRecord` and `OfferRecord` separately in process memory. This is a UI/domain prototype only, not persistent production data. Offer validation currently restricts transaction type, required price/terms, and transaction-specific statuses. No server persistence, audit history, or offer-level event history exists yet.
 - "Newest" and "recently updated" ordering currently use the prototype record ID as a temporary ordering proxy because the mock model has no creation/update timestamps. Price and area sorting parse the first numeric value from the current display strings; this must be replaced with typed numeric fields in the domain model.
 - Card artwork is a gradient/icon placeholder until approved property media is connected.
 
@@ -34,9 +36,9 @@ All active screens still use mock or in-memory UI state. No backend, production 
 - The committed dependency lockfile remains a pre-merge requirement.
 
 ## Next UI increments
-1. Property detail hero, owner and offer sections, history, and shared-element transition.
+1. Property detail hero/media, owner relationships and shares, history, and shared-element transition.
 2. Customer stages, unified timeline, expiring-link activity, and quick customer creation flow.
 3. Follow-up records, calendar interactions, reminders, and visit flow.
 4. HOSSEINI AI listening/processing/speaking states and owner approval interactions.
-5. Replace mock property data with the approved typed Property/Offer domain before implementing production offer-aware filtering.
+5. Replace process-memory Property/Offer models with approved typed persistence and server contracts only after security, audit, and sync design.
 6. Review Android and iOS layouts on real target devices and verify reduced-motion behavior.
