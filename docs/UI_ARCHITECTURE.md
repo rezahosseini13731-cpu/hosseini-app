@@ -19,7 +19,7 @@ All values and records shown in the new UI are mock content. The new active scre
 Do not enter real customer, owner, or property data into the old prototype. Its SharedPreferences persistence is not encrypted. The old prototype is retained only for source reference and regression-test continuity.
 
 ## Verification status
-CI run #20 on Flutter 3.50.2 passed dependency resolution and static analysis, but 3 of 15 tests failed because the shared test helper looked for a Scrollable below a ListView instead of above it. The test helper now uses `tester.ensureVisible`. The property form also now uses an eager scroll view so all required fields are included in validation, and new records require explicit property-category and transaction selections. These latest changes still need a fresh CI run; no APK has been produced.
+CI run #20 on Flutter 3.50.2 passed dependency resolution and static analysis, but 3 of 15 tests failed because the shared test helper looked for a Scrollable below a ListView instead of above it. The test helper now uses `tester.ensureVisible`. The property form also now uses an eager scroll view so all required fields are included in validation, and new records require explicit property-category and transaction selections. Run #20 attempt 2 has now passed dependency resolution, static analysis, all tests, and Android project generation. The Android debug APK build is still running; artifact upload is not yet confirmed.
 
 ## Next increments
 1. Re-run the complete Flutter test suite and fix any remaining failures.
