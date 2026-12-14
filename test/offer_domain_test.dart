@@ -40,5 +40,17 @@ void main() {
       )),
       throwsArgumentError,
     );
+    expect(
+      () => records.addOffer(propertyId: 1, deal: 'مشارکت', price: 'توافقی'),
+      throwsArgumentError,
+    );
+    expect(
+      () => records.addOffer(propertyId: 1, deal: 'فروش', price: ''),
+      throwsArgumentError,
+    );
+    expect(
+      () => records.addOffer(propertyId: 1, deal: 'فروش', price: 'توافقی', status: 'اجاره‌رفته'),
+      throwsArgumentError,
+    );
   });
 }
