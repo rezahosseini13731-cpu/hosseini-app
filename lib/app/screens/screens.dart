@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../core/theme/hosseini_theme.dart';
 import '../../core/widgets/section_heading.dart';
 
+export 'record_flows.dart' show PropertiesScreen, PeopleScreen;
+
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
   @override Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 100), children: [
@@ -69,7 +71,6 @@ class _Listing extends StatelessWidget {
     isThreeLine: true, trailing: const Icon(Icons.chevron_left_rounded)));
 }
 
-export 'record_flows.dart' show PropertiesScreen, PeopleScreen;
 
 class CalendarScreen extends StatelessWidget {
   const CalendarScreen({super.key});
