@@ -61,16 +61,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('دفتر اداری نوساز'), findsOneWidget);
 
-    await tester.ensureVisible(find.byKey(const Key('files-category-مسکونی')));
-    await tester.pumpAndSettle();
+    await tester.dragUntilVisible(
+      find.byKey(const Key('files-category-مسکونی')),
+      filesScroll,
+      const Offset(0, 280),
+    );
     await tester.tap(find.byKey(const Key('files-category-مسکونی')));
     await tester.pumpAndSettle();
-    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, -900));
-    await tester.pumpAndSettle();
-    expect(find.text('دفتر اداری نوساز'), findsNothing);
+    await tester.dragUntilVisible(
+      find.text('فایلی با این مشخصات پیدا نشد.'),
+      filesScroll,
+      const Offset(0, -280),
+    );
+    expect(find.text('فایلی با این مشخصات پیدا نشد.'), findsOneWidget);
 
-    await tester.ensureVisible(find.byKey(const Key('files-category-مسکونی')));
-    await tester.pumpAndSettle();
+    await tester.dragUntilVisible(
+      find.byKey(const Key('files-category-مسکونی')),
+      filesScroll,
+      const Offset(0, 280),
+    );
     await tester.tap(find.byKey(const Key('files-category-مسکونی')));
     await tester.pumpAndSettle();
     await tester.dragUntilVisible(
