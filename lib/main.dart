@@ -11,21 +11,52 @@ void main() => runApp(const App());
 const teal = Color(0xFF4A808C);
 const ink = Color(0xFF1F2F3D);
 const bg = Color(0xFFEFF1F3);
-const rentFactor = 30; // هر ۱ میلیارد رهن = ۳۰ میلیون اجاره
 const areas = ['ونک', 'جردن', 'پارک‌وی', 'محمودیه', 'سایر'];
 typedef Item = Map<String, dynamic>;
 
 List<String> photosOf(Item p) => List<String>.from(p['photos'] ?? const []);
 
-Widget photo(String path, double size) => ClipRRect(
-      borderRadius: BorderRadius.circular(14),
-      child: Image.file(File(path),
-          width: size,
-          height: size,
-          fit: BoxFit.cover,
-          cacheWidth: 300,
-          errorBuilder: (_, __, ___) => Icon(Icons.broken_image, size: size)),
-    );
+/// Conservative prototype matching: unknown values stay unknown, and rent
+/// is not converted using an unapproved deposit/rent ratio.
+String matchStatus(Item property, Item client) {
+  final propertyDeal = property['deal'];
+  final clientDeal = client['deal'];
+  if (propertyDeal == null || clientDeal == null) return 'اطلاعات معامله ناقص';
+  if ((propertyDeal == 'اجاره') != (clientDeal == 'اجاره')) return 'نامنطبق';
+
+  var unknown = false;
+  final clientArea = client['area'];
+  final propertyArea = property['area'];
+  if (clientArea == null || propertyArea == null) {
+    unknown = true;
+  } else if (clientArea != propertyArea) {
+    return 'نامنطبق';
+  }
+
+  final propertySize = number(property['size']);
+  final minimumSize = number(client['size']);
+  if (propertySize == null || minimumSize == null) {
+    unknown = true;
+  } else if (propertySize < minimumSize) {
+    return 'نامنطبق';
+  }
+
+  if (propertyDeal == 'فروش') {
+    final budget = number(client['budget']);
+    final price = number(property['price']);
+    if (budget == null || price == null) {
+      unknown = true;
+    } else if (price > budget) {
+      return 'نامنطبق';
+    }
+  } else {
+    // Rent budget is a full-deposit equivalent. Until an approved conversion
+    // rule exists, the rent-budget criterion remains unknown.
+    unknown = true;
+  }
+
+  return unknown ? 'نیازمند تکمیل اطلاعات' : 'تطبیق کامل معیارهای مشخص';
+}
 
 String en(String t) {
   for (var i = 0; i < 10; i++) {
@@ -327,26 +358,36 @@ class _ShellState extends State<Shell> {
       ];
     }
     if (tab == 3) {
-      final rows = <(int, int, Widget)>[];
+      final rows = <Widget>[];
       for (final c in clients) {
         for (final p in props) {
-          final (ok, all) = match(p, c);
-          if (ok == 0) continue;
-          rows.add((
-            ok,
-            all,
-            box(
-                Text(
-                    '${c['title']} ← ${p['title']}\n${fa(ok)} معیار از ${fa(all)} معیار مشخص'),
-                onTap: () => edit('properties', p))
+          final status = matchStatus(p, c);
+          if (status == 'نامنطبق') continue;
+          rows.add(box(
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('\${c['title']} ← \${p['title']}',
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 4),
+              Text(status,
+                  style: TextStyle(
+                    color: status == 'تطبیق کامل معیارهای مشخص'
+                        ? teal
+                        : Colors.orange.shade800,
+                  )),
+            ]),
+            onTap: () => edit('properties', p),
           ));
         }
       }
-      rows.sort((a, b) => (b.$1 / b.$2).compareTo(a.$1 / a.$2));
       return [
-        head('تطبیق فایل و مشتری'),
-        if (rows.isEmpty) const Text('فعلاً تطبیقی نیست.'),
-        ...rows.map((r) => r.$3),
+        head('بررسی تطبیق فایل و مشتری'),
+        const Text(
+          'این نسخه امتیاز یا رتبه‌بندی تولید نمی‌کند. موارد ناقص جداگانه نمایش داده می‌شوند؛ تطبیق اجاره تا تعیین قاعده رسمی تبدیل رهن و اجاره قطعی اعلام نمی‌شود.',
+          style: TextStyle(color: Colors.black54),
+        ),
+        const SizedBox(height: 10),
+        if (rows.isEmpty) const Text('مورد قابل بررسی وجود ندارد.'),
+        ...rows,
       ];
     }
     if (tab == 4) {
