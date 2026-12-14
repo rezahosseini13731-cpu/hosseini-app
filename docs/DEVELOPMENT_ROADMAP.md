@@ -1,0 +1,24 @@
+# HOSSEINI REAL ESTATE — Development Roadmap
+
+This roadmap is the working order for implementation on the protected-by-process feature branch `work/foundation-hardening`. It is not authorization to merge, release, or change the reference database.
+
+## Working rules
+- Implement one coherent stage at a time and document its boundaries.
+- Keep all work on `work/foundation-hardening`; do not merge to `main` without explicit owner approval.
+- Do not build or distribute an APK until source readiness, actual Flutter analysis/tests, and explicit owner approval.
+- Do not modify the approved reference database, backups, FastAPI backend, or migrations as part of UI-only work.
+- Do not connect real data until encrypted local storage, server authorization, audit, and sync contracts are approved.
+- Mark tests as written, not passed, unless they have actually run in the approved Flutter environment.
+
+## Ordered stages
+1. **Property file taxonomy and category forms** — seven approved categories (administrative, residential, commercial, multi-unit/income property, villa, land, old/redevelopment); sale/rent is a separate transaction dimension. Add category filters and conditional fields. Current source implementation is in progress; Flutter tests still require execution.
+2. **Ownership domain** — stable person IDs, property-owner relationships, multiple owners, integer ownership shares, strict 100% completeness, under-100 incomplete, over-100 invalid, no auto-normalization. Participation intent is independent from ownership.
+3. **Offer domain** — multiple independent offers per physical property; sale and rent lifecycle/statuses must not deactivate each other.
+4. **Property validity and review** — source/verification flags, last reviewed/visited, needs-update workflow.
+5. **People and relationship history** — preserve phone-number history; no identity merge by phone; one person may have multiple roles.
+6. **Quality gate** — run formatter, `flutter analyze`, and `flutter test` on approved Flutter 3.50.2 environment; review both themes and Android/iOS layouts.
+7. **Backend and secure storage contracts** — only after the domain is approved: encrypted offline store, server source of truth, authorization, audit, controlled sync, and explicit conflict resolution.
+8. **Release readiness** — Android/iOS build verification and release checklist only after all prior gates and explicit approval.
+
+## Current safety boundary
+The current Flutter UI is a mock, process-memory-only prototype. It is not encrypted, persistent, or synchronized. Do not enter real owner, client, or property information.
