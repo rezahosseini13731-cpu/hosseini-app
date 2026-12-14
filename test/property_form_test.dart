@@ -40,7 +40,6 @@ void main() {
     expect(find.text('عرض دهنه (متر)'), findsOneWidget);
     expect(find.text('تعداد اتاق'), findsNothing);
   });
-}
 
   testWidgets('property type selector exposes all seven approved categories', (tester) async {
     await tester.pumpWidget(const HosseiniApp());
@@ -55,3 +54,4 @@ void main() {
       expect(find.text(category), findsWidgets);
     }
   });
+}
