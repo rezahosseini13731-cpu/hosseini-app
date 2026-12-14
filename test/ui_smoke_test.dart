@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show Key, Localizations, MaterialLocalizations, Scaffold, ListView, Scrollable;
+import 'package:flutter/material.dart' show Form, Key, Localizations, MaterialLocalizations, Scaffold, ListView, Scrollable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hosseini_app/app/hosseini_app.dart';
 
@@ -61,6 +61,12 @@ void main() {
     await tester.enterText(find.byKey(const Key('property-size')), '۱۲۰');
     await scrollFormTo(tester, find.byKey(const Key('property-price')));
     await tester.enterText(find.byKey(const Key('property-price')), 'قیمت توافقی');
+    await scrollFormTo(tester, find.byKey(const Key('property-type')));
+    await tester.tap(find.byKey(const Key('property-type')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('اداری').last);
+    await tester.pumpAndSettle();
+
     await scrollFormTo(tester, find.byKey(const Key('property-deal')));
     await tester.tap(find.byKey(const Key('property-deal')));
     await tester.pumpAndSettle();
