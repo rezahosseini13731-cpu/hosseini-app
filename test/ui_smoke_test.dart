@@ -106,15 +106,8 @@ void main() {
 
     expect(find.text('فروش'), findsOneWidget);
     expect(find.text('اجاره'), findsOneWidget);
-    final detailScroll = find.descendant(
-      of: find.byKey(const Key('property-detail-screen')),
-      matching: find.byType(Scrollable),
-    ).first;
-    await tester.dragUntilVisible(
-      find.text('رهن ۴ میلیارد · اجاره ۹۰ میلیون'),
-      detailScroll,
-      const Offset(0, -260),
-    );
+    await tester.drag(find.byKey(const Key('property-detail-screen')), const Offset(0, -420));
+    await tester.pumpAndSettle();
     expect(find.text('رهن ۴ میلیارد · اجاره ۹۰ میلیون'), findsOneWidget);
     expect(find.text('وضعیت ملک'), findsOneWidget);
     expect(find.text('فعال'), findsWidgets);
