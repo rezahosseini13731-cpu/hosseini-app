@@ -22,3 +22,29 @@ jobs:
           name: hosseini-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 7
+name: Build APK
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 --branch 3.50.2 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Build
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          flutter create --platforms=android --project-name hosseini_app .
+          sed -i 's/android:label="[^"]*"/android:label="HOSSEINI"/' android/app/src/main/AndroidManifest.xml
+          for f in android/app/src/main/res/mipmap-*/ic_launcher.png; do cp logo.png "$f"; done
+          flutter pub get
+          flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hosseini-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7
