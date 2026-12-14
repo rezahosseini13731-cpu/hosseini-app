@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show Key, MaterialLocalizations, Scaffold;
+import 'package:flutter/material.dart' show Key, Localizations, MaterialLocalizations, Scaffold;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hosseini_app/app/hosseini_app.dart';
 
@@ -8,7 +8,8 @@ void main() {
     await tester.pumpAndSettle();
 
     final context = tester.element(find.byType(Scaffold).first);
-    expect(MaterialLocalizations.of(context).localeName, 'fa');
+    expect(Localizations.localeOf(context).languageCode, 'fa');
+    expect(MaterialLocalizations.of(context), isA<MaterialLocalizations>());
   });
 
   testWidgets('dashboard renders the HOSSEINI UI foundation', (tester) async {
