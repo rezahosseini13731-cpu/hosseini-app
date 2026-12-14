@@ -3,16 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hosseini_app/app/hosseini_app.dart';
 
 Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
-  final form = find.byType(Form).last;
-  final formList = find.descendant(
-    of: form,
-    matching: find.byType(ListView),
-  );
-  final scrollable = find.ancestor(
-    of: formList,
-    matching: find.byType(Scrollable),
-  ).first;
-  await tester.scrollUntilVisible(target, 250, scrollable: scrollable);
+  await tester.ensureVisible(target);
+  await tester.pumpAndSettle();
 }
 
 Future<void> openPropertyForm(WidgetTester tester) async {
