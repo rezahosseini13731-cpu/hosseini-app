@@ -49,9 +49,13 @@ void main() {
     expect(find.text('همه معاملات'), findsOneWidget);
     expect(find.text('فروش'), findsOneWidget);
     expect(find.text('اجاره'), findsOneWidget);
+    final filesScroll = find.descendant(
+      of: find.byKey(const Key('files-screen')),
+      matching: find.byType(Scrollable),
+    ).first;
     await tester.dragUntilVisible(
       find.text('دفتر اداری نوساز'),
-      find.byKey(const Key('files-screen')),
+      filesScroll,
       const Offset(0, -280),
     );
     await tester.pumpAndSettle();
@@ -71,7 +75,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.dragUntilVisible(
       find.byIcon(Icons.view_list_rounded),
-      find.byKey(const Key('files-screen')),
+      filesScroll,
       const Offset(0, -280),
     );
     await tester.tap(find.byIcon(Icons.view_list_rounded));
