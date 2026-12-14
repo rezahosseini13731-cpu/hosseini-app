@@ -81,7 +81,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
           decoration: const InputDecoration(hintText: 'عنوان، محله یا مشخصات', prefixIcon: Icon(Icons.search_rounded))),
         const SizedBox(height: 10),
         Wrap(spacing: 8, children: ['همه', 'فروش', 'اجاره'].map((v) =>
-          ChoiceChip(label: Text(v), selected: filter == v, onSelected: (_) => setState(() => filter = v)).).toList()),
+          ChoiceChip(label: Text(v), selected: filter == v, onSelected: (_) => setState(() => filter = v))).toList()),
         const SizedBox(height: 12),
         Text('${rows.length} پرونده نمونه', style: const TextStyle(color: HColors.muted, fontSize: 12)),
         const SizedBox(height: 8),
@@ -120,7 +120,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
           decoration: const InputDecoration(hintText: 'جست‌وجوی نام یا شماره تماس', prefixIcon: Icon(Icons.search_rounded))),
         const SizedBox(height: 10),
         Wrap(spacing: 7, children: ['همه', 'مالک', 'مشتری'].map((v) =>
-          ChoiceChip(label: Text(v), selected: filter == v, onSelected: (_) => setState(() => filter = v)).).toList()),
+          ChoiceChip(label: Text(v), selected: filter == v, onSelected: (_) => setState(() => filter = v))).toList()),
         const SizedBox(height: 12),
         for (final p in rows) Card(margin: const EdgeInsets.only(bottom: 9), child: ListTile(
           onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PersonDetailScreen(id: p.id))),
