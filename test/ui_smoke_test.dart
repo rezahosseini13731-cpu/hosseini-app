@@ -3,8 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hosseini_app/app/hosseini_app.dart';
 
 Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
-  final formList = find.byType(ListView).last;
-  final scrollable = find.descendant(
+  final form = find.byType(Form).last;
+  final formList = find.descendant(
+    of: form,
+    matching: find.byType(ListView),
+  );
+  final scrollable = find.ancestor(
     of: formList,
     matching: find.byType(Scrollable),
   ).first;
