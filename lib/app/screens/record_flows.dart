@@ -306,7 +306,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   late final usage = TextEditingController(text: widget.existing?.details.usage ?? '');
   late final goodwill = TextEditingController(text: widget.existing?.details.goodwill ?? '');
   late final rentalIncome = TextEditingController(text: widget.existing?.details.rentalIncome ?? '');
-  late String type = _normalizeType(widget.existing?.type);
+  late String type = widget.existing == null ? '' : _normalizeType(widget.existing?.type);
   late String deal = widget.existing?.deal ?? '';
   late String status = widget.existing?.status ?? 'فعال';
   late String participationIntent = widget.existing?.details.participationIntent ?? 'نامشخص';
@@ -480,10 +480,12 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       TextFormField(key: const Key('property-title'), controller: title, validator: requiredValue,
         decoration: const InputDecoration(labelText: 'عنوان پرونده')),
       const SizedBox(height: 12),
-      DropdownButtonFormField<String>(key: const Key('property-type'), initialValue: type,
-        decoration: const InputDecoration(labelText: 'دسته‌بندی نوع ملک'),
+      DropdownButtonFormField<String>(key: const Key('property-type'),
+        initialValue: type.isEmpty ? null : type,
+        validator: (v) => v == null ? 'این فیلد الزامی است.' : null,
+        decoration: const InputDecoration(labelText: 'دسته‌بندی نوع ملک', hintText: 'انتخاب کنید'),
         items: propertyTypes.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-        onChanged: (v) => setState(() => type = v ?? type)),
+        onChanged: (v) => setState(() => type = v ?? '')),
       _choice('نوع معامله', deal, ['فروش','اجاره'], (v) => setState(() => deal = v ?? deal),
         key: const Key('property-deal'), required: true),
       _field(neighborhood, 'محله', key: const Key('property-neighborhood'), validator: requiredValue),
