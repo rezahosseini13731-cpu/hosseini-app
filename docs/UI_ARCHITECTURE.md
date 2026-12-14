@@ -1,30 +1,34 @@
 # HOSSEINI REAL ESTATE — UI Foundation
 
-## Delivered in this increment
-- Modular Flutter entry point and application shell.
-- Material 3 design tokens and light/dark themes.
-- Persian RTL navigation and initial dashboard, property, people, calendar, and assistant screens.
-- Persian Material, Widgets, and Cupertino localization delegates registered for the active `fa` locale.
-- Property transaction type is required and is never silently defaulted to sale.
-- Property/person in-memory create, edit, list, search, and detail flows.
-- Approved seven-category property taxonomy: administrative, residential, commercial, multi-unit/income property, villa/independent home, land, and old/redevelopment.
-- Transaction type (sale/rent) remains independent from property category.
-- Independent property-category filter and transaction filter on the property list.
-- Conditional category-specific fields, including commercial main/clear ceiling heights and doorway width, plus separate old-property participation intent.
-- Property classification and explicit owner participation intent are kept separate.
+## Current UI increment
+- Flutter Android/iOS app shell with Persian RTL and Material 3 themes.
+- A short, text-free launch screen using the original HOSSEINI head artwork inside a restrained glass orb.
+- The original head identity is reused for the floating assistant entry point and the app launcher icon configuration.
+- Five-position bottom navigation: Home, Files, centered Create (+), Customers, Follow-ups.
+- Calendar is part of Follow-ups, not a separate bottom-navigation destination.
+- Home uses Tehran business date conversion to Jalali, a quiet daily-plan empty state, and compact operational sections without fabricated KPIs or sample records.
+- App-wide page transitions use a consistent iOS-inspired motion treatment on Android and iOS.
+- Create sheet lists the five approved quick actions. Property and customer forms are connected; visit, follow-up, and note actions are visibly present but are not yet operational.
 
-## Important boundaries
-All values and records shown in the new UI are mock content. The new active screens do not load or persist real data. No backend, authentication, authorization, encrypted offline store, sync, conflict resolution, audit service, Jalali date engine, or AI provider is connected.
+## Product boundaries
+All active screens still use mock or in-memory UI state. No backend, production authentication, authorization, encrypted offline store, sync, conflict resolution, audit service, customer link service, or AI provider is connected. Do not enter real customer, owner, or property information.
 
-Do not enter real customer, owner, or property data into the old prototype. Its SharedPreferences persistence is not encrypted. The old prototype is retained only for source reference and regression-test continuity.
+## Existing functionality preserved
+- Property/person in-memory create, edit, list, and detail flows.
+- Seven approved property categories and separate sale/rent transaction selection.
+- Explicit category and transaction selection in the property form.
+- Conservative matching prototype and regression tests.
 
-## Verification status
-CI run #20 on Flutter 3.50.2 passed dependency resolution and static analysis, but 3 of 15 tests failed because the shared test helper looked for a Scrollable below a ListView instead of above it. The test helper now uses `tester.ensureVisible`. The property form also now uses an eager scroll view so all required fields are included in validation, and new records require explicit property-category and transaction selections. Run #20 attempt 2 has now passed dependency resolution, static analysis, all tests, and Android project generation. The Android debug APK build is still running; artifact upload is not yet confirmed.
+## Verification
+- The previous successful Android debug build was run against main, not the current UI work branch.
+- This increment adds a PR/push CI workflow for static analysis and regression tests. The UI work is not considered verified until that workflow completes successfully on the current branch.
+- Native Android/iOS project scaffolding is still generated during the manual build workflow; iOS build validation remains outstanding.
+- The committed dependency lockfile remains a pre-merge requirement.
 
-## Next increments
-1. Re-run the complete Flutter test suite and fix any remaining failures.
-2. Review screen layouts on target Android/iOS device sizes and both themes.
-3. Add explicit owner-to-property relations, multiple owners, ownership percentages, and strict 100% completeness validation without automatic normalization.
-4. Model independent sale/rent offer records and their separate lifecycle states.
-5. Add property validity/source flags, review date, and visit status.
-6. Connect only after secure backend and local-storage contracts are approved.
+## Next UI increments
+1. Files search, category tiles/counts, card/list switch, advanced filters, and offer-aware result behavior.
+2. Property detail hero, owner and offer sections, history, and shared-element transition.
+3. Customer stages, unified timeline, expiring-link activity, and quick customer creation flow.
+4. Follow-up records, calendar interactions, reminders, and visit flow.
+5. HOSSEINI AI listening/processing/speaking states and owner approval interactions.
+6. Review Android and iOS layouts on real target devices and verify reduced-motion behavior.

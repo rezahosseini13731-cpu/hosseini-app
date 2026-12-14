@@ -1,64 +1,266 @@
+import 'dart:ui' show ImageFilter;
+
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+
 import '../../core/theme/hosseini_theme.dart';
+import '../../core/widgets/hosseini_orb.dart';
+import '../screens/record_flows.dart' show PersonFormScreen, PropertyFormScreen;
 import '../screens/screens.dart';
-import '../screens/record_flows.dart' show PropertyFormScreen, PersonFormScreen;
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
-  @override State<AppShell> createState() => _AppShellState();
+  @override
+  State<AppShell> createState() => _AppShellState();
 }
+
 class _AppShellState extends State<AppShell> {
   int index = 0;
-  static const pages = [DashboardScreen(), PropertiesScreen(), PeopleScreen(), CalendarScreen()];
-  static const titles = ['HOSSEINI', 'املاک', 'اشخاص', 'تقویم'];
+  static const titles = ['', 'فایل‌ها', 'مشتریان', 'پیگیری‌ها'];
 
-  void openAssistant() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AssistantScreen()));
+  void _openAssistant() {
+    Navigator.of(context).push(CupertinoPageRoute<void>(
+      builder: (_) => const AssistantScreen(),
+    ));
+  }
+
   void _openPropertyForm() {
     setState(() => index = 1);
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PropertyFormScreen()));
+    Navigator.of(context).push(CupertinoPageRoute<void>(
+      builder: (_) => const PropertyFormScreen(),
+    ));
   }
-  void _openPersonForm() {
+
+  void _openCustomerForm() {
     setState(() => index = 2);
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PersonFormScreen()));
+    Navigator.of(context).push(CupertinoPageRoute<void>(
+      builder: (_) => const PersonFormScreen(),
+    ));
   }
-  void createSheet() {
-    showModalBottomSheet<void>(
-      context: context, showDragHandle: true, backgroundColor: Theme.of(context).colorScheme.surface,
-      builder: (sheetContext) => SafeArea(child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 26),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Align(alignment: Alignment.centerRight, child: Text('ایجاد پرونده جدید', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
-          const SizedBox(height: 12),
-          _Action(icon: Icons.apartment_rounded, title: 'ثبت ملک', onTap: () { Navigator.pop(sheetContext); _openPropertyForm(); }),
-          _Action(icon: Icons.person_add_alt_1_rounded, title: 'ثبت شخص یا مشتری', onTap: () { Navigator.pop(sheetContext); _openPersonForm(); }),
-          const ListTile(enabled: false, leading: Icon(Icons.event_note_rounded), title: Text('ثبت پیگیری'), subtitle: Text('فرم پیگیری در گام بعدی اضافه می‌شود')),
-        ]),
-      )),
+
+  void _showNotReady(String action) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$action در مرحله بعدی فعال می‌شود.')),
     );
   }
-  @override Widget build(BuildContext context) => Directionality(textDirection: TextDirection.rtl, child: Scaffold(
-    appBar: AppBar(title: Text(titles[index], textDirection: TextDirection.ltr),
-      actions: [IconButton(tooltip: 'دستیار هوشمند', onPressed: openAssistant,
-        icon: const Icon(Icons.auto_awesome_rounded, color: HColors.gold)), const SizedBox(width: 6)]),
-    body: SafeArea(child: IndexedStack(index: index, children: pages)),
-    floatingActionButton: FloatingActionButton(onPressed: createSheet, tooltip: 'ایجاد مورد جدید', child: const Icon(Icons.add_rounded)),
-    floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-    bottomNavigationBar: NavigationBar(selectedIndex: index, onDestinationSelected: (v) => setState(() => index = v),
-      destinations: const [
-        NavigationDestination(icon: Icon(Icons.grid_view_rounded), label: 'خانه'),
-        NavigationDestination(icon: Icon(Icons.apartment_rounded), label: 'املاک'),
-        NavigationDestination(icon: Icon(Icons.people_alt_outlined), label: 'اشخاص'),
-        NavigationDestination(icon: Icon(Icons.calendar_month_rounded), label: 'تقویم'),
-      ]),
-  ));
+
+  void _openCreateSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: .26),
+      isScrollControlled: false,
+      builder: (sheetContext) => ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: Container(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? HColors.darkSurface.withValues(alpha: .94)
+                : Colors.white.withValues(alpha: .90),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 34,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: HColors.muted.withValues(alpha: .45),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    const Align(
+                      alignment: Alignment.centerRight,
+                      child: Text('ثبت سریع', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                    ),
+                    const SizedBox(height: 12),
+                    _CreateAction(
+                      icon: Icons.apartment_rounded,
+                      title: 'ثبت ملک',
+                      onTap: () { Navigator.pop(sheetContext); _openPropertyForm(); },
+                    ),
+                    _CreateAction(
+                      icon: Icons.person_add_alt_1_rounded,
+                      title: 'ثبت مشتری',
+                      onTap: () { Navigator.pop(sheetContext); _openCustomerForm(); },
+                    ),
+                    _CreateAction(
+                      icon: Icons.visibility_outlined,
+                      title: 'ثبت بازدید',
+                      onTap: () { Navigator.pop(sheetContext); _showNotReady('ثبت بازدید'); },
+                    ),
+                    _CreateAction(
+                      icon: Icons.notifications_active_outlined,
+                      title: 'ثبت پیگیری',
+                      onTap: () { Navigator.pop(sheetContext); _showNotReady('ثبت پیگیری'); },
+                    ),
+                    _CreateAction(
+                      icon: Icons.edit_note_rounded,
+                      title: 'یادداشت سریع',
+                      onTap: () { Navigator.pop(sheetContext); _showNotReady('یادداشت سریع'); },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = [
+      DashboardScreen(onOpenFollowUps: () => setState(() => index = 3)),
+      const PropertiesScreen(),
+      const PeopleScreen(),
+      const FollowUpsScreen(),
+    ];
+
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: index == 0 ? null : AppBar(title: Text(titles[index])),
+        body: SafeArea(
+          child: Stack(
+            children: [
+              IndexedStack(index: index, children: pages),
+              Positioned(
+                right: 16,
+                bottom: 12,
+                child: _AssistantOrbButton(onTap: _openAssistant),
+              ),
+            ],
+          ),
+        ),
+        floatingActionButton: FloatingActionButton(
+          onPressed: _openCreateSheet,
+          tooltip: 'ثبت مورد جدید',
+          elevation: 4,
+          backgroundColor: HColors.midnight,
+          foregroundColor: Colors.white,
+          shape: const CircleBorder(),
+          child: const Icon(Icons.add_rounded, size: 31),
+        ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+        bottomNavigationBar: SizedBox(
+          height: 76,
+          child: BottomAppBar(
+            color: Theme.of(context).brightness == Brightness.dark ? HColors.darkSurface : Colors.white,
+            elevation: 8,
+            shape: const CircularNotchedRectangle(),
+            notchMargin: 8,
+            padding: const EdgeInsets.fromLTRB(8, 7, 8, 5),
+            child: Row(
+              children: [
+                Expanded(child: _NavItem(
+                  icon: Icons.home_outlined, selectedIcon: Icons.home_rounded,
+                  label: 'خانه', selected: index == 0,
+                  onTap: () => setState(() => index = 0),
+                )),
+                Expanded(child: _NavItem(
+                  icon: Icons.domain_outlined, selectedIcon: Icons.domain_rounded,
+                  label: 'فایل‌ها', selected: index == 1,
+                  onTap: () => setState(() => index = 1),
+                )),
+                const SizedBox(width: 62),
+                Expanded(child: _NavItem(
+                  icon: Icons.people_outline_rounded, selectedIcon: Icons.people_rounded,
+                  label: 'مشتریان', selected: index == 2,
+                  onTap: () => setState(() => index = 2),
+                )),
+                Expanded(child: _NavItem(
+                  icon: Icons.event_note_outlined, selectedIcon: Icons.event_note_rounded,
+                  label: 'پیگیری‌ها', selected: index == 3,
+                  onTap: () => setState(() => index = 3),
+                )),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
-class _Action extends StatelessWidget {
-  const _Action({required this.icon, required this.title, required this.onTap});
+
+class _AssistantOrbButton extends StatelessWidget {
+  const _AssistantOrbButton({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: 'دستیار هوشمند',
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            customBorder: const CircleBorder(),
+            child: const Padding(
+              padding: EdgeInsets.all(2),
+              child: HosseiniOrb(size: 58),
+            ),
+          ),
+        ),
+      );
+}
+
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.icon, required this.selectedIcon, required this.label,
+    required this.selected, required this.onTap,
+  });
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? HColors.teal : HColors.muted;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(selected ? selectedIcon : icon, color: color, size: 22),
+            const SizedBox(height: 3),
+            Text(label, style: TextStyle(
+              color: color, fontSize: 10,
+              fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+            )),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CreateAction extends StatelessWidget {
+  const _CreateAction({required this.icon, required this.title, required this.onTap});
   final IconData icon;
   final String title;
   final VoidCallback onTap;
-  @override Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    leading: CircleAvatar(backgroundColor: HColors.teal.withValues(alpha: .12), child: Icon(icon)),
-    title: Text(title), trailing: const Icon(Icons.chevron_left_rounded), onTap: onTap);
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: CircleAvatar(
+          backgroundColor: HColors.teal.withValues(alpha: .11),
+          child: Icon(icon, color: HColors.teal),
+        ),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+        trailing: const Icon(Icons.chevron_left_rounded, color: HColors.muted),
+        onTap: onTap,
+      );
 }

@@ -1,0 +1,59 @@
+# HOSSEINI REAL ESTATE — Approved UI Design Decisions
+
+Status: approved design direction; implementation is incremental and remains subject to review.
+
+## Visual direction
+- Primary visual reference: Aurex Living Real Estate Mobile App by Orbix Studio (Dribbble shot 27326789).
+- Use a luxury, minimal, light visual language with restrained dark surfaces, high-quality property photography, clean typography, generous spacing, and carefully controlled glass/blur surfaces.
+- Do not copy Aurex screen-for-screen. Aurex is a customer-facing property discovery app; HOSSEINI is a professional real-estate work tool.
+- Motion language is inspired by recent iOS interaction principles: continuous transitions, natural easing, subtle depth, responsive gestures, and no animation that delays work. Keep motion consistent on Android and iOS and respect reduced-motion preferences.
+
+## App identity, icon, and launch
+- The original HOSSEINI 3D smiling head is the assistant's identity. Preserve its recognizable hair, face, and original smile exactly; do not substitute a generic avatar or change the smile.
+- The assistant visual combines the original head artwork with a restrained transparent-glass orb and subtle internal light.
+- The same head identity is the app launcher icon on the phone and the central symbol on the launch screen.
+- Launch screen: plain uncluttered background, centered assistant head/orb only, no title, brand text, slogan, or extra decoration. Use one short, subtle animation and transition promptly to Home. Do not force a long splash delay.
+- Assistant is a small floating entry point on every app page, not a bottom-navigation destination. Assistant states may later include ready, listening, processing, and speaking; their final motion details remain to be designed.
+
+## Main navigation
+Five positions: Home, Files, centered Create (+), Customers, Follow-ups.
+The Create sheet is a restrained blurred/glass panel with a dimmed background and five actions: add property, add customer, record a visit, add a follow-up, and quick note. Calendar belongs inside Follow-ups, not as a separate navigation tab.
+
+## Home
+- Keep the dashboard minimal, but never hide important operational information.
+- Show the Jalali date and weekday with a calendar entry point.
+- Daily agenda, important follow-ups, recent/selected files, and customers needing attention are the core sections.
+- If the daily agenda is empty, use a quiet empty state with the HOSSEINI assistant character; do not show fabricated data.
+- No permanent AI suggestion card and no decorative KPI/statistics cards. Show AI suggestions only when there is a real, actionable suggestion or warning.
+
+## Files
+- Search first; allow global search and an option to restrict search to current filters.
+- Sale and rent are transaction filters, separate from the seven property categories: administrative, residential, commercial, multi-unit/income property, villa/independent home, land, and old/redevelopment.
+- Keep all seven category tiles visible, including zero counts. Category counts must follow active filters and their scope must be clear.
+- Results support both image-card and compact-list views. Advanced filters live in a separate panel; active filters appear as removable chips.
+- Suggested sort options: newest, recently updated, price, and area. Keep the first view uncluttered.
+- One physical property can have multiple independent offers (sale/rent). Filtering by transaction filters offers; it must not duplicate property records or couple offer statuses.
+
+## Property detail
+- Large hero photo with dark gradient and title/location/price overlay; bright information cards below.
+- Keep property, owner relationships, and transaction offers distinct.
+- Primary actions: edit, record visit, share, more. More includes add sale/rent offer, property status, note, history, owner management, and archive.
+- A card photo should transition into the detail hero where technically practical.
+
+## Customers
+- Customers replace the old People label in navigation.
+- Quick creation starts with name and phone; need details and follow-up are completed in later steps.
+- Preserve phone-number history; do not merge identities by phone alone.
+- Customer stages are distinct from priority/activity. Each customer has a unified timeline.
+- Per-customer expiring links retain independent history. Link opened is not proof of interest; interest or follow-up request is recorded only when the customer explicitly acts.
+- Link activity reporting should be privacy-conscious and avoid inferring intent from time spent on a page.
+
+## Follow-ups
+- Contains calls, reminders, visits, negotiations, and the calendar. Calendar is not a separate tab.
+- Keep customer stage, follow-up urgency, and property status separate.
+
+## Safety and implementation boundaries
+- The current repository is an early Flutter UI prototype with mock/in-memory data. Do not connect real customer/property data.
+- Preserve the existing property/person form validation and matching regression behavior while changing navigation and visual presentation.
+- Do not modify the approved reference database, backend, or migrations during UI work.
+- No merge, production deployment, or release without explicit owner approval.

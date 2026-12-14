@@ -11,31 +11,48 @@ void main() {
   testWidgets('Persian Material localizations are available', (tester) async {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
-
     final context = tester.element(find.byType(Scaffold).first);
     expect(Localizations.localeOf(context).languageCode, 'fa');
     expect(MaterialLocalizations.of(context), isA<MaterialLocalizations>());
   });
 
-  testWidgets('dashboard renders the HOSSEINI UI foundation', (tester) async {
+  testWidgets('dashboard is minimal and shows meaningful empty states', (tester) async {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
-    expect(find.text('روز کاری خوبی داشته باشید'), findsOneWidget);
-    expect(find.text('نمای کلی'), findsOneWidget);
+    expect(find.text('برنامه امروز'), findsOneWidget);
+    expect(find.text('پیگیری‌های مهم'), findsOneWidget);
+    expect(find.text('فایل‌های اخیر'), findsOneWidget);
+    expect(find.text('مشتریان نیازمند توجه'), findsOneWidget);
+    expect(find.text('۱۲۸'), findsNothing);
+    expect(find.text('روز کاری خوبی داشته باشید'), findsNothing);
   });
 
-  testWidgets('primary navigation opens the properties screen', (tester) async {
+  testWidgets('five-position navigation opens the files screen', (tester) async {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('املاک'));
+    expect(find.text('مشتریان'), findsOneWidget);
+    expect(find.text('پیگیری‌ها'), findsOneWidget);
+    await tester.tap(find.text('فایل‌ها'));
     await tester.pumpAndSettle();
     expect(find.text('پرونده املاک'), findsOneWidget);
+  });
+
+  testWidgets('central create action exposes all five quick actions', (tester) async {
+    await tester.pumpWidget(const HosseiniApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('ثبت مورد جدید'));
+    await tester.pumpAndSettle();
+    expect(find.text('ثبت ملک'), findsOneWidget);
+    expect(find.text('ثبت مشتری'), findsOneWidget);
+    expect(find.text('ثبت بازدید'), findsOneWidget);
+    expect(find.text('ثبت پیگیری'), findsOneWidget);
+    expect(find.text('یادداشت سریع'), findsOneWidget);
   });
 
   testWidgets('property form validates and adds an in-memory record', (tester) async {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('ایجاد مورد جدید'));
+    await tester.tap(find.byTooltip('ثبت مورد جدید'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('ثبت ملک'));
     await tester.pumpAndSettle();
@@ -43,7 +60,6 @@ void main() {
     await scrollFormTo(tester, find.byKey(const Key('property-save')));
     await tester.tap(find.byKey(const Key('property-save')));
     await tester.pumpAndSettle();
-
     await scrollFormTo(tester, find.byKey(const Key('property-title')));
     expect(find.text('این فیلد الزامی است.'), findsAtLeastNWidgets(1));
     await tester.enterText(find.byKey(const Key('property-title')), 'دفتر تست UI');
@@ -58,7 +74,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('اداری').last);
     await tester.pumpAndSettle();
-
     await scrollFormTo(tester, find.byKey(const Key('property-deal')));
     await tester.tap(find.byKey(const Key('property-deal')));
     await tester.pumpAndSettle();
@@ -73,9 +88,9 @@ void main() {
   testWidgets('person form supports both owner and customer roles', (tester) async {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('ایجاد مورد جدید'));
+    await tester.tap(find.byTooltip('ثبت مورد جدید'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('ثبت شخص یا مشتری'));
+    await tester.tap(find.text('ثبت مشتری'));
     await tester.pumpAndSettle();
     expect(find.text('ثبت شخص جدید'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('person-name')), 'شخص تست UI');
@@ -87,10 +102,10 @@ void main() {
     expect(find.text('شخص تست UI'), findsOneWidget);
   });
 
-  testWidgets('assistant entry opens the assistant placeholder', (tester) async {
+  testWidgets('assistant orb opens the assistant screen', (tester) async {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('دستیار هوشمند'));
+    await tester.tap(find.bySemanticsLabel('دستیار هوشمند'));
     await tester.pumpAndSettle();
     expect(find.text('HOSSEINI AI'), findsOneWidget);
   });

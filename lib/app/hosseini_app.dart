@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../core/theme/hosseini_theme.dart';
-import 'shell/app_shell.dart';
+import 'screens/launch_screen.dart';
 
 class HosseiniApp extends StatelessWidget {
   const HosseiniApp({super.key});
@@ -21,6 +21,6 @@ class HosseiniApp extends StatelessWidget {
         theme: HosseiniTheme.light,
         darkTheme: HosseiniTheme.dark,
         themeMode: ThemeMode.system,
-        home: const AppShell(),
+        home: const LaunchScreen(),
       );
 }
