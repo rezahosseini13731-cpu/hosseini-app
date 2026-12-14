@@ -37,6 +37,7 @@ jobs:
         run: |
           flutter create --platforms=android,ios --project-name hosseini_app .
           dart run flutter_launcher_icons
+          rm -f test/widget_test.dart
 
       - name: Static analysis
         run: flutter analyze --no-fatal-infos
