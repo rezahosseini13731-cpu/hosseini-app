@@ -29,7 +29,8 @@ This checklist tracks source preparation separately from APK creation. **This do
 - Root cause: the helper searched for a `Scrollable` as a descendant of `ListView`, but Flutter's `Scrollable` is an ancestor of the list.
 - The helper now uses `tester.ensureVisible`. The property form was also changed from a lazy `ListView` to an eager `SingleChildScrollView` + `Column`, ensuring all form validators are mounted when Save is pressed.
 - New property creation now requires explicit selection of both the seven-category property type and sale/rent transaction type; a regression test covers both.
-- These fixes are committed on `work/foundation-hardening`; a fresh CI run is required. No APK has been produced yet.
+- Run #20 attempt 2: dependency resolution, static analysis, all 15 tests, and Android project generation succeeded with the latest working-branch changes.
+- Run #20 attempt 2: Android debug APK build is still in progress; upload has not completed, so no APK artifact is confirmed yet.
 
 ## Required before source can be considered build-ready
 
