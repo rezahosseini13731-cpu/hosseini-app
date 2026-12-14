@@ -49,7 +49,7 @@ class _AppShellState extends State<AppShell> {
       context: context,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: .26),
-      isScrollControlled: false,
+      isScrollControlled: true,
       builder: (sheetContext) => ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         child: BackdropFilter(
@@ -60,10 +60,15 @@ class _AppShellState extends State<AppShell> {
                 : Colors.white.withValues(alpha: .90),
             child: SafeArea(
               top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(sheetContext).size.height * .85,
+                ),
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
                       width: 34,
@@ -104,7 +109,9 @@ class _AppShellState extends State<AppShell> {
                       title: 'یادداشت سریع',
                       onTap: () { Navigator.pop(sheetContext); _showNotReady('یادداشت سریع'); },
                     ),
-                  ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -253,7 +260,9 @@ class _CreateAction extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => ListTile(
+  Widget build(BuildContext context) => Material(
+        type: MaterialType.transparency,
+        child: ListTile(
         contentPadding: EdgeInsets.zero,
         leading: CircleAvatar(
           backgroundColor: HColors.teal.withValues(alpha: .11),
@@ -262,5 +271,6 @@ class _CreateAction extends StatelessWidget {
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
         trailing: const Icon(Icons.chevron_left_rounded, color: HColors.muted),
         onTap: onTap,
+      ),
       );
 }
