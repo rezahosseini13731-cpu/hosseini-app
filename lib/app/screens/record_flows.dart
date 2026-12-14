@@ -437,7 +437,7 @@ class PropertyDetailScreen extends StatelessWidget {
           IconButton(tooltip: 'ویرایش مشخصات ملک', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PropertyFormScreen(existing: p))),
             icon: const Icon(Icons.edit_outlined)),
         ]),
-        body: ListView(padding: const EdgeInsets.all(18), children: [
+        body: ListView(key: const Key('property-detail-screen'), padding: const EdgeInsets.all(18), children: [
           Container(height: 150, decoration: BoxDecoration(borderRadius: BorderRadius.circular(22),
             gradient: const LinearGradient(colors: [HColors.midnight, Color(0xFF536B70)])),
             child: const Center(child: Icon(Icons.apartment_rounded, color: Colors.white70, size: 58))),
