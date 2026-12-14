@@ -9,26 +9,34 @@
 - Home uses Tehran business date conversion to Jalali, a quiet daily-plan empty state, and compact operational sections without fabricated KPIs or sample records.
 - App-wide page transitions use a consistent iOS-inspired motion treatment on Android and iOS.
 - Create sheet lists the five approved quick actions. Property and customer forms are connected; visit, follow-up, and note actions are visibly present but are not yet operational.
+- Files workspace now includes global search, sale/rent transaction filters, all seven always-visible category tiles and counts, selectable category filters, active-filter chips, a separate advanced-filter sheet, sort controls, card/list presentation, and an empty state.
+- The current file cards use restrained visual placeholders, not actual property photography. Real media/cover-photo handling remains future work.
 
 ## Product boundaries
 All active screens still use mock or in-memory UI state. No backend, production authentication, authorization, encrypted offline store, sync, conflict resolution, audit service, customer link service, or AI provider is connected. Do not enter real customer, owner, or property information.
 
 ## Existing functionality preserved
 - Property/person in-memory create, edit, list, and detail flows.
-- Seven approved property categories and separate sale/rent transaction selection.
+- Seven approved property categories and explicit sale/rent selection in the current prototype form.
 - Explicit category and transaction selection in the property form.
 - Conservative matching prototype and regression tests.
 
+## Files workspace limitations
+- Category counts are derived from the current in-memory sample records, not production data.
+- Search, category, transaction, sort, and layout controls are UI behavior over the current prototype records only.
+- The current prototype still stores a single `deal` value on `PropertyRecord`. This is not the approved domain model. A physical property must eventually own multiple independent `Offer` records, and transaction filtering/status changes must operate on offers without duplicating or deactivating the physical property.
+- "Newest" and "recently updated" ordering currently use the prototype record ID as a temporary ordering proxy because the mock model has no creation/update timestamps. Price and area sorting parse the first numeric value from the current display strings; this must be replaced with typed numeric fields in the domain model.
+- Card artwork is a gradient/icon placeholder until approved property media is connected.
+
 ## Verification
-- The previous successful Android debug build was run against main, not the current UI work branch.
-- This increment adds a PR/push CI workflow for static analysis and regression tests. The UI work is not considered verified until that workflow completes successfully on the current branch.
-- Native Android/iOS project scaffolding is still generated during the manual build workflow; iOS build validation remains outstanding.
+- GitHub Actions run [49409282953](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49409282953) completed successfully on the current feature branch: Flutter dependency resolution, Android/iOS scaffolding and launcher-icon generation, static analysis, and regression tests all passed.
+- This is CI validation, not a device-tested release. Native iOS build validation, Android/iOS device layout review, reduced-motion verification, and a distributable APK/IPA build remain outstanding.
 - The committed dependency lockfile remains a pre-merge requirement.
 
 ## Next UI increments
-1. Files search, category tiles/counts, card/list switch, advanced filters, and offer-aware result behavior.
-2. Property detail hero, owner and offer sections, history, and shared-element transition.
-3. Customer stages, unified timeline, expiring-link activity, and quick customer creation flow.
-4. Follow-up records, calendar interactions, reminders, and visit flow.
-5. HOSSEINI AI listening/processing/speaking states and owner approval interactions.
+1. Property detail hero, owner and offer sections, history, and shared-element transition.
+2. Customer stages, unified timeline, expiring-link activity, and quick customer creation flow.
+3. Follow-up records, calendar interactions, reminders, and visit flow.
+4. HOSSEINI AI listening/processing/speaking states and owner approval interactions.
+5. Replace mock property data with the approved typed Property/Offer domain before implementing production offer-aware filtering.
 6. Review Android and iOS layouts on real target devices and verify reduced-motion behavior.
