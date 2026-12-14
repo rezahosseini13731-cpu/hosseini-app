@@ -11,8 +11,8 @@ This roadmap is the working order for implementation on the protected-by-process
 - Mark tests as written, not passed, unless they have actually run in the approved Flutter environment.
 
 ## Ordered stages
-1. **Property file taxonomy and category forms** — seven approved categories (administrative, residential, commercial, multi-unit/income property, villa, land, old/redevelopment); sale/rent is a separate transaction dimension. Add category filters and conditional fields. Current source implementation is in progress; Flutter tests still require execution.
-2. **Ownership domain** — stable person IDs, property-owner relationships, multiple owners, integer ownership shares, strict 100% completeness, under-100 incomplete, over-100 invalid, no auto-normalization. Participation intent is independent from ownership.
+1. **Property file taxonomy and category forms** — seven approved categories (administrative, residential, commercial, multi-unit/income property, villa, land, old/redevelopment); sale/rent is a separate transaction dimension. Add category filters and conditional fields. Source implementation and focused test files are committed; Flutter tests still require execution in the approved environment.
+2. **Ownership domain** — tracked in [Issue #2](https://github.com/rezahosseini13731-cpu/hosseini-app/issues/2).  stable person IDs, property-owner relationships, multiple owners, integer ownership shares, strict 100% completeness, under-100 incomplete, over-100 invalid, no auto-normalization. Participation intent is independent from ownership.
 3. **Offer domain** — multiple independent offers per physical property; sale and rent lifecycle/statuses must not deactivate each other.
 4. **Property validity and review** — source/verification flags, last reviewed/visited, needs-update workflow.
 5. **People and relationship history** — preserve phone-number history; no identity merge by phone; one person may have multiple roles.
