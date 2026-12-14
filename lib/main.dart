@@ -187,7 +187,7 @@ class _ShellState extends State<Shell> {
   Future<void> edit(String kind, [Item? old]) async {
     final result = await Navigator.push<Object>(context,
         MaterialPageRoute(builder: (_) => FormPage(kind: kind, old: old)));
-    if (result == null) return;
+    if (result == null || !mounted) return;
     final list = data[kind]!;
     setState(() {
       final i = old == null ? -1 : list.indexOf(old);
@@ -277,7 +277,21 @@ class _ShellState extends State<Shell> {
             style: TextStyle(
                 letterSpacing: 3, color: ink, fontWeight: FontWeight.bold)),
       ]),
-      const SizedBox(height: 20),
+      const SizedBox(height: 12),
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: Colors.orange.shade50,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.orange.shade200),
+        ),
+        child: const Text(
+          'نسخه آزمایشی — اطلاعات واقعی مشتریان و املاک را وارد نکنید. داده‌ها در این نسخه رمزنگاری نشده‌اند.',
+          style: TextStyle(color: Colors.deepOrange),
+        ),
+      ),
+      const SizedBox(height: 12),
       const Text('سلام رضا',
           style: TextStyle(
               fontSize: 28, fontWeight: FontWeight.bold, color: ink)),
@@ -436,9 +450,7 @@ class _FormPageState extends State<FormPage> {
   @override
   void initState() {
     super.initState();
-    for (final f in forms[widget.kind]!) {
-      if (f.options != null) v[f.key] ??= f.options!.first;
-    }
+    // Leave optional selections empty; never silently assign the first option.
   }
 
   void save() {
@@ -460,16 +472,21 @@ class _FormPageState extends State<FormPage> {
   }
 
   Future<void> remove() async {
-    final ok = await showDialog<bool>(
+    await showDialog<void>(
       context: context,
-      builder: (c) => AlertDialog(title: const Text('حذف شود؟'), actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(c, false), child: const Text('خیر')),
-        TextButton(
-            onPressed: () => Navigator.pop(c, true), child: const Text('حذف')),
-      ]),
+      builder: (c) => AlertDialog(
+        title: const Text('حذف در نسخه آزمایشی غیرفعال است'),
+        content: const Text(
+          'سوابق ملک و مشتری باید طبق سیاست بایگانی و نگهداری پروژه حفظ شوند. حذف دائمی تا زمان پیاده‌سازی بایگانی امن و ثبت سابقه تغییرات در دسترس نیست.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c),
+            child: const Text('متوجه شدم'),
+          ),
+        ],
+      ),
     );
-    if (ok == true && mounted) Navigator.pop(context, 'delete');
   }
 
   Future<void> addPhotos(bool camera) async {
@@ -538,8 +555,8 @@ class _FormPageState extends State<FormPage> {
       padding: const EdgeInsets.only(bottom: 12),
       child: f.options != null
           ? DropdownButtonFormField<String>(
-              initialValue: '${v[f.key]}',
-              decoration: decoration,
+              initialValue: v[f.key] as String?,
+              decoration: decoration.copyWith(hintText: 'انتخاب کنید'),
               items: [
                 for (final o in f.options!)
                   DropdownMenuItem(value: o, child: Text(o))
