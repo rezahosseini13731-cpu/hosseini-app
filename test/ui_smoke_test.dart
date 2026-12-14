@@ -37,6 +37,33 @@ void main() {
     expect(find.text('پرونده املاک'), findsOneWidget);
   });
 
+  testWidgets('files workspace shows all categories, filters, and both layouts', (tester) async {
+    await tester.pumpWidget(const HosseiniApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('فایل‌ها'));
+    await tester.pumpAndSettle();
+
+    for (final category in ['اداری', 'مسکونی', 'تجاری', 'مستغلات', 'ویلایی', 'زمین', 'کلنگی']) {
+      expect(find.byKey(Key('files-category-$category')), findsOneWidget);
+    }
+    expect(find.text('همه معاملات'), findsOneWidget);
+    expect(find.text('فروش'), findsOneWidget);
+    expect(find.text('اجاره'), findsOneWidget);
+    expect(find.text('دفتر اداری نوساز'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('files-category-مسکونی')));
+    await tester.pumpAndSettle();
+    expect(find.text('دفتر اداری نوساز'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('files-category-مسکونی')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('files-view-mode')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.view_list_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('دفتر اداری نوساز'), findsOneWidget);
+  });
+
   testWidgets('central create action exposes all five quick actions', (tester) async {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
