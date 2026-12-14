@@ -69,58 +69,7 @@ class _Listing extends StatelessWidget {
     isThreeLine: true, trailing: const Icon(Icons.chevron_left_rounded)));
 }
 
-class PropertiesScreen extends StatefulWidget {
-  const PropertiesScreen({super.key});
-  @override State<PropertiesScreen> createState() => _PropertiesScreenState();
-}
-class _PropertiesScreenState extends State<PropertiesScreen> {
-  String query = '', filter = 'همه';
-  static const data = [
-    ['دفتر اداری نوساز', 'ونک', '۱۸۵ متر', 'فروش', '۱۲۵ میلیارد تومان'],
-    ['واحد اداری بازسازی‌شده', 'جردن', '۱۳۰ متر', 'اجاره', 'رهن ۵ میلیارد · اجاره ۱۲۰ میلیون'],
-    ['مستقلات اداری', 'پارک‌وی', '۲۴۰ متر', 'فروش', 'قیمت توافقی'],
-    ['واحد اداری لوکس', 'محمودیه', '۱۶۰ متر', 'اجاره', 'رهن ۸ میلیارد · اجاره ۸۰ میلیون'],
-  ];
-  @override Widget build(BuildContext context) {
-    final rows = data.where((r) => (filter == 'همه' || r[3] == filter) && r.join(' ').contains(query)).toList();
-    return ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 100), children: [
-      const SectionHeading(title: 'پرونده املاک', subtitle: 'جست‌وجو و بررسی فایل‌ها'),
-      TextField(onChanged: (v) => setState(() => query = v), decoration: const InputDecoration(hintText: 'عنوان، محله یا مشخصات', prefixIcon: Icon(Icons.search_rounded))),
-      const SizedBox(height: 10),
-      Wrap(spacing: 8, children: ['همه', 'فروش', 'اجاره'].map((v) => ChoiceChip(label: Text(v), selected: filter == v, onSelected: (_) => setState(() => filter = v))).toList()),
-      const SizedBox(height: 12), Text(rows.length.toString() + ' فایل نمایشی', style: const TextStyle(color: HColors.muted, fontSize: 12)),
-      const SizedBox(height: 8),
-      for (final r in rows) Card(margin: const EdgeInsets.only(bottom: 9), child: ListTile(
-        contentPadding: const EdgeInsets.all(12),
-        leading: Container(width: 46, height: 46, decoration: BoxDecoration(color: HColors.teal.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.apartment_rounded, color: HColors.teal)),
-        title: Text(r[0], style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Text(r[1] + ' · ' + r[2] + '\n' + r[4]), isThreeLine: true,
-        trailing: Text(r[3], style: const TextStyle(color: HColors.gold, fontSize: 11, fontWeight: FontWeight.bold)))),
-      const Text('این فهرست داده نمونه است و به پرونده یا دیتابیس واقعی متصل نیست.', textAlign: TextAlign.center, style: TextStyle(color: HColors.muted, fontSize: 11)),
-    ]);
-  }
-}
-
-class PeopleScreen extends StatelessWidget {
-  const PeopleScreen({super.key});
-  static const data = [
-    ['مشتری نمونه اول', 'متقاضی خرید', 'ونک و جردن', '۰۹۱۲ *** ۱۲۳۴'],
-    ['مالک نمونه دوم', 'مالک ملک اداری', 'پارک‌وی', '۰۹۱۲ *** ۵۶۷۸'],
-    ['مشتری نمونه سوم', 'متقاضی اجاره', 'محمودیه', '۰۹۳۵ *** ۹۰۱۲'],
-  ];
-  @override Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 100), children: [
-    const SectionHeading(title: 'اشخاص و ارتباطات', subtitle: 'یک هویت با نقش‌های مرتبط'),
-    const TextField(decoration: InputDecoration(hintText: 'جست‌وجوی نام یا شماره تماس', prefixIcon: Icon(Icons.search_rounded))),
-    const SizedBox(height: 13),
-    for (final p in data) Card(margin: const EdgeInsets.only(bottom: 9), child: ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      leading: CircleAvatar(backgroundColor: HColors.gold.withValues(alpha: .18), child: const Icon(Icons.person_outline_rounded, color: HColors.gold)),
-      title: Text(p[0], style: const TextStyle(fontWeight: FontWeight.bold)),
-      subtitle: Text(p[1] + ' · ' + p[2] + '\n' + p[3]), isThreeLine: true,
-      trailing: const Icon(Icons.chevron_left_rounded))),
-    const Text('اطلاعات ساختگی است؛ هویت و تاریخچه شماره‌ها هنوز پیاده‌سازی نشده‌اند.', textAlign: TextAlign.center, style: TextStyle(color: HColors.muted, fontSize: 11)),
-  ]);
-}
+export 'record_flows.dart' show PropertiesScreen, PeopleScreen;
 
 class CalendarScreen extends StatelessWidget {
   const CalendarScreen({super.key});

@@ -17,6 +17,29 @@ void main() {
     expect(find.text('پرونده املاک'), findsOneWidget);
   });
 
+  testWidgets('create sheet opens validated property form', (tester) async {
+    await tester.pumpWidget(const HosseiniApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('ایجاد مورد جدید'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ثبت ملک'));
+    await tester.pumpAndSettle();
+    expect(find.text('ثبت ملک جدید'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('property-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('این فیلد الزامی است.'), findsAtLeastNWidgets(1));
+  });
+
+  testWidgets('create sheet opens person form', (tester) async {
+    await tester.pumpWidget(const HosseiniApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('ایجاد مورد جدید'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ثبت شخص یا مشتری'));
+    await tester.pumpAndSettle();
+    expect(find.text('ثبت شخص جدید'), findsOneWidget);
+  });
+
   testWidgets('assistant entry opens the assistant placeholder', (tester) async {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
