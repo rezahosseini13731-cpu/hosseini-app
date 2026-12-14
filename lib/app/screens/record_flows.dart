@@ -435,7 +435,14 @@ class PropertyDetailScreen extends StatelessWidget {
       final p = matches.first;
       return Scaffold(
         appBar: AppBar(title: const Text('جزئیات ملک'), actions: [
-          IconButton(tooltip: 'ویرایش پرونده', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PropertyFormScreen(existing: p))),
+          IconButton(
+            tooltip: 'افزودن پیشنهاد معامله',
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => OfferFormScreen(propertyId: p.id),
+            )),
+            icon: const Icon(Icons.add_business_outlined),
+          ),
+          IconButton(tooltip: 'ویرایش مشخصات ملک', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PropertyFormScreen(existing: p))),
             icon: const Icon(Icons.edit_outlined)),
         ]),
         body: ListView(padding: const EdgeInsets.all(18), children: [
@@ -455,6 +462,13 @@ class PropertyDetailScreen extends StatelessWidget {
               Card(child: ListTile(
                 title: Text(offer.deal, style: const TextStyle(fontWeight: FontWeight.w800)),
                 subtitle: Text('${offer.price} · وضعیت پیشنهاد: ${offer.status}'),
+                trailing: IconButton(
+                  tooltip: 'ویرایش پیشنهاد',
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => OfferFormScreen(propertyId: p.id, existing: offer),
+                  )),
+                ),
               )),
           ],
           if (_propertyDetailItems(p).isNotEmpty) ...[
@@ -468,6 +482,101 @@ class PropertyDetailScreen extends StatelessWidget {
         ]),
       );
     });
+}
+
+class OfferFormScreen extends StatefulWidget {
+  const OfferFormScreen({super.key, required this.propertyId, this.existing});
+  final int propertyId;
+  final OfferRecord? existing;
+  @override State<OfferFormScreen> createState() => _OfferFormScreenState();
+}
+
+class _OfferFormScreenState extends State<OfferFormScreen> {
+  final formKey = GlobalKey<FormState>();
+  late final price = TextEditingController(text: widget.existing?.price ?? '');
+  late String deal = widget.existing?.deal ?? 'فروش';
+  late String status = widget.existing?.status ?? 'فعال';
+
+  List<String> get statuses => deal == 'فروش'
+      ? ['فعال', 'متوقف', 'فروخته‌شده', 'ناموجود', 'بایگانی']
+      : ['فعال', 'متوقف', 'اجاره‌رفته', 'ناموجود', 'بایگانی'];
+
+  @override
+  void dispose() {
+    price.dispose();
+    super.dispose();
+  }
+
+  void save() {
+    if (!formKey.currentState!.validate()) return;
+    if (widget.existing == null) {
+      DemoRecords.instance.addOffer(
+        propertyId: widget.propertyId,
+        deal: deal,
+        price: price.text.trim(),
+        status: status,
+      );
+    } else {
+      DemoRecords.instance.updateOffer(widget.existing!.copyWith(
+        deal: deal,
+        price: price.text.trim(),
+        status: status,
+      ));
+    }
+    Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(widget.existing == null ? 'افزودن پیشنهاد معامله' : 'ویرایش پیشنهاد معامله')),
+    body: Form(
+      key: formKey,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 30),
+        children: [
+          const Text(
+            'این پیشنهاد مستقل از وضعیت و مشخصات خود ملک مدیریت می‌شود.',
+            style: TextStyle(color: HColors.muted, fontSize: 12, height: 1.7),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            key: const Key('offer-deal'),
+            initialValue: deal,
+            decoration: const InputDecoration(labelText: 'نوع پیشنهاد'),
+            items: const ['فروش', 'اجاره'].map((value) =>
+              DropdownMenuItem(value: value, child: Text(value))).toList(),
+            onChanged: (value) => setState(() {
+              deal = value ?? deal;
+              if (!statuses.contains(status)) status = 'فعال';
+            }),
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            key: const Key('offer-price'),
+            controller: price,
+            validator: (value) => value == null || value.trim().isEmpty ? 'شرایط مالی را وارد کنید.' : null,
+            decoration: const InputDecoration(labelText: 'قیمت یا شرایط مالی (تومان)'),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            key: const Key('offer-status'),
+            initialValue: status,
+            decoration: const InputDecoration(labelText: 'وضعیت این پیشنهاد'),
+            items: statuses.map((value) =>
+              DropdownMenuItem(value: value, child: Text(value))).toList(),
+            onChanged: (value) => setState(() => status = value ?? status),
+          ),
+          const SizedBox(height: 22),
+          FilledButton.icon(
+            key: const Key('offer-save'),
+            onPressed: save,
+            icon: const Icon(Icons.check_rounded),
+            label: Text(widget.existing == null ? 'ثبت پیشنهاد' : 'ذخیره پیشنهاد'),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class PersonDetailScreen extends StatelessWidget {
