@@ -19,13 +19,14 @@ This checklist tracks source preparation separately from APK creation. **This do
 - [x] Keep analyzer info messages visible without making them fatal; warnings and errors remain fatal.
 - [x] Document the actual repository limitations and Android/iOS gap.
 - [x] Add the missing Persian Material, Widgets, and Cupertino localization delegates to the active app.
+- [x] Require explicit transaction selection in the property form instead of silently defaulting to sale; add regression coverage.
 
 ## Latest CI verification snapshot
 
 - Run #14: dependency resolution succeeded.
 - Run #14: `flutter analyze --no-fatal-infos` succeeded.
 - Run #14: `flutter test` failed because the active Persian locale had no registered Material/Cupertino localization delegates. This was the common root cause behind the widget-test failures.
-- Fix committed to `work/foundation-hardening` as `c82ff925f08ca87df5eab4f96de814e08b6b0ff1`; a fresh CI run is still required to verify the fix.
+- Localization fix committed as `c82ff925f08ca87df5eab4f96de814e08b6b0ff1`; explicit transaction selection and test/workflow/documentation alignment were added in subsequent commits. A fresh CI run is still required to verify all changes.
 - No APK was produced by run #14.
 
 ## Required before source can be considered build-ready
