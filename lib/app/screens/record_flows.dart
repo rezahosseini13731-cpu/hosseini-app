@@ -174,7 +174,11 @@ class PropertyDetailScreen extends StatelessWidget {
           const SizedBox(height: 5),
           Text('${p.neighborhood} · ${p.type}', style: const TextStyle(color: HColors.muted)),
           const SizedBox(height: 14),
-          _InfoCard(items: [('نوع معامله', p.deal), ('متراژ', '${p.size} متر'), ('قیمت اعلامی', p.price), ('وضعیت', p.status)]),
+          _InfoCard(items: [('نوع معامله', p.deal), ('متراژ اصلی', '${p.size} متر'), ('قیمت اعلامی', p.price), ('وضعیت', p.status)]),
+          if (_propertyDetailItems(p).isNotEmpty) ...[
+            const SizedBox(height: 12),
+            _InfoCard(items: _propertyDetailItems(p)),
+          ],
           if (p.notes.isNotEmpty) ...[const SizedBox(height: 12), _InfoCard(items: [('توضیحات', p.notes)])],
           const SizedBox(height: 14),
           const Text('پرونده نمایشی؛ هنوز به اطلاعات سرور متصل نیست.', textAlign: TextAlign.center,
@@ -214,6 +218,25 @@ class PersonDetailScreen extends StatelessWidget {
         ]),
       );
     });
+}
+
+List<(String, String)> _propertyDetailItems(PropertyRecord p) {
+  final d = p.details;
+  final items = <(String, String)>[];
+  void add(String label, String value) { if (value.trim().isNotEmpty) items.add((label, value)); }
+  if (d.buildingAge.isNotEmpty) add('سن بنا', '${d.buildingAge} سال');
+  if (d.floor.isNotEmpty) add('طبقه', d.floor);
+  if (d.unitCount.isNotEmpty) add('تعداد واحد', d.unitCount);
+  if (d.bedrooms.isNotEmpty) add('اتاق خواب', d.bedrooms);
+  if (d.parking.isNotEmpty && d.parking != 'نامشخص') add('پارکینگ', d.parking);
+  if (d.elevator.isNotEmpty && d.elevator != 'نامشخص') add('آسانسور', d.elevator);
+  if (d.storage.isNotEmpty && d.storage != 'نامشخص') add('انباری', d.storage);
+  if (d.ceilingHeight.isNotEmpty) add('ارتفاع سقف', '${d.ceilingHeight} متر');
+  if (d.landArea.isNotEmpty) add('مساحت زمین', '${d.landArea} مترمربع');
+  if (d.buildingArea.isNotEmpty) add('زیربنای موجود', '${d.buildingArea} مترمربع');
+  if (d.frontage.isNotEmpty) add('عرض بر', '${d.frontage} متر');
+  if (p.type == 'کلنگی' && d.participationIntent != 'نامشخص') add('تمایل به مشارکت', d.participationIntent);
+  return items;
 }
 
 class _InfoCard extends StatelessWidget {
