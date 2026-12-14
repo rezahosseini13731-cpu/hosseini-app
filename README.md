@@ -1,61 +1,59 @@
-# HOSSEINI REAL ESTATE — Flutter client prototype
+# HOSSEINI REAL ESTATE — Flutter mobile UI foundation
 
-This repository is an early Flutter prototype, not the complete HOSSEINI REAL ESTATE product and not suitable for production use.
+This private repository contains an early Flutter UI foundation for the HOSSEINI REAL ESTATE Android/iOS application. It is not a production-ready real-estate system.
 
-## Current repository scope
+## Current structure
 
-- Flutter prototype source: \`lib/main.dart\`
-- Brand asset: \`logo.png\`
-- Conservative matching regression tests: \`test/matching_test.dart\`
-- Android debug-build workflow: \`.github/workflows/build-apk.yml\`
-- The FastAPI backend is not included in this repository.
-- No production authentication, server-authoritative data layer, encrypted offline store, controlled synchronization, conflict resolution, or audit service has been implemented or verified here.
+- Active app entry point: `lib/main.dart`
+- App setup and navigation: `lib/app/`
+- Shared Material 3 themes: `lib/core/theme/hosseini_theme.dart`
+- Reusable UI components: `lib/core/widgets/`
+- Initial dashboard, properties, people, calendar, and assistant screens: `lib/app/screens/screens.dart`
+- Archived earlier prototype: `lib/legacy/prototype_app.dart`
+- Conservative matching regression tests: `test/matching_test.dart`
+- UI architecture notes: `docs/UI_ARCHITECTURE.md`
+- Brand asset: `logo.png`
+- Manual Android debug workflow: `.github/workflows/build-apk.yml`
 
-## Security warning
+## UI status
 
-The prototype stores property, client, and task records in \`shared_preferences\`. This is not encrypted storage. Property photos are copied into the app's documents directory without an encrypted media-storage or backup policy.
+The current active UI is a modular visual foundation with Persian RTL navigation, Material 3 light/dark themes, and first-pass screens. All property records, people, counts, dates, and tasks shown in the UI are mock values. The create-item sheet is a placeholder and does not save anything.
 
-**Do not enter real customer, owner, or property information. Do not use this prototype operationally.**
+The old prototype is retained for reference and matching-test continuity. It used `shared_preferences` for plaintext storage and copied photos to app documents without an approved encrypted media policy. **Do not enter real customer, owner, or property information into that prototype.**
 
-The in-app warning and disabled record deletion are safeguards for the prototype; they do not make its storage secure. The app still lacks the approved archive, recovery, audit, and retention implementation.
+## Not implemented or verified
 
-## Matching behavior
+- FastAPI backend and server-authoritative data access
+- Production authentication, TOTP, recovery, authorization, and session management
+- Encrypted offline database and encrypted media storage
+- Controlled synchronization and owner-mediated conflict resolution
+- Immutable audit trail, archive/recovery, and retention enforcement
+- Final matching eligibility specification and server-side matching
+- Real property/person create, edit, detail, and archive flows
+- Functional Jalali calendar, holidays, reminders, and notification center
+- Connected HOSSEINI AI provider and approval workflow
+- iOS project scaffolding, platform permission review, and macOS build validation
 
-The previous score/ratio presentation has been removed. The prototype now:
-- rejects known transaction/area/size/budget contradictions;
-- keeps missing values as incomplete rather than treating them as zero;
-- does not apply an unapproved rent/deposit conversion ratio;
-- does not rank candidates by a fabricated score.
+The current UI must not be used operationally or with real customer data.
 
-This is only a conservative prototype rule, not the final matching engine. The full approved eligibility model still needs a formal specification and server-side implementation.
+## Matching prototype
 
-## Build policy
+The conservative matching helper rejects known contradictions, keeps missing values incomplete, and does not apply an unapproved rent/deposit conversion ratio. It is not the final matching engine.
 
-No APK is built automatically. The GitHub Actions workflow is manual-only and requires the explicit \`build_approved=true\` input. Before it can proceed, it also requires:
-1. a reviewed \`pubspec.lock\` generated with Flutter 3.50.2;
-2. successful \`flutter pub get --enforce-lockfile\`;
-3. successful \`flutter analyze\`;
-4. successful \`flutter test\`.
+## Build and verification policy
 
-The lockfile is currently absent. Do not hand-write or invent it. Generate it in the approved Flutter 3.50.2 environment, review it, and commit it on the work branch. The workflow has intentionally not been run as part of this preparation.
+No APK is built automatically. The GitHub Actions workflow is manual-only and requires `build_approved=true`. It also requires a reviewed `pubspec.lock`, successful `flutter analyze`, and successful `flutter test`. The lockfile must be generated and reviewed using Flutter 3.50.2; do not hand-write it.
 
-The workflow creates an Android **debug APK only**, never a signed production release. The generated APK must not be used with real data. The Android launcher icon still needs a proper density-aware asset-generation step; the workflow deliberately no longer copies one raw PNG into every density folder.
+The workflow creates an Android debug APK only. It has not been run as part of this UI increment. Do not trigger it, merge the PR, publish, release, or deploy without explicit owner approval.
 
-## Android and iOS
+## Product architecture
 
-The product target is Android and iOS. The current workflow only creates Android project files and an Android debug APK. iOS project scaffolding, camera/photo permission descriptions, and a macOS iOS build/test pass remain outstanding.
+The target is a Flutter mobile app for Android and iOS, backed by FastAPI. The server is the source of truth. Offline access must use encrypted local storage and controlled synchronization; conflicts must be preserved for an explicit owner decision. Customer access is through secure, expiring links that expose only information explicitly shared by the owner.
 
-## Approved product architecture
+## Repository safety
 
-The intended product is a mobile-first Flutter app for Android and iOS, backed by a FastAPI service. The server is the source of truth. Offline access must use encrypted local storage and controlled synchronization; conflicts must be preserved for an explicit owner decision. Customer access is through a secure, expiring link that exposes only information explicitly shared by the owner.
-
-The current prototype is not evidence that these requirements have been implemented.
-
-## Repository safety rules
-
-1. Keep changes on a dedicated work branch and integrate only through a reviewed pull request.
-2. Keep \`main\` untouched until reviewed and explicitly approved by the owner.
-3. Never add reference databases, working databases, backups, customer data, secrets, signing keys, or private media.
-4. Do not modify the approved reference database, backup, backend, or migrations during Flutter prototype hardening.
-5. Do not build an APK, publish, release, deploy, or merge without the owner's explicit approval.
-6. Treat every debug artifact as a temporary test artifact, not a release.
+1. Keep development on a dedicated work branch and integrate only through a reviewed pull request.
+2. Keep `main` untouched until reviewed and explicitly approved by the owner.
+3. Never commit databases, backups, customer data, private media, secrets, signing keys, or local environment files.
+4. Do not modify the approved reference database, backup, backend, or migrations during Flutter UI work.
+5. Do not build an APK, publish, release, deploy, or merge without explicit owner approval.
