@@ -53,7 +53,7 @@ class DemoRecords extends ChangeNotifier {
   final List<PropertyRecord> properties = [
     const PropertyRecord(id: 1, title: 'دفتر اداری نوساز', type: 'اداری', deal: 'فروش', neighborhood: 'ونک', size: '۱۸۵', price: '۱۲۵ میلیارد تومان', status: 'فعال'),
     const PropertyRecord(id: 2, title: 'واحد اداری بازسازی‌شده', type: 'اداری', deal: 'اجاره', neighborhood: 'جردن', size: '۱۳۰', price: 'رهن ۵ میلیارد · اجاره ۱۲۰ میلیون', status: 'فعال'),
-    const PropertyRecord(id: 3, title: 'مستقلات اداری', type: 'مستقلات', deal: 'فروش', neighborhood: 'پارک‌وی', size: '۲۴۰', price: 'قیمت توافقی', status: 'نیازمند بررسی'),
+    const PropertyRecord(id: 3, title: 'مستقلات اداری', type: 'مستغلات', deal: 'فروش', neighborhood: 'پارک‌وی', size: '۲۴۰', price: 'قیمت توافقی', status: 'نیازمند بررسی'),
     const PropertyRecord(id: 4, title: 'واحد اداری لوکس', type: 'اداری', deal: 'اجاره', neighborhood: 'محمودیه', size: '۱۶۰', price: 'رهن ۸ میلیارد · اجاره ۸۰ میلیون', status: 'فعال'),
   ];
   final List<PersonRecord> people = [
