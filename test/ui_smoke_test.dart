@@ -73,6 +73,44 @@ void main() {
     expect(find.text('فایلی با این مشخصات پیدا نشد.'), findsOneWidget);
   });
 
+  testWidgets('a property can add a separate offer without changing property status', (tester) async {
+    await tester.pumpWidget(const HosseiniApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('فایل‌ها'));
+    await tester.pumpAndSettle();
+
+    final filesScroll = find.descendant(
+      of: find.byKey(const Key('files-screen')),
+      matching: find.byType(Scrollable),
+    ).first;
+    await tester.dragUntilVisible(
+      find.text('دفتر اداری نوساز'),
+      filesScroll,
+      const Offset(0, -280),
+    );
+    await tester.tap(find.text('دفتر اداری نوساز'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('پیشنهادهای معامله'), findsOneWidget);
+    expect(find.text('وضعیت ملک'), findsOneWidget);
+    await tester.tap(find.byTooltip('افزودن پیشنهاد معامله'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('offer-deal')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('اجاره').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('offer-price')), 'رهن ۴ میلیارد · اجاره ۹۰ میلیون');
+    await tester.tap(find.byKey(const Key('offer-save')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('فروش'), findsOneWidget);
+    expect(find.text('اجاره'), findsOneWidget);
+    expect(find.text('رهن ۴ میلیارد · اجاره ۹۰ میلیون'), findsOneWidget);
+    expect(find.text('وضعیت ملک'), findsOneWidget);
+    expect(find.text('فعال'), findsWidgets);
+  });
+
   testWidgets('central create action exposes all five quick actions', (tester) async {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
