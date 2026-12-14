@@ -5,6 +5,7 @@
 - Material 3 design tokens and light/dark themes.
 - Persian RTL navigation and initial dashboard, property, people, calendar, and assistant screens.
 - Persian Material, Widgets, and Cupertino localization delegates registered for the active `fa` locale.
+- Property transaction type is required and is never silently defaulted to sale.
 - Property/person in-memory create, edit, list, search, and detail flows.
 - Approved seven-category property taxonomy: administrative, residential, commercial, multi-unit/income property, villa/independent home, land, and old/redevelopment.
 - Transaction type (sale/rent) remains independent from property category.
