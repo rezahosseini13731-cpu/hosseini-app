@@ -36,12 +36,12 @@ Read this file before changing code, workflows, data models, or project configur
 
 1. Inspect the existing implementation and tests before proposing changes. Do not assume that a prototype feature is production-ready.
 2. Keep changes small, focused, and reversible. Work on a dedicated branch; do not commit directly to `main`.
-3. Never merge a pull request, publish a release, deploy, or change production settings without explicit owner approval.
+3. Never merge a pull request, build an APK, publish a release, deploy, or change production settings without explicit owner approval. For APK creation, require a deliberate manual workflow dispatch with `build_approved=true`.
 4. Preserve existing database files and migrations unless the task explicitly authorizes work on them.
 5. Add or update tests for behavior changes. Report tests that could not be run and the exact reason; never claim an unrun test passed.
 6. Keep dependencies reproducible. Commit the reviewed Flutter `pubspec.lock`; CI should use `flutter pub get --enforce-lockfile` once the lockfile has been generated in the approved Flutter environment. Do not hand-write or invent a lockfile.
 7. Pin GitHub Actions to full commit SHAs. Keep CI permissions minimal and debug artifacts short-lived.
-8. The current GitHub Actions APK is a debug/test artifact only, not a signed production release.
+8. The GitHub Actions APK is a debug/test artifact only, not a signed production release. Do not trigger the workflow during source preparation; first complete and review source, lockfile, analysis, and tests, then obtain explicit owner approval.
 
 ## Current repository warning
 
