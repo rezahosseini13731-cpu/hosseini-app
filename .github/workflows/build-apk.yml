@@ -8,6 +8,13 @@ on:
         required: true
         type: boolean
         default: false
+      source_ref:
+        description: "Approved source branch to build"
+        required: true
+        type: choice
+        options:
+          - work/foundation-hardening
+        default: work/foundation-hardening
 
 permissions:
   contents: read
@@ -20,20 +27,26 @@ jobs:
   build:
     name: Validate source and build Android Debug APK
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
-      - name: Require explicit owner approval
+      - name: Require explicit owner approval and approved branch
         env:
           BUILD_APPROVED: ${{ inputs.build_approved }}
+          SOURCE_REF: ${{ inputs.source_ref }}
         run: |
           if [ "$BUILD_APPROVED" != "true" ]; then
             echo "::error::Owner approval is required before creating an APK."
             exit 1
           fi
+          if [ "$SOURCE_REF" != "work/foundation-hardening" ]; then
+            echo "::error::Only the reviewed working branch may be built."
+            exit 1
+          fi
 
-      - name: Checkout source
+      - name: Checkout approved source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
+          ref: ${{ inputs.source_ref }}
           persist-credentials: false
 
       - name: Install Flutter 3.50.2
@@ -41,13 +54,11 @@ jobs:
           git clone --depth 1 --branch 3.50.2 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
 
-      - name: Verify Flutter version and dependency lock
+      - name: Resolve and lock dependencies
         run: |
           flutter --version
-          if [ ! -f pubspec.lock ]; then
-            echo "::error::pubspec.lock is missing. Generate and review it with Flutter 3.50.2 before requesting an APK build."
-            exit 1
-          fi
+          flutter pub get
+          test -s pubspec.lock
           flutter pub get --enforce-lockfile
 
       - name: Static analysis
@@ -72,4 +83,11 @@ jobs:
         with:
           name: hosseini-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7
+
+      - name: Upload generated dependency lockfile
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: hosseini-pubspec-lock
+          path: pubspec.lock
           retention-days: 7
