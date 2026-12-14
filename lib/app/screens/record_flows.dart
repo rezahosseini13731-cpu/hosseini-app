@@ -303,14 +303,25 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     super.dispose();
   }
   String? requiredValue(String? v) => v == null || v.trim().isEmpty ? 'این فیلد الزامی است.' : null;
+  String _normalizeDigits(String value) => value.trim()
+      .replaceAll('۰','0').replaceAll('۱','1').replaceAll('۲','2').replaceAll('۳','3')
+      .replaceAll('۴','4').replaceAll('۵','5').replaceAll('۶','6').replaceAll('۷','7')
+      .replaceAll('۸','8').replaceAll('۹','9').replaceAll('٠','0').replaceAll('١','1')
+      .replaceAll('٢','2').replaceAll('٣','3').replaceAll('٤','4').replaceAll('٥','5')
+      .replaceAll('٦','6').replaceAll('٧','7').replaceAll('٨','8').replaceAll('٩','9')
+      .replaceAll('٫','.');
   String? positiveNumber(String? v) {
     if (v == null || v.trim().isEmpty) return null;
-    final normalized = v.trim().replaceAll('۰','0').replaceAll('۱','1').replaceAll('۲','2')
-      .replaceAll('۳','3').replaceAll('۴','4').replaceAll('۵','5').replaceAll('۶','6')
-      .replaceAll('۷','7').replaceAll('۸','8').replaceAll('۹','9').replaceAll('٫','.');
-    final n = double.tryParse(normalized);
+    final n = double.tryParse(_normalizeDigits(v));
     return n == null || n <= 0 ? 'عدد باید بزرگ‌تر از صفر باشد.' : null;
   }
+  String? nonNegativeNumber(String? v) {
+    if (v == null || v.trim().isEmpty) return null;
+    final n = double.tryParse(_normalizeDigits(v));
+    return n == null || n < 0 ? 'عدد نمی‌تواند منفی باشد.' : null;
+  }
+  String? requiredPositiveNumber(String? v) =>
+      v == null || v.trim().isEmpty ? 'این فیلد الزامی است.' : positiveNumber(v);
   Widget _field(TextEditingController controller, String label, {String? Function(String?)? validator, TextInputType? keyboardType}) =>
     Padding(padding: const EdgeInsets.only(top: 12), child: TextFormField(
       controller: controller, validator: validator, keyboardType: keyboardType,
@@ -326,10 +337,10 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     if (isApartment) {
       fields.addAll([
         const Padding(padding: EdgeInsets.only(top: 22), child: Text('مشخصات آپارتمان مسکونی', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
-        _field(buildingAge, 'سن بنا (سال)', validator: positiveNumber, keyboardType: TextInputType.number),
+        _field(buildingAge, 'سن بنا (سال)', validator: nonNegativeNumber, keyboardType: TextInputType.number),
         _field(floor, 'طبقه', keyboardType: TextInputType.number),
         _field(unitCount, 'تعداد واحد در ساختمان', validator: positiveNumber, keyboardType: TextInputType.number),
-        _field(bedrooms, 'تعداد اتاق خواب', validator: positiveNumber, keyboardType: TextInputType.number),
+        _field(bedrooms, 'تعداد اتاق خواب', validator: nonNegativeNumber, keyboardType: TextInputType.number),
         _choice('پارکینگ', parking.text.isEmpty ? 'نامشخص' : parking.text, ['نامشخص','دارد','ندارد'], (v) { parking.text = v ?? 'نامشخص'; setState(() {}); }),
         _choice('آسانسور', elevator.text.isEmpty ? 'نامشخص' : elevator.text, ['نامشخص','دارد','ندارد'], (v) { elevator.text = v ?? 'نامشخص'; setState(() {}); }),
         _choice('انباری', storage.text.isEmpty ? 'نامشخص' : storage.text, ['نامشخص','دارد','ندارد'], (v) { storage.text = v ?? 'نامشخص'; setState(() {}); }),
@@ -357,7 +368,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     } else if (isLand) {
       fields.addAll([
         const Padding(padding: EdgeInsets.only(top: 22), child: Text('مشخصات زمین', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
-        _field(landArea, 'مساحت زمین (مترمربع)', validator: requiredValue),
+        _field(landArea, 'مساحت زمین (مترمربع)', validator: requiredPositiveNumber,
         _field(frontage, 'عرض بر (متر)', validator: positiveNumber, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
       ]);
     } else if (isOld) {
@@ -365,7 +376,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
         const Padding(padding: EdgeInsets.only(top: 22), child: Text('مشخصات کلنگی / مشارکت', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
         _field(landArea, 'مساحت زمین (مترمربع)', validator: requiredValue),
         _field(buildingArea, 'زیربنای موجود (مترمربع)', validator: positiveNumber, keyboardType: TextInputType.number),
-        _field(frontage, 'عرض بر (متر)', validator: requiredValue),
+        _field(frontage, 'عرض بر (متر)', validator: requiredPositiveNumber,
         _choice('تمایل مالک به مشارکت', participationIntent, ['نامشخص','دارد','ندارد'], (v) => setState(() => participationIntent = v ?? 'نامشخص')),
         const Padding(padding: EdgeInsets.only(top: 8), child: Text('ثبت ملک کلنگی به‌معنی تمایل به مشارکت نیست؛ این گزینه باید جداگانه و صریح مشخص شود.', style: TextStyle(color: HColors.muted, fontSize: 11))),
       ]);
@@ -409,7 +420,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
         onChanged: (v) => setState(() => type = v ?? type)),
       _choice('نوع معامله', deal, ['فروش','اجاره'], (v) => setState(() => deal = v ?? deal)),
       _field(neighborhood, 'محله', validator: requiredValue),
-      _field(size, 'متراژ اصلی (مترمربع)', validator: requiredValue, keyboardType: TextInputType.number),
+      _field(size, 'متراژ اصلی (مترمربع)', validator: requiredPositiveNumber, keyboardType: TextInputType.number),
       _field(price, 'قیمت یا شرایط مالی (تومان)', validator: requiredValue),
       ..._specificFields(),
       const SizedBox(height: 16),
