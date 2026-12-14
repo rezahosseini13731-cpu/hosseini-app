@@ -474,7 +474,9 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   }
   @override Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(widget.existing == null ? 'ثبت ملک جدید' : 'ویرایش پرونده ملک')),
-    body: Form(key: formKey, child: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 30), children: [
+    body: Form(key: formKey, child: SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const Text('مشخصات اصلی', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
       const SizedBox(height: 14),
       TextFormField(key: const Key('property-title'), controller: title, validator: requiredValue,
@@ -502,7 +504,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       const SizedBox(height: 10),
       const Text('اطلاعات فقط تا زمان بسته‌شدن برنامه در حافظه موقت می‌ماند؛ ذخیره دائمی انجام نمی‌شود.',
         textAlign: TextAlign.center, style: TextStyle(color: HColors.muted, fontSize: 11)),
-    ])),
+      ]))),
   );
 }
 class PersonFormScreen extends StatefulWidget {
