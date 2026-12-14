@@ -3,6 +3,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hosseini_app/app/hosseini_app.dart';
 
 void main() {
+  testWidgets('transaction type must be explicitly selected', (tester) async {
+    await tester.pumpWidget(const HosseiniApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('ایجاد مورد جدید'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ثبت ملک'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('property-save')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('نوع معامله'), findsOneWidget);
+    expect(find.text('این فیلد الزامی است.'), findsAtLeastNWidgets(1));
+  });
+
   testWidgets('old-property form keeps participation intent explicitly unknown', (tester) async {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
