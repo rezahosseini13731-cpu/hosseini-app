@@ -62,18 +62,17 @@ jobs:
           flutter pub get --enforce-lockfile
 
       - name: Static analysis
+        # Keep analyzer infos visible in the log; fail on warnings and errors.
         run: flutter analyze --no-fatal-infos
 
       - name: Run tests
         run: flutter test
 
-      - name: Generate Android and iOS project files
+      - name: Generate Android project files
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"
-          flutter create --platforms=android,ios --project-name hosseini_app .
-
-      - name: Generate Android and iOS launcher icons
-        run: dart run flutter_launcher_icons
+          flutter create --platforms=android --project-name hosseini_app .
+          sed -i 's/android:label="[^"]*"/android:label="HOSSEINI"/' android/app/src/main/AndroidManifest.xml
 
       - name: Build debug APK
         run: |
