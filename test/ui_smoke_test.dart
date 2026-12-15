@@ -101,6 +101,21 @@ void main() {
       matching: find.byType(Scrollable),
     ).first;
     await tester.dragUntilVisible(
+      find.text('اعتبار و بازبینی اطلاعات'),
+      detailScroll,
+      const Offset(0, -260),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('property-verification-status')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('property-verification-status')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تأییدشده').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('property-mark-visited')));
+    await tester.pumpAndSettle();
+    expect(find.text('ثبت نشده'), findsNothing);
+
+    await tester.dragUntilVisible(
       find.text('مالکین و سهم مالکیت'),
       detailScroll,
       const Offset(0, -260),
