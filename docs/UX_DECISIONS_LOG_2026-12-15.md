@@ -10,6 +10,20 @@ Status: owner-approved UX decisions captured during product-design discussion. T
 - Where this log conflicts with older prototype documentation or implementation, do not silently assume either side is correct. Reconcile the domain taxonomy and implementation mapping with the owner before changing code.
 - No backend, database, migration, production data, or application code change is authorized by this UX log.
 
+
+## Main navigation — owner-approved decision (2026-12-15)
+
+The Home screen's bottom navigation has five positions, in this order:
+1. خانه (Home)
+2. فایل‌ها (Files)
+3. ثبت (+ / Create)
+4. مشتری‌ها (Customers)
+5. پیگیری‌ها (Follow-ups)
+
+- "پیگیری‌ها" is an independent bottom-navigation destination, not merely a dashboard card or a submenu under Customers.
+- The owner explicitly added Follow-ups as the fifth destination. Its detailed content, workflows, and screen design are intentionally deferred for a later design discussion; do not assume or finalize those details yet.
+- The Create (+) action remains the central registration/creation entry point.
+
 ## 1. Files workspace
 
 ### Main Files screen — approved
