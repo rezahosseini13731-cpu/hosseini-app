@@ -34,7 +34,7 @@ All active screens still use mock or in-memory UI state. No backend, production 
 - Card artwork is a gradient/icon placeholder until approved property media is connected.
 
 ## Verification
-- GitHub Actions run [49463827279](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49463827279) completed successfully after owner-share management and the property activity timeline were added. The shared-element property hero was added in the next UI increment and is undergoing CI verification.
+- GitHub Actions run [49464351142](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49464351142) completed successfully after owner-share management, the property activity timeline, and the shared-element property hero were added. Flutter dependency resolution, Android/iOS scaffolding and launcher-icon generation, static analysis, and all 24 regression tests passed.
 - This is CI validation, not a device-tested release. Native iOS build validation, Android/iOS device layout review, reduced-motion verification, and a distributable APK/IPA build remain outstanding.
 - The committed dependency lockfile remains a pre-merge requirement.
 
