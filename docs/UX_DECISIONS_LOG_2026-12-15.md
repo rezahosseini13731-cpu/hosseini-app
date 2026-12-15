@@ -277,3 +277,13 @@ The sequence is a UX structure, not a requirement that every step be completed b
 - Whether WhatsApp/Telegram details are stored as phone number, username, profile link, or a combination; support should be based on the verified contact method available.
 - Exact verification method/status labels for messenger accounts.
 - Behavior when the target app is not installed, the number is invalid, or several numbers/accounts are available.
+
+
+## 7. Person profile header — owner-approved (2026-12-15)
+
+- The person profile opens with a compact header: back control, person photo/avatar, full name, role labels, and a concise secondary detail such as location when available.
+- The person photo is optional; show a neutral default avatar when absent.
+- Include an edit affordance in the header.
+- Place four quick communication actions directly below the identity row: call, SMS, WhatsApp, and Telegram.
+- The header should make identity and communication immediately accessible without consuming excessive vertical space.
+- The exact secondary detail displayed beside/below the name remains context-dependent and must not show fabricated or unavailable data.
