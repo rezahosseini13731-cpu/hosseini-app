@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/hosseini_theme.dart';
+import '../../core/utils/jalali_date.dart';
 import '../../core/widgets/section_heading.dart';
 import 'record_flows.dart' show DemoRecords, PersonRecord, propertyTypes;
 
@@ -150,7 +151,7 @@ class CustomerRecords extends ChangeNotifier {
       minSize: minSize.trim(),
       maxSize: maxSize.trim(),
     );
-    _profiles[personId] = profile.copyWith(needs: [...profile.needs, need]);
+    _profiles[personId] = profile.copyWith(needs: List.unmodifiable([...profile.needs, need]));
     final summary = [deal, propertyType, areas.trim(), budget.trim()]
         .where((part) => part.isNotEmpty && part != 'نامشخص').join(' · ');
     _record(personId, 'نیاز مشتری ثبت شد', summary.isEmpty ? 'نیاز ناقص ثبت شد' : summary);
@@ -164,7 +165,7 @@ class CustomerRecords extends ChangeNotifier {
     if (target.isEmpty) return;
     final removed = target.first;
     _profiles[personId] = profile.copyWith(
-      needs: profile.needs.where((need) => need.id != needId).toList(),
+      needs: List.unmodifiable(profile.needs.where((need) => need.id != needId)),
     );
     _record(personId, 'نیاز مشتری حذف شد', '${removed.deal} · ${removed.propertyType}');
     notifyListeners();
@@ -423,7 +424,8 @@ class CustomerDetailScreen extends StatelessWidget {
                   title: Text(item.kind),
                   subtitle: Text(item.detail),
                   trailing: Text(
-                    '${item.occurredAt.toLocal().toString().substring(0, 16)}',
+                    _customerActivityTime(item.occurredAt),
+                    textAlign: TextAlign.end,
                     style: const TextStyle(fontSize: 10, color: HColors.muted),
                   ),
                 ),
@@ -535,4 +537,12 @@ class _CustomerNeedDialogState extends State<CustomerNeedDialog> {
       ),
     ],
   );
+}
+
+String _customerActivityTime(DateTime utc) {
+  final tehran = tehranBusinessDateTime(utc);
+  final jalali = JalaliDate.fromGregorian(tehran);
+  String two(int value) => value.toString().padLeft(2, '0')
+      .split('').map((digit) => '۰۱۲۳۴۵۶۷۸۹'[int.parse(digit)]).join();
+  return '${jalali.formatted}\n${two(tehran.hour)}:${two(tehran.minute)}';
 }
