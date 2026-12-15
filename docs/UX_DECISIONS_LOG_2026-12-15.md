@@ -403,3 +403,30 @@ The sequence is a UX structure, not a requirement that every step be completed b
 - Do not require selection from a predefined occupation/company list in the first version.
 - The user may enter a company name or an occupation/title; leaving the field empty must not block customer creation.
 - Keep this field simple for the first version; do not introduce employer directories or complex employment structures as part of quick registration.
+
+## 20. End-to-end quick customer creation — reconciled owner-approved specification (2026-12-16)
+
+This section consolidates the approved quick-customer decisions above. If an earlier summary is less specific, use this consolidated flow as the current UX reference; it does not authorize implementation.
+
+### Entry, form, and save
+- Entry point: Home screen → central Create (+) → add customer.
+- Open a standalone, single-page form, not a modal or bottom sheet. Visual styling is intentionally deferred until the Home/Create flow is designed.
+- Present **اطلاعات ضروری** first: full name and mobile number. Present **اطلاعات تکمیلی** second: budget range, desired property-area range, preferred locations, and company/occupation. Clearly mark all additional fields optional.
+- Only a valid full name and a valid mobile number are required for a new customer record. The customer may be saved with only these two values.
+- After a successful save, offer **ذخیره و بازگشت** (Home) and **ذخیره و تکمیل پروفایل** (open the same person's canonical profile). The profile is also editable later from Customers; both routes edit the same person record.
+
+### Identity and validation
+- Full name must not be empty/whitespace-only or consist only of digits. Safely trim outer whitespace and normalize repeated spaces for comparison/display. Similar existing names are suggestions only and do not block creation or cause automatic merging.
+- The phone field accepts mobile numbers only; landlines are rejected. Validate supported Iranian domestic mobile formats (the proposed domestic pattern begins with 09). Normalize Persian/Arabic and Latin digits and harmless spaces/hyphens for canonical comparison so equivalent representations match. Formatting cleanup must not make an invalid number valid.
+- Before creating a new person, check the normalized mobile number against the shared canonical people directory. If it already exists, stop new-person creation and show the existing person's matching profile. Offer opening/viewing that profile or returning to correct the number. Do not silently merge, overwrite, or create a second person record for the same matched number.
+- Similar names alone never establish identity. The exact name-similarity algorithm and Persian character/punctuation normalization remain open. Exceptional shared-mobile-number handling and international mobile-number support remain open; do not invent behavior for these cases.
+
+### Optional customer-interest fields
+- **Budget:** optional minimum/maximum budget range. Either bound may be entered independently, both may be entered, or both may remain empty. Budget must use the app's approved Toman currency convention. Exact validation for a reversed range remains to be finalized; do not silently swap or correct values.
+- **Desired property area:** optional minimum/maximum range in square metres. Either bound may be entered independently, both may be entered, or both may remain empty. If both are present, minimum must not exceed maximum; otherwise show a clear validation message. Empty area values never block saving.
+- **Preferred locations:** optional multi-select from searchable known areas, with support for entering a custom area not present in the list. Do not force a nearby substitute. Empty location values never block saving. Canonical area taxonomy, aliases, and downstream matching of custom entries remain open.
+- **Company/occupation:** one optional free-text field for company name or job title. No mandatory picker or employer directory in v1. Empty value never blocks saving.
+
+### Scope boundary
+- This is a quick customer-intake flow, not a full customer-profile editor or a multi-step CRM workflow. Additional profile details can be completed later from the canonical person profile.
+- This specification records approved UX behavior only. It does not authorize code, database, API, migration, or deployment changes.
