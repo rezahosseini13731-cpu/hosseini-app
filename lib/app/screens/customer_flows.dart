@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/hosseini_theme.dart';
 import '../../core/utils/jalali_date.dart';
 import '../../core/widgets/section_heading.dart';
-import 'record_flows.dart' show DemoRecords, PersonRecord, propertyTypes;
+import 'record_flows.dart' show DemoRecords, propertyTypes;
 
 const customerStages = <String>[
   'مشتری جدید',
