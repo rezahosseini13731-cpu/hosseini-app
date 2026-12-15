@@ -15,6 +15,7 @@ This private repository contains an early Flutter UI foundation for the HOSSEINI
 - Current property/person flows, photo gallery, and validity/review/visit controls: lib/app/screens/record_flows.dart
 - Generated iOS photo-library permission setup: tool/configure_platform_scaffolding.py
 - Approved UI decisions: docs/APPROVED_UI_DESIGN_SPEC.md
+- Latest detailed owner-approved UX decisions (Files, property detail gestures, registration wizard, field controls, Wheel Picker): docs/UX_DECISIONS_LOG_2026-12-15.md
 - UI architecture and next increments: docs/UI_ARCHITECTURE.md
 
 ## UI and data status
