@@ -302,3 +302,20 @@ The sequence is a UX structure, not a requirement that every step be completed b
 - The profile's visual language, spacing, typography, cards, and interactions must remain consistent with the approved HOSSEINI app design system; do not design this screen as a visually separate product.
 - This is an approved initial design direction, not a claim that the final layout is immutable. Review the profile after real use and allow future owner-proposed refinements without treating them as current approval.
 - Detailed ordering within each role section, exact fields, empty states, and navigation destinations remain open for later design.
+
+## 9. Person profile section order and in-app call logging — owner-approved (2026-12-15)
+
+- Keep the initial person-profile scope intentionally focused; do not expand it into an unnecessarily complex CRM screen before real use.
+- Within the single vertically scrollable profile, use this initial section order:
+  1. Upcoming appointments and near-term actions.
+  2. Role-specific information (customer/owner sections as applicable).
+  3. Communication and follow-up history.
+  4. Internal notes.
+  5. Important profile activity/history.
+- This is the initial practical order and may be refined after real use through a separate owner-approved design decision.
+- When the user initiates an outgoing call from the app's person-profile call action and the app hands the selected number to the native phone/dialer flow, record a call-attempt event on that person's history.
+- Record at least the event date/time and destination phone number, linked to the relevant person. Preserve which number was used if the person has multiple numbers.
+- Distinguish "call initiated / handed off to phone app" from "call connected/completed". Opening the dialer or handing off a number does not prove that a call was placed or answered.
+- Only record a connected/completed outcome if the platform provides a reliable, permitted signal. Otherwise retain the event as an initiated call attempt with no invented outcome.
+- This approved scope covers calls initiated through the app; it does not imply access to or automatic logging of calls made outside the app.
+- Platform/API feasibility, permissions, and exact event statuses must be validated during technical design for both Android and iOS. Do not promise call-duration or answer-status detection unless supported by the platform and permissions.
