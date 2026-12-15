@@ -6,6 +6,7 @@ import '../../core/widgets/hosseini_orb.dart';
 import '../../core/widgets/section_heading.dart';
 
 export 'record_flows.dart' show PeopleScreen, PropertiesScreen;
+export 'customer_flows.dart' show CustomersScreen, CustomerDetailScreen, CustomerRecords;
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key, this.onOpenFollowUps});
