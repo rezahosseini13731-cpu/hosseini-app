@@ -155,3 +155,12 @@ The Create sheet is a restrained blurred/glass panel with a dimmed background an
 - Keep quick creation direct and avoid a multi-step form. Missing optional values must never prevent saving.
 - Keep the save action readily accessible. On successful save, use the approved next-step choices: **ذخیره و بازگشت** or **ذخیره و تکمیل پروفایل**.
 - Only the structure and information hierarchy are approved at this stage. Defer visual styling decisions—including colors, glass effects, icons, animation, and detailed visual polish—until the Home-screen Create (+) flow is designed, then style the form consistently with the app.
+
+
+### Duplicate phone handling in quick customer creation — approved (2026-12-16)
+
+- Treat name and phone as the primary identity-validation fields.
+- When the entered phone number matches an existing person record, prevent creation of a new person and show the existing person's profile/match clearly.
+- Provide an action to open/view the existing profile and an action to return to the form to correct the phone number.
+- Never silently merge or overwrite records, and do not create a duplicate person record for the matched phone number.
+- Exact name normalization, phone formatting, international-number handling, and exceptional shared-number cases remain open for later definition.
