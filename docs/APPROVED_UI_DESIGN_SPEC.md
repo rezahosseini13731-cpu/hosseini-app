@@ -238,3 +238,28 @@ This section is the consolidated UI behavior reference for the Home quick-custom
 ### Deferred details and scope
 - International mobile-number support, exceptional shared-number cases, exact name-similarity and Persian normalization algorithms, budget reversed-range validation, area taxonomy/aliases, and matching treatment of custom areas remain open for later design/technical specification.
 - The consolidated behavior above defines UX only. No code, database, API, migration, or deployment change is implied.
+
+## Quick customer creation — owner clarifications and superseding decisions (2026-12-16)
+
+This addendum supersedes any conflicting quick-customer wording above, including the earlier rule that a duplicate phone number must block creation.
+
+### Offline save and synchronization
+- Allow the customer to be saved while offline to the device's encrypted local store.
+- Keep the record queued/pending synchronization and sync it to the server automatically when internet connectivity returns.
+- Never lose the locally saved record because connectivity is unavailable. Follow the app-wide no-silent-overwrite rule: record synchronization conflicts and require explicit owner resolution where needed.
+- Exact pending/sync status presentation, retry behavior, and conflict-resolution UI remain open for later design/technical work.
+
+### Mobile numbers
+- Iranian mobile formats are the default entry experience, but valid international mobile numbers must also be accepted; do not require every number to start with 09.
+- Landline numbers are not accepted in this quick-customer mobile field.
+- Exact international validation and formatting rules remain to be defined before implementation.
+
+### Shared phone numbers
+- Multiple distinct people may legitimately share one phone number (for example, spouses).
+- A matching number must trigger a clear shared-number warning/context, not an automatic duplicate-person rejection.
+- Allow the user to explicitly continue and associate that number with another distinct person when appropriate.
+- Keep each person's canonical profile separate. Never merge or overwrite people solely because they share a phone number.
+
+### Visual consistency
+- Keep the form visually consistent with the established HOSSEINI app theme.
+- At this stage, prioritize a clear, fast, readable form over extensive custom visual effects or detailed polish. Refine it together with the Home/Create (+) flow.
