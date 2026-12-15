@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/theme/hosseini_theme.dart';
@@ -8,14 +10,56 @@ import '../../core/widgets/section_heading.dart';
 export 'record_flows.dart' show PeopleScreen, PropertiesScreen;
 export 'customer_flows.dart' show CustomersScreen, CustomerDetailScreen, CustomerRecords;
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key, this.onOpenFollowUps});
   final VoidCallback? onOpenFollowUps;
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  static const _messages = [
+    (headline: 'بجنگ، بجنگ، بجنگ!', detail: 'تا وقتی هنوز می‌تونی یه قدم دیگه برداری، تموم نشده.'),
+    (headline: 'بلند شو؛ وقت تلف کردن بسه.', detail: 'هیچ‌کس قرار نیست راه رو برات صاف کنه. خودت باید بسازیش.'),
+    (headline: 'پای تصمیمی که گرفتی وایسا.', detail: 'مسئولیتش رو قبول کن و تا آخرش برو.'),
+    (headline: 'کمتر حرف بزن؛ بیشتر عمل کن.', detail: 'قرار نیست همه‌چی عالی پیش بره. فقط کارت رو درست انجام بده.'),
+    (headline: 'راه بسته‌ست؟ یه راه تازه پیدا کن.', detail: 'اول فکر کن، بعد محکم قدم بردار.'),
+    (headline: 'از سختی کار جا نزن.', detail: 'چیزی که ارزش می‌خوای، بدون تلاش به دست نمیاد.'),
+    (headline: 'امروز رو مفت از دست نده.', detail: 'یه کار مهم رو انتخاب کن و همین الان شروعش کن.'),
+    (headline: 'ترسیدی؟ اشکالی نداره. وای نستا.', detail: 'شجاعت یعنی با وجود ترس، بازم حرکت کنی.'),
+  ];
+
+  int _messageIndex = 0;
+  Timer? _messageTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _messageTimer = Timer.periodic(const Duration(seconds: 8), (_) {
+      if (mounted) setState(() => _messageIndex = (_messageIndex + 1) % _messages.length);
+    });
+  }
+
+  @override
+  void dispose() {
+    _messageTimer?.cancel();
+    super.dispose();
+  }
+
+  void _showNextMessage() {
+    setState(() => _messageIndex = (_messageIndex + 1) % _messages.length);
+  }
+
+  void _showPreviousMessage() {
+    setState(() => _messageIndex = (_messageIndex - 1 + _messages.length) % _messages.length);
+  }
 
   @override
   Widget build(BuildContext context) {
     final tehranNow = tehranBusinessDateTime();
     final jalali = JalaliDate.fromGregorian(tehranNow);
+    final message = _messages[_messageIndex];
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 112),
@@ -31,7 +75,7 @@ class DashboardScreen extends StatelessWidget {
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 2.2)),
             const Spacer(),
             InkWell(
-              onTap: onOpenFollowUps,
+              onTap: widget.onOpenFollowUps,
               borderRadius: BorderRadius.circular(14),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -48,9 +92,89 @@ class DashboardScreen extends StatelessWidget {
             const Icon(Icons.calendar_month_outlined, size: 20, color: HColors.muted),
           ],
         ),
-        const SizedBox(height: 27),
+        const SizedBox(height: 18),
+        GestureDetector(
+          key: const Key('home-motivation-card'),
+          onHorizontalDragEnd: (details) {
+            final velocity = details.primaryVelocity ?? 0;
+            if (velocity < 0) {
+              _showNextMessage();
+            } else if (velocity > 0) {
+              _showPreviousMessage();
+            }
+          },
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(17, 16, 17, 13),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: HColors.teal.withValues(alpha: .12)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: .025),
+                  blurRadius: 16,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.bolt_rounded, size: 17, color: HColors.teal.withValues(alpha: .85)),
+                    const SizedBox(width: 6),
+                    const Text('یه تلنگر برای امروز',
+                      style: TextStyle(fontSize: 10, color: HColors.muted, fontWeight: FontWeight.w700)),
+                    const Spacer(),
+                    Text('${_messageIndex + 1} / ${_messages.length}',
+                      style: const TextStyle(fontSize: 10, color: HColors.muted)),
+                  ],
+                ),
+                const SizedBox(height: 11),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 260),
+                  switchInCurve: Curves.easeOut,
+                  switchOutCurve: Curves.easeIn,
+                  child: Column(
+                    key: ValueKey(_messageIndex),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(message.headline,
+                        style: TextStyle(
+                          fontSize: 20,
+                          height: 1.45,
+                          fontWeight: FontWeight.w900,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        )),
+                      const SizedBox(height: 4),
+                      Text(message.detail,
+                        style: const TextStyle(fontSize: 12, height: 1.8, color: HColors.muted)),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(_messages.length, (index) => Container(
+                    width: index == _messageIndex ? 15 : 5,
+                    height: 5,
+                    margin: const EdgeInsets.symmetric(horizontal: 2),
+                    decoration: BoxDecoration(
+                      color: index == _messageIndex
+                          ? HColors.teal.withValues(alpha: .75)
+                          : HColors.muted.withValues(alpha: .25),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  )),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 22),
         const SectionHeading(title: 'برنامه امروز'),
-        _DailyPlanEmpty(onTap: onOpenFollowUps),
+        _DailyPlanEmpty(onTap: widget.onOpenFollowUps),
         const SizedBox(height: 24),
         const SectionHeading(title: 'پیگیری‌های مهم'),
         const _CompactEmpty(icon: Icons.notifications_none_rounded,
