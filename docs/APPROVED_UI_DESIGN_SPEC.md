@@ -278,3 +278,11 @@ This addendum supersedes any conflicting quick-customer wording above, including
 - Keyboard handling is a first-class usability requirement: when the software keyboard opens, adapt the sheet to the reduced viewport, keep the focused field visible, scroll it into view when needed, and keep the primary save action accessible above the keyboard. Prevent clipped content, abrupt layout jumps, and trapped scrolling.
 - Verify equivalent predictable behavior on Android and iOS.
 - Exact icon artwork/order, final action inventory, detailed visit/follow-up/note forms, and implementation mechanics remain open. This is a design decision only; it does not authorize code, backend, database, migration, or deployment changes.
+
+
+### Create (+) action-panel visual arrangement — approved 2026-12-16
+- Use a two-row, three-column grid for the action-selection panel.
+- Each action uses a simple, consistent line icon with a short centered label underneath.
+- Show the five current illustrative actions (Property, Customer, Visit, Follow-up, Note) and intentionally leave the sixth position empty.
+- The five actions are a provisional example, not the finalized action inventory. Do not populate the sixth position until a future action is explicitly approved.
+- Exact icon artwork and ordering remain open. This approval is limited to the grid structure and visual treatment; it does not authorize implementation or other technical changes.
