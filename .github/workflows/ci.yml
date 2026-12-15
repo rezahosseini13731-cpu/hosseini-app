@@ -36,6 +36,7 @@ jobs:
       - name: Generate Android and iOS scaffolding and launcher icons
         run: |
           flutter create --platforms=android,ios --project-name hosseini_app .
+          python3 tool/configure_platform_scaffolding.py
           dart run flutter_launcher_icons
           rm -f test/widget_test.dart
 
