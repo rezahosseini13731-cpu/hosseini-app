@@ -48,7 +48,7 @@ The Create sheet is a restrained blurred/glass panel with a dimmed background an
 
 ## Customers
 - Customers replace the old People label in navigation.
-- Quick creation uses a standalone single-page form: required name and mobile first, followed by optional customer-interest details in the same form. Further profile enrichment can happen later from the canonical person profile; follow-up work belongs to the separate Follow-ups workflow.
+- Quick creation is launched from Home → Create (+) → Customer and opens in the same approximately 70%-height responsive bottom sheet used by other selected Create actions. The form itself remains a direct single-page intake: required name and mobile first, followed by optional customer-interest details. Further profile enrichment can happen later from the canonical person profile; follow-up work belongs to the separate Follow-ups workflow.
 - Preserve phone-number history; do not merge identities by phone alone.
 - Customer stages are distinct from priority/activity. Each customer has a unified timeline.
 - Per-customer expiring links retain independent history. Link opened is not proof of interest; interest or follow-up request is recorded only when the customer explicitly acts.
@@ -210,13 +210,14 @@ The Create sheet is a restrained blurred/glass panel with a dimmed background an
 - Keep the interaction simple; defer any structured employer/occupation directory or advanced employment model.
 
 
-## Quick customer creation — reconciled end-to-end behavior (approved, 2026-12-16)
+## Quick customer creation — reconciled end-to-end behavior (approved, 2026-12-16; presentation superseded 2026-12-16)
 
-This section is the consolidated UI behavior reference for the Home quick-customer flow. It reconciles the detailed decisions above; it does not authorize implementation. Visual styling remains deferred until the Home/Create (+) experience is designed.
+This section is the consolidated UI behavior reference for the Home quick-customer flow. Its earlier standalone presentation wording is superseded by the owner's later explicit decision below. This document does not authorize implementation.
 
 ### Entry and form hierarchy
 - Home → central Create (+) → add customer.
-- Open a standalone single-page form, not a modal or bottom sheet.
+- The action panel transitions to the selected customer form in the general approximately 70%-height responsive bottom sheet; do not stack both surfaces.
+- The form content remains a direct single-page intake, not a multi-step form.
 - First group: **اطلاعات ضروری** — full name and mobile number.
 - Second group: **اطلاعات تکمیلی** — budget range, desired property-area range, preferred locations, and company/occupation. Mark every field in this group optional.
 - Keep the form direct, without a multi-step quick-create flow. Saving with only a valid name and mobile number must be possible.
@@ -318,3 +319,14 @@ This addendum captures the current visual direction from the reviewed full Home-
 - Dark-mode colors and dark-mode surface behavior await the owner's palette input.
 - Generated mockups are visual exploration references, not final assets or evidence that the design has been implemented.
 - No application code, data, backend, database, migration, merge, or deployment changes are authorized by this design addendum.
+
+
+## Quick-customer presentation — owner superseding decision (2026-12-16)
+
+- Quick customer is not an exception to the general Create (+) form presentation.
+- Home → Create (+) → Customer opens the customer form in the same responsive bottom sheet covering approximately 70% of usable viewport height.
+- The icon-selection panel disappears during the form state; the two panels do not stack. Closing the form returns to the action panel; closing the panel returns to the originating screen.
+- The form content remains a single-page intake with required full name/mobile and optional customer-interest details; it is not a multi-step flow.
+- Preserve entered values unless explicitly discarded. Keyboard handling must keep the focused field and primary save action reachable.
+- The already approved post-save choices remain **ذخیره و بازگشت** and **ذخیره و تکمیل پروفایل**.
+- This explicit later owner decision supersedes every earlier standalone-form statement in this UI spec. Dark-mode colors remain pending owner input; do not invent them.
