@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' show Hero, Icons, Key, Localizations, MaterialLocalizations, Scaffold, Scrollable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hosseini_app/app/hosseini_app.dart';
+import 'package:hosseini_app/app/screens/customer_flows.dart';
 import 'package:hosseini_app/app/screens/record_flows.dart';
 
 Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
@@ -162,6 +163,40 @@ void main() {
       (item) => item.title == 'دفتر اداری نوساز',
     );
     expect(property.status, 'فعال');
+  });
+
+  testWidgets('customer screen supports multiple needs, stage and priority workflow', (tester) async {
+    await tester.pumpWidget(const HosseiniApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('مشتریان'));
+    await tester.pumpAndSettle();
+    expect(find.text('نیاز، مرحله کاری و آخرین تعامل هر مشتری'), findsOneWidget);
+    await tester.tap(find.text('مشتری نمونه اول'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('customer-stage')), findsOneWidget);
+    expect(find.byKey(const Key('customer-add-need')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('customer-add-need')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('need-type')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('اداری').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('need-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('فروش · اداری'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('customer-priority-فوری')));
+    await tester.pumpAndSettle();
+    expect(CustomerRecords.instance.profileFor(1).priority, 'فوری');
+
+    await tester.tap(find.byKey(const Key('customer-stage')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('در حال مذاکره').last);
+    await tester.pumpAndSettle();
+    expect(CustomerRecords.instance.profileFor(1).stage, 'در حال مذاکره');
+    expect(CustomerRecords.instance.historyFor(1).map((item) => item.kind),
+      containsAll(['نیاز مشتری ثبت شد', 'تغییر مرحله', 'تغییر اولویت']));
   });
 
   testWidgets('central create action exposes all five quick actions', (tester) async {
