@@ -283,11 +283,12 @@ Only valid name and mobile are needed for initial save. Name is trimmed safely; 
 
 After saving, the owner approved two choices: «ذخیره و بازگشت» and «ذخیره و تکمیل پروفایل». Both must lead to the same canonical person record.
 
-**Important recorded conflict — resolve before implementing this flow:**
+**Presentation conflict — RESOLVED by explicit owner decision (2026-12-16):**
 
-- The detailed quick-customer UX entry specifies a **standalone single-page form**, not a modal/bottom sheet.
-- The later general Create (+) decision specifies that a selected action's form opens as a **70%-height bottom sheet**.
-- These decisions conflict for quick-customer creation. Do not silently choose either. Ask the owner whether quick customer is an explicit exception to the general Create sheet pattern or whether the earlier standalone-form rule is superseded.
+- The owner confirmed that the **newer general Create (+) decision is authoritative**.
+- Quick customer opens in the selected-action **approximately 70%-height responsive bottom sheet**; it is not an exception to the general Create pattern.
+- The form content remains a direct single-page intake (not a multi-step flow). The action-selection panel disappears while the form is open.
+- This supersedes all earlier standalone-form presentation statements. The detailed UX log and UI spec contain the superseding addenda.
 
 **Phone-number duplicate/shared-number reconciliation:**
 
@@ -405,7 +406,7 @@ These are known open items, not permission to decide them autonomously.
 
 ### Must resolve before the affected implementation
 
-1. **Quick-customer form presentation:** standalone single-page form versus generic 70%-height Create bottom sheet. Owner decision required.
+1. **Quick-customer presentation:** RESOLVED — use the general approximately 70%-height Create (+) bottom sheet; preserve a single-page form content structure. See the latest UX/UI addenda.
 2. **Final shared-phone flow:** warning/context and explicit creation of a distinct person when a phone is intentionally shared; ensure the earlier “duplicate blocks creation” rule is not applied blindly.
 3. **Minimum required fields and draft confirmation:** property drafts and draft-created people must not publish incomplete canonical people accidentally.
 4. **Property domain schemas:** exact category-specific fields and option dictionaries, especially separate مستغلات and ویلایی schemas.
@@ -415,7 +416,7 @@ These are known open items, not permission to decide them autonomously.
 8. **Authentication/security architecture:** production owner login, TOTP/recovery, trusted devices, sessions, authorization, key management, and recovery.
 9. **Offline persistence and sync:** encrypted local storage, server contracts, conflict records, idempotency, retries, and owner-controlled conflict resolution.
 10. **Customer sharing:** secure expiring/revocable links, explicit field/property grants, audit, and central AI restrictions.
-11. **Dark theme:** await the owner's palette; do not invent it.
+11. **Dark theme:** OPEN — the owner will provide the dark-mode palette later. Do not invent colors or finalize dark-theme tokens before that input.
 12. **Native platform feasibility:** Android/iOS behavior for outgoing call history, photo/media handling, permissions, and gestures.
 
 ### Design refinements that can follow
@@ -623,7 +624,7 @@ Append one entry for each meaningful session. Do not overwrite or erase earlier 
 
 ### Session log
 
-No session entries have been added under this protocol yet. The creation of this protocol is recorded in the next entry.
+The append-only session records follow.
 
 ### 2026-12-16 — Establish mandatory session handoff protocol
 
@@ -639,3 +640,19 @@ No session entries have been added under this protocol yet. The creation of this
 - **Resulting project status:** Mandatory session-record protocol is documented in the project entry point.
 - **Exact next step:** Every future contributor must follow Section 15 before and after meaningful work; continue the current UX/UI decision work without starting implementation unless separately authorized.
 - **Handoff verification:** This entry is valid only after the committed version is fetched and verified from GitHub.
+
+
+### 2026-12-16 — Resolve quick-customer form presentation and confirm dark-theme deferral
+
+- **Contributor/agent:** ChatGPT.
+- **Owner-authorized scope:** Record the owner's explicit UX/UI decisions and reconcile the project documentation; no implementation requested.
+- **Starting state checked:** Fetched the complete Master Handoff, UX Decisions Log, and Approved UI Design Spec from `work/foundation-hardening`. Starting Master Handoff blob: `1aac715edf9cb3dbb99679c106415ae985721b1b`.
+- **Work performed:** Updated the three project documents to remove the active quick-customer presentation conflict and clarify the dark-theme status.
+- **Decisions confirmed/changed:** (1) The newer general Create (+) rule is authoritative: selecting Customer opens the approximately 70%-height responsive bottom sheet; the icon panel closes and does not stack. The form content remains a direct single-page intake, not a multi-step flow. This supersedes earlier standalone-form presentation wording. (2) Dark-mode palette remains OPEN and will be supplied by the owner later; contributors must not invent or finalize dark colors. (3) The owner agreed that remaining UX/UI open questions should be resolved and specifications completed before coding begins.
+- **Files/artifacts changed:** `docs/UX_DECISIONS_LOG_2026-12-15.md`; `docs/APPROVED_UI_DESIGN_SPEC.md`; `docs/PROJECT_MASTER_HANDOFF.md` (this session record).
+- **Verification performed:** All three updated files were fetched again from GitHub after writes; content and blob SHAs checked. No code tests were run because this was documentation-only work.
+- **Not done / limitations:** No application code, database, backend, migration, build, merge, or deployment action. Dark-theme colors remain intentionally unspecified. Other UX/UI questions remain open and are not resolved by this session.
+- **Risks, blockers, approvals needed:** None for this documentation update. Future contributors must follow the updated UX/UI source documents and not resurrect the superseded standalone-form presentation.
+- **Resulting project status:** Quick-customer form presentation conflict is resolved in documentation. Dark theme is explicitly deferred pending owner palette. The next phase is systematic UX/UI gap and conflict resolution, not coding.
+- **Exact next step:** Review the remaining open UX/UI items against the latest documents, present only decisions that genuinely require owner input, and record each approved resolution before implementation planning.
+- **Handoff verification:** Pending post-write fetch verification of this Master Handoff entry.
