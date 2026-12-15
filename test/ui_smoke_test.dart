@@ -93,6 +93,7 @@ void main() {
 
     expect(find.text('پیشنهادهای معامله'), findsOneWidget);
     expect(find.text('وضعیت ملک'), findsOneWidget);
+    expect(find.text('مالکین و سهم مالکیت'), findsOneWidget);
     await tester.tap(find.byTooltip('افزودن پیشنهاد معامله'));
     await tester.pumpAndSettle();
 
@@ -104,6 +105,8 @@ void main() {
     await tester.tap(find.byKey(const Key('offer-save')));
     await tester.pumpAndSettle();
 
+    await tester.drag(find.byKey(const Key('property-detail-screen')), const Offset(0, -280));
+    await tester.pumpAndSettle();
     expect(find.text('فروش'), findsOneWidget);
     expect(find.text('اجاره'), findsOneWidget);
     await tester.drag(find.byKey(const Key('property-detail-screen')), const Offset(0, -420));
