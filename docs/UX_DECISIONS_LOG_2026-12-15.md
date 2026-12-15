@@ -364,3 +364,12 @@ The sequence is a UX structure, not a requirement that every step be completed b
 - Offer a direct action to view/open the existing profile, plus a way to return to the form and correct the phone number.
 - Do not silently merge, overwrite, or create a second person record for the same matched phone number. The user must review the existing record and make an explicit choice.
 - Detailed name normalization, phone formatting, international-number support, and any exceptional shared-number workflow remain to be specified; this approval does not define those rules.
+
+## 15. Name validation and similar-name suggestions — owner-approved (2026-12-16)
+
+- Full name is required for quick customer creation and must contain meaningful name text; an empty or whitespace-only value is invalid.
+- Trim leading/trailing whitespace and normalize repeated spacing for comparison/display where appropriate; do not silently alter the person's actual name beyond safe whitespace cleanup.
+- A value consisting only of digits is not accepted as a person's name.
+- When similar existing names are found, suggest the matching people and their relevant identifying context so the user can review them.
+- Similar-name matches are advisory only: they must not block creation by themselves, and must never trigger automatic merge or overwrite. Distinct people may legitimately share the same name.
+- Exact name similarity algorithm, Persian character normalization, and handling of punctuation or compound names remain to be specified.
