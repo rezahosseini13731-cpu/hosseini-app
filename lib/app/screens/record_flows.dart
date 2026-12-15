@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/hosseini_theme.dart';
+import '../../core/utils/jalali_date.dart';
 import '../../core/widgets/section_heading.dart';
 
 class PropertyDetails {
@@ -89,7 +90,7 @@ class DemoRecords extends ChangeNotifier {
     final rows = _activity.putIfAbsent(propertyId, () => []);
     rows.insert(0, PropertyActivityRecord(
       id: _nextActivityId++, propertyId: propertyId, action: action,
-      detail: detail, occurredAt: DateTime.now(),
+      detail: detail, occurredAt: DateTime.now().toUtc(),
     ));
   }
   final List<PropertyRecord> properties = [
@@ -546,6 +547,8 @@ class PropertyDetailScreen extends StatelessWidget {
           Text('${p.neighborhood} · ${p.type}', style: const TextStyle(color: HColors.muted)),
           const SizedBox(height: 14),
           _InfoCard(items: [('متراژ اصلی', '${p.size} متر'), ('وضعیت ملک', p.status)]),
+          const SizedBox(height: 12),
+          _OwnershipSection(propertyId: p.id),
           if (DemoRecords.instance.offersFor(p.id).isNotEmpty) ...[
             const SizedBox(height: 12),
             const SectionHeading(title: 'پیشنهادهای معامله'),
@@ -567,12 +570,222 @@ class PropertyDetailScreen extends StatelessWidget {
             _InfoCard(items: _propertyDetailItems(p)),
           ],
           if (p.notes.isNotEmpty) ...[const SizedBox(height: 12), _InfoCard(items: [('توضیحات', p.notes)])],
+          const SizedBox(height: 12),
+          _PropertyHistorySection(propertyId: p.id),
           const SizedBox(height: 14),
           const Text('پرونده نمایشی؛ هنوز به اطلاعات سرور متصل نیست.', textAlign: TextAlign.center,
             style: TextStyle(color: HColors.muted, fontSize: 11)),
         ]),
       );
     });
+}
+
+String _normalizeOwnerDigits(String value) => value
+    .replaceAll('۰','0').replaceAll('۱','1').replaceAll('۲','2')
+    .replaceAll('۳','3').replaceAll('۴','4').replaceAll('۵','5')
+    .replaceAll('۶','6').replaceAll('۷','7').replaceAll('۸','8').replaceAll('۹','9');
+
+class _OwnershipSection extends StatelessWidget {
+  const _OwnershipSection({required this.propertyId});
+  final int propertyId;
+
+  Future<void> _editOwner(BuildContext context, {OwnershipShare? existing}) async {
+    final records = DemoRecords.instance;
+    final current = records.ownersFor(propertyId);
+    final available = records.people.where((person) =>
+      person.roles.contains('مالک') &&
+      (person.id == existing?.personId ||
+        !current.any((share) => share.personId == person.id))).toList();
+    if (available.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('ابتدا یک شخص با نقش مالک در پرونده اشخاص ثبت کنید.')),
+      );
+      return;
+    }
+    final controller = TextEditingController(text: existing?.percent.toString() ?? '');
+    int? selectedId = existing?.personId ?? available.first.id;
+    final formKey = GlobalKey<FormState>();
+    try {
+      final result = await showDialog<OwnershipShare>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(existing == null ? 'افزودن مالک' : 'ویرایش سهم مالکیت'),
+          content: Form(
+            key: formKey,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              DropdownButtonFormField<int>(
+                initialValue: selectedId,
+                decoration: const InputDecoration(labelText: 'مالک'),
+                items: available.map((person) => DropdownMenuItem(
+                  value: person.id, child: Text(person.name),
+                )).toList(),
+                onChanged: (value) => selectedId = value,
+              ),
+              const SizedBox(height: 10),
+              TextFormField(
+                controller: controller,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'درصد سهم مالکیت'),
+                validator: (value) {
+                  final amount = int.tryParse(_normalizeOwnerDigits(value ?? '').trim());
+                  if (amount == null || amount < 1 || amount > 100) {
+                    return 'درصد باید عددی بین ۱ تا ۱۰۰ باشد.';
+                  }
+                  return null;
+                },
+              ),
+            ]),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('انصراف')),
+            FilledButton(
+              onPressed: () {
+                if (!formKey.currentState!.validate() || selectedId == null) return;
+                Navigator.pop(dialogContext, OwnershipShare(
+                  personId: selectedId!,
+                  percent: int.parse(_normalizeOwnerDigits(controller.text.trim())),
+                ));
+              },
+              child: const Text('ذخیره سهم'),
+            ),
+          ],
+        ),
+      );
+      if (result == null || !context.mounted) return;
+      final next = [...current];
+      if (existing == null) {
+        next.add(result);
+      } else {
+        final index = next.indexWhere((share) => share.personId == existing.personId);
+        if (index >= 0) next[index] = result;
+      }
+      records.setOwnerShares(propertyId, next);
+    } on ArgumentError catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message.toString())),
+        );
+      }
+    } finally {
+      controller.dispose();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: DemoRecords.instance,
+    builder: (context, _) {
+      final records = DemoRecords.instance;
+      final shares = records.ownersFor(propertyId);
+      final total = shares.fold<int>(0, (sum, share) => sum + share.percent);
+      final complete = total == 100;
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              const Expanded(child: Text('مالکین و سهم مالکیت',
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14))),
+              TextButton.icon(
+                key: const Key('property-add-owner'),
+                onPressed: () => _editOwner(context),
+                icon: const Icon(Icons.person_add_alt_1_rounded, size: 17),
+                label: const Text('افزودن'),
+              ),
+            ]),
+            if (shares.isEmpty)
+              const Text('هنوز مالکی برای این پرونده ثبت نشده است.',
+                style: TextStyle(color: HColors.muted, fontSize: 12))
+            else ...[
+              for (final share in shares)
+                Builder(builder: (context) {
+                  final person = records.people.firstWhere((item) => item.id == share.personId);
+                  return ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(person.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Text(person.phone),
+                    leading: const CircleAvatar(
+                      radius: 17, child: Icon(Icons.person_outline_rounded, size: 18)),
+                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Text('${share.percent}٪', style: const TextStyle(fontWeight: FontWeight.w800)),
+                      IconButton(
+                        tooltip: 'ویرایش سهم',
+                        onPressed: () => _editOwner(context, existing: share),
+                        icon: const Icon(Icons.edit_outlined, size: 18),
+                      ),
+                      IconButton(
+                        tooltip: 'حذف مالک از این پرونده',
+                        onPressed: () => records.setOwnerShares(propertyId,
+                          shares.where((item) => item.personId != share.personId).toList()),
+                        icon: const Icon(Icons.close_rounded, size: 18),
+                      ),
+                    ]),
+                  );
+                }),
+              const Divider(height: 16),
+              Row(children: [
+                const Text('مجموع سهم ثبت‌شده', style: TextStyle(fontSize: 12)),
+                const Spacer(),
+                Text('${total}٪ · ${complete ? 'کامل' : 'ناقص'}',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800,
+                    color: complete ? HColors.teal : HColors.gold)),
+              ]),
+              if (!complete)
+                const Padding(
+                  padding: EdgeInsets.only(top: 5),
+                  child: Text('درصدهای ثبت‌شده کمتر از ۱۰۰٪ است؛ سیستم سهم باقی‌مانده را حدس نمی‌زند.',
+                    style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
+                ),
+            ],
+          ]),
+        ),
+      );
+    },
+  );
+}
+
+class _PropertyHistorySection extends StatelessWidget {
+  const _PropertyHistorySection({required this.propertyId});
+  final int propertyId;
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: DemoRecords.instance,
+    builder: (context, _) {
+      final history = DemoRecords.instance.historyFor(propertyId);
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const SectionHeading(title: 'تاریخچه پرونده', subtitle: 'رویدادهای ثبت‌شده به ترتیب زمانی'),
+        if (history.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 10),
+            child: Text('هنوز رویدادی در تاریخچه این پرونده ثبت نشده است.',
+              style: TextStyle(color: HColors.muted, fontSize: 12)),
+          )
+        else
+          for (final item in history)
+            Card(
+              margin: const EdgeInsets.only(bottom: 7),
+              child: ListTile(
+                dense: true,
+                leading: const Icon(Icons.history_rounded, color: HColors.teal),
+                title: Text(item.action, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                subtitle: Text(item.detail, style: const TextStyle(fontSize: 11, height: 1.6)),
+                trailing: Builder(builder: (context) {
+                  final tehran = tehranBusinessDateTime(item.occurredAt);
+                  final jalali = JalaliDate.fromGregorian(tehran);
+                  final minute = tehran.minute.toString().padLeft(2, '0');
+                  return Text('${jalali.year}/${jalali.month.toString().padLeft(2, '0')}/${jalali.day.toString().padLeft(2, '0')}\n${tehran.hour.toString().padLeft(2, '0')}:$minute',
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(color: HColors.muted, fontSize: 9, height: 1.6));
+                }),
+              ),
+            ),
+        const Text('این تاریخچه فقط رویدادهای همین نمونه موقت را نگه می‌دارد؛ گزارش ممیزی پایدار سمت سرور هنوز پیاده‌سازی نشده است.',
+          style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
+      ]);
+    },
+  );
 }
 
 class OfferFormScreen extends StatefulWidget {
