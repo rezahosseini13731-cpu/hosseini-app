@@ -521,3 +521,16 @@ This addendum records the current visual direction reached through dashboard moc
 - Exact dimensions, active-state animation, blur/material parameters, and platform-specific implementation remain open for later design and technical validation.
 
 This entry records design direction only. It does not authorize implementation, code, database, backend, migration, merge, or deployment changes.
+
+
+## Quick-customer presentation — owner superseding decision (2026-12-16)
+
+This explicit owner decision supersedes every earlier statement in this log that quick-customer creation uses a standalone single-page form or is an exception to the general Create (+) form-sheet pattern.
+
+- Entry: Home → central Create (+) → Customer.
+- The Create (+) action-selection panel closes as the customer form opens; the two surfaces must not stack.
+- Quick-customer creation uses the same selected-action bottom-sheet presentation as the general Create (+) pattern, covering approximately 70% of the usable viewport height (responsive, not fixed pixels).
+- Retain the already approved quick-customer content hierarchy and behavior: one direct single-page form; required full name and mobile; optional budget, desired area range, preferred locations, and company/occupation; no multi-step intake flow.
+- Preserve entered values when moving back to the action panel unless the owner explicitly discards them. Respect safe areas and keyboard/focus behavior; keep the focused field and primary save action reachable.
+- After save, retain the approved choices **ذخیره و بازگشت** and **ذخیره و تکمیل پروفایل**, both connected to the same canonical person record.
+- This decision resolves only the presentation conflict. It does not finalize remaining field-validation details, the complete Create action inventory, visual polish, or implementation mechanics, and it does not authorize code/backend/database changes.
