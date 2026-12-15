@@ -29,6 +29,20 @@ void main() {
     expect(find.text('روز کاری خوبی داشته باشید'), findsNothing);
   });
 
+  testWidgets('home motivation rotates automatically and supports swiping', (tester) async {
+    await tester.pumpWidget(const HosseiniApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('بجنگ، بجنگ، بجنگ!'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pumpAndSettle();
+    expect(find.text('بلند شو؛ وقت تلف کردن بسه.'), findsOneWidget);
+
+    await tester.drag(find.byKey(const Key('home-motivation-card')), const Offset(-180, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('پای تصمیمی که گرفتی وایسا.'), findsOneWidget);
+  });
+
   testWidgets('five-position navigation opens the files screen', (tester) async {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
