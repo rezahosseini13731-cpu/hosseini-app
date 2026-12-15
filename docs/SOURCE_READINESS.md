@@ -18,10 +18,11 @@ This checklist tracks source preparation separately from APK creation. The worki
 - [x] Require an explicit manual workflow dispatch with `build_approved=true` and an approved source branch before creating an APK.
 - [x] Keep analyzer info messages visible without making them fatal; warnings and errors remain fatal.
 - [x] Generate a branch-specific `pubspec.lock` with Flutter 3.50.2 and commit it as `97da65cadd9013842fb0c9e6e5c3ea0a1e1f3ab4`.
-- [x] Make CI enforce the committed lockfile using `flutter pub get --enforce-lockfile`.
-- [x] Restrict lockfile auto-commit to push events on `work/foundation-hardening`; it does not commit on pull-request events or other branches.
+- [x] Make CI require the committed lockfile and verify it with `flutter pub get --enforce-lockfile`.
+- [x] Keep CI read-only: `contents: read`, checkout credentials disabled, and no workflow step that writes back to the repository.
 - [x] Review all three commits that were ahead on `main`. Their workflow changes are represented in the working tree; the current branch incorporates the stricter committed-lockfile gate.
-- [x] Integrate the current `main` history into the working branch with merge commit `c9a1bd9f4c0fdc6e4344709597ee413275668854`. The branch is now 186 commits ahead and 0 behind `main`; no changes were pushed to `main`.
+- [x] Integrate the current `main` history into the working branch with merge commit `c9a1bd9f4c0fdc6e4344709597ee413275668854`. The branch is 186 commits ahead and 0 behind `main`; no changes were pushed to `main`.
+- [x] Inspect the logo file: PNG, 432×432 pixels, 8-bit RGBA with alpha transparency.
 
 ## Verified CI
 
@@ -30,10 +31,11 @@ This checklist tracks source preparation separately from APK creation. The worki
 - Run [#136](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49509926913): successful; verified the committed lockfile with `flutter pub get --enforce-lockfile`, generated Android/iOS scaffolding and icons, passed static analysis and all 34 regression tests.
 - The lockfile artifact inspected before committing was 20,245 bytes and had SHA-256 `f66360510d5b594acf615b417cf475cdd23e3d227a4b3449e724c9acea2db6b1`. The committed file is present on the working branch and has the same 20,245-byte content length.
 - The older APK run #20 artifact came from `main` and was explicitly excluded; it was not used as the working-branch candidate.
+- A final read-only CI run is pending after the latest workflow permission hardening.
 
 ## Remaining engineering checks
 
-- [ ] Inspect `logo.png` dimensions, transparency, and aspect ratio; verify generated launcher assets at the required Android densities and iOS sizes.
+- [ ] Verify generated launcher assets at the required Android densities and iOS sizes.
 - [ ] Review the complete PR diff once more for accidental generated files, secrets, or real data.
 - [ ] Add a macOS iOS build/test workflow and perform an iOS build when the iOS project is ready.
 - [ ] Perform real-device Android and iOS layout, photo-picker, accessibility, and reduced-motion checks.
