@@ -56,10 +56,42 @@ class PersonRecord {
       roles: roles ?? this.roles, areas: areas ?? this.areas, notes: notes ?? this.notes);
 }
 
+class OwnershipShare {
+  const OwnershipShare({required this.personId, required this.percent});
+  final int personId;
+  final int percent;
+}
+
+class PropertyActivityRecord {
+  const PropertyActivityRecord({
+    required this.id, required this.propertyId, required this.action,
+    required this.detail, required this.occurredAt,
+  });
+  final int id, propertyId;
+  final String action, detail;
+  final DateTime occurredAt;
+}
+
 class DemoRecords extends ChangeNotifier {
   DemoRecords._();
   static final instance = DemoRecords._();
-  int _nextPropertyId = 5, _nextOfferId = 5, _nextPersonId = 4;
+  int _nextPropertyId = 5, _nextOfferId = 5, _nextPersonId = 4, _nextActivityId = 1;
+  final Map<int, List<OwnershipShare>> _ownership = {};
+  final Map<int, List<PropertyActivityRecord>> _activity = {};
+
+  List<OwnershipShare> ownersFor(int propertyId) =>
+      List.unmodifiable(_ownership[propertyId] ?? const <OwnershipShare>[]);
+
+  List<PropertyActivityRecord> historyFor(int propertyId) =>
+      List.unmodifiable(_activity[propertyId] ?? const <PropertyActivityRecord>[]);
+
+  void _recordActivity(int propertyId, String action, String detail) {
+    final rows = _activity.putIfAbsent(propertyId, () => []);
+    rows.insert(0, PropertyActivityRecord(
+      id: _nextActivityId++, propertyId: propertyId, action: action,
+      detail: detail, occurredAt: DateTime.now(),
+    ));
+  }
   final List<PropertyRecord> properties = [
     const PropertyRecord(id: 1, title: 'دفتر اداری نوساز', type: 'اداری', neighborhood: 'ونک', size: '۱۸۵', status: 'فعال'),
     const PropertyRecord(id: 2, title: 'واحد اداری بازسازی‌شده', type: 'اداری', neighborhood: 'جردن', size: '۱۳۰', status: 'فعال'),
@@ -108,6 +140,7 @@ class DemoRecords extends ChangeNotifier {
     _validateOffer(deal: deal, price: price, status: status);
     offers.insert(0, OfferRecord(id: _nextOfferId++, propertyId: propertyId,
       deal: deal, price: price, status: status));
+    _recordActivity(propertyId, 'پیشنهاد معامله ثبت شد', '$deal · $price · وضعیت: $status');
     notifyListeners();
   }
 
@@ -118,7 +151,10 @@ class DemoRecords extends ChangeNotifier {
       throw ArgumentError.value(value.propertyId, 'propertyId', 'Property does not exist');
     }
     _validateOffer(deal: value.deal, price: value.price, status: value.status);
+    final previous = offers[index];
     offers[index] = value;
+    _recordActivity(value.propertyId, 'پیشنهاد معامله ویرایش شد',
+      '${previous.deal} ← ${value.deal} · ${value.price} · وضعیت: ${value.status}');
     notifyListeners();
   }
 
@@ -130,12 +166,57 @@ class DemoRecords extends ChangeNotifier {
       notes: value.notes, details: value.details));
     offers.insert(0, OfferRecord(id: _nextOfferId++, propertyId: id,
       deal: deal, price: price, status: 'فعال'));
+    _recordActivity(id, 'پرونده ملک ایجاد شد', '${value.title} · $deal');
     notifyListeners();
   }
 
   void updateProperty(PropertyRecord value) {
     final i = properties.indexWhere((e) => e.id == value.id);
-    if (i >= 0) properties[i] = value;
+    if (i < 0) throw ArgumentError.value(value.id, 'id', 'Property does not exist');
+    final previous = properties[i];
+    properties[i] = value;
+    if (previous.title != value.title || previous.type != value.type ||
+        previous.neighborhood != value.neighborhood || previous.size != value.size ||
+        previous.status != value.status || previous.notes != value.notes ||
+        previous.details != value.details) {
+      _recordActivity(value.id, 'مشخصات ملک ویرایش شد',
+        '${previous.title} · ${previous.neighborhood} ← ${value.title} · ${value.neighborhood}');
+    }
+    notifyListeners();
+  }
+
+  void setOwnerShares(int propertyId, List<OwnershipShare> shares) {
+    if (!properties.any((property) => property.id == propertyId)) {
+      throw ArgumentError.value(propertyId, 'propertyId', 'Property does not exist');
+    }
+    final personIds = shares.map((share) => share.personId).toList();
+    if (personIds.toSet().length != personIds.length) {
+      throw ArgumentError('An owner can only be listed once per property');
+    }
+    var total = 0;
+    for (final share in shares) {
+      if (share.percent < 1 || share.percent > 100) {
+        throw ArgumentError.value(share.percent, 'percent', 'Ownership share must be 1..100');
+      }
+      final person = people.where((item) => item.id == share.personId);
+      if (person.isEmpty || !person.first.roles.contains('مالک')) {
+        throw ArgumentError.value(share.personId, 'personId', 'A registered owner is required');
+      }
+      total += share.percent;
+    }
+    if (total > 100) throw ArgumentError.value(total, 'total', 'Ownership shares cannot exceed 100%');
+    final old = ownersFor(propertyId);
+    final unchanged = old.length == shares.length && old.every((item) =>
+      shares.any((next) => next.personId == item.personId && next.percent == item.percent));
+    if (unchanged) return;
+    _ownership[propertyId] = List.unmodifiable(shares);
+    final names = shares.map((share) {
+      final person = people.firstWhere((item) => item.id == share.personId);
+      return '${person.name}: ${share.percent}٪';
+    }).join('، ');
+    final completeness = total == 100 ? 'سهم مالکیت کامل است' : 'سهم مالکیت ناقص است؛ $total٪ ثبت شده';
+    _recordActivity(propertyId, 'ترکیب مالکیت تغییر کرد',
+      '${names.isEmpty ? 'هیچ مالکی ثبت نشده' : names} · $completeness');
     notifyListeners();
   }
 
