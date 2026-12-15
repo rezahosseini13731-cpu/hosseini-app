@@ -483,3 +483,12 @@ The following owner clarifications are the latest authority for the quick-custom
 ### Scope boundary
 - This decision approves the overall Create (+) interaction pattern and keyboard-usability requirement. It does not finalize the exact icon artwork/order, the complete action inventory, detailed form fields for visits/follow-ups/notes, or implementation mechanics.
 - No application code, database, backend, API, migration, or deployment change is authorized by this UX decision.
+
+
+### Create (+) action-panel visual arrangement — approved 2026-12-16
+- Arrange the action choices in a two-row, three-column grid.
+- Use simple, consistent line icons, with a short label centered below each icon.
+- The current illustrative five actions are Property, Customer, Visit, Follow-up, and Note; leave the sixth grid position empty for now.
+- The five-action list is still provisional, not a finalized action inventory. The empty sixth position is intentional and must not be filled with an invented action.
+- This confirms the grid arrangement and icon/label treatment only; exact icon artwork, ordering, and final action inventory remain open.
+- No application code, database, backend, API, migration, or deployment change is authorized.
