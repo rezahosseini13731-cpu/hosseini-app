@@ -2,7 +2,7 @@
 
 Status: approved design direction; implementation is incremental and remains subject to review.
 
-Latest detailed owner-approved decisions from the 2026-12-15 UX discussion are recorded in [UX_DECISIONS_LOG_2026-12-15.md](UX_DECISIONS_LOG_2026-12-15.md). That log captures the Files workspace, property-detail sections and gestures, property-registration wizard, selectable/free-text field rules, and compact Wheel Picker behavior. It also explicitly identifies unresolved differences between the latest six visible category tiles and the older seven-category prototype taxonomy; do not resolve that difference in code without owner confirmation.
+Latest detailed owner-approved decisions from the 2026-12-15 UX discussion are recorded in [UX_DECISIONS_LOG_2026-12-15.md](UX_DECISIONS_LOG_2026-12-15.md). That log captures the Files workspace, property-detail sections and gestures, property-registration wizard, selectable/free-text field rules, compact Wheel Picker behavior, and the confirmed seven-category taxonomy. The owner explicitly confirmed that مستغلات and ویلایی are separate categories; the earlier spelling "مستقلات" in the six-tile draft was an error.
 
 ## Visual direction
 - Primary visual reference: Aurex Living Real Estate Mobile App by Orbix Studio (Dribbble shot 27326789).
@@ -30,8 +30,11 @@ The Create sheet is a restrained blurred/glass panel with a dimmed background an
 
 ## Files
 - Search first; allow global search and an option to restrict search to current filters.
-- Sale and rent are transaction filters, separate from the seven property categories: administrative, residential, commercial, multi-unit/income property, villa/independent home, land, and old/redevelopment.
+- Sale and rent are transaction filters, separate from the seven property categories: اداری (administrative), تجاری (commercial), مسکونی (residential), کلنگی (old/redevelopment), مستغلات (income-producing properties), ویلایی (villas/independent homes), and زمین (land).
+- مستغلات and ویلایی are separate categories in the UI, domain model, and filters. Never merge villas into مستغلات.
+- Use the correct Persian spelling مستغلات; the earlier draft spelling مستقلات was incorrect.
 - Keep all seven category tiles visible, including zero counts. Category counts must follow active filters and their scope must be clear.
+- Keep the category-specific schemas and filters for مستغلات and ویلایی separate.
 - Results support both image-card and compact-list views. Advanced filters live in a separate panel; active filters appear as removable chips.
 - Suggested sort options: newest, recently updated, price, and area. Keep the first view uncluttered.
 - One physical property can have multiple independent offers (sale/rent). Filtering by transaction filters offers; it must not duplicate property records or couple offer statuses.
