@@ -174,3 +174,12 @@ The Create sheet is a restrained blurred/glass panel with a dimmed background an
 - If similar existing names are found, show them as suggestions with useful identifying context for the user to review.
 - Similar names alone must not block creation. Never automatically merge or overwrite records based on name similarity; two different people may share a name.
 - The exact similarity algorithm, Persian character normalization, and punctuation/compound-name rules remain open for later definition.
+
+
+### Mobile-only phone validation — approved (2026-12-16)
+
+- The quick customer form accepts mobile numbers only. Landline numbers are not accepted in this field.
+- Validate supported Iranian mobile formats; the proposed domestic format begins with 09. Exact accepted formats and any international mobile-number support remain to be specified before implementation.
+- Normalize equivalent formatting for comparison, including Persian/Arabic and Latin digits and harmless spaces or hyphens, so duplicate detection works across presentation variants.
+- Do not use cosmetic normalization to make an invalid number pass validation.
+- If a normalized mobile number already exists, apply the approved duplicate flow: prevent new-person creation, show the existing profile, and offer opening it or returning to correct the number.
