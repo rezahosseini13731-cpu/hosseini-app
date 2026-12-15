@@ -117,6 +117,13 @@ void main() {
     await tester.tap(find.byKey(const Key('property-mark-reviewed')));
     await tester.pumpAndSettle();
     expect(find.text('ثبت نشده'), findsNothing);
+    await tester.dragUntilVisible(
+      find.text('وضعیت ملک'),
+      detailScroll,
+      const Offset(0, -200),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('وضعیت ملک'), findsOneWidget);
 
     await tester.dragUntilVisible(
       find.text('مالکین و سهم مالکیت'),
@@ -124,7 +131,6 @@ void main() {
       const Offset(0, -260),
     );
     await tester.pumpAndSettle();
-    expect(find.text('وضعیت ملک'), findsOneWidget);
     expect(find.text('مالکین و سهم مالکیت'), findsOneWidget);
     await tester.dragUntilVisible(
       find.text('پیشنهادهای معامله'),
