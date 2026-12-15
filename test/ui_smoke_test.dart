@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' show Hero, Icons, Key, Localizations, MaterialLocalizations, Scaffold, Scrollable;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hosseini_app/app/hosseini_app.dart';
 import 'package:hosseini_app/app/screens/customer_flows.dart';
 import 'package:hosseini_app/app/screens/record_flows.dart';
@@ -29,18 +30,19 @@ void main() {
     expect(find.text('روز کاری خوبی داشته باشید'), findsNothing);
   });
 
-  testWidgets('home motivation rotates automatically and supports swiping', (tester) async {
+  testWidgets('home motivation stays fixed for the whole day', (tester) async {
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
 
     expect(find.text('بجنگ، بجنگ، بجنگ!'), findsOneWidget);
     await tester.pump(const Duration(seconds: 8));
-    await tester.pumpAndSettle();
-    expect(find.text('بلند شو؛ وقت تلف کردن بسه.'), findsOneWidget);
+    expect(find.text('بجنگ، بجنگ، بجنگ!'), findsOneWidget);
+    expect(find.text('بلند شو؛ وقت تلف کردن بسه.'), findsNothing);
 
-    await tester.drag(find.byKey(const Key('home-motivation-card')), const Offset(-180, 0));
-    await tester.pumpAndSettle();
-    expect(find.text('پای تصمیمی که گرفتی وایسا.'), findsOneWidget);
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.getInt('home_motivation_index'), 0);
+    expect(preferences.getString('home_motivation_day'), isNotNull);
   });
 
   testWidgets('five-position navigation opens the files screen', (tester) async {
