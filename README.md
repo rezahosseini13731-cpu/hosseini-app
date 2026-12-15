@@ -31,6 +31,8 @@ The target is a Flutter mobile app for Android and iOS, backed by FastAPI. The s
 
 A new Flutter CI workflow runs dependency resolution, Android/iOS project scaffolding, iOS photo-library usage-description configuration, launcher icon generation, static analysis, and regression tests on the working branch and pull requests. When generating local iOS scaffolding with `flutter create`, run `python3 tool/configure_platform_scaffolding.py` before building or running the app.
 
+The latest full verification is [GitHub Actions run 49468305107](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49468305107): dependency resolution, Android/iOS scaffolding, launcher-icon generation, static analysis, and all 30 regression tests passed. This is CI validation, not a physical-device test or a distributable APK/IPA build.
+
 The previous successful Android debug build was run against main, not the current UI work branch. No APK has been built from the current UI changes. iOS build validation remains outstanding. The committed dependency lockfile remains a pre-merge requirement.
 
 ## Repository safety
