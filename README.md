@@ -12,7 +12,7 @@ This private repository contains an early Flutter UI foundation for the HOSSEINI
 - iOS-inspired page transition behavior applied consistently across Android and iOS
 - Original HOSSEINI 3D head asset: logo.png
 - Launcher icon configuration: flutter_launcher_icons in pubspec.yaml
-- Current property/person flows and property photo gallery: lib/app/screens/record_flows.dart
+- Current property/person flows, photo gallery, and validity/review/visit controls: lib/app/screens/record_flows.dart
 - Generated iOS photo-library permission setup: tool/configure_platform_scaffolding.py
 - Approved UI decisions: docs/APPROVED_UI_DESIGN_SPEC.md
 - UI architecture and next increments: docs/UI_ARCHITECTURE.md
@@ -21,7 +21,7 @@ This private repository contains an early Flutter UI foundation for the HOSSEINI
 
 The dashboard uses empty states instead of fabricated KPIs or sample appointments. The Create sheet shows five approved actions; property and customer forms are connected to the existing in-memory demo store. Visit, follow-up, and quick-note actions are not operational yet.
 
-The active UI still uses mock/in-memory records. Data resets when the process ends. Selected property photos are referenced by local file paths only; they are not copied into durable app storage and may become unavailable if the operating system clears the picker cache. No real data persistence, encrypted media storage, backend upload, production authentication, authorization, sync, conflict resolution, audit service, customer link service, or AI provider is connected. Do not enter real customer, owner, or property information.
+The active UI still uses mock/in-memory records. Data resets when the process ends. Selected property photos are referenced by local file paths only; they are not copied into durable app storage and may become unavailable if the operating system clears the picker cache. Property validity, last-reviewed, and last-visited fields are also process-memory-only. No real data persistence, encrypted media storage, backend upload, production authentication, authorization, sync, conflict resolution, audit service, customer link service, or AI provider is connected. Do not enter real customer, owner, or property information.
 
 ## Product architecture
 
