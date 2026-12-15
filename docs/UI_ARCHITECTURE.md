@@ -12,6 +12,7 @@
 - Files workspace now includes global search, sale/rent transaction filters, all seven always-visible category tiles and counts, selectable category filters, active-filter chips, a separate advanced-filter sheet, sort controls, card/list presentation, and an empty state.
 - Property and offer records are now separate in-memory models. A property can own multiple sale/rent offers; the Files filter selects properties by linked offers without duplicating the physical property. Property status and each offer status are independent.
 - Property detail shows linked offers and supports adding/editing each offer through a dedicated flow. Property editing no longer edits offer terms.
+- Property detail now uses a shared-element Hero transition from the property card artwork into a larger detail hero. The hero overlays property title, neighborhood, area, category, and the primary linked offer terms. The current artwork remains a gradient/icon placeholder until approved property photos are connected.
 - Property detail includes an owner/share section: multiple registered owner contacts can be linked with integer percentages; duplicate owners, non-owner contacts, invalid percentages, and totals above 100% are rejected. Totals below 100% are explicitly marked incomplete; no automatic normalization or inferred remainder is applied.
 - Property detail includes an append-only, in-memory activity timeline for property creation/edits, owner-share changes, and offer creation/edits. Event timestamps are stored as UTC and displayed using the Tehran business-time offset and Jalali date.
 - The current file cards use restrained visual placeholders, not actual property photography. Real media/cover-photo handling remains future work.
@@ -33,7 +34,7 @@ All active screens still use mock or in-memory UI state. No backend, production 
 - Card artwork is a gradient/icon placeholder until approved property media is connected.
 
 ## Verification
-- GitHub Actions run [49463527304](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49463527304) completed successfully after owner-share management and the property activity timeline were added: Flutter dependency resolution, Android/iOS scaffolding and launcher-icon generation, static analysis, and regression tests all passed.
+- GitHub Actions run [49463827279](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49463827279) completed successfully after owner-share management and the property activity timeline were added. The shared-element property hero was added in the next UI increment and is undergoing CI verification.
 - This is CI validation, not a device-tested release. Native iOS build validation, Android/iOS device layout review, reduced-motion verification, and a distributable APK/IPA build remain outstanding.
 - The committed dependency lockfile remains a pre-merge requirement.
 
