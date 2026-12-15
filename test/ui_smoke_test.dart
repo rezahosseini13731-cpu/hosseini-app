@@ -93,9 +93,28 @@ void main() {
 
     expect(find.byKey(const Key('property-hero-1')), findsOneWidget);
     expect(find.byType(Hero), findsWidgets);
-    expect(find.text('پیشنهادهای معامله'), findsOneWidget);
+    expect(find.text('عکس‌های ملک'), findsOneWidget);
+    expect(find.text('هنوز عکسی برای این پرونده انتخاب نشده است.'), findsOneWidget);
+
+    final detailScroll = find.descendant(
+      of: find.byKey(const Key('property-detail-screen')),
+      matching: find.byType(Scrollable),
+    ).first;
+    await tester.dragUntilVisible(
+      find.text('مالکین و سهم مالکیت'),
+      detailScroll,
+      const Offset(0, -260),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('وضعیت ملک'), findsOneWidget);
     expect(find.text('مالکین و سهم مالکیت'), findsOneWidget);
+    await tester.dragUntilVisible(
+      find.text('پیشنهادهای معامله'),
+      detailScroll,
+      const Offset(0, -260),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('پیشنهادهای معامله'), findsOneWidget);
     await tester.tap(find.byTooltip('افزودن پیشنهاد معامله'));
     await tester.pumpAndSettle();
 
