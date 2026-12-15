@@ -388,3 +388,11 @@ The sequence is a UX structure, not a requirement that every step be completed b
 - Both bounds are optional; the user may enter only a minimum, only a maximum, both, or neither.
 - If both bounds are supplied, the minimum must not exceed the maximum; show a clear validation message otherwise.
 - An empty area range must never block saving the customer.
+
+## 18. Customer preferred locations — owner-approved (2026-12-16)
+
+- Preferred location/area is optional and supports selecting multiple areas for one customer.
+- Provide a searchable selection experience so the user can choose more than one known area (for example, Vanak, Jordan, and Elahiyeh).
+- Allow the user to enter a location/area that is not present in the predefined options; do not force an inaccurate nearby choice.
+- Leaving preferred location empty must never block saving the customer.
+- The authoritative area taxonomy, hierarchy, spelling/alias normalization, and treatment of custom entries in later property matching remain to be defined.
