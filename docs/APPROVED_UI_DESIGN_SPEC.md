@@ -104,3 +104,20 @@ The Create sheet is a restrained blurred/glass panel with a dimmed background an
 - Match the established HOSSEINI visual system in typography, spacing, cards, surfaces, and motion. The profile must feel native to the app, not like a separate visual module.
 - Treat this as the initial approved direction. Review it after practical use; future refinements may be proposed and approved separately.
 - Exact section order, fields, empty states, and navigation details remain open.
+
+## Person profile section order and outgoing call history — approved direction (2026-12-15)
+
+- Keep the first release of the person profile focused; avoid adding CRM complexity before practical use validates the need.
+- Initial section order below the identity/communication header:
+  1. Upcoming appointments and near-term actions.
+  2. Role-specific information (customer and/or owner sections as applicable).
+  3. Communication and follow-up history.
+  4. Internal notes.
+  5. Important profile activity/history.
+- Treat this as the initial usable arrangement; refinements can be proposed after real use and approved separately.
+- When a user initiates an outgoing call through the app's person-profile call action, record an event in that person's history when the selected number is handed off to the native phone/dialer flow.
+- Store at least the date/time and destination number used, linked to the correct person.
+- Label this accurately as an initiated call attempt/handoff. Do not claim that a call connected, was answered, or completed merely because the dialer opened.
+- Record a connected/completed outcome only if a reliable, permitted platform signal is available; otherwise leave the outcome unknown.
+- This covers calls initiated from within the app only; it does not authorize or imply automatic logging of external calls.
+- Validate Android/iOS API and permission constraints during technical design. Do not promise call duration or answer detection without confirmed platform support.
