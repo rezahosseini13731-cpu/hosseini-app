@@ -183,3 +183,11 @@ The Create sheet is a restrained blurred/glass panel with a dimmed background an
 - Normalize equivalent formatting for comparison, including Persian/Arabic and Latin digits and harmless spaces or hyphens, so duplicate detection works across presentation variants.
 - Do not use cosmetic normalization to make an invalid number pass validation.
 - If a normalized mobile number already exists, apply the approved duplicate flow: prevent new-person creation, show the existing profile, and offer opening it or returning to correct the number.
+
+
+### Desired property-area range — approved (2026-12-16)
+
+- Represent desired property area using optional minimum and maximum inputs.
+- Allow minimum-only, maximum-only, both values, or both empty.
+- When both values are present, validate that minimum is less than or equal to maximum; otherwise explain the issue and prevent saving until corrected.
+- Leaving both area fields empty must not prevent customer creation.
