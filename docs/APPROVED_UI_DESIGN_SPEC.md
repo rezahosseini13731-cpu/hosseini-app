@@ -2,6 +2,8 @@
 
 Status: approved design direction; implementation is incremental and remains subject to review.
 
+Latest detailed owner-approved decisions from the 2026-12-15 UX discussion are recorded in [UX_DECISIONS_LOG_2026-12-15.md](UX_DECISIONS_LOG_2026-12-15.md). That log captures the Files workspace, property-detail sections and gestures, property-registration wizard, selectable/free-text field rules, and compact Wheel Picker behavior. It also explicitly identifies unresolved differences between the latest six visible category tiles and the older seven-category prototype taxonomy; do not resolve that difference in code without owner confirmation.
+
 ## Visual direction
 - Primary visual reference: Aurex Living Real Estate Mobile App by Orbix Studio (Dribbble shot 27326789).
 - Use a luxury, minimal, light visual language with restrained dark surfaces, high-quality property photography, clean typography, generous spacing, and carefully controlled glass/blur surfaces.
