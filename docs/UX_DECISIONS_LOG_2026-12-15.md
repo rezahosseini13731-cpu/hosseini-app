@@ -328,3 +328,13 @@ The sequence is a UX structure, not a requirement that every step be completed b
 - Role filters (All people, Customers, Owners, Other people) and search remain available; filtering must not create duplicate person records.
 - Do not use this list as the full follow-up or matching workspace. Dedicated Follow-ups and customer/property matching areas handle those workflows; the people list is primarily the unified directory and quick entry point to person profiles.
 - Define which events count as meaningful activity during implementation/design refinement. Do not let incidental background reads or passive screen opens reorder the list.
+
+## 11. Quick customer creation from Home — owner-approved (2026-12-15)
+
+- The quick customer-registration flow is launched from the existing Home-screen Create (+) action.
+- The initial customer form contains: name, phone number, budget, desired area range (متراژ), preferred location/area (محدوده), and company or occupation (شرکت یا شغل).
+- Name and phone number are the only required fields for initial creation.
+- Budget, desired area range, preferred location, and company/occupation are optional. Missing optional information must never block saving the customer.
+- A customer can be saved with only name and phone number, then enriched later from the shared person profile.
+- This quick-create flow must attach to the shared canonical person directory. Before creating a new identity, show relevant existing-person/phone matches where applicable; require explicit selection and never silently merge or overwrite a person based on name or phone alone.
+- Detailed validation and data representation for budget, area range, and preferred location remain to be refined; do not invent mandatory subfields that contradict the approved optional nature of these fields.
