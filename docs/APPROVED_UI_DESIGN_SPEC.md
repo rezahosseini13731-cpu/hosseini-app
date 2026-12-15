@@ -286,3 +286,35 @@ This addendum supersedes any conflicting quick-customer wording above, including
 - Show the five current illustrative actions (Property, Customer, Visit, Follow-up, Note) and intentionally leave the sixth position empty.
 - The five actions are a provisional example, not the finalized action inventory. Do not populate the sixth position until a future action is explicitly approved.
 - Exact icon artwork and ordering remain open. This approval is limited to the grid structure and visual treatment; it does not authorize implementation or other technical changes.
+
+## Current light-theme visual direction — owner-approved preliminary reference (2026-12-16)
+
+This addendum captures the current visual direction from the reviewed full Home-screen mockup and the owner's iPhone Liquid Glass Dock reference. It is a working visual baseline, not a final production design or a pixel-perfect specification. Where this addendum differs from older broad visual wording in this document, use this newer light-theme direction as the current design baseline. The owner will provide a separate dark-mode palette later; do not invent or finalize dark-mode tokens now.
+
+### Light palette and glass material
+- Use the HOSSEINI light palette direction: icy blues, very pale blue tints, white, and restrained neutral/dark text for contrast. The exact final color-token inventory and values remain subject to the owner's palette reference and later confirmation; do not treat incidental colors sampled from generated mockups as final tokens.
+- The principal material reference is the floating iPhone Liquid Glass Dock: a single floating glass object with rounded ends, visible depth, soft reflections, and subtle transmission of the background.
+- Make the glass somewhat more opaque/frosted than the earlier highly transparent mockup, while preserving the impression of a physical glass layer. Avoid a flat white card, heavy blur that erases all background context, excessive glow, or hard borders.
+- Keep the overall result light, calm, elegant, and restrained rather than dark, metallic, or gold-accented.
+
+### Home-screen composition — preliminary approved direction
+- Put a concise motivational text line above the main daily-plan area.
+- The main image-backed/visual area is for the daily agenda/plan, not a hero KPI card whose primary purpose is to show "today's visits" and "active properties".
+- Size the glass surface for the daily-plan area to align with the supporting visual/background area; make it a little more frosted/opaque than the earlier mockup and place it slightly lower.
+- Replace the "دسترسی سریع" (Quick Access) section with a compact notifications-and-messages surface that can show notifications and messages.
+- Replace "املاک اخیر" (Recent Properties) with "آگهی‌های فعال" (Active Listings), keeping the same general image-led property-card style shown in the reviewed mockup.
+- Exact layout measurements, copy, content rules, card dimensions, and interaction behavior remain open for future refinement.
+
+### Bottom navigation — Liquid Glass Dock direction
+- Use a floating, continuous, rounded dock inspired by the owner's iPhone Dock screenshot, rather than a conventional flat bottom bar or a simple white rounded rectangle.
+- The dock glass should be moderately frosted/less transparent, but retain subtle background visibility, soft reflections, and physical depth.
+- Give line icons an extremely subtle raised appearance, as if they sit a tiny distance above the glass, with a delicate soft shadow on the surface beneath them. Do not make icons look embossed, thick, or glow-heavy.
+- Keep the central + control geometrically circular. Do not surround it with a broad white halo that makes its silhouette look irregular.
+- In the resting state, keep + nearly flush with the dock or only minimally raised. On selected/active state, it may lift/protrude slightly more. The state change must remain restrained and preserve a clean circular shape.
+- Exact icon artwork, dock dimensions, spacing, blur/refraction values, shadows, selected-state transition, and Android/iOS implementation details are not yet final.
+
+### Scope and status
+- This is the approved preliminary light-theme direction only; further refinement is expected.
+- Dark-mode colors and dark-mode surface behavior await the owner's palette input.
+- Generated mockups are visual exploration references, not final assets or evidence that the design has been implemented.
+- No application code, data, backend, database, migration, merge, or deployment changes are authorized by this design addendum.
