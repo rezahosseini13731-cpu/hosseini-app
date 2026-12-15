@@ -146,3 +146,12 @@ The Create sheet is a restrained blurred/glass panel with a dimmed background an
 - After saving a quick customer from Home, provide two clear actions: **ذخیره و بازگشت** (return Home) and **ذخیره و تکمیل پروفایل** (open that person's profile).
 - The person's profile remains accessible and editable from the Customers section as well; completing the profile immediately after quick creation is optional.
 - Both entry points open and edit the same canonical person record. Never create a duplicate profile or silently merge/overwrite identities based only on name or phone.
+
+
+### Quick customer form structure — approved (2026-12-16)
+
+- Use a standalone, single-page form rather than a compact modal or bottom sheet.
+- Organize the form into two clear groups: **اطلاعات ضروری** first (full name and phone number), followed by **اطلاعات تکمیلی** (budget, desired area range, preferred location/area, and company/occupation), with the latter clearly marked optional.
+- Keep quick creation direct and avoid a multi-step form. Missing optional values must never prevent saving.
+- Keep the save action readily accessible. On successful save, use the approved next-step choices: **ذخیره و بازگشت** or **ذخیره و تکمیل پروفایل**.
+- Only the structure and information hierarchy are approved at this stage. Defer visual styling decisions—including colors, glass effects, icons, animation, and detailed visual polish—until the Home-screen Create (+) flow is designed, then style the form consistently with the app.
