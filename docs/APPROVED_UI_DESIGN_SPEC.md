@@ -90,3 +90,17 @@ The Create sheet is a restrained blurred/glass panel with a dimmed background an
 - Use a compact identity header with a back control, optional person photo/default avatar, name, role labels, a concise secondary detail when available, and an edit affordance.
 - Place call, SMS, WhatsApp, and Telegram quick actions immediately below the identity row.
 - Keep the header compact and immediately useful; do not require scrolling to reach the primary communication actions.
+
+
+## Person profile content layout — owner-approved direction (2026-12-15)
+
+- Below the compact identity and quick-communication header, use one vertically scrollable profile page with compact expandable/collapsible sections rather than separate topic tabs.
+- Give upcoming appointments and near-term actions prominent placement near the top.
+- Show relevant role-based sections in the same shared profile:
+  - Customer: sent property links, arranged/completed visits, recorded requests/interests, negotiations, and follow-up history.
+  - Owner: owned properties with a "view all properties" action, completed transactions with concise factual summaries, property-related negotiations/offers, and upcoming appointments.
+  - Multiple roles: show all applicable sections without creating duplicate person profiles.
+- Shared content can include notes, contact history, and activity history.
+- Match the established HOSSEINI visual system in typography, spacing, cards, surfaces, and motion. The profile must feel native to the app, not like a separate visual module.
+- Treat this as the initial approved direction. Review it after practical use; future refinements may be proposed and approved separately.
+- Exact section order, fields, empty states, and navigation details remain open.
