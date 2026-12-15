@@ -24,18 +24,28 @@ class PropertyDetails {
 const List<String> propertyTypes = [
   'اداری', 'مسکونی', 'تجاری', 'مستغلات', 'ویلایی', 'زمین', 'کلنگی',
 ];
+const List<String> propertyVerificationStatuses = [
+  'تأییدشده', 'اظهار مالک', 'تأییدنشده', 'نیازمند به‌روزرسانی',
+];
+
 class PropertyRecord {
   const PropertyRecord({required this.id, required this.title, required this.type,
     required this.neighborhood, required this.size, required this.status,
-    this.notes = '', this.details = const PropertyDetails()});
+    this.notes = '', this.details = const PropertyDetails(),
+    this.verificationStatus = 'تأییدنشده', this.lastReviewedAt, this.lastVisitedAt});
   final int id;
-  final String title, type, neighborhood, size, status, notes;
+  final String title, type, neighborhood, size, status, notes, verificationStatus;
+  final DateTime? lastReviewedAt, lastVisitedAt;
   final PropertyDetails details;
   PropertyRecord copyWith({String? title, String? type, String? neighborhood,
-    String? size, String? status, String? notes, PropertyDetails? details}) => PropertyRecord(
+    String? size, String? status, String? notes, PropertyDetails? details,
+    String? verificationStatus, DateTime? lastReviewedAt, DateTime? lastVisitedAt}) => PropertyRecord(
       id: id, title: title ?? this.title, type: type ?? this.type,
       neighborhood: neighborhood ?? this.neighborhood, size: size ?? this.size,
-      status: status ?? this.status, notes: notes ?? this.notes, details: details ?? this.details);
+      status: status ?? this.status, notes: notes ?? this.notes, details: details ?? this.details,
+      verificationStatus: verificationStatus ?? this.verificationStatus,
+      lastReviewedAt: lastReviewedAt ?? this.lastReviewedAt,
+      lastVisitedAt: lastVisitedAt ?? this.lastVisitedAt);
 }
 
 class OfferRecord {
@@ -283,6 +293,39 @@ class DemoRecords extends ChangeNotifier {
     final completeness = total == 100 ? 'سهم مالکیت کامل است' : 'سهم مالکیت ناقص است؛ $total٪ ثبت شده';
     _recordActivity(propertyId, 'ترکیب مالکیت تغییر کرد',
       '${names.isEmpty ? 'هیچ مالکی ثبت نشده' : names} · $completeness');
+    notifyListeners();
+  }
+
+  void setVerificationStatus(int propertyId, String status) {
+    if (!propertyVerificationStatuses.contains(status)) {
+      throw ArgumentError.value(status, 'status', 'Unknown property verification status');
+    }
+    final index = properties.indexWhere((property) => property.id == propertyId);
+    if (index < 0) throw ArgumentError.value(propertyId, 'propertyId', 'Property does not exist');
+    final previous = properties[index];
+    if (previous.verificationStatus == status) return;
+    properties[index] = previous.copyWith(
+      verificationStatus: status, lastReviewedAt: DateTime.now().toUtc(),
+    );
+    _recordActivity(propertyId, 'وضعیت اعتبار اطلاعات تغییر کرد',
+      '${previous.verificationStatus} ← $status');
+    notifyListeners();
+  }
+
+  void reviewProperty(int propertyId) {
+    final index = properties.indexWhere((property) => property.id == propertyId);
+    if (index < 0) throw ArgumentError.value(propertyId, 'propertyId', 'Property does not exist');
+    properties[index] = properties[index].copyWith(lastReviewedAt: DateTime.now().toUtc());
+    _recordActivity(propertyId, 'اطلاعات ملک بازبینی شد',
+      'وضعیت فعلی: ${properties[index].verificationStatus}');
+    notifyListeners();
+  }
+
+  void markPropertyVisited(int propertyId) {
+    final index = properties.indexWhere((property) => property.id == propertyId);
+    if (index < 0) throw ArgumentError.value(propertyId, 'propertyId', 'Property does not exist');
+    properties[index] = properties[index].copyWith(lastVisitedAt: DateTime.now().toUtc());
+    _recordActivity(propertyId, 'بازدید ملک ثبت شد', 'بازدید حضوری ثبت شد');
     notifyListeners();
   }
 
@@ -675,6 +718,8 @@ class PropertyDetailScreen extends StatelessWidget {
           const SizedBox(height: 14),
           _PropertyMediaSection(propertyId: p.id),
           const SizedBox(height: 12),
+          _PropertyValiditySection(propertyId: p.id),
+          const SizedBox(height: 12),
           _InfoCard(items: [('متراژ اصلی', '${p.size} متر'), ('وضعیت ملک', p.status)]),
           const SizedBox(height: 12),
           _OwnershipSection(propertyId: p.id),
@@ -915,6 +960,80 @@ class _PropertyHistorySection extends StatelessWidget {
       ]);
     },
   );
+}
+
+String _formatPropertyTimestamp(DateTime? value) {
+  if (value == null) return 'ثبت نشده';
+  final tehran = tehranBusinessDateTime(value);
+  final jalali = JalaliDate.fromGregorian(tehran);
+  final month = jalali.month.toString().padLeft(2, '0');
+  final day = jalali.day.toString().padLeft(2, '0');
+  final hour = tehran.hour.toString().padLeft(2, '0');
+  final minute = tehran.minute.toString().padLeft(2, '0');
+  return '${jalali.year}/$month/$day · $hour:$minute';
+}
+
+class _PropertyValiditySection extends StatelessWidget {
+  const _PropertyValiditySection({required this.propertyId});
+  final int propertyId;
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: DemoRecords.instance,
+    builder: (context, _) {
+      final records = DemoRecords.instance;
+      final property = records.properties.firstWhere((item) => item.id == propertyId);
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const Text('اعتبار و بازبینی اطلاعات',
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              key: const Key('property-verification-status'),
+              initialValue: property.verificationStatus,
+              decoration: const InputDecoration(labelText: 'وضعیت اعتبار اطلاعات'),
+              items: propertyVerificationStatuses.map((status) =>
+                DropdownMenuItem(value: status, child: Text(status))).toList(),
+              onChanged: (value) {
+                if (value != null) records.setVerificationStatus(propertyId, value);
+              },
+            ),
+            const SizedBox(height: 10),
+            _validityDateRow('آخرین بازبینی', property.lastReviewedAt),
+            const SizedBox(height: 5),
+            _validityDateRow('آخرین بازدید', property.lastVisitedAt),
+            const SizedBox(height: 10),
+            Wrap(spacing: 8, runSpacing: 6, children: [
+              OutlinedButton.icon(
+                key: const Key('property-mark-reviewed'),
+                onPressed: () => records.reviewProperty(propertyId),
+                icon: const Icon(Icons.fact_check_outlined, size: 17),
+                label: const Text('ثبت بازبینی'),
+              ),
+              FilledButton.tonalIcon(
+                key: const Key('property-mark-visited'),
+                onPressed: () => records.markPropertyVisited(propertyId),
+                icon: const Icon(Icons.location_on_outlined, size: 17),
+                label: const Text('ثبت بازدید'),
+              ),
+            ]),
+            const SizedBox(height: 6),
+            const Text('وضعیت اعتبار، بازبینی اطلاعات و بازدید حضوری سه داده مستقل‌اند؛ سیستم هیچ‌کدام را از دیگری نتیجه نمی‌گیرد.',
+              style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
+          ]),
+        ),
+      );
+    },
+  );
+
+  Widget _validityDateRow(String label, DateTime? value) => Row(children: [
+    Text(label, style: const TextStyle(fontSize: 11, color: HColors.muted)),
+    const Spacer(),
+    Text(_formatPropertyTimestamp(value),
+      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+  ]);
 }
 
 class _PropertyMediaSection extends StatefulWidget {
