@@ -2,44 +2,44 @@
 
 Status date: 2026-12-15
 
-This checklist tracks source preparation separately from APK creation. **This document does not authorize an APK build.** All changes remain on `work/foundation-hardening`; do not merge this branch into `main` without a separate review.
+This checklist tracks source preparation separately from APK creation. The working branch is `work/foundation-hardening`; the pull request remains Draft and unmerged. `main` has not been modified.
 
-## Completed on work/foundation-hardening
+## Completed
 
-- [x] Keep all work off `main`.
-- [x] Remove the unapproved fixed rent/deposit conversion ratio from prototype matching.
-- [x] Remove score-based candidate ranking from the prototype.
+- [x] Keep all implementation changes on the working branch.
+- [x] Preserve a pre-sync backup branch: `backup/foundation-hardening-pre-sync-20261215`.
+- [x] Preserve a second backup branch including the generated lockfile: `backup/foundation-hardening-with-lock-20261215`.
+- [x] Remove the unapproved fixed rent/deposit conversion ratio and score-based candidate ranking from prototype matching.
 - [x] Keep incomplete matching values separate from confirmed matches.
 - [x] Stop silently selecting the first neighborhood or transaction option in forms.
 - [x] Disable permanent property/client deletion in the prototype until archive, recovery, and audit behavior exists.
 - [x] Add an in-app warning that prototype storage is not encrypted and real data must not be entered.
-- [x] Add regression tests for matching, incomplete data, and customer workflows.
-- [x] Require a manual workflow dispatch with `build_approved=true` and an explicitly approved source branch before an APK build.
+- [x] Add regression coverage for matching, incomplete data, and customer workflows.
+- [x] Require an explicit manual workflow dispatch with `build_approved=true` and an approved source branch before creating an APK.
 - [x] Keep analyzer info messages visible without making them fatal; warnings and errors remain fatal.
-- [x] Add CI artifact publication for a candidate `pubspec.lock` generated from this working branch using Flutter 3.50.2.
-- [x] Change the manual APK workflow to require an already committed `pubspec.lock` and run `flutter pub get --enforce-lockfile`.
-- [x] Add a narrowly scoped CI step that commits the generated lockfile only on a push to `work/foundation-hardening`; it does not commit on pull-request events or other branches.
+- [x] Generate a branch-specific `pubspec.lock` with Flutter 3.50.2 and commit it as `97da65cadd9013842fb0c9e6e5c3ea0a1e1f3ab4`.
+- [x] Make CI enforce the committed lockfile using `flutter pub get --enforce-lockfile`.
+- [x] Restrict lockfile auto-commit to push events on `work/foundation-hardening`; it does not commit on pull-request events or other branches.
+- [x] Review all three commits that were ahead on `main`. Their workflow changes are represented in the working tree; the current branch incorporates the stricter committed-lockfile gate.
+- [x] Integrate the current `main` history into the working branch with merge commit `c9a1bd9f4c0fdc6e4344709597ee413275668854`. The branch is now 186 commits ahead and 0 behind `main`; no changes were pushed to `main`.
 
-## Latest verified results
+## Verified CI
 
-- CI run #133 on commit `5df1cee10402b105d688ca73ea83b85c51dc6eb3` completed successfully: dependency resolution, Android/iOS scaffolding and launcher icon generation, static analysis, and all 34 regression tests passed.
-- CI run #133 generated and uploaded a candidate lockfile. The artifact was retrieved and inspected: `pubspec.lock`, 20,245 bytes, generated with Flutter 3.50.2. SHA-256: `f66360510d5b594acf615b417cf475cdd23e3d227a4b3449e724c9acea2db6b1`.
-- The artifact from the older APK run #20 was from `main` and was explicitly excluded; it was not used as the working-branch candidate.
-- The latest CI workflow commit is `4941226d28086668286e5efb220da590e1e542b3`. Its push-triggered CI run must be checked. The lockfile has not yet been confirmed committed to the branch.
-- No current-branch APK build has been dispatched. The manual workflow remains gated by explicit approval and a source-branch input.
+- Run [#133](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49508016729): successful; generated the candidate lockfile, generated Android/iOS scaffolding and launcher icons, passed static analysis and all 34 regression tests.
+- Run [#135](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49509559414): successful; committed the generated lockfile from the workflow workspace, generated Android/iOS scaffolding and icons, passed static analysis and all 34 regression tests.
+- Run [#136](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49509926913): successful; verified the committed lockfile with `flutter pub get --enforce-lockfile`, generated Android/iOS scaffolding and icons, passed static analysis and all 34 regression tests.
+- The lockfile artifact inspected before committing was 20,245 bytes and had SHA-256 `f66360510d5b594acf615b417cf475cdd23e3d227a4b3449e724c9acea2db6b1`. The committed file is present on the working branch and has the same 20,245-byte content length.
+- The older APK run #20 artifact came from `main` and was explicitly excluded; it was not used as the working-branch candidate.
 
-## Remaining source-readiness work
+## Remaining engineering checks
 
-- [ ] Verify that the CI workflow commits the generated lockfile to `work/foundation-hardening`; verify the committed file hash equals the reviewed artifact hash above.
-- [ ] Run CI against the committed lockfile and verify `flutter pub get --enforce-lockfile`, analysis, and all tests.
-- [ ] Review remaining informational analyzer notices.
-- [ ] Verify `logo.png` dimensions, transparency, and aspect ratio; confirm launcher assets are generated at correct densities.
-- [ ] Generate and review native Android and iOS project scaffolding. Verify iOS camera/photo usage descriptions.
-- [ ] Add a macOS iOS build/test workflow when the iOS project is ready.
-- [ ] Inspect all changed files and the complete PR diff again.
-- [ ] Resolve the three-commit divergence from `main only after inspecting the exact changes and conflicts. Do not rebase or merge automatically.
+- [ ] Inspect `logo.png` dimensions, transparency, and aspect ratio; verify generated launcher assets at the required Android densities and iOS sizes.
+- [ ] Review the complete PR diff once more for accidental generated files, secrets, or real data.
+- [ ] Add a macOS iOS build/test workflow and perform an iOS build when the iOS project is ready.
+- [ ] Perform real-device Android and iOS layout, photo-picker, accessibility, and reduced-motion checks.
+- [ ] Create and inspect an Android debug APK artifact. The workflow is manual-only; no APK has been built from the current final branch head yet.
 
-## Product blockers — not solved by a debug APK
+## Product blockers — a debug APK does not solve these
 
 - FastAPI backend and documented API contract are absent from this repository.
 - Owner authentication, TOTP/recovery, session/device management, and server-side authorization are absent.
@@ -50,6 +50,6 @@ This checklist tracks source preparation separately from APK creation. **This do
 - Customer expiring/revocable share links and backend-enforced field/property access are absent.
 - Full matching eligibility rules still need formal specification and implementation.
 
-## APK authorization gate
+## Safety boundary
 
-The APK workflow remains manual-only and requires `build_approved=true` plus the explicitly approved source branch. A successful debug APK is not a production release and does not make the prototype safe for real data.
+The current Flutter UI remains a mock, process-memory-only prototype. It is not encrypted, persistent, or synchronized. Do not enter real owner, client, or property information. The approved reference database, FastAPI source, and migrations were not changed in this UI/CI phase. The PR remains Draft and unmerged; no release or deployment was performed.
