@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../core/theme/hosseini_theme.dart';
 import '../../core/utils/jalali_date.dart';
 import '../../core/widgets/section_heading.dart';
@@ -63,6 +66,13 @@ class OwnershipShare {
   final int percent;
 }
 
+class PropertyMediaRecord {
+  const PropertyMediaRecord({required this.id, required this.propertyId, required this.path, required this.addedAt});
+  final int id, propertyId;
+  final String path;
+  final DateTime addedAt;
+}
+
 class PropertyActivityRecord {
   const PropertyActivityRecord({
     required this.id, required this.propertyId, required this.action,
@@ -76,15 +86,70 @@ class PropertyActivityRecord {
 class DemoRecords extends ChangeNotifier {
   DemoRecords._();
   static final instance = DemoRecords._();
-  int _nextPropertyId = 5, _nextOfferId = 5, _nextPersonId = 4, _nextActivityId = 1;
+  int _nextPropertyId = 5, _nextOfferId = 5, _nextPersonId = 4, _nextActivityId = 1, _nextMediaId = 1;
   final Map<int, List<OwnershipShare>> _ownership = {};
   final Map<int, List<PropertyActivityRecord>> _activity = {};
+  final Map<int, List<PropertyMediaRecord>> _media = {};
+  final Map<int, int> _coverMediaIds = {};
 
   List<OwnershipShare> ownersFor(int propertyId) =>
       List.unmodifiable(_ownership[propertyId] ?? const <OwnershipShare>[]);
 
   List<PropertyActivityRecord> historyFor(int propertyId) =>
       List.unmodifiable(_activity[propertyId] ?? const <PropertyActivityRecord>[]);
+
+  List<PropertyMediaRecord> mediaFor(int propertyId) =>
+      List.unmodifiable(_media[propertyId] ?? const <PropertyMediaRecord>[]);
+
+  PropertyMediaRecord? coverFor(int propertyId) {
+    final coverId = _coverMediaIds[propertyId];
+    if (coverId == null) return null;
+    for (final item in mediaFor(propertyId)) {
+      if (item.id == coverId) return item;
+    }
+    return null;
+  }
+
+  void addPropertyMedia(int propertyId, Iterable<String> paths) {
+    if (!properties.any((property) => property.id == propertyId)) {
+      throw ArgumentError.value(propertyId, 'propertyId', 'Property does not exist');
+    }
+    final validPaths = paths.map((path) => path.trim()).where((path) => path.isNotEmpty).toList();
+    if (validPaths.isEmpty) return;
+    final rows = _media.putIfAbsent(propertyId, () => []);
+    for (final path in validPaths) {
+      rows.add(PropertyMediaRecord(
+        id: _nextMediaId++, propertyId: propertyId, path: path, addedAt: DateTime.now().toUtc(),
+      ));
+    }
+    _coverMediaIds.putIfAbsent(propertyId, () => rows.first.id);
+    _recordActivity(propertyId, 'عکس به پرونده افزوده شد', '${validPaths.length} عکس انتخاب شد');
+    notifyListeners();
+  }
+
+  void setCoverMedia(int propertyId, int mediaId) {
+    final item = mediaFor(propertyId).where((media) => media.id == mediaId);
+    if (item.isEmpty) throw ArgumentError.value(mediaId, 'mediaId', 'Photo does not belong to this property');
+    if (_coverMediaIds[propertyId] == mediaId) return;
+    _coverMediaIds[propertyId] = mediaId;
+    _recordActivity(propertyId, 'عکس کاور تغییر کرد', 'عکس کاور پرونده تغییر کرد');
+    notifyListeners();
+  }
+
+  void removePropertyMedia(int propertyId, int mediaId) {
+    final rows = _media[propertyId];
+    if (rows == null || !rows.any((media) => media.id == mediaId)) return;
+    rows.removeWhere((media) => media.id == mediaId);
+    if (_coverMediaIds[propertyId] == mediaId) {
+      if (rows.isEmpty) {
+        _coverMediaIds.remove(propertyId);
+      } else {
+        _coverMediaIds[propertyId] = rows.first.id;
+      }
+    }
+    _recordActivity(propertyId, 'عکس از پرونده حذف شد', 'یک عکس از گالری نمونه حذف شد');
+    notifyListeners();
+  }
 
   void _recordActivity(int propertyId, String action, String detail) {
     final rows = _activity.putIfAbsent(propertyId, () => []);
@@ -454,7 +519,10 @@ class _PropertyFileTile extends StatelessWidget {
                   colors: [Color(0xFF243B43), Color(0xFF718B86)],
                 ),
               ),
-              child: Stack(children: [
+              child: Stack(fit: StackFit.expand, children: [
+                if (DemoRecords.instance.coverFor(p.id) case final cover?)
+                  Image.file(File(cover.path), fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink()),
                 const Positioned(left: 17, top: 12, child: Icon(
                   Icons.apartment_rounded, color: Colors.white24, size: 76,
                 )),
@@ -565,6 +633,9 @@ class PropertyDetailScreen extends StatelessWidget {
                 ),
               ),
               child: Stack(fit: StackFit.expand, children: [
+                if (DemoRecords.instance.coverFor(p.id) case final cover?)
+                  Image.file(File(cover.path), fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink()),
                 const Positioned(left: 18, top: 16, child: Icon(
                   Icons.apartment_rounded, color: Colors.white24, size: 112,
                 )),
@@ -602,6 +673,8 @@ class PropertyDetailScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
+          _PropertyMediaSection(propertyId: p.id),
+          const SizedBox(height: 12),
           _InfoCard(items: [('متراژ اصلی', '${p.size} متر'), ('وضعیت ملک', p.status)]),
           const SizedBox(height: 12),
           _OwnershipSection(propertyId: p.id),
@@ -840,6 +913,131 @@ class _PropertyHistorySection extends StatelessWidget {
         const Text('این تاریخچه فقط رویدادهای همین نمونه موقت را نگه می‌دارد؛ گزارش ممیزی پایدار سمت سرور هنوز پیاده‌سازی نشده است.',
           style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
       ]);
+    },
+  );
+}
+
+class _PropertyMediaSection extends StatefulWidget {
+  const _PropertyMediaSection({required this.propertyId});
+  final int propertyId;
+
+  @override
+  State<_PropertyMediaSection> createState() => _PropertyMediaSectionState();
+}
+
+class _PropertyMediaSectionState extends State<_PropertyMediaSection> {
+  final ImagePicker _picker = ImagePicker();
+  bool _picking = false;
+
+  Future<void> _addPhotos() async {
+    if (_picking) return;
+    setState(() => _picking = true);
+    try {
+      final selected = await _picker.pickMultiImage(imageQuality: 88);
+      if (!mounted || selected.isEmpty) return;
+      DemoRecords.instance.addPropertyMedia(widget.propertyId, selected.map((file) => file.path));
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('انتخاب عکس انجام نشد: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _picking = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: DemoRecords.instance,
+    builder: (context, _) {
+      final records = DemoRecords.instance;
+      final photos = records.mediaFor(widget.propertyId);
+      final cover = records.coverFor(widget.propertyId);
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              const Expanded(child: Text('عکس‌های ملک',
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14))),
+              TextButton.icon(
+                key: const Key('property-add-photos'),
+                onPressed: _picking ? null : _addPhotos,
+                icon: _picking
+                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.add_photo_alternate_outlined, size: 18),
+                label: Text(_picking ? 'در حال انتخاب' : 'افزودن عکس'),
+              ),
+            ]),
+            if (photos.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: Text('هنوز عکسی برای این پرونده انتخاب نشده است.',
+                  style: TextStyle(color: HColors.muted, fontSize: 12)),
+              )
+            else ...[
+              GridView.builder(
+                key: const Key('property-media-grid'),
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: photos.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3, crossAxisSpacing: 8, mainAxisSpacing: 8,
+                ),
+                itemBuilder: (context, index) {
+                  final photo = photos[index];
+                  final isCover = cover?.id == photo.id;
+                  return ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Stack(fit: StackFit.expand, children: [
+                      Image.file(File(photo.path), fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          color: HColors.teal.withValues(alpha: .10),
+                          child: const Icon(Icons.broken_image_outlined, color: HColors.muted),
+                        )),
+                      if (isCover)
+                        const Positioned(right: 5, top: 5, child: DecoratedBox(
+                          decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.all(Radius.circular(8))),
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                            child: Text('کاور', style: TextStyle(color: Colors.white, fontSize: 9)),
+                          ),
+                        )),
+                      Positioned(left: 2, top: 2, child: IconButton(
+                        tooltip: 'حذف عکس',
+                        visualDensity: VisualDensity.compact,
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.black54, foregroundColor: Colors.white,
+                          minimumSize: const Size(28, 28), maximumSize: const Size(28, 28),
+                        ),
+                        onPressed: () => records.removePropertyMedia(widget.propertyId, photo.id),
+                        icon: const Icon(Icons.close_rounded, size: 16),
+                      )),
+                      if (!isCover)
+                        Positioned(left: 3, bottom: 3, child: IconButton(
+                          tooltip: 'انتخاب به‌عنوان کاور',
+                          visualDensity: VisualDensity.compact,
+                          style: IconButton.styleFrom(
+                            backgroundColor: Colors.black54, foregroundColor: Colors.white,
+                            minimumSize: const Size(28, 28), maximumSize: const Size(28, 28),
+                          ),
+                          onPressed: () => records.setCoverMedia(widget.propertyId, photo.id),
+                          icon: const Icon(Icons.photo_outlined, size: 15),
+                        )),
+                    ]),
+                  );
+                },
+              ),
+              const SizedBox(height: 8),
+              const Text('عکس کاور در کارت فایل و تصویر اصلی جزئیات ملک نمایش داده می‌شود.',
+                style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
+            ],
+            const Text('این نسخه فقط عکس‌های انتخاب‌شده را در حافظه موقت نگه می‌دارد؛ بارگذاری سرور، ذخیره امن دائمی و ویدئو هنوز فعال نیست.',
+              style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
+          ]),
+        ),
+      );
     },
   );
 }
