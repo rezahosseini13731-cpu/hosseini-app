@@ -200,3 +200,11 @@ The Create sheet is a restrained blurred/glass panel with a dimmed background an
 - Allow a user-entered custom area when the desired location is not available in the predefined list.
 - An empty location selection must not block customer creation.
 - The canonical area taxonomy, hierarchy, aliases/normalization, and downstream matching behavior for custom entries remain open for later definition.
+
+
+### Customer company or occupation — approved (2026-12-16)
+
+- Provide one optional free-text field for company name or occupation/title.
+- Do not impose a predefined company or occupation picker in the first version.
+- Allow the field to remain empty without blocking customer creation.
+- Keep the interaction simple; defer any structured employer/occupation directory or advanced employment model.
