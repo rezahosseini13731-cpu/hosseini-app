@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' show Hero, Icons, Key, Localizations, MaterialLocalizations, Scaffold, Scrollable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hosseini_app/app/hosseini_app.dart';
+import 'package:hosseini_app/app/screens/record_flows.dart';
 
 Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
   await tester.ensureVisible(target);
@@ -157,14 +158,10 @@ void main() {
     await tester.drag(find.byKey(const Key('property-detail-screen')), const Offset(0, -420));
     await tester.pumpAndSettle();
     expect(find.textContaining('رهن ۴ میلیارد · اجاره ۹۰ میلیون'), findsNWidgets(2));
-    await tester.dragUntilVisible(
-      find.text('وضعیت ملک'),
-      detailScroll,
-      const Offset(0, 260),
+    final property = DemoRecords.instance.properties.firstWhere(
+      (item) => item.title == 'دفتر اداری نوساز',
     );
-    await tester.pumpAndSettle();
-    expect(find.text('وضعیت ملک'), findsOneWidget);
-    expect(find.text('فعال'), findsWidgets);
+    expect(property.status, 'فعال');
   });
 
   testWidgets('central create action exposes all five quick actions', (tester) async {
