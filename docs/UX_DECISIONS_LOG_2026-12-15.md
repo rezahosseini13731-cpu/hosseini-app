@@ -492,3 +492,32 @@ The following owner clarifications are the latest authority for the quick-custom
 - The five-action list is still provisional, not a finalized action inventory. The empty sixth position is intentional and must not be filled with an invented action.
 - This confirms the grid arrangement and icon/label treatment only; exact icon artwork, ordering, and final action inventory remain open.
 - No application code, database, backend, API, migration, or deployment change is authorized.
+
+## Home visual direction — owner-approved preliminary theme (2026-12-16)
+
+This addendum records the current visual direction reached through dashboard mockup review. It is an approved preliminary theme and layout direction, not a final pixel-perfect specification. It may be refined in later design reviews. The owner intends to provide a separate dark-mode palette later; do not infer or finalize dark-mode colors now.
+
+### Overall visual language
+- Use a light, airy HOSSEINI visual theme based on the owner's icy-blue and white palette.
+- The main material reference is the floating iPhone Liquid Glass Dock: it should feel like a real, softly dimensional glass object layered above the screen, not merely a white rounded rectangle.
+- Compared with a highly transparent glass treatment, make the glass moderately more opaque/frosted so the surface and its content remain readable while the background is still subtly perceptible.
+- Preserve restrained depth, soft edge reflections, gentle blur, and subtle shadows. Avoid excessive glow, harsh outlines, heavy shadows, or overly transparent surfaces.
+- This is the current light-theme direction. The dark-mode palette and its corresponding material treatment are intentionally pending the owner's later input.
+
+### Home-screen content direction
+- Place a short motivational line above the main daily-plan area.
+- The main image-backed/visual panel area is intended for the daily agenda/plan, not for a dashboard KPI card presenting "today's visits" and "active properties" as the main hero content.
+- The glass surface associated with the daily-plan area should align with the dimensions of its supporting visual/background area; reduce transparency somewhat compared with the earlier mockup and position this section slightly lower on the screen.
+- Replace the earlier "دسترسی سریع" (Quick Access) block with a compact notifications-and-messages area where notifications and incoming messages can be seen.
+- Replace the earlier "املاک اخیر" (Recent Properties) section with "آگهی‌های فعال" (Active Listings), using the same general image-led property-card presentation as the reviewed mockup.
+- Exact copy, data density, card dimensions, image treatment, and interaction details remain open for subsequent design review.
+
+### Bottom navigation material and icon treatment
+- Use a floating, unified, rounded glass dock inspired by the iPhone Liquid Glass Dock reference supplied by the owner.
+- The dock should have a moderately frosted/less transparent glass appearance while retaining visible depth and subtle background transmission.
+- Navigation icons should appear very slightly raised above the glass surface, as if separated from it by a tiny gap, with a very soft contact shadow on the glass. The effect must remain extremely subtle.
+- The central Create (+) control should remain perfectly circular. Avoid a broad white halo or surrounding treatment that distorts its circular silhouette.
+- In its resting/unselected state, the + control should sit nearly flush with the dock or protrude only minimally. A slightly greater lift/protrusion may be used for its selected/active state, provided the control remains circular and visually balanced.
+- Exact dimensions, active-state animation, blur/material parameters, and platform-specific implementation remain open for later design and technical validation.
+
+This entry records design direction only. It does not authorize implementation, code, database, backend, migration, merge, or deployment changes.
