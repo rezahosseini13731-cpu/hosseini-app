@@ -11,6 +11,8 @@ Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   testWidgets('Persian Material localizations are available', (tester) async {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
