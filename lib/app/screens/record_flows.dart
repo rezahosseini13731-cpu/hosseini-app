@@ -443,18 +443,31 @@ class _PropertyFileTile extends StatelessWidget {
       child: InkWell(
         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PropertyDetailScreen(id: p.id))),
         child: cardView ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Container(height: 100, decoration: const BoxDecoration(gradient: LinearGradient(
-            begin: Alignment.topRight, end: Alignment.bottomLeft,
-            colors: [Color(0xFF243B43), Color(0xFF718B86)])),
-            child: Stack(children: [
-              const Positioned(left: 17, top: 12, child: Icon(Icons.apartment_rounded, color: Colors.white24, size: 76)),
-              Positioned(right: 12, top: 11, child: DecoratedBox(
-                decoration: BoxDecoration(color: Colors.black26, borderRadius: BorderRadius.circular(18)),
-                child: Padding(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                  child: Text(p.type, style: const TextStyle(color: Colors.white, fontSize: 10))))),
-              Positioned(right: 13, bottom: 10, child: Text(p.neighborhood,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700))),
-            ])),
+          Hero(
+            tag: 'property-image-${p.id}',
+            child: Container(
+              height: 100,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                gradient: const LinearGradient(
+                  begin: Alignment.topRight, end: Alignment.bottomLeft,
+                  colors: [Color(0xFF243B43), Color(0xFF718B86)],
+                ),
+              ),
+              child: Stack(children: [
+                const Positioned(left: 17, top: 12, child: Icon(
+                  Icons.apartment_rounded, color: Colors.white24, size: 76,
+                )),
+                Positioned(right: 12, top: 11, child: DecoratedBox(
+                  decoration: BoxDecoration(color: Colors.black26, borderRadius: BorderRadius.circular(18)),
+                  child: Padding(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                    child: Text(p.type, style: const TextStyle(color: Colors.white, fontSize: 10))),
+                )),
+                Positioned(right: 13, bottom: 10, child: Text(p.neighborhood,
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700))),
+              ]),
+            ),
+          ),
           Padding(padding: const EdgeInsets.fromLTRB(13,10,13,12), child: Column(
             crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(p.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
@@ -538,13 +551,56 @@ class PropertyDetailScreen extends StatelessWidget {
             icon: const Icon(Icons.edit_outlined)),
         ]),
         body: ListView(key: const Key('property-detail-screen'), padding: const EdgeInsets.all(18), children: [
-          Container(height: 150, decoration: BoxDecoration(borderRadius: BorderRadius.circular(22),
-            gradient: const LinearGradient(colors: [HColors.midnight, Color(0xFF536B70)])),
-            child: const Center(child: Icon(Icons.apartment_rounded, color: Colors.white70, size: 58))),
-          const SizedBox(height: 18),
-          Text(p.title, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 5),
-          Text('${p.neighborhood} · ${p.type}', style: const TextStyle(color: HColors.muted)),
+          Hero(
+            tag: 'property-image-${p.id}',
+            child: Container(
+              key: Key('property-hero-${p.id}'),
+              height: 218,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22),
+                gradient: const LinearGradient(
+                  begin: Alignment.topRight, end: Alignment.bottomLeft,
+                  colors: [HColors.midnight, Color(0xFF536B70), Color(0xFF78928A)],
+                ),
+              ),
+              child: Stack(fit: StackFit.expand, children: [
+                const Positioned(left: 18, top: 16, child: Icon(
+                  Icons.apartment_rounded, color: Colors.white24, size: 112,
+                )),
+                DecoratedBox(decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                    colors: [Colors.black.withValues(alpha: .05), Colors.black.withValues(alpha: .68)],
+                  ),
+                )),
+                Positioned(right: 15, top: 14, child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: .28),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: Colors.white24),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    child: Text(p.type, style: const TextStyle(color: Colors.white, fontSize: 10)),
+                  ),
+                )),
+                Positioned(
+                  right: 16, left: 16, bottom: 53,
+                  child: Text(p.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
+                ),
+                Positioned(right: 16, bottom: 29, child: Text(
+                  '${p.neighborhood} · ${p.size} متر',
+                  style: const TextStyle(color: Colors.white70, fontSize: 11),
+                )),
+                Positioned(left: 16, bottom: 13, child: Text(
+                  DemoRecords.instance.primaryOfferFor(p.id)?.price ?? 'بدون پیشنهاد معامله',
+                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                )),
+              ]),
+            ),
+          ),
           const SizedBox(height: 14),
           _InfoCard(items: [('متراژ اصلی', '${p.size} متر'), ('وضعیت ملک', p.status)]),
           const SizedBox(height: 12),
