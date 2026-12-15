@@ -24,11 +24,12 @@ void main() {
     expect(property.verificationStatus, 'اظهار مالک');
     expect(property.lastReviewedAt, isNotNull);
     expect(property.lastVisitedAt, isNull);
+    final reviewedAt = property.lastReviewedAt;
 
     records.markPropertyVisited(propertyId);
     property = records.properties.firstWhere((item) => item.id == propertyId);
     expect(property.lastVisitedAt, isNotNull);
-    expect(property.lastVisitedAt, isNot(property.lastReviewedAt));
+    expect(property.lastReviewedAt, reviewedAt);
 
     records.setVerificationStatus(propertyId, 'نیازمند به‌روزرسانی');
     property = records.properties.firstWhere((item) => item.id == propertyId);
