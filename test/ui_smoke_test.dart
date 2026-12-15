@@ -91,6 +91,8 @@ void main() {
     await tester.tap(find.text('دفتر اداری نوساز'));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const Key('property-hero-1')), findsOneWidget);
+    expect(find.byType(Hero), findsWidgets);
     expect(find.text('پیشنهادهای معامله'), findsOneWidget);
     expect(find.text('وضعیت ملک'), findsOneWidget);
     expect(find.text('مالکین و سهم مالکیت'), findsOneWidget);
