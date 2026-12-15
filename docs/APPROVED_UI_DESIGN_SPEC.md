@@ -130,3 +130,13 @@ The Create sheet is a restrained blurred/glass panel with a dimmed background an
 - Retain search and role filters (All people, Customers, Owners, Other people).
 - The people directory is a quick directory/profile entry point, not a replacement for the dedicated Follow-ups workflow or property/customer matching workspace.
 - The exact event taxonomy that updates the activity timestamp must be defined carefully; passive views and incidental background reads must not reorder the list.
+
+## Quick customer creation from Home — owner-approved (2026-12-15)
+
+- Launch quick customer creation from the Home screen's existing Create (+) action.
+- Initial fields: name, phone number, budget, desired property-area range (متراژ), preferred location/area (محدوده), and company or occupation (شرکت یا شغل).
+- Only name and phone number are required to save the initial customer record.
+- Budget, desired area range, preferred location, and company/occupation are optional; their absence must not block registration.
+- Support saving with only name and phone number, with remaining details editable/completable later in the shared person profile.
+- Connect the created customer to the canonical shared people directory. Show relevant existing-person/phone matches and require explicit user choice; never silently merge or overwrite identities by name or phone alone.
+- Exact input controls, budget/area data structures, and location option inventory remain open for later refinement.
