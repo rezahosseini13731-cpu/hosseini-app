@@ -396,3 +396,10 @@ The sequence is a UX structure, not a requirement that every step be completed b
 - Allow the user to enter a location/area that is not present in the predefined options; do not force an inaccurate nearby choice.
 - Leaving preferred location empty must never block saving the customer.
 - The authoritative area taxonomy, hierarchy, spelling/alias normalization, and treatment of custom entries in later property matching remain to be defined.
+
+## 19. Customer company or occupation field — owner-approved (2026-12-16)
+
+- Company or occupation is a single optional free-text field in the quick customer form.
+- Do not require selection from a predefined occupation/company list in the first version.
+- The user may enter a company name or an occupation/title; leaving the field empty must not block customer creation.
+- Keep this field simple for the first version; do not introduce employer directories or complex employment structures as part of quick registration.
