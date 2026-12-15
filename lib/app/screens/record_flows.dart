@@ -1527,7 +1527,9 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     );
     final value = PropertyRecord(id: old?.id ?? 0, title: title.text.trim(), type: type,
       neighborhood: neighborhood.text.trim(), size: size.text.trim(),
-      status: status, notes: notes.text.trim(), details: details);
+      status: status, notes: notes.text.trim(), details: details,
+      verificationStatus: old?.verificationStatus ?? 'تأییدنشده',
+      lastReviewedAt: old?.lastReviewedAt, lastVisitedAt: old?.lastVisitedAt);
     if (old == null) {
       DemoRecords.instance.addProperty(value, deal: deal, price: price.text.trim());
     } else {
