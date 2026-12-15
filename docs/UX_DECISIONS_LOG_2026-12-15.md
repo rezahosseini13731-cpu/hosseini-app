@@ -338,3 +338,12 @@ The sequence is a UX structure, not a requirement that every step be completed b
 - A customer can be saved with only name and phone number, then enriched later from the shared person profile.
 - This quick-create flow must attach to the shared canonical person directory. Before creating a new identity, show relevant existing-person/phone matches where applicable; require explicit selection and never silently merge or overwrite a person based on name or phone alone.
 - Detailed validation and data representation for budget, area range, and preferred location remain to be refined; do not invent mandatory subfields that contradict the approved optional nature of these fields.
+
+## 12. Quick customer save destinations and profile editing — owner-approved (2026-12-16)
+
+- After a successful quick customer save from Home, offer two explicit next actions:
+  1. **ذخیره و بازگشت** — return to the Home screen.
+  2. **ذخیره و تکمیل پروفایل** — open the newly saved person's canonical profile directly so the user can complete additional information.
+- The same person profile must also be reachable and editable from the Customers section. The user is not required to complete the profile immediately after quick creation.
+- Editing from either entry point updates the same canonical person record; do not create a second customer/person record or a separate profile.
+- Existing identity-matching safeguards remain in force: no automatic merge or overwrite based only on name or phone number.
