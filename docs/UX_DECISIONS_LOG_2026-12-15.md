@@ -381,3 +381,10 @@ The sequence is a UX structure, not a requirement that every step be completed b
 - Normalize equivalent presentation variants for matching, including Persian/Arabic versus Latin digits and harmless spaces or hyphens, so formatting differences do not bypass duplicate detection.
 - Normalization is for canonical comparison/storage only; it must not turn an actually invalid number into a valid one.
 - Existing duplicate-phone behavior remains: stop new-person creation, show the existing profile, and allow opening it or returning to correct the number.
+
+## 17. Desired property-area range in quick customer form — owner-approved (2026-12-16)
+
+- Capture the customer's desired property area as an optional minimum/maximum range.
+- Both bounds are optional; the user may enter only a minimum, only a maximum, both, or neither.
+- If both bounds are supplied, the minimum must not exceed the maximum; show a clear validation message otherwise.
+- An empty area range must never block saving the customer.
