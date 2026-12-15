@@ -17,8 +17,9 @@ Latest detailed owner-approved decisions from the 2026-12-15 UX discussion are r
 - Launch screen: plain uncluttered background, centered assistant head/orb only, no title, brand text, slogan, or extra decoration. Use one short, subtle animation and transition promptly to Home. Do not force a long splash delay.
 - Assistant is a small floating entry point on every app page, not a bottom-navigation destination. Assistant states may later include ready, listening, processing, and speaking; their final motion details remain to be designed.
 
-## Main navigation
-Five positions: Home, Files, centered Create (+), Customers, Follow-ups.
+## Main navigation — owner-approved (2026-12-15)
+The Home screen bottom navigation has five positions, in this exact order: Home (خانه), Files (فایل‌ها), centered Create (+ / ثبت), Customers (مشتری‌ها), and Follow-ups (پیگیری‌ها). Follow-ups is an independent navigation destination. Its detailed content and workflows are intentionally deferred until a later design discussion; do not assume its final feature set yet.
+
 The Create sheet is a restrained blurred/glass panel with a dimmed background and five actions: add property, add customer, record a visit, add a follow-up, and quick note. Calendar belongs inside Follow-ups, not as a separate navigation tab.
 
 ## Home
