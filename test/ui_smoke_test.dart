@@ -113,6 +113,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('property-mark-visited')));
     await tester.pumpAndSettle();
+    expect(find.text('ثبت نشده'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('property-mark-reviewed')));
+    await tester.pumpAndSettle();
     expect(find.text('ثبت نشده'), findsNothing);
 
     await tester.dragUntilVisible(
