@@ -12,6 +12,8 @@
 - Files workspace now includes global search, sale/rent transaction filters, all seven always-visible category tiles and counts, selectable category filters, active-filter chips, a separate advanced-filter sheet, sort controls, card/list presentation, and an empty state.
 - Property and offer records are now separate in-memory models. A property can own multiple sale/rent offers; the Files filter selects properties by linked offers without duplicating the physical property. Property status and each offer status are independent.
 - Property detail shows linked offers and supports adding/editing each offer through a dedicated flow. Property editing no longer edits offer terms.
+- Property detail includes an owner/share section: multiple registered owner contacts can be linked with integer percentages; duplicate owners, non-owner contacts, invalid percentages, and totals above 100% are rejected. Totals below 100% are explicitly marked incomplete; no automatic normalization or inferred remainder is applied.
+- Property detail includes an append-only, in-memory activity timeline for property creation/edits, owner-share changes, and offer creation/edits. Event timestamps are stored as UTC and displayed using the Tehran business-time offset and Jalali date.
 - The current file cards use restrained visual placeholders, not actual property photography. Real media/cover-photo handling remains future work.
 
 ## Product boundaries
@@ -26,17 +28,17 @@ All active screens still use mock or in-memory UI state. No backend, production 
 ## Files workspace limitations
 - Category counts are derived from the current in-memory sample records, not production data.
 - Search, category, transaction, sort, and layout controls are UI behavior over the current prototype records only.
-- The current prototype now stores `PropertyRecord` and `OfferRecord` separately in process memory. This is a UI/domain prototype only, not persistent production data. Offer validation currently restricts transaction type, required price/terms, and transaction-specific statuses. No server persistence, audit history, or offer-level event history exists yet.
+- The current prototype stores `PropertyRecord`, `OfferRecord`, owner-share links, and property activity events in process memory only. Offer validation restricts transaction type, required price/terms, and transaction-specific statuses. Ownership validation enforces unique registered owners, integer shares from 1–100, and a maximum total of 100%; incomplete totals remain explicit. The activity timeline is not a durable audit log: events are lost when the process restarts and there is no server-side actor identity or tamper resistance.
 - "Newest" and "recently updated" ordering currently use the prototype record ID as a temporary ordering proxy because the mock model has no creation/update timestamps. Price and area sorting parse the first numeric value from the current display strings; this must be replaced with typed numeric fields in the domain model.
 - Card artwork is a gradient/icon placeholder until approved property media is connected.
 
 ## Verification
-- GitHub Actions run [49412475211](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49412475211) completed successfully on the current feature branch after the separate-offer implementation: Flutter dependency resolution, Android/iOS scaffolding and launcher-icon generation, static analysis, and regression tests all passed.
+- GitHub Actions run [49463527304](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49463527304) completed successfully after owner-share management and the property activity timeline were added: Flutter dependency resolution, Android/iOS scaffolding and launcher-icon generation, static analysis, and regression tests all passed.
 - This is CI validation, not a device-tested release. Native iOS build validation, Android/iOS device layout review, reduced-motion verification, and a distributable APK/IPA build remain outstanding.
 - The committed dependency lockfile remains a pre-merge requirement.
 
 ## Next UI increments
-1. Property detail hero/media, owner relationships and shares, history, and shared-element transition.
+1. Property detail hero/media, approved photo handling, and shared-element transition.
 2. Customer stages, unified timeline, expiring-link activity, and quick customer creation flow.
 3. Follow-up records, calendar interactions, reminders, and visit flow.
 4. HOSSEINI AI listening/processing/speaking states and owner approval interactions.
