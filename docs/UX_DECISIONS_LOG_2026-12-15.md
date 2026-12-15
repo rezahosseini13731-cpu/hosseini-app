@@ -18,13 +18,16 @@ Status: owner-approved UX decisions captured during product-design discussion. T
 - Show a compact overview of active files across categories, newest first.
 - The overview uses compact horizontal rows with a small property image and key details; do not use the large image cards here.
 - Show a search field and an advanced-filter control.
-- Show six category tiles in a three-column arrangement:
+- Show seven category tiles in a three-column arrangement:
   - اداری
   - تجاری
   - مسکونی
   - کلنگی
-  - مستقلات
+  - مستغلات
+  - ویلایی
   - زمین
+- "مستغلات" and "ویلایی" are separate, independent property categories. Do not merge villas into مستغلات or treat either as an alias for the other.
+- Use the correct Persian spelling "مستغلات" (not "مستقلات") for the income-producing/investment-property category.
 - Category tiles use a restrained icy/glass visual treatment, consistent line icons, rounded corners, subtle shadow, and small active-file counts where appropriate.
 - Large image-led cards belong inside an individual category list, not on the mixed overview.
 
@@ -55,16 +58,25 @@ Status: owner-approved UX decisions captured during product-design discussion. T
 - Search works across categories.
 - Advanced filters open in a bottom sheet and combine with the text query.
 - General filter dimensions include category, location, area range, price range, transaction type, file status, and information-validity status.
-- Category-specific filters appear only when their category is selected.
+- Category-specific filters appear only when their category is selected. مستغلات and ویلایی have separate category-specific filter definitions; do not share one combined "مستقلات/ویلا" category filter group.
 - Show active filters as removable chips and show the result count.
 - Support saved searches and sorting by newest, price, and area.
 - Archived files stay out of ordinary results unless the user explicitly searches the archive.
 - Unknown values must remain unknown; never treat missing numeric data as zero or as a confirmed match.
 - Exact result-screen presentation (including final chip placement and count layout) is not yet fully approved.
 
-### Category taxonomy reconciliation — must resolve before implementation
+### Category taxonomy — owner decision confirmed 2026-12-15
 
-This latest UX discussion explicitly approved six visible category tiles listed above. Existing branch documents and prototype history describe a seven-category taxonomy that separates "مستغلات" and "ویلایی" and may map "مستقلات" differently. Do not silently add, remove, rename, or merge domain categories in code. Before implementation, confirm whether villas belong under "مستقلات" for the six-tile UX or require a separate category, and reconcile existing records/filters accordingly.
+The owner explicitly confirmed seven separate property categories:
+1. اداری
+2. تجاری
+3. مسکونی
+4. کلنگی
+5. مستغلات
+6. ویلایی
+7. زمین
+
+"مستغلات" and "ویلایی" are distinct categories and must remain separate in the UI, domain model, filters, and records. The correct spelling for the income-producing property category is "مستغلات"; the earlier six-tile draft used "مستقلات" in error. Do not retain "مستقلات" as a separate category or as an alias unless a future explicit domain decision requires it. This decision resolves the previously open six-versus-seven category question. Existing records and filters must be mapped to the correct category during any future migration; do not silently merge or discard records.
 
 ## 2. Property detail screen
 
@@ -179,7 +191,7 @@ The sequence is a UX structure, not a requirement that every step be completed b
 
 - Full details of the owner-registration and multi-owner percentage flow. This is the next planned design topic; the previously discussed domain principle is that ownership shares are explicit and must not be inferred or silently normalized.
 - Final mandatory fields and validation rules for each registration step.
-- Exact category-specific fields and option dictionaries for every property category.
+- Exact category-specific fields and option dictionaries for every property category, including separate definitions for مستغلات and ویلایی.
 - Final result-screen layout for search and filters.
 - Exact gallery editing, persistent media storage, video, and sharing behavior.
 - Exact visual dimensions, spacing, and final interaction prototypes for all controls.
