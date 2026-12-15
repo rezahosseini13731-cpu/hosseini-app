@@ -27,6 +27,15 @@ void main() {
     expect(find.text('برنامه امروز'), findsOneWidget);
     expect(find.text('پیگیری‌های مهم'), findsOneWidget);
     expect(find.text('فایل‌های اخیر'), findsOneWidget);
+
+    // The lower dashboard sections are intentionally below the initial viewport.
+    // Scroll them into view before asserting their empty states.
+    await tester.dragUntilVisible(
+      find.text('مشتریان نیازمند توجه'),
+      find.byType(Scrollable).first,
+      const Offset(0, -280),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('مشتریان نیازمند توجه'), findsOneWidget);
     expect(find.text('۱۲۸'), findsNothing);
     expect(find.text('روز کاری خوبی داشته باشید'), findsNothing);
