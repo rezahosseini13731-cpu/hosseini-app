@@ -164,3 +164,13 @@ The Create sheet is a restrained blurred/glass panel with a dimmed background an
 - Provide an action to open/view the existing profile and an action to return to the form to correct the phone number.
 - Never silently merge or overwrite records, and do not create a duplicate person record for the matched phone number.
 - Exact name normalization, phone formatting, international-number handling, and exceptional shared-number cases remain open for later definition.
+
+
+### Name validation and similar-name suggestions — approved (2026-12-16)
+
+- Full name is required and cannot be empty or whitespace-only.
+- Safely trim leading/trailing whitespace and normalize repeated spaces for comparison/display; do not otherwise rewrite the entered name silently.
+- Reject a name value made up only of digits.
+- If similar existing names are found, show them as suggestions with useful identifying context for the user to review.
+- Similar names alone must not block creation. Never automatically merge or overwrite records based on name similarity; two different people may share a name.
+- The exact similarity algorithm, Persian character normalization, and punctuation/compound-name rules remain open for later definition.
