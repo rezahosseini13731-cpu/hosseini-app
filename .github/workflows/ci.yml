@@ -30,10 +30,14 @@ jobs:
           git clone --depth 1 --branch 3.50.2 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
 
-      - name: Resolve dependencies and generate candidate lockfile
+      - name: Resolve dependencies
         run: |
           flutter --version
-          flutter pub get
+          if [ -s pubspec.lock ]; then
+            flutter pub get --enforce-lockfile
+          else
+            flutter pub get
+          fi
           test -s pubspec.lock
 
       - name: Commit generated lockfile on working branch
@@ -46,6 +50,9 @@ jobs:
             git commit -m "build: pin Flutter dependency versions"
             git push origin HEAD:work/foundation-hardening
           fi
+
+      - name: Verify committed dependency lockfile
+        run: flutter pub get --enforce-lockfile
 
       - name: Upload generated dependency lockfile for review
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
