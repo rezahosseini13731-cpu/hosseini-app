@@ -62,3 +62,14 @@ The Create sheet is a restrained blurred/glass panel with a dimmed background an
 - Preserve the existing property/person form validation and matching regression behavior while changing navigation and visual presentation.
 - Do not modify the approved reference database, backend, or migrations during UI work.
 - No merge, production deployment, or release without explicit owner approval.
+
+
+## Shared people directory and role-based lists — approved direction (2026-12-15)
+
+- Use one canonical person record shared across the app, not separate duplicated contact books for owners, customers, guards/caretakers, representatives, and other contacts.
+- Add an Owners (مالکین) view in the Customers/People area. Role-based lists are filtered views of the same people directory.
+- A person can have multiple roles and appear in multiple lists; opening the person from any list opens the same record.
+- In property registration, show one default owner card and an explicit "افزودن مالک دیگر" action. Select an existing person or create a new person in the same flow.
+- Name entry suggests matching people and their known phone numbers; phone entry suggests the associated person. Require explicit selection for ambiguous matches and never silently merge identities based on name or phone.
+- Keep representative/contact records distinct from owners. Multiple ownership shares are supported, but shares are optional, never inferred or auto-adjusted, and totals are validated without silent correction.
+- Keep property-specific negotiations and activity in the property/transaction context, while person-specific contact history remains on the shared person record.
