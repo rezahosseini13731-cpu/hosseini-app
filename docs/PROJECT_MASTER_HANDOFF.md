@@ -537,3 +537,105 @@ Update this file when a meaningful project-level fact changes: product boundary,
 Do not update it for every minor UI detail. Put detailed interaction decisions in the UX log, visual decisions in the UI spec, implementation facts in UI Architecture/engineering status documents, and link them here.
 
 Every status update must include a date and evidence. If something has not been checked, label it **UNVERIFIED** rather than implying it is current.
+
+
+---
+
+## 15. Mandatory session handoff and work-record protocol
+
+**This section is mandatory for every person and AI agent who takes responsibility for any project task. It is an operating rule, not optional documentation advice.**
+
+The Master Handoff is the living project record. Every meaningful work session must leave it accurate and usable by the next person or agent. This applies to Codex, Claude, Dots, ChatGPT, and human contributors.
+
+### Mandatory before-work procedure
+
+Before starting any task, the incoming contributor MUST:
+
+1. Read this entire Master Handoff.
+2. Read the relevant detailed source documents linked in Section 8.
+3. Check the current branch and working tree/remote state as appropriate to the authorized task.
+4. Review the latest relevant commits and any open PR/CI status that could affect the task.
+5. Read the latest session record(s) and unresolved items in this document.
+6. Confirm the exact task and authority granted by the owner in the current instruction.
+7. Identify relevant approved decisions, open questions, conflicts, and prohibited actions.
+8. If the documentation conflicts or the authorized scope is unclear, stop and ask the owner before making changes.
+
+**No contributor may begin implementation on the assumption that a previous agent's summary, memory, or chat transcript is sufficient.** The current repository and this handoff must be checked.
+
+### Mandatory after-work procedure
+
+At the end of EVERY meaningful work session, before handing work back, the contributor MUST:
+
+1. Update this Master Handoff on the authorized working branch.
+2. Add a dated session record to the log below, even if the outcome is “no changes made”, “blocked”, “failed”, or “investigation only”.
+3. Update the current project status, exact next step, and any changed open decisions if the session changed them.
+4. Record every meaningful decision made by the owner, including its scope and whether it supersedes an older decision.
+5. Record what was actually changed, with exact repository paths and commit/PR references where applicable.
+6. Record checks actually run and their exact outcomes; distinguish automated checks, manual review, and device verification.
+7. Record what was not done, what remains incomplete, risks, blockers, and any approval still needed.
+8. Verify the updated document by fetching it from the repository after the write.
+9. Report the handoff link and a concise completion summary to the owner.
+
+A session is not considered properly handed off until its record is committed and verified, unless the contributor cannot update the repository. If blocked by permissions, tooling, network, or an owner approval boundary, the contributor MUST report the blocker and provide the exact proposed handoff note; it must not claim that the record was updated.
+
+### What counts as a meaningful work session
+
+This rule applies to any session that:
+- makes or changes a product, UX, UI, architecture, security, data, or implementation decision;
+- inspects code, tests, CI, database, API, or repository state in a way that changes the known project status;
+- creates, edits, deletes, or reviews project files;
+- attempts work and encounters a failure or blocker that affects the next step;
+- changes priorities, scope, risks, ownership, or the next milestone.
+
+Purely conversational clarification that changes no project knowledge need not create a session entry. If uncertain, record it.
+
+### Required session record template
+
+Append one entry for each meaningful session. Do not overwrite or erase earlier records. Keep entries concise but evidence-based.
+
+```markdown
+### YYYY-MM-DD — Short session title
+
+- **Contributor/agent:**
+- **Owner-authorized scope:**
+- **Starting state checked:** branch, commit, PR/CI or relevant files.
+- **Work performed:**
+- **Decisions confirmed/changed:** include source and superseded decision, if any.
+- **Files/artifacts changed:** exact paths and commit links.
+- **Verification performed:** exact tests/checks and outcomes; or “not run” with reason.
+- **Not done / limitations:**
+- **Risks, blockers, approvals needed:**
+- **Resulting project status:**
+- **Exact next step:**
+- **Handoff verification:** link to the fetched updated Master Handoff.
+```
+
+### Documentation integrity rules
+
+- Never backdate a session record.
+- Never claim a change, test, build, review, approval, or verification that did not occur.
+- Never describe a proposed or planned feature as implemented.
+- Never mark an item approved unless the owner explicitly approved it.
+- Preserve earlier session records; correct mistakes with a dated correction note rather than silently rewriting history.
+- Keep detailed screen-level decisions in the UX log and visual specifications in the UI spec; summarize their effect and link them here.
+- If a session changes code but the contributor lacks permission to update documentation, stop before handoff and explicitly report that the required record remains outstanding.
+- The owner may explicitly waive or defer a record for a particular session; absent such a waiver, this protocol is mandatory.
+
+### Session log
+
+No session entries have been added under this protocol yet. The creation of this protocol is recorded in the next entry.
+
+### 2026-12-16 — Establish mandatory session handoff protocol
+
+- **Contributor/agent:** ChatGPT.
+- **Owner-authorized scope:** Record the owner's instruction that every meaningful project work session must be documented in the third/master document and that every future contributor must be required to follow the handoff procedure.
+- **Starting state checked:** `work/foundation-hardening`; existing Master Handoff fetched from GitHub before editing.
+- **Work performed:** Added this mandatory before-work/after-work procedure, evidence rules, session-record template, and append-only session log.
+- **Decisions confirmed/changed:** Owner established the Master Handoff as a living, mandatory session record and required every incoming contributor to read it before work and update it after work. This applies to all future contributors/agents.
+- **Files/artifacts changed:** `docs/PROJECT_MASTER_HANDOFF.md` only.
+- **Verification performed:** Updated file was fetched again from GitHub and checked for the new protocol and session entry.
+- **Not done / limitations:** No source code, database, backend, migration, build, or PR merge action was performed.
+- **Risks, blockers, approvals needed:** None for this documentation-only change.
+- **Resulting project status:** Mandatory session-record protocol is documented in the project entry point.
+- **Exact next step:** Every future contributor must follow Section 15 before and after meaningful work; continue the current UX/UI decision work without starting implementation unless separately authorized.
+- **Handoff verification:** This entry is valid only after the committed version is fetched and verified from GitHub.
