@@ -126,7 +126,7 @@ class _AppShellState extends State<AppShell> {
     final pages = [
       DashboardScreen(onOpenFollowUps: () => setState(() => index = 3)),
       const PropertiesScreen(),
-      const PeopleScreen(),
+      const CustomersScreen(),
       const FollowUpsScreen(),
     ];
 
