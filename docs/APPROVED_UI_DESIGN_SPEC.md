@@ -191,3 +191,12 @@ The Create sheet is a restrained blurred/glass panel with a dimmed background an
 - Allow minimum-only, maximum-only, both values, or both empty.
 - When both values are present, validate that minimum is less than or equal to maximum; otherwise explain the issue and prevent saving until corrected.
 - Leaving both area fields empty must not prevent customer creation.
+
+
+### Customer preferred locations — approved (2026-12-16)
+
+- Preferred location is optional and must support multiple selections for a single customer.
+- Use searchable options to make selecting several known areas practical.
+- Allow a user-entered custom area when the desired location is not available in the predefined list.
+- An empty location selection must not block customer creation.
+- The canonical area taxonomy, hierarchy, aliases/normalization, and downstream matching behavior for custom entries remain open for later definition.
