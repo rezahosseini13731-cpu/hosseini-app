@@ -319,3 +319,12 @@ The sequence is a UX structure, not a requirement that every step be completed b
 - Only record a connected/completed outcome if the platform provides a reliable, permitted signal. Otherwise retain the event as an initiated call attempt with no invented outcome.
 - This approved scope covers calls initiated through the app; it does not imply access to or automatic logging of calls made outside the app.
 - Platform/API feasibility, permissions, and exact event statuses must be validated during technical design for both Android and iOS. Do not promise call-duration or answer-status detection unless supported by the platform and permissions.
+
+## 10. People list ordering — owner-approved (2026-12-15)
+
+- Show all people in one continuous, phonebook-style list. Do not split newly created people and active customers into separate sections.
+- Default ordering is by the person's most recent meaningful activity/update, newest first. A newly created person therefore appears near the top; when the user later updates that person's information or records a meaningful interaction such as arranging a property visit, that person moves up according to the new activity timestamp.
+- The list should remain simple and predictable. Show concise supporting context (such as role and latest activity) where useful, without turning each row into a large card.
+- Role filters (All people, Customers, Owners, Other people) and search remain available; filtering must not create duplicate person records.
+- Do not use this list as the full follow-up or matching workspace. Dedicated Follow-ups and customer/property matching areas handle those workflows; the people list is primarily the unified directory and quick entry point to person profiles.
+- Define which events count as meaningful activity during implementation/design refinement. Do not let incidental background reads or passive screen opens reorder the list.
