@@ -208,3 +208,33 @@ The Create sheet is a restrained blurred/glass panel with a dimmed background an
 - Do not impose a predefined company or occupation picker in the first version.
 - Allow the field to remain empty without blocking customer creation.
 - Keep the interaction simple; defer any structured employer/occupation directory or advanced employment model.
+
+
+## Quick customer creation — reconciled end-to-end behavior (approved, 2026-12-16)
+
+This section is the consolidated UI behavior reference for the Home quick-customer flow. It reconciles the detailed decisions above; it does not authorize implementation. Visual styling remains deferred until the Home/Create (+) experience is designed.
+
+### Entry and form hierarchy
+- Home → central Create (+) → add customer.
+- Open a standalone single-page form, not a modal or bottom sheet.
+- First group: **اطلاعات ضروری** — full name and mobile number.
+- Second group: **اطلاعات تکمیلی** — budget range, desired property-area range, preferred locations, and company/occupation. Mark every field in this group optional.
+- Keep the form direct, without a multi-step quick-create flow. Saving with only a valid name and mobile number must be possible.
+
+### Field behavior
+- **Full name:** required; reject empty/whitespace-only and digits-only values. Trim outer whitespace and normalize repeated spaces safely. Show similar-name suggestions, but do not block creation based only on name similarity or merge records automatically.
+- **Mobile:** required; mobile only, no landline. Validate supported Iranian domestic mobile formats (proposed domestic form starts with 09). Normalize Persian/Arabic and Latin digits plus harmless spaces/hyphens for duplicate comparison; normalization must not legitimize invalid input.
+- **Duplicate mobile:** before creating, check the normalized number against the shared people directory. If a match exists, prevent new-person creation and show the existing profile. Provide **مشاهده پرونده موجود** and **بازگشت و اصلاح شماره** actions. Never silently merge, overwrite, or create a duplicate record for the same matched number.
+- **Budget:** optional minimum/maximum range in Toman. Either bound may be supplied independently, both or neither. Validation for reversed bounds remains open; do not silently swap values.
+- **Desired area:** optional minimum/maximum range in square metres. Either bound may be supplied independently, both or neither. If both are present, minimum must be less than or equal to maximum; otherwise show a clear error. Empty values do not block save.
+- **Preferred locations:** optional searchable multi-select, plus free entry for custom areas not in the predefined list. Do not silently substitute another area. Empty selection does not block save.
+- **Company/occupation:** one optional free-text field; no mandatory predefined list in v1.
+
+### After save and profile access
+- On successful save, show **ذخیره و بازگشت** (return Home) and **ذخیره و تکمیل پروفایل** (open the saved person's canonical profile).
+- The same profile is accessible and editable from Customers later. Both paths must edit the same canonical person record, never a separate quick-customer copy.
+- Similar-name suggestions are advisory. A duplicate normalized mobile number blocks creation and routes the user to the existing profile or back to correct the number.
+
+### Deferred details and scope
+- International mobile-number support, exceptional shared-number cases, exact name-similarity and Persian normalization algorithms, budget reversed-range validation, area taxonomy/aliases, and matching treatment of custom areas remain open for later design/technical specification.
+- The consolidated behavior above defines UX only. No code, database, API, migration, or deployment change is implied.
