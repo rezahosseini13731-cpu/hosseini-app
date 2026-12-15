@@ -304,9 +304,7 @@ class DemoRecords extends ChangeNotifier {
     if (index < 0) throw ArgumentError.value(propertyId, 'propertyId', 'Property does not exist');
     final previous = properties[index];
     if (previous.verificationStatus == status) return;
-    properties[index] = previous.copyWith(
-      verificationStatus: status, lastReviewedAt: DateTime.now().toUtc(),
-    );
+    properties[index] = previous.copyWith(verificationStatus: status);
     _recordActivity(propertyId, 'وضعیت اعتبار اطلاعات تغییر کرد',
       '${previous.verificationStatus} ← $status');
     notifyListeners();
