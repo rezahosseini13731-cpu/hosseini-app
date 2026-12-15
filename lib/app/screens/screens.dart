@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/theme/hosseini_theme.dart';
 import '../../core/utils/jalali_date.dart';
@@ -18,7 +19,7 @@ class DashboardScreen extends StatefulWidget {
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen> {
+class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObserver {
   static const _messages = [
     (headline: 'بجنگ، بجنگ، بجنگ!', detail: 'تا وقتی هنوز می‌تونی یه قدم دیگه برداری، تموم نشده.'),
     (headline: 'بلند شو؛ وقت تلف کردن بسه.', detail: 'هیچ‌کس قرار نیست راه رو برات صاف کنه. خودت باید بسازیش.'),
@@ -30,29 +31,60 @@ class _DashboardScreenState extends State<DashboardScreen> {
     (headline: 'ترسیدی؟ اشکالی نداره. وای نستا.', detail: 'شجاعت یعنی با وجود ترس، بازم حرکت کنی.'),
   ];
 
+  static const _dayKeyPreference = 'home_motivation_day';
+  static const _indexPreference = 'home_motivation_index';
+
   int _messageIndex = 0;
-  Timer? _messageTimer;
+  Timer? _midnightTimer;
+
+  String _dayKey(DateTime date) => '${JalaliDate.fromGregorian(date).year}-${JalaliDate.fromGregorian(date).month}-${JalaliDate.fromGregorian(date).day}';
 
   @override
   void initState() {
     super.initState();
-    _messageTimer = Timer.periodic(const Duration(seconds: 8), (_) {
-      if (mounted) setState(() => _messageIndex = (_messageIndex + 1) % _messages.length);
+    WidgetsBinding.instance.addObserver(this);
+    _loadDailyMessage();
+    _scheduleMidnightRefresh();
+  }
+
+  Future<void> _loadDailyMessage() async {
+    final now = tehranBusinessDateTime();
+    final today = _dayKey(now);
+    final preferences = await SharedPreferences.getInstance();
+    final savedDay = preferences.getString(_dayKeyPreference);
+    var index = preferences.getInt(_indexPreference) ?? 0;
+    if (savedDay != today) {
+      if (savedDay != null) index = (index + 1) % _messages.length;
+      await preferences.setInt(_indexPreference, index);
+      await preferences.setString(_dayKeyPreference, today);
+    }
+    if (mounted) setState(() => _messageIndex = index);
+  }
+
+  void _scheduleMidnightRefresh() {
+    _midnightTimer?.cancel();
+    final now = tehranBusinessDateTime();
+    final nextMidnight = DateTime.utc(now.year, now.month, now.day + 1);
+    final untilMidnight = nextMidnight.difference(now);
+    _midnightTimer = Timer(untilMidnight.isNegative ? Duration.zero : untilMidnight, () async {
+      await _loadDailyMessage();
+      if (mounted) _scheduleMidnightRefresh();
     });
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _loadDailyMessage();
+      _scheduleMidnightRefresh();
+    }
+  }
+
+  @override
   void dispose() {
-    _messageTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    _midnightTimer?.cancel();
     super.dispose();
-  }
-
-  void _showNextMessage() {
-    setState(() => _messageIndex = (_messageIndex + 1) % _messages.length);
-  }
-
-  void _showPreviousMessage() {
-    setState(() => _messageIndex = (_messageIndex - 1 + _messages.length) % _messages.length);
   }
 
   @override
@@ -93,83 +125,58 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ],
         ),
         const SizedBox(height: 18),
-        GestureDetector(
+        Container(
           key: const Key('home-motivation-card'),
-          onHorizontalDragEnd: (details) {
-            final velocity = details.primaryVelocity ?? 0;
-            if (velocity < 0) {
-              _showNextMessage();
-            } else if (velocity > 0) {
-              _showPreviousMessage();
-            }
-          },
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(17, 16, 17, 13),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: HColors.teal.withValues(alpha: .12)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: .025),
-                  blurRadius: 16,
-                  offset: const Offset(0, 5),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          padding: const EdgeInsets.fromLTRB(17, 16, 17, 16),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: HColors.teal.withValues(alpha: .12)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: .025),
+                blurRadius: 16,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.bolt_rounded, size: 17, color: HColors.teal.withValues(alpha: .85)),
+                  const SizedBox(width: 6),
+                  const Text('تلنگر امروز',
+                    style: TextStyle(fontSize: 10, color: HColors.muted, fontWeight: FontWeight.w700)),
+                  const Spacer(),
+                  const Text('فقط همین امروز',
+                    style: TextStyle(fontSize: 10, color: HColors.muted)),
+                ],
+              ),
+              const SizedBox(height: 11),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 260),
+                switchInCurve: Curves.easeOut,
+                switchOutCurve: Curves.easeIn,
+                child: Column(
+                  key: ValueKey(_messageIndex),
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.bolt_rounded, size: 17, color: HColors.teal.withValues(alpha: .85)),
-                    const SizedBox(width: 6),
-                    const Text('یه تلنگر برای امروز',
-                      style: TextStyle(fontSize: 10, color: HColors.muted, fontWeight: FontWeight.w700)),
-                    const Spacer(),
-                    Text('${_messageIndex + 1} / ${_messages.length}',
-                      style: const TextStyle(fontSize: 10, color: HColors.muted)),
+                    Text(message.headline,
+                      style: TextStyle(
+                        fontSize: 20,
+                        height: 1.45,
+                        fontWeight: FontWeight.w900,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      )),
+                    const SizedBox(height: 4),
+                    Text(message.detail,
+                      style: const TextStyle(fontSize: 12, height: 1.8, color: HColors.muted)),
                   ],
                 ),
-                const SizedBox(height: 11),
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 260),
-                  switchInCurve: Curves.easeOut,
-                  switchOutCurve: Curves.easeIn,
-                  child: Column(
-                    key: ValueKey(_messageIndex),
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(message.headline,
-                        style: TextStyle(
-                          fontSize: 20,
-                          height: 1.45,
-                          fontWeight: FontWeight.w900,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        )),
-                      const SizedBox(height: 4),
-                      Text(message.detail,
-                        style: const TextStyle(fontSize: 12, height: 1.8, color: HColors.muted)),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(_messages.length, (index) => Container(
-                    width: index == _messageIndex ? 15 : 5,
-                    height: 5,
-                    margin: const EdgeInsets.symmetric(horizontal: 2),
-                    decoration: BoxDecoration(
-                      color: index == _messageIndex
-                          ? HColors.teal.withValues(alpha: .75)
-                          : HColors.muted.withValues(alpha: .25),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  )),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 22),
