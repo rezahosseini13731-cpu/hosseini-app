@@ -455,3 +455,31 @@ The following owner clarifications are the latest authority for the quick-custom
 ### Visual treatment — approved constraint
 - The quick-customer form must follow the established HOSSEINI visual system and feel consistent with the rest of the app.
 - Do not spend disproportionate design time on bespoke visual effects or polish for this form at the current stage. Prioritize clarity, speed, readability, and consistency; detailed visual refinement can follow with the Home/Create (+) flow.
+
+## Global Create (+) entry and form-sheet behavior — owner-approved (2026-12-16)
+
+### Entry panel
+- Tapping the central Create (+) item in the five-item bottom navigation opens a compact panel from the bottom, approximately one-third of the usable screen height.
+- The panel presents compact, recognizable icons for the available creation actions rather than a tall text-heavy menu. The exact final icon set, ordering, labels, and whether every proposed action is included remain to be confirmed.
+- The current candidate actions are: register property, register customer, record a visit, create a follow-up, and add a quick note. Listing these as candidates does not independently approve the detailed workflows for visits, follow-ups, or notes.
+- Keep the panel visually consistent with the HOSSEINI restrained glass/minimal design language and make touch targets comfortably usable.
+
+### Selected form sheet
+- Selecting an action dismisses the icon-selection panel and brings up the corresponding form as a bottom sheet rising from the bottom, covering approximately 70% of the usable screen height.
+- The icon panel and selected form must not remain stacked or visible simultaneously; treat this as a clear transition from action selection to the selected form.
+- Use one consistent interaction pattern across creation actions, while allowing each action to present its own form content and workflow.
+- The selected form should have a clear title, close affordance, scrollable content when needed, and an accessible primary save action.
+- Closing the form returns to the compact action-selection panel; closing the action-selection panel returns to the screen from which Create (+) was opened.
+- Preserve entered form data when navigating within the flow or returning from the form to the action panel, unless the user explicitly discards it.
+- The approximately one-third and 70% heights are responsive proportions of the usable screen area, not fixed pixel heights. Adapt to device dimensions, safe areas, orientation, and available viewport.
+
+### Keyboard and focus behavior — approved requirement
+- When the software keyboard opens, the form must adapt to the reduced available viewport rather than allowing the keyboard to cover the active field or primary save action.
+- Keep the focused field visible and scroll it into view as needed.
+- Keep the primary save action reachable above the keyboard, or otherwise provide a predictable layout that makes it accessible without hiding entered content.
+- Avoid abrupt resizing, clipped fields, trapped scroll regions, or competing gestures between the sheet and the keyboard.
+- Validate the behavior on both Android and iOS, including different screen sizes and keyboard configurations.
+
+### Scope boundary
+- This decision approves the overall Create (+) interaction pattern and keyboard-usability requirement. It does not finalize the exact icon artwork/order, the complete action inventory, detailed form fields for visits/follow-ups/notes, or implementation mechanics.
+- No application code, database, backend, API, migration, or deployment change is authorized by this UX decision.
