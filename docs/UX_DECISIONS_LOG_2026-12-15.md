@@ -347,3 +347,12 @@ The sequence is a UX structure, not a requirement that every step be completed b
 - The same person profile must also be reachable and editable from the Customers section. The user is not required to complete the profile immediately after quick creation.
 - Editing from either entry point updates the same canonical person record; do not create a second customer/person record or a separate profile.
 - Existing identity-matching safeguards remain in force: no automatic merge or overwrite based only on name or phone number.
+
+## 13. Quick customer form structure — owner-approved (2026-12-16)
+
+- The quick customer form is a standalone, single-page form, not a small modal or bottom sheet.
+- Keep the two required identity fields (full name and phone number) first, under a clearly identified essential-information section.
+- Place budget, desired property-area range, preferred location/area, and company/occupation below in a clearly identified optional-information section.
+- Keep the form short and direct: no multi-step flow for quick creation, and no optional field may block saving.
+- Keep the primary save action readily accessible. After successful save, present the already-approved explicit destinations: return Home or open the person's profile to complete it.
+- This approval covers functional structure and information hierarchy only. Visual styling, colors, effects, icons, animation, and detailed visual treatment are intentionally deferred until the Home-screen Create (+) flow is designed, so the form can be styled consistently with the overall app.
