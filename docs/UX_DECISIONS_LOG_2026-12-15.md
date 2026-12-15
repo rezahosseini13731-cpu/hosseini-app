@@ -356,3 +356,11 @@ The sequence is a UX structure, not a requirement that every step be completed b
 - Keep the form short and direct: no multi-step flow for quick creation, and no optional field may block saving.
 - Keep the primary save action readily accessible. After successful save, present the already-approved explicit destinations: return Home or open the person's profile to complete it.
 - This approval covers functional structure and information hierarchy only. Visual styling, colors, effects, icons, animation, and detailed visual treatment are intentionally deferred until the Home-screen Create (+) flow is designed, so the form can be styled consistently with the overall app.
+
+## 14. Duplicate phone handling during quick customer creation — owner-approved (2026-12-16)
+
+- Name and phone number are the primary identity/validation fields for quick customer creation; optional property-interest fields must not distract from these checks.
+- If the entered phone number already belongs to an existing person record, stop creation of a new person and clearly show the existing matching profile.
+- Offer a direct action to view/open the existing profile, plus a way to return to the form and correct the phone number.
+- Do not silently merge, overwrite, or create a second person record for the same matched phone number. The user must review the existing record and make an explicit choice.
+- Detailed name normalization, phone formatting, international-number support, and any exceptional shared-number workflow remain to be specified; this approval does not define those rules.
