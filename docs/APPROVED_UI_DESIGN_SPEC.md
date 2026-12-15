@@ -263,3 +263,18 @@ This addendum supersedes any conflicting quick-customer wording above, including
 ### Visual consistency
 - Keep the form visually consistent with the established HOSSEINI app theme.
 - At this stage, prioritize a clear, fast, readable form over extensive custom visual effects or detailed polish. Refine it together with the Home/Create (+) flow.
+
+## Global Create (+) interaction — approved direction (2026-12-16)
+
+- The central Create (+) navigation action opens a compact bottom panel approximately one-third of the usable screen height.
+- Use a compact icon-led selection layout rather than a tall text menu. Exact icons, ordering, labels, and final action inventory remain pending confirmation.
+- Current candidate actions: property, customer, visit, follow-up, and quick note. Their detailed workflows are not all approved by this entry.
+- Selecting an icon transitions to its corresponding form in a bottom sheet rising from the bottom and covering approximately 70% of the usable screen height.
+- The selection panel must disappear during the form state; do not stack the two panels.
+- Keep the form sheet visually consistent with the restrained luxury/minimal HOSSEINI design language, with a clear title, close affordance, scrollable content, and reachable primary action.
+- Closing the form returns to the icon-selection panel; closing that panel returns to the originating screen.
+- Preserve entered values when moving between these states unless the user explicitly discards them.
+- Treat one-third and 70% as responsive proportions of usable viewport height, not fixed pixel dimensions. Respect safe areas and device variations.
+- Keyboard handling is a first-class usability requirement: when the software keyboard opens, adapt the sheet to the reduced viewport, keep the focused field visible, scroll it into view when needed, and keep the primary save action accessible above the keyboard. Prevent clipped content, abrupt layout jumps, and trapped scrolling.
+- Verify equivalent predictable behavior on Android and iOS.
+- Exact icon artwork/order, final action inventory, detailed visit/follow-up/note forms, and implementation mechanics remain open. This is a design decision only; it does not authorize code, backend, database, migration, or deployment changes.
