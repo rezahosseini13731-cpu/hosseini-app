@@ -257,3 +257,23 @@ The sequence is a UX structure, not a requirement that every step be completed b
 - Exact gallery editing, persistent media storage, video, and sharing behavior.
 - Exact visual dimensions, spacing, and final interaction prototypes for all controls.
 - Reconciliation of the six latest visible category tiles with the older seven-category prototype/domain taxonomy.
+
+
+## 6. Person profile and communication shortcuts — owner-approved (2026-12-15)
+
+- A person may have an optional profile photo. If no photo is available, show a neutral default avatar; do not require a photo to create or use a person record.
+- The shared person profile should include relevant communication details, including phone numbers and WhatsApp/Telegram contact information when available.
+- Provide direct communication shortcuts in the person profile for:
+  - Phone call
+  - SMS/text message
+  - WhatsApp
+  - Telegram
+- Tapping a shortcut should open the corresponding native app/action for the selected, explicitly associated contact detail. Do not silently guess which number or account to use when multiple options exist.
+- A phone number alone is not proof that a WhatsApp or Telegram account belongs to that person. Messenger account/link/username association must be explicitly supplied or otherwise verified before it is treated as that person's confirmed contact.
+- Keep the existing phone-number history and explicit-primary-number rules. Messenger contact details must not overwrite or replace the person's phone history.
+
+### Still open
+- Exact profile layout and ordering of profile sections.
+- Whether WhatsApp/Telegram details are stored as phone number, username, profile link, or a combination; support should be based on the verified contact method available.
+- Exact verification method/status labels for messenger accounts.
+- Behavior when the target app is not installed, the number is invalid, or several numbers/accounts are available.
