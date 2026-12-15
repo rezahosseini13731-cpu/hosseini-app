@@ -148,6 +148,12 @@ void main() {
     await tester.drag(find.byKey(const Key('property-detail-screen')), const Offset(0, -420));
     await tester.pumpAndSettle();
     expect(find.textContaining('رهن ۴ میلیارد · اجاره ۹۰ میلیون'), findsNWidgets(2));
+    await tester.dragUntilVisible(
+      find.text('وضعیت ملک'),
+      detailScroll,
+      const Offset(0, 260),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('وضعیت ملک'), findsOneWidget);
     expect(find.text('فعال'), findsWidgets);
   });
