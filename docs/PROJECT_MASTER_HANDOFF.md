@@ -314,7 +314,7 @@ This section preserves the important direction of travel without reproducing cha
 6. **UX decision capture:** the owner made detailed decisions for the seven property categories, Files workspace, property detail gestures, registration flow, shared people directory, owner relationships, person profile, quick customer creation, and Create (+) behavior.
 7. **Visual direction refinement:** the Home and bottom navigation direction moved toward a restrained, moderately frosted iPhone Liquid Glass-inspired light theme. Dark theme remains pending owner input.
 
-The scanned 168-page PDF archive `1_2_3_4_5_6_7_8_merged.pdf` was supplied by the owner as historical conversation context to reconstruct how the project evolved. It is a scanned/image-based record and should be treated as historical context, not as a higher-priority specification than later explicit owner decisions and current repository evidence. It is not necessary to reproduce the full conversation archive in this repository.
+The scanned 168-page PDF archive `1_2_3_4_5_6_7_8_merged.pdf` was supplied by the owner as historical conversation context to reconstruct how the project evolved. It is a scanned/image-based record; only partial machine-readable extraction was feasible during this handoff, so this document does **not** claim that all 168 pages were independently transcribed or exhaustively reviewed. Treat the archive as historical context, not as a higher-priority specification than later explicit owner decisions and current repository evidence. If a disputed historical detail becomes important, inspect the relevant original pages rather than relying on an OCR guess. It is not necessary to reproduce the full conversation archive in this repository.
 
 ---
 
