@@ -187,9 +187,56 @@ The sequence is a UX structure, not a requirement that every step be completed b
 - All gestures must have clear ownership by screen region and must not conflict with normal scrolling or native OS navigation.
 - Android and iOS must receive equivalent, predictable behavior, while respecting platform navigation conventions.
 
-## 5. Not yet designed or not yet approved
+## 5. People directory and owner relationships — owner-approved decisions (2026-12-15)
 
-- Full details of the owner-registration and multi-owner percentage flow. This is the next planned design topic; the previously discussed domain principle is that ownership shares are explicit and must not be inferred or silently normalized.
+### One shared person record with multiple roles — approved
+
+- The app has one canonical person record per real-world person. Role-specific lists (owners, customers, guards/caretakers, representatives/contacts, and other people) are views over that shared people directory, not separate duplicate address books.
+- A person may hold multiple roles at the same time. For example, the same person can appear in both the Owners list and the Customers list; selecting either entry opens the same underlying person record.
+- Shared identity and contact details live on the person record. Relationships, notes, negotiations, and activity that belong to a particular property or transaction remain attached to that relevant property/transaction context; person-specific contact history remains on the person timeline.
+- Do not create a second person record merely because the person is being added under another role.
+
+### Owner entry in property registration — approved
+
+- The owner section starts with one default owner card. The user can add another owner/partner through an explicit "افزودن مالک دیگر" action when needed.
+- The owner can be selected from existing people records. If no suitable record exists, the user can create a new person record in the same flow and then attach that person as an owner. The final choice of the person-first flow is approved.
+- Name and phone entry should support bidirectional suggestions: entering a name suggests matching people and their known phone numbers; entering a phone number suggests the associated person. Suggestions must provide enough distinguishing information (such as masked/known phone and relevant relationship context) to prevent mistaken selection.
+- Matching suggestions are not automatic identity merges. If there are multiple possible matches, require explicit user selection. If a phone number is already associated with another person, warn and let the user resolve it; never silently merge or overwrite records.
+- A person may have multiple phone numbers. Preserve phone-number history and statuses; changing a primary number must be an explicit action and must not erase the previous number or its history.
+- An unfinished property draft must not silently publish an incomplete person into the confirmed shared directory. Keep draft-created person details in a draft/pending state until the appropriate save/confirmation step; the exact persistence mechanics remain a technical design task.
+
+### Multiple owners and ownership shares — approved domain rules
+
+- Support multiple owners for a property. A default single owner card is shown initially; additional owners are optional and explicitly added.
+- Ownership share is optional and may be entered only when known/confirmed. Never infer, auto-divide, normalize, or silently adjust shares.
+- If shares are supplied, a total of exactly 100% represents a complete allocation; a total below 100% is incomplete and requires clear indication; a total above 100% is invalid. Do not silently repair any total.
+- Prevent the same person from being attached as an owner more than once to the same property.
+- A person without the Owner role must not appear in the property's owner list merely because their contact details were entered elsewhere.
+- Representatives/agents/contacts are separate people and must not be mistaken for owners. Their representative relationship/authority must be explicitly recorded.
+- Allow one owner to be designated as the primary contact for the property while retaining all other owners. Preserve the history of changes to the primary contact.
+- Participation intent is independent from ownership: multiple owners or a redevelopment/old property do not imply willingness to participate in a construction partnership.
+
+### Role-specific people lists — approved
+
+- Add an "مالکین" view under the people/customers area. It is populated from people who have the Owner role through their property relationships.
+- Provide corresponding role-based views for Customers and Guards/Caretakers, with a general "سایر اشخاص" view for people such as representatives and contacts where appropriate.
+- The role lists are not independent contact databases. The same canonical person may appear in multiple lists and opens the same person record from each.
+- When a new owner, customer, or guard is added through a property/customer workflow, associate the role with the shared person record rather than copying the identity into a separate directory.
+- The owner/person data should be reusable in future forms: typing a name or phone should suggest existing records, while still allowing an explicitly confirmed new record.
+
+### Not yet designed or not yet approved
+
+- Exact screen layout and interaction details for the shared people directory and its role-based lists.
+- Final minimum required fields and confirmation timing for creating a person from an unfinished property draft.
+- Exact duplicate-resolution workflow for ambiguous names, shared family phone numbers, recycled numbers, or multiple people using one contact number.
+- Exact representative-authority types and supporting evidence fields.
+- Exact design of owner-share entry and validation messages, beyond the approved domain rules above.
+- Final mandatory fields and validation rules for each property-registration step.
+- Exact category-specific fields and option dictionaries for every property category, including separate definitions for مستغلات and ویلایی.
+- Final result-screen layout for search and filters.
+- Exact gallery editing, persistent media storage, video, and sharing behavior.
+- Exact visual dimensions, spacing, and final interaction prototypes for all controls.
+- Reconciliation of the six latest visible category tiles with the older seven-category prototype/domain taxonomy.
 - Final mandatory fields and validation rules for each registration step.
 - Exact category-specific fields and option dictionaries for every property category, including separate definitions for مستغلات and ویلایی.
 - Final result-screen layout for search and filters.
