@@ -121,3 +121,12 @@ The Create sheet is a restrained blurred/glass panel with a dimmed background an
 - Record a connected/completed outcome only if a reliable, permitted platform signal is available; otherwise leave the outcome unknown.
 - This covers calls initiated from within the app only; it does not authorize or imply automatic logging of external calls.
 - Validate Android/iOS API and permission constraints during technical design. Do not promise call duration or answer detection without confirmed platform support.
+
+## People directory list ordering — owner-approved (2026-12-15)
+
+- Present people as one continuous, phonebook-style list; do not separate newly created people from active customers into different sections.
+- Default sort is by most recent meaningful activity/update, descending. A newly registered person appears near the top; when the user later updates their information or records a meaningful action such as scheduling a property visit, that person moves upward based on the latest activity.
+- Keep rows compact and readable, with useful context such as role and latest activity rather than large image cards.
+- Retain search and role filters (All people, Customers, Owners, Other people).
+- The people directory is a quick directory/profile entry point, not a replacement for the dedicated Follow-ups workflow or property/customer matching workspace.
+- The exact event taxonomy that updates the activity timestamp must be defined carefully; passive views and incidental background reads must not reorder the list.
