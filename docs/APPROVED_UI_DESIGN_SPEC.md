@@ -48,7 +48,7 @@ The Create sheet is a restrained blurred/glass panel with a dimmed background an
 
 ## Customers
 - Customers replace the old People label in navigation.
-- Quick creation starts with name and phone; need details and follow-up are completed in later steps.
+- Quick creation uses a standalone single-page form: required name and mobile first, followed by optional customer-interest details in the same form. Further profile enrichment can happen later from the canonical person profile; follow-up work belongs to the separate Follow-ups workflow.
 - Preserve phone-number history; do not merge identities by phone alone.
 - Customer stages are distinct from priority/activity. Each customer has a unified timeline.
 - Per-customer expiring links retain independent history. Link opened is not proof of interest; interest or follow-up request is recorded only when the customer explicitly acts.
