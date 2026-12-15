@@ -287,3 +287,18 @@ The sequence is a UX structure, not a requirement that every step be completed b
 - Place four quick communication actions directly below the identity row: call, SMS, WhatsApp, and Telegram.
 - The header should make identity and communication immediately accessible without consuming excessive vertical space.
 - The exact secondary detail displayed beside/below the name remains context-dependent and must not show fabricated or unavailable data.
+
+
+## 8. Person profile content layout — owner-approved direction (2026-12-15)
+
+- Below the compact identity/communication header, organize the person profile as one vertically scrollable page with concise expandable/collapsible sections rather than separate tabs for each topic.
+- Show upcoming appointments and near-term actions prominently near the top of the profile content.
+- Show role-specific sections only when relevant to the person's roles:
+  - Customer: property links sent, properties/visits arranged or completed, customer requests/interests, negotiations, and follow-up history.
+  - Owner: properties owned (with an action to view the full property list), completed transactions, concise transaction summaries, property-related negotiations/offers, and upcoming appointments.
+  - Multi-role person: show the relevant sections for each applicable role within the same canonical profile.
+- Shared sections may include notes, contact/communication history, and activity/audit history.
+- Transaction summaries should be concise and factual; where available, show the property, transaction type, amount, date, and status. Do not invent missing values.
+- The profile's visual language, spacing, typography, cards, and interactions must remain consistent with the approved HOSSEINI app design system; do not design this screen as a visually separate product.
+- This is an approved initial design direction, not a claim that the final layout is immutable. Review the profile after real use and allow future owner-proposed refinements without treating them as current approval.
+- Detailed ordering within each role section, exact fields, empty states, and navigation destinations remain open for later design.
