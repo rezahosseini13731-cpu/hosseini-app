@@ -140,3 +140,9 @@ The Create sheet is a restrained blurred/glass panel with a dimmed background an
 - Support saving with only name and phone number, with remaining details editable/completable later in the shared person profile.
 - Connect the created customer to the canonical shared people directory. Show relevant existing-person/phone matches and require explicit user choice; never silently merge or overwrite identities by name or phone alone.
 - Exact input controls, budget/area data structures, and location option inventory remain open for later refinement.
+
+### Quick customer save and profile editing — approved (2026-12-16)
+
+- After saving a quick customer from Home, provide two clear actions: **ذخیره و بازگشت** (return Home) and **ذخیره و تکمیل پروفایل** (open that person's profile).
+- The person's profile remains accessible and editable from the Customers section as well; completing the profile immediately after quick creation is optional.
+- Both entry points open and edit the same canonical person record. Never create a duplicate profile or silently merge/overwrite identities based only on name or phone.
