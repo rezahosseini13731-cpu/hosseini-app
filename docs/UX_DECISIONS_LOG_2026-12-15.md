@@ -430,3 +430,28 @@ This section consolidates the approved quick-customer decisions above. If an ear
 ### Scope boundary
 - This is a quick customer-intake flow, not a full customer-profile editor or a multi-step CRM workflow. Additional profile details can be completed later from the canonical person profile.
 - This specification records approved UX behavior only. It does not authorize code, database, API, migration, or deployment changes.
+
+## Quick customer creation — owner clarifications and superseding decisions (2026-12-16)
+
+The following owner clarifications are the latest authority for the quick-customer flow. Where earlier sections (including sections 14, 16, and 20) conflict with this addendum, this addendum supersedes them.
+
+### Offline-first save and later synchronization — approved
+- A customer must be savable when the device has no internet connection.
+- Save the new customer locally on the device using the app's approved encrypted local-storage approach.
+- Mark the record as pending synchronization and automatically queue it for synchronization with the server when connectivity returns.
+- Loss of connectivity must not discard the locally saved customer or block the user from completing registration.
+- Synchronization must respect the existing source-of-truth and conflict rules: do not silently overwrite data; record conflicts and leave decisions requiring owner input for explicit resolution.
+- The exact sync indicators, retry/backoff behavior, and conflict-resolution UI remain technical/design details for later; this approval does not authorize implementation.
+
+### International mobile numbers and shared numbers — approved
+- Iranian mobile-number formats are the default/preferred entry experience.
+- Valid international mobile numbers must also be accepted; the form must not be restricted to numbers beginning with 09.
+- Landline numbers remain outside the quick-customer mobile field.
+- A single phone number may legitimately be associated with multiple distinct people (for example, spouses or family members).
+- A phone-number match must therefore be treated as a possible shared contact, not definitive proof that the person already exists. Show a clear warning/context and let the user explicitly continue associating the number with a new person when appropriate.
+- Preserve separate canonical person records. Never merge people, overwrite one person's identity, or reject a distinct person solely because their phone number is already associated with someone else.
+- The exact international validation/formatting rules and the detailed shared-number warning/confirmation interaction remain to be specified before implementation.
+
+### Visual treatment — approved constraint
+- The quick-customer form must follow the established HOSSEINI visual system and feel consistent with the rest of the app.
+- Do not spend disproportionate design time on bespoke visual effects or polish for this form at the current stage. Prioritize clarity, speed, readability, and consistency; detailed visual refinement can follow with the Home/Create (+) flow.
