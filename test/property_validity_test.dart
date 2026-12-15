@@ -22,19 +22,25 @@ void main() {
     records.setVerificationStatus(propertyId, 'اظهار مالک');
     property = records.properties.firstWhere((item) => item.id == propertyId);
     expect(property.verificationStatus, 'اظهار مالک');
-    expect(property.lastReviewedAt, isNotNull);
+    expect(property.lastReviewedAt, isNull);
     expect(property.lastVisitedAt, isNull);
-    final reviewedAt = property.lastReviewedAt;
 
     records.markPropertyVisited(propertyId);
     property = records.properties.firstWhere((item) => item.id == propertyId);
     expect(property.lastVisitedAt, isNotNull);
-    expect(property.lastReviewedAt, reviewedAt);
+    expect(property.lastReviewedAt, isNull);
+
+    records.reviewProperty(propertyId);
+    property = records.properties.firstWhere((item) => item.id == propertyId);
+    final reviewedAt = property.lastReviewedAt;
+    expect(reviewedAt, isNotNull);
+    expect(property.lastVisitedAt, isNotNull);
 
     records.setVerificationStatus(propertyId, 'نیازمند به‌روزرسانی');
     property = records.properties.firstWhere((item) => item.id == propertyId);
     expect(property.verificationStatus, 'نیازمند به‌روزرسانی');
     expect(property.lastVisitedAt, isNotNull);
+    expect(property.lastReviewedAt, reviewedAt);
     expect(records.historyFor(propertyId).map((event) => event.action), containsAll([
       'وضعیت اعتبار اطلاعات تغییر کرد',
       'بازدید ملک ثبت شد',
