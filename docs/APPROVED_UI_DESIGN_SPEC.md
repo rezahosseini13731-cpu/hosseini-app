@@ -74,3 +74,12 @@ The Create sheet is a restrained blurred/glass panel with a dimmed background an
 - Name entry suggests matching people and their known phone numbers; phone entry suggests the associated person. Require explicit selection for ambiguous matches and never silently merge identities based on name or phone.
 - Keep representative/contact records distinct from owners. Multiple ownership shares are supported, but shares are optional, never inferred or auto-adjusted, and totals are validated without silent correction.
 - Keep property-specific negotiations and activity in the property/transaction context, while person-specific contact history remains on the shared person record.
+
+
+## Person profile and quick communication — owner-approved direction (2026-12-15)
+
+- The shared person profile supports an optional photo; use a neutral default avatar when no photo exists.
+- Include communication details when available, including phone numbers and WhatsApp/Telegram contact information.
+- Provide quick actions for call, SMS, WhatsApp, and Telegram. Each action opens the corresponding native app/action for the explicitly selected contact detail.
+- Do not infer WhatsApp/Telegram ownership from a phone number alone. Messenger account details must be explicitly associated or verified; do not guess when multiple numbers/accounts exist.
+- Exact profile layout, messenger data model and verification flow, and fallback behavior when an app is unavailable remain open for design.
