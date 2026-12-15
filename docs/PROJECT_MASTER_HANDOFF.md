@@ -1,0 +1,539 @@
+# HOSSEINI REAL ESTATE — Project Master Handoff
+
+**Document status:** Owner-requested project entry point; maintained as a living handoff.  
+**Snapshot date:** 2026-12-16  
+**Repository:** `rezahosseini13731-cpu/hosseini-app`  
+**Working branch:** `work/foundation-hardening`  
+**Current pull request:** [#1 — Foundation hardening and CI preparation](https://github.com/rezahosseini13731-cpu/hosseini-app/pull/1)  
+**PR state at last check:** Open, Draft, not merged.  
+**Last repository snapshot checked:** 2026-12-16; latest commit returned by repository commit search: `7983ffbbec249b673e115099fd6a7975ef0daf73`.  
+**Important:** This document is a product and project handoff, not a claim that every approved requirement is implemented or that the current source has just passed a complete engineering audit.
+
+---
+
+## 1. Read this first — purpose of this document
+
+This file is the main entry point for any person or AI agent joining the HOSSEINI REAL ESTATE project.
+
+It explains:
+- what product is being built and why;
+- the important stages of the project's evolution;
+- which owner decisions are approved and which are still open;
+- what the repository currently contains and what it does not contain;
+- the safety and approval boundaries;
+- where the more detailed source documents live;
+- the next responsible steps.
+
+This is a **curated handoff**, not a transcript archive. Do not copy entire chat histories into this file. Preserve decisions, rationale, constraints, unresolved conflicts, and links to the detailed records.
+
+### Status vocabulary
+
+Use these labels consistently:
+
+- **APPROVED** — the owner explicitly accepted the product behavior or design direction.
+- **IMPLEMENTED (repository evidence)** — the behavior exists in the current code/documentation; this does not automatically mean production-ready.
+- **VERIFIED** — a specific test, CI run, or inspection supports the statement. State exactly what was verified.
+- **OPEN** — a decision or specification is not final.
+- **CONFLICT** — two recorded decisions do not agree; do not silently choose one.
+- **HISTORICAL** — true of an earlier project stage or report, not proof of the current state.
+- **UNVERIFIED** — not checked against the current source/environment.
+- **PROHIBITED WITHOUT OWNER APPROVAL** — do not perform the action without explicit approval.
+
+A design approval is not implementation authorization. A passing CI run is not proof of production readiness. A branch commit is not proof that the product is secure or usable with real data.
+
+---
+
+## 2. Product identity and mission
+
+**HOSSEINI REAL ESTATE** is a mobile-first professional real-estate work application for the HOSSEINI real-estate business.
+
+The primary goal is to help the owner manage property files, people, offers, visits, follow-ups, negotiations, and customer communication in one coherent system, with a central HOSSEINI AI assistant.
+
+The product is intended to reduce fragmented records, repeated data entry, missed follow-ups, uncertain property information, and unsafe or inconsistent matching between properties and customer needs.
+
+### Target platforms and product boundary
+
+- The primary product is a **Flutter mobile application for both Android and iOS**.
+- A web/PWA-only implementation is not an acceptable substitute for the mobile application.
+- A customer-facing web/link experience is a later product surface, not a replacement for the mobile app.
+- The intended architecture includes a FastAPI backend. The server is the source of truth.
+- Offline work is a required product capability, but offline storage must be encrypted and synchronization controlled.
+- The current Flutter repository is an early UI foundation/prototype, not a finished real-estate management system.
+
+### Core operating principles
+
+1. **One coherent product and one central HOSSEINI AI identity.** Do not create unrelated independent assistants for different screens.
+2. **Server is authoritative.** Local offline data is a controlled working copy, not a competing source of truth.
+3. **No silent data loss or overwrite.** Preserve synchronization conflicts and require an explicit owner decision where records conflict.
+4. **Unknown is not zero, false, absent, or confirmed.** Missing and incomplete values must remain distinguishable.
+5. **No inferred identity merges.** Similar names or matching phone numbers can produce warnings/suggestions, never silent merges.
+6. **History matters.** Important changes, phone-number history, property/offer history, and relevant activity must not disappear without trace.
+7. **Approval proportional to risk.** Routine low-risk assistant actions may be automated; sensitive actions require owner approval.
+8. **Security before real data.** The current UI prototype must not be used for real owner, customer, or property information.
+
+---
+
+## 3. Product scope and main domain areas
+
+### Main navigation
+
+The owner-approved five-position bottom navigation is:
+
+1. خانه — Home
+2. فایل‌ها — Files
+3. ثبت (+) — Create
+4. مشتری‌ها — Customers / shared people directory
+5. پیگیری‌ها — Follow-ups
+
+Follow-ups is an independent destination. Its detailed workflow remains partly open. Calendar belongs within Follow-ups, not as a separate bottom-navigation destination.
+
+### Property categories
+
+The approved taxonomy has **seven separate categories**:
+
+1. اداری
+2. تجاری
+3. مسکونی
+4. کلنگی
+5. مستغلات
+6. ویلایی
+7. زمین
+
+The correct spelling is **مستغلات**. It is not «مستقلات». مستغلات and ویلایی are distinct categories in UI, domain model, filtering, and records. Do not merge them.
+
+Sale and rent are transaction/offer dimensions, not property categories. One physical property may have multiple independent offers (for example, sale and rent); do not duplicate the physical property record to represent each offer.
+
+### Main property workflow
+
+The approved design direction for property registration is a guided six-step flow:
+
+1. Property category and transaction type.
+2. Location.
+3. Category-specific specifications.
+4. Price and financial terms.
+5. Owners, contacts, guard/caretaker, and viewing conditions.
+6. Photos, description, review, and save.
+
+Incomplete records/drafts must be supported. The exact mandatory fields, category-specific field dictionaries, and safe persistence mechanics are not fully finalized.
+
+### Shared people directory
+
+There must be one canonical record per real-world person across the app. A person may have multiple roles (customer, owner, guard/caretaker, representative/contact, etc.). Role-based lists are filtered views of the same people directory, not separate duplicate address books.
+
+- The same person must open the same profile from every role-based list.
+- Property/transaction-specific negotiations and activity stay attached to their property/transaction context.
+- Person-specific communication history belongs on the person timeline.
+- Multiple owners are supported; ownership share is optional and must never be guessed, auto-divided, normalized, or silently corrected.
+- Representatives are distinct from owners; authority/representation must be explicit.
+- A person's phone-number history must be preserved. Changing the primary number requires an explicit action.
+- A shared phone number may intentionally be associated with more than one distinct person; do not merge people solely because of a number.
+
+### Person profile
+
+The initial approved direction is a compact identity header with optional photo/default avatar, name, roles, secondary detail, edit action, and quick communication actions (call, SMS, WhatsApp, Telegram) where valid contact details exist.
+
+Below the header, use one vertically scrollable page with compact expandable sections, in this order:
+
+1. Upcoming appointments and near-term actions.
+2. Role-specific information.
+3. Communication and follow-up history.
+4. Internal notes.
+5. Important profile activity/history.
+
+For customer roles, relevant content includes sent property links, visits, requests/interests, negotiations, and follow-up history. For owner roles, include owned properties, completed transactions (factual summaries only), relevant negotiations/offers, and upcoming appointments.
+
+Outgoing calls initiated through the app may be recorded as **call attempts/handoffs** with time and destination number. Opening the native dialer is not proof that the call connected or was answered. Do not promise duration or answer detection without confirmed, permitted platform support. Do not automatically log calls made outside the app.
+
+### Follow-ups, visits, notes, offers
+
+- Follow-ups is a dedicated work area; it must not be reduced to a dashboard card.
+- The Create (+) panel currently lists property, customer, visit, follow-up, and quick note as candidate actions. The five-action inventory is not final.
+- Detailed visit, follow-up, and note workflows are not fully designed or operational in the current UI.
+- Offers are separate from physical property records and have independent transaction terms/statuses.
+- Matching must not invent ranking, fixed rent/deposit conversions, or certainty from incomplete values. Full eligibility rules remain to be formalized.
+
+### Customer sharing
+
+The intended future customer experience uses secure, expiring/revocable links and the same central HOSSEINI AI core with strict access limitations. Customers may see only properties and information the owner explicitly shared. Backend-enforced authorization is mandatory; hiding information only in the UI is insufficient.
+
+### Future roadmap (not current implementation)
+
+Longer-term possibilities include richer visit media, optional LiDAR, drawn floor plans, 3D tours, floor-plan mapping, virtual customer tours, space/layout visualization, and surrounding-area information. These are roadmap ideas, not a reason to expand the current foundation prematurely.
+
+---
+
+## 4. Visual and interaction direction
+
+### Brand and visual language
+
+- Luxury/minimal foundation with restrained modern/technology accents.
+- Clean, elegant, low-clutter interfaces.
+- Controlled glass/blur surfaces, muted gradients, soft depth, and high-quality property imagery.
+- The HOSSEINI brand identity and original smiling 3D head artwork must be preserved.
+- The assistant entry point is available across app pages; it is not a bottom-navigation destination.
+- The launch screen is intentionally simple and should not delay entry into the app.
+- Android and iOS should have equivalent, predictable behavior while respecting native conventions and reduced-motion preferences.
+
+### Light theme
+
+The current approved preliminary direction is a light icy-blue/white palette with a moderately frosted Liquid Glass treatment inspired by the iPhone Dock. The surface should have restrained depth, soft reflections, subtle background transmission, and readable content. Avoid flat white cards, excessive transparency, strong glow, harsh borders, heavy shadows, or a dark/metallic/gold treatment.
+
+The owner supplied these light palette reference colors:
+
+- `#78C6FF`
+- `#9DD7FF`
+- `#BCE7FF`
+- `#D6F0FF`
+- `#EAF7FF`
+- `#F5FBFF`
+
+Treat these as the owner's palette references. Exact semantic token mapping may still need to be documented.
+
+### Dark theme
+
+**OPEN:** The owner intends to provide a separate dark-mode palette. Do not invent dark-theme colors or claim that the dark palette has been approved.
+
+### Home screen direction
+
+- A short motivational line above the daily plan.
+- The main visual/glass panel is for the daily agenda, not a fabricated KPI hero card.
+- Replace the old quick-access block with a compact notifications/messages area.
+- Use «آگهی‌های فعال» rather than «املاک اخیر» for the property section.
+- Do not fabricate appointments, KPIs, or sample business records.
+- Exact copy, spacing, dimensions, and interaction details remain open.
+
+### Create (+) interaction
+
+The owner approved a general interaction pattern:
+
+- The action panel opens to approximately one-third of the usable viewport.
+- The choices use a two-row, three-column icon grid; the sixth position remains empty for now.
+- Selecting an action dismisses the icon panel and transitions to its form as a bottom sheet covering approximately 70% of usable height.
+- The panel and selected form must not stack visibly.
+- Form includes title, close control, scrollable content, and reachable primary save action.
+- Closing the form returns to the action panel; closing the panel returns to the originating screen.
+- Entered data is preserved while moving within the flow unless explicitly discarded.
+- Heights are responsive proportions, not fixed pixels.
+- Keyboard handling is mandatory: focused field remains visible, content scrolls as needed, save stays reachable, and no clipping/jumps/scroll traps occur.
+- Validate on both Android and iOS.
+
+The current five candidate actions are property, customer, visit, follow-up, and note. This list is provisional; do not invent a sixth action.
+
+---
+
+## 5. Approved UX decisions — detailed source of truth
+
+The following decisions are owner-approved and recorded in the UX log. The list below is a high-level index, not a replacement for the detailed requirements in that file.
+
+### Files workspace
+
+- The Files landing page must not be empty.
+- Show a compact, newest-first overview of active files with small photos and key details.
+- Show search and advanced filters.
+- Show all seven category tiles in a three-column arrangement, including zero counts.
+- Individual category lists use a single-column vertical list with larger property photography and a concise information plaque.
+- Each category has its own active and archive areas.
+- Sold, rented, and paused records are archived with distinct statuses; archive is not deletion.
+- Search works across categories and relevant structured property/owner fields.
+- Advanced filters combine with the text query; active filters are visible and removable.
+- Unknown values remain unknown; archived files are excluded from normal results unless archive is explicitly requested.
+
+### Property detail and gestures
+
+- Use expandable/collapsible sections rather than topic tabs.
+- Hero photo contains title, location, price/offer, and status over a restrained dark gradient.
+- Sections include specifications/amenities, owner/contact, media, negotiations/offers, and history/activity.
+- Horizontal swipes inside the hero change photos; tapping opens the gallery.
+- Horizontal swipes outside the hero navigate adjacent properties in the current list context.
+- Vertical movement remains ordinary page scrolling.
+- Full-screen viewer supports horizontal photo paging, downward dismissal, and a visible back control.
+- The previously discussed “swipe up to go back two screens” idea was abandoned and must not be implemented.
+
+### Property data entry
+
+- Use structured selection for finite domain values and free text for genuinely open-ended information.
+- Provide «نامشخص» where missing information must not be confused with «ندارد» or zero.
+- Long option sets (such as neighborhoods) should be searchable.
+- Floor selection uses a compact wheel picker; values above the ordinary range and lower basement levels may be entered manually.
+- Building-age options are defined at the UX level, but the underlying domain representation remains open.
+- Allow draft creation and preserve entered values when moving backward. Minimum required fields remain open.
+
+### People and owners
+
+- One shared canonical person directory with multiple roles.
+- Role-based views for all people, customers, owners, and other people.
+- Matching suggestions require explicit selection; no automatic identity merge.
+- Support multiple phone numbers and preserve history.
+- Support multiple property owners; shares are optional and never inferred or auto-corrected.
+- Ownership total below 100% is incomplete; above 100% is invalid.
+- One owner may be designated primary property contact while preserving all owners and history.
+- Participation intent is separate from ownership.
+
+### Quick customer creation — latest owner direction
+
+The approved quick-customer information includes:
+- required full name;
+- required mobile number;
+- optional budget range;
+- optional desired property-area minimum/maximum;
+- optional multi-select preferred areas plus custom area;
+- optional free-text company/occupation.
+
+Only valid name and mobile are needed for initial save. Name is trimmed safely; whitespace-only and digits-only names are invalid. Similar names are suggestions, not a block. Area minimum must not exceed maximum when both are supplied. Iranian mobile is the default/preferred format; valid international mobile numbers are also intended to be accepted. Landlines are outside this field's scope. Formatting normalization must not turn an invalid number into a valid one.
+
+After saving, the owner approved two choices: «ذخیره و بازگشت» and «ذخیره و تکمیل پروفایل». Both must lead to the same canonical person record.
+
+**Important recorded conflict — resolve before implementing this flow:**
+
+- The detailed quick-customer UX entry specifies a **standalone single-page form**, not a modal/bottom sheet.
+- The later general Create (+) decision specifies that a selected action's form opens as a **70%-height bottom sheet**.
+- These decisions conflict for quick-customer creation. Do not silently choose either. Ask the owner whether quick customer is an explicit exception to the general Create sheet pattern or whether the earlier standalone-form rule is superseded.
+
+**Phone-number duplicate/shared-number reconciliation:**
+
+An earlier UX entry says an existing phone match should prevent creation of another person. A later owner clarification allows a phone number to be intentionally shared by multiple distinct people. The latest intended behavior is: show a clear match/warning and context; do not silently merge or overwrite; allow a separate canonical person with the shared number only through an explicit owner choice. This supersedes any simplistic “phone match always blocks” interpretation. Confirm the final interaction before implementation if ambiguity remains.
+
+### Person directory and sorting
+
+- One continuous compact list, not separate “new” and “active” sections.
+- Sort by most recent meaningful activity/update, descending.
+- Passive profile viewing must not reorder the list.
+- Exact event taxonomy for meaningful activity remains open.
+
+---
+
+## 6. Project evolution — what changed along the way
+
+This section preserves the important direction of travel without reproducing chat transcripts.
+
+1. **Initial product and backend exploration:** the project began with a FastAPI-oriented MVP and a broad real-estate management concept. The original source archive and database were treated as important reference material.
+2. **Architecture and product consolidation:** the intended product became a mobile-first Flutter app for Android and iOS, with a FastAPI server architecture, controlled encrypted offline work, and a later secure customer-facing experience.
+3. **Prototype/foundation work:** the repository evolved into a Flutter UI foundation. Property, person, offer, search, filters, customer workflow, gallery, ownership and validity concepts were prototyped incrementally.
+4. **Safety and matching corrections:** unapproved score-based ranking and fixed rent/deposit conversion were removed; incomplete values were separated from confirmed matching; silent default selections were removed; permanent deletion was disabled in the prototype; a warning about unencrypted mock storage was added; regression coverage was expanded.
+5. **Build/CI hardening:** dependency lockfile and read-only CI controls were added. APK generation was restricted to a manual workflow requiring explicit approval and an approved source branch.
+6. **UX decision capture:** the owner made detailed decisions for the seven property categories, Files workspace, property detail gestures, registration flow, shared people directory, owner relationships, person profile, quick customer creation, and Create (+) behavior.
+7. **Visual direction refinement:** the Home and bottom navigation direction moved toward a restrained, moderately frosted iPhone Liquid Glass-inspired light theme. Dark theme remains pending owner input.
+
+The scanned 168-page PDF archive `1_2_3_4_5_6_7_8_merged.pdf` was supplied by the owner as historical conversation context to reconstruct how the project evolved. It is a scanned/image-based record and should be treated as historical context, not as a higher-priority specification than later explicit owner decisions and current repository evidence. It is not necessary to reproduce the full conversation archive in this repository.
+
+---
+
+## 7. Current repository and implementation status
+
+**This section reflects the repository documents fetched on 2026-12-16. It is a documented snapshot, not a fresh local build/device audit.**
+
+### What the Flutter repository currently documents as implemented
+
+- Flutter Android/iOS application shell with Persian RTL and Material 3 themes.
+- Launch screen and HOSSEINI assistant identity/orb.
+- Five-position navigation: Home, Files, Create, Customers, Follow-ups.
+- Home screen with Jalali date handling and non-fabricated empty states.
+- Create panel with five visible candidate actions.
+- Property and customer creation flows connected to an in-memory demo store.
+- Files workspace with search, sale/rent filters, seven category tiles, advanced filters, sort controls, and card/list presentation.
+- Separate in-memory Property and Offer models; a property can have multiple independent offers.
+- Property detail with offers, photos/gallery selection, cover selection, owner/share section, validity/review/visit controls, and an in-memory activity timeline.
+- Customer workflow with multiple needs, stage/priority concepts, and process-memory timeline.
+- Regression tests and Flutter CI workflows.
+
+These are repository-documented capabilities. Do not assume every interaction has been manually verified on physical devices.
+
+### What is explicitly not production-ready or not connected
+
+- Property/person/offer/customer data remains mock or in-memory and resets when the process ends.
+- Current local data is not encrypted or durably persisted.
+- Selected property photos are referenced by local paths; durable protected media storage is absent.
+- FastAPI backend and documented API contract are absent from this repository.
+- Production owner authentication, TOTP/recovery, session/device management, and server-side authorization are absent.
+- Encrypted offline database and encrypted media handling are absent.
+- Controlled sync, idempotency, conflict resolution, and immutable server-side audit are absent.
+- Customer secure expiring/revocable link service and backend-enforced sharing permissions are absent.
+- Production AI provider/agent connection is absent.
+- Full matching eligibility rules and approved domain ownership/lifecycle models are not fully implemented.
+- Follow-up, visit, and quick-note actions are present in the Create UI but are not yet operational according to the README/UI architecture.
+- Real-device Android/iOS layout, accessibility, photo-picker, reduced-motion, and full native platform validation remain outstanding.
+- A distributable APK/IPA build from the latest final branch head is not established by the current documents.
+
+**Never enter real customer, owner, or property data into the current prototype.**
+
+### CI and build facts
+
+The repository's `SOURCE_READINESS.md` records successful CI runs #133, #135, and #136, each covering lockfile/dependency checks, Android/iOS scaffolding and launcher-icon generation, static analysis, and 34 regression tests. These are historical recorded CI results, not proof of physical-device correctness or production readiness.
+
+APK creation is documented as manual-only and gated by an explicit `build_approved=true` dispatch and approved source branch. Do not trigger it without explicit owner approval, even if the workflow is technically available.
+
+### Reference database and legacy backend
+
+The project has an earlier FastAPI source/database lineage. The owner previously designated `hosseini_ai.db` as the reference data source. That designation selected the reference source only; it did **not** authorize migration, modification, deletion, or automatic import.
+
+The current Flutter UI/CI phase documentation says the approved reference database, FastAPI source, and migrations were not changed during that phase. Their present state has not been freshly audited as part of this handoff. Treat them as protected and unverified until a separate read-only audit is explicitly requested.
+
+---
+
+## 8. Documentation map and source precedence
+
+Read these files in this order:
+
+1. **This file — `docs/PROJECT_MASTER_HANDOFF.md`**  
+   Product identity, project state, source map, safety boundaries, unresolved conflicts, and next steps.
+2. **`docs/UX_DECISIONS_LOG_2026-12-15.md`**  
+   Detailed owner-approved UX behavior and interaction decisions. It explicitly distinguishes approved decisions from open questions and says it does not authorize implementation.
+3. **`docs/APPROVED_UI_DESIGN_SPEC.md`**  
+   Visual system and approved UI direction, including Home, navigation, person profile, and Create (+) design decisions.
+4. **`docs/UI_ARCHITECTURE.md`**  
+   What the current Flutter UI prototype says it implements, its limitations, and incremental UI roadmap.
+5. **`docs/SOURCE_READINESS.md`**  
+   Historical source/CI readiness checklist, recorded test runs, build gates, and explicit product blockers.
+6. **`README.md`**  
+   Repository overview, implementation entry points, verification notes, and safety rules.
+
+### How to resolve disagreements
+
+- Explicit, later owner decisions supersede older proposals and drafts.
+- The latest detailed UX log is the primary source for approved interaction behavior; the UI spec is the visual direction source.
+- This Master Handoff summarizes and links; if it becomes inconsistent with a newer explicit owner decision, update it rather than treating this summary as immutable.
+- Current source code and test results determine what is implemented; design documents do not prove implementation.
+- A historical report does not prove current state.
+- If two owner-approved decisions conflict, mark **CONFLICT** and ask the owner. Never silently reconcile a conflict by guessing.
+- Do not change the domain model, database, or code merely to make documents appear consistent.
+
+---
+
+## 9. Open decisions and unresolved questions
+
+These are known open items, not permission to decide them autonomously.
+
+### Must resolve before the affected implementation
+
+1. **Quick-customer form presentation:** standalone single-page form versus generic 70%-height Create bottom sheet. Owner decision required.
+2. **Final shared-phone flow:** warning/context and explicit creation of a distinct person when a phone is intentionally shared; ensure the earlier “duplicate blocks creation” rule is not applied blindly.
+3. **Minimum required fields and draft confirmation:** property drafts and draft-created people must not publish incomplete canonical people accidentally.
+4. **Property domain schemas:** exact category-specific fields and option dictionaries, especially separate مستغلات and ویلایی schemas.
+5. **Typed domain representations:** building-age bands, floor/basement values, area/price, location taxonomy, and transaction/offer statuses.
+6. **Follow-ups, visits, and notes:** detailed workflows, event taxonomy, reminders, calendar behavior, and lifecycle.
+7. **Matching eligibility:** exact all-required/unknown/incomplete semantics and permitted match explanations; no unapproved score ranking or invented conversions.
+8. **Authentication/security architecture:** production owner login, TOTP/recovery, trusted devices, sessions, authorization, key management, and recovery.
+9. **Offline persistence and sync:** encrypted local storage, server contracts, conflict records, idempotency, retries, and owner-controlled conflict resolution.
+10. **Customer sharing:** secure expiring/revocable links, explicit field/property grants, audit, and central AI restrictions.
+11. **Dark theme:** await the owner's palette; do not invent it.
+12. **Native platform feasibility:** Android/iOS behavior for outgoing call history, photo/media handling, permissions, and gestures.
+
+### Design refinements that can follow
+
+- Exact Home copy, card dimensions, density, and interaction details.
+- Exact icon artwork/order and final Create action inventory.
+- Final bottom dock sizing, blur/refraction, spacing, active-state motion, and platform-specific tuning.
+- Exact person profile empty states and secondary field layout.
+- Final search/filter result presentation and category card aspect ratio.
+- Gallery editing, persistent media, video, and sharing behavior.
+
+---
+
+## 10. Safety, authority, and prohibited actions
+
+The following rules apply to Codex, Claude, Dots, ChatGPT, and any human contributor.
+
+### Allowed within the current approved documentation task
+
+- Read repository files and documentation.
+- Inspect Git history, branches, PR metadata, CI results, and tests read-only.
+- Propose changes and explain risks.
+- Update project documentation on `work/foundation-hardening` when the owner has requested documentation work.
+
+### Requires explicit owner approval before execution
+
+- Any source-code implementation beyond the currently requested documentation change.
+- Any database change, migration, import, deletion, transformation, or modification of the approved reference database.
+- Any FastAPI/backend/API change.
+- Any change to authentication, security settings, secrets, signing, or permissions.
+- Any build/APK/IPA generation or release action.
+- Any merge, push to `main`, deployment, publication, or release.
+- Any destructive, irreversible, or broad filesystem operation.
+- Any action that sends real customer/property data to an external service or AI provider.
+
+### Never do these
+
+- Do not treat this handoff as permission to implement all approved UX decisions.
+- Do not enter real customer, owner, or property data into the current in-memory prototype.
+- Do not silently merge person records by name or phone.
+- Do not silently overwrite data or resolve sync conflicts.
+- Do not infer missing values, ownership shares, customer intent, or call outcomes.
+- Do not fabricate tests, CI results, screenshots, device checks, or build artifacts.
+- Do not merge PR #1 or modify `main` without explicit approval.
+- Do not modify or delete the reference database, backups, FastAPI source, or migrations without a separate explicit authorization.
+
+The current working mode is **documentation and UX/UI decision consolidation first**. Do not start feature implementation just because the roadmap is detailed.
+
+---
+
+## 11. Exact next steps
+
+### Immediate next step
+
+Continue the UX/UI specification and resolve the known quick-customer presentation conflict before implementing that flow. Keep the approved decisions recorded in the UX log and UI spec. Do not start backend, database, or feature implementation as a side effect.
+
+### After UX/UI decisions are stable
+
+1. Perform a separate, read-only repository audit of the current branch: file tree, actual source behavior, test inventory, CI status, workflow permissions, and PR diff.
+2. Compare implementation against approved UX/UI requirements and produce a gap report. Do not fix gaps automatically.
+3. Review the existing FastAPI source and approved reference database separately, read-only, with backup verification before proposing any changes.
+4. Define the production domain model and API contracts only after the UX/domain decisions are stable.
+5. Design security, encrypted offline storage, sync/conflict handling, and audit before real-data persistence.
+6. Implement in small reviewed increments on the working branch, with tests and explicit owner approval at each risky boundary.
+7. Validate Android and iOS on real devices; a passing CI run alone is insufficient.
+8. Only after explicit owner approval, prepare a build artifact or consider PR merge.
+
+---
+
+## 12. Onboarding checklist for a new AI agent or contributor
+
+Before doing any work:
+
+- [ ] Read this Master Handoff completely.
+- [ ] Read the UX Decisions Log and Approved UI Design Spec.
+- [ ] Read UI Architecture, Source Readiness, and README.
+- [ ] Check the current branch, latest commit, PR #1 state, and current CI results read-only.
+- [ ] Separate owner-approved decisions from proposals and open items.
+- [ ] Identify conflicts before planning implementation.
+- [ ] Confirm what task the owner has actually authorized in the current conversation.
+
+Before proposing code:
+
+- [ ] Identify the exact requirement and its source document.
+- [ ] State what is already implemented versus what is missing.
+- [ ] Identify affected screens, domain models, tests, persistence, and platform behavior.
+- [ ] Explain data/security implications and rollback strategy.
+- [ ] Ask for approval where the authority boundary requires it.
+
+Before reporting completion:
+
+- [ ] List exact files changed and why.
+- [ ] Report exact tests/CI runs executed and their outcomes.
+- [ ] Distinguish automated checks from device/manual verification.
+- [ ] State what was not tested.
+- [ ] Confirm no unauthorized database/backend/main/merge/deployment action occurred.
+
+**Do not ask the owner to repeat decisions already recorded here or in the linked source documents.** If the documentation is ambiguous or contradictory, cite the conflicting sections and ask only the decision needed to proceed.
+
+---
+
+## 13. Repository links
+
+- Repository: https://github.com/rezahosseini13731-cpu/hosseini-app
+- Working branch: https://github.com/rezahosseini13731-cpu/hosseini-app/tree/work/foundation-hardening
+- PR #1: https://github.com/rezahosseini13731-cpu/hosseini-app/pull/1
+- UX Decisions Log: https://github.com/rezahosseini13731-cpu/hosseini-app/blob/work/foundation-hardening/docs/UX_DECISIONS_LOG_2026-12-15.md
+- Approved UI Design Spec: https://github.com/rezahosseini13731-cpu/hosseini-app/blob/work/foundation-hardening/docs/APPROVED_UI_DESIGN_SPEC.md
+- UI Architecture: https://github.com/rezahosseini13731-cpu/hosseini-app/blob/work/foundation-hardening/docs/UI_ARCHITECTURE.md
+- Source Readiness: https://github.com/rezahosseini13731-cpu/hosseini-app/blob/work/foundation-hardening/docs/SOURCE_READINESS.md
+- README: https://github.com/rezahosseini13731-cpu/hosseini-app/blob/work/foundation-hardening/README.md
+
+---
+
+## 14. Maintenance rule
+
+Update this file when a meaningful project-level fact changes: product boundary, approved architecture, current implementation status, branch/PR state, safety boundary, source precedence, major decision conflict, or next milestone.
+
+Do not update it for every minor UI detail. Put detailed interaction decisions in the UX log, visual decisions in the UI spec, implementation facts in UI Architecture/engineering status documents, and link them here.
+
+Every status update must include a date and evidence. If something has not been checked, label it **UNVERIFIED** rather than implying it is current.
