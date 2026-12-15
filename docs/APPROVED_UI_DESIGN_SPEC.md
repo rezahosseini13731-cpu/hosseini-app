@@ -83,3 +83,10 @@ The Create sheet is a restrained blurred/glass panel with a dimmed background an
 - Provide quick actions for call, SMS, WhatsApp, and Telegram. Each action opens the corresponding native app/action for the explicitly selected contact detail.
 - Do not infer WhatsApp/Telegram ownership from a phone number alone. Messenger account details must be explicitly associated or verified; do not guess when multiple numbers/accounts exist.
 - Exact profile layout, messenger data model and verification flow, and fallback behavior when an app is unavailable remain open for design.
+
+
+## Person profile header — owner-approved (2026-12-15)
+
+- Use a compact identity header with a back control, optional person photo/default avatar, name, role labels, a concise secondary detail when available, and an edit affordance.
+- Place call, SMS, WhatsApp, and Telegram quick actions immediately below the identity row.
+- Keep the header compact and immediately useful; do not require scrolling to reach the primary communication actions.
