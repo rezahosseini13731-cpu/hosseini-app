@@ -373,3 +373,11 @@ The sequence is a UX structure, not a requirement that every step be completed b
 - When similar existing names are found, suggest the matching people and their relevant identifying context so the user can review them.
 - Similar-name matches are advisory only: they must not block creation by themselves, and must never trigger automatic merge or overwrite. Distinct people may legitimately share the same name.
 - Exact name similarity algorithm, Persian character normalization, and handling of punctuation or compound names remain to be specified.
+
+## 16. Mobile number only for quick customer registration — owner-approved (2026-12-16)
+
+- The quick customer form accepts mobile phone numbers only; landline telephone numbers are out of scope and must not be accepted in this field.
+- Validate against supported Iranian mobile-number formats. The proposed default domestic form is the Iranian mobile format beginning with 09; exact accepted normalized formats and any international mobile-number support must be defined before implementation.
+- Normalize equivalent presentation variants for matching, including Persian/Arabic versus Latin digits and harmless spaces or hyphens, so formatting differences do not bypass duplicate detection.
+- Normalization is for canonical comparison/storage only; it must not turn an actually invalid number into a valid one.
+- Existing duplicate-phone behavior remains: stop new-person creation, show the existing profile, and allow opening it or returning to correct the number.
