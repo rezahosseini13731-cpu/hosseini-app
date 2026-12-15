@@ -28,6 +28,58 @@ void main() {
     expect(records.properties.firstWhere((item) => item.id == property.id).status, property.status);
   });
 
+  test('ownership shares enforce explicit percentages and record property history', () {
+    final records = DemoRecords.instance;
+    records.addProperty(
+      const PropertyRecord(
+        id: 0, title: 'ملک آزمایشی مالکیت', type: 'اداری',
+        neighborhood: 'ونک', size: '۱۰۰', status: 'فعال',
+      ),
+      deal: 'فروش',
+      price: 'توافقی',
+    );
+    final property = records.properties.first;
+    final initialHistoryCount = records.historyFor(property.id).length;
+
+    records.setOwnerShares(property.id, const [
+      OwnershipShare(personId: 2, percent: 60),
+      OwnershipShare(personId: 3, percent: 30),
+    ]);
+    expect(records.ownersFor(property.id), hasLength(2));
+    expect(records.ownersFor(property.id).fold<int>(0, (sum, item) => sum + item.percent), 90);
+    expect(records.historyFor(property.id), hasLength(initialHistoryCount + 1));
+    expect(records.historyFor(property.id).first.detail, contains('ناقص'));
+
+    records.setOwnerShares(property.id, const [
+      OwnershipShare(personId: 2, percent: 60),
+      OwnershipShare(personId: 3, percent: 40),
+    ]);
+    expect(records.ownersFor(property.id).fold<int>(0, (sum, item) => sum + item.percent), 100);
+    expect(records.historyFor(property.id).first.detail, contains('کامل'));
+
+    expect(
+      () => records.setOwnerShares(property.id, const [
+        OwnershipShare(personId: 2, percent: 60),
+        OwnershipShare(personId: 3, percent: 50),
+      ]),
+      throwsArgumentError,
+    );
+    expect(
+      () => records.setOwnerShares(property.id, const [
+        OwnershipShare(personId: 2, percent: 50),
+        OwnershipShare(personId: 2, percent: 50),
+      ]),
+      throwsArgumentError,
+    );
+    expect(
+      () => records.setOwnerShares(property.id, const [
+        OwnershipShare(personId: 1, percent: 100),
+      ]),
+      throwsArgumentError,
+    );
+    expect(records.ownersFor(property.id).fold<int>(0, (sum, item) => sum + item.percent), 100);
+  });
+
   test('an offer cannot be attached to a missing property or updated with a missing id', () {
     final records = DemoRecords.instance;
     expect(
