@@ -816,3 +816,10 @@ The freeze is not a claim that every possible field/edge case has been exhaustiv
 - Keep task actions visible only in the expanded state.
 
 This resolves the simultaneous-expansion question. Exact row/card anatomy, expansion height, animation, scroll positioning, action placement and the secondary full-detail page remain OPEN. UX approval only; no implementation is authorized.
+
+
+## 2026-12-16 — Follow-ups: collapsed task row content approved
+
+For an ordinary task row in its collapsed state, show the task title, status, due date/time, and linked person/property when those canonical relationships exist. Place the person and property in a separate quiet line below the title with restrained icons. Omit absent relationships; never guess or infer them. Keep task actions hidden until expansion. This decision does not change the already-approved one-expanded-task interaction or task grouping/status rules. UX approval only; no implementation is authorized.
+
+Exact dimensions, typography, spacing, colors, icon treatment, animation, scroll positioning, action placement, confirmation dialogs, edge cases, and the secondary full-detail page remain open.
