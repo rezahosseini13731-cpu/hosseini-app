@@ -121,7 +121,7 @@ class PersonProfileScreen extends StatelessWidget {
           ])),
           if(tasks.isNotEmpty)...[
             const _ProfileHeading('قرارها و اقدام‌های نزدیک'),
-            for(final t in tasks.take(4))ListTile(dense:true,contentPadding:EdgeInsets.zero,leading:const Icon(Icons.event_note_outlined,color:HColors.teal),title:Text(t.title,style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text('${t.status} · ${formatFollowUpDateTime(t.dueAt)}'),onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>FollowUpFullDetailScreen(taskId:t.id)))),
+            for(final t in tasks.take(4))ListTile(dense:true,contentPadding:EdgeInsets.zero,leading:const Icon(Icons.event_note_outlined,color:HColors.teal),title:Text(t.title,style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text('${t.visitConfirmed?'بازدید هماهنگ‌شده · ':''}${t.status} · ${formatFollowUpDateTime(t.dueAt)}'),onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>FollowUpFullDetailScreen(taskId:t.id)))),
           ],
           if(p.roles.contains('مشتری'))_CustomerRoleSection(personId:id),
           if(owned.isNotEmpty)_OwnerRoleSection(personId:id,properties:owned),
