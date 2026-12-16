@@ -681,3 +681,17 @@ Inside an expanded «ورودی‌های جدید» card, present information in
 This order makes the owner understand the request and inspect its evidence before acting. Do not surface actions ahead of their supporting context in the expanded detail hierarchy.
 
 This approves the content hierarchy/order only. Exact typography, dimensions, visual treatment, action labels, confirmation behavior and item-specific fields remain OPEN. No implementation is authorized.
+
+
+## 2026-12-16 — Collapsed incoming-card summary fields approved
+
+A collapsed «ورودی‌های جدید» card displays these five content fields:
+1. Incoming item type.
+2. Review/status state.
+3. Person name and role, only when known/available (never infer a role).
+4. One-line request summary.
+5. Received date/time.
+
+Keep the card compact. No decision buttons or direct action controls appear in the collapsed state. Expanded details/evidence and all owner actions remain available only after opening the card, following the approved order: original request; information/evidence and unknowns; owner actions.
+
+This approves the content set and compact-summary intent only. Exact typography, dimensions, icons, semantic colors, date formatting, truncation and empty/unknown-data handling remain OPEN. Missing values must not be invented or presented as facts. No implementation is authorized.
