@@ -1340,3 +1340,34 @@ Omit empty sections and missing data; do not show blank cards or guessed placeho
 - **Not performed:** no application code, assets, Figma work, tests, build, data/backend/API/database/migration, merge, release or deployment.
 - **Remaining open:** exact typography/dimensions/spacing, animation/scroll positioning, full-detail routing threshold, confirmation behavior, rescheduling interaction, cancellation/rejection details and full-detail page composition.
 - **Next step:** continue with the secondary full-detail page design only after the inline expansion specification is reviewed; do not implement without separate explicit authorization.
+
+
+## 2026-12-16 — Follow-ups dedicated full-detail page: initial design proposal (OPEN)
+
+**Purpose and routing:** The dedicated full-detail page is a secondary route for unusually extensive task information/history. Inline expansion inside the Follow-ups list remains the default. The page must not replace or alter the approved inline expansion behavior.
+
+**Proposed page hierarchy:**
+1. A compact page header with a back control and the page title «جزئیات پیگیری».
+2. Task identity block: current status, current due date/time, title and recorded description.
+3. Canonical relationships: person, property and/or offer, clearly labelled and displayed only where the actual authoritative relationship exists. Each opens its canonical record. Missing relationships are omitted, never inferred.
+4. Schedule section: current due date/time and recorded due-date changes, with previous/new values and change timestamps only when available.
+5. Notes section: recorded task notes, with author/time only when stored. Do not add note creation/editing in this page specification.
+6. Full activity history, newest first, using factual recorded events only. Clearly distinguish event timestamps from the task due date/time. Opening/viewing/dismissing is not completion.
+
+**Navigation:** Returning from the full-detail page should restore the originating Follow-ups group and list position. The route is secondary and should be reachable from the expanded inline item; it must not become the default row-tap destination.
+
+**Presentation:** Use a calm, vertically scrollable page with clear section hierarchy, readable spacing, subtle separators and restrained icons. Continue the approved light icy-blue/white and moderate Liquid Glass direction. Do not invent the unapproved dark palette. Omit empty sections and unavailable data rather than rendering blank cards or fabricated placeholders.
+
+**OPEN — action availability:** It is not yet decided whether the dedicated page is inspection/history-only (with task actions remaining in the inline expanded item) or repeats the already-approved task actions at the bottom. Do not implement either interpretation until the owner decides. Any choice must preserve explicit owner action, keep «انجام‌شده» distinct from «لغو / رد», and must not introduce new task transitions.
+
+**Other OPEN details:** exact page spacing/typography, whether the page header includes an overflow menu, the visual density/segmentation of long histories, and the threshold for offering the secondary route. Minor presentation details may be resolved under the owner's existing bounded delegation; material interaction/workflow changes still require explicit approval.
+
+**Authorization boundary:** Design proposal only; not owner-approved as a final page specification. No implementation, assets, Figma work, tests, builds, data/backend/API/database/migration, merge, release or deployment is authorized.
+
+### Decision/work record — 2026-12-16
+
+- **Owner instruction:** Continue designing the dedicated full-detail Follow-ups page while preserving prior decisions; no coding or data changes.
+- **Pre-change checks:** Re-fetched the Master Handoff, UX decision log and approved UI specification from work/foundation-hardening. Confirmed PR #1 remains Open/Draft/unmerged. Latest commit recorded in the Master Handoff at check: 7983ffbbec249b673e115099fd6a7975ef0daf73. No push-triggered or pull-request-triggered workflow run was returned for that exact commit.
+- **Work performed:** Prepared and recorded an initial full-detail page hierarchy and navigation/presentation proposal. The question of whether task actions also appear on the dedicated page remains OPEN for owner decision.
+- **Not performed:** No application code, data, database, backend, API, migration, assets, Figma work, tests, build, merge, release or deployment.
+- **Next step:** Resolve whether the dedicated page is read-only or also exposes the existing task actions; then refine and finalize the page specification. Do not implement without separate explicit authorization.
