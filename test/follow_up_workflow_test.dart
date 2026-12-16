@@ -102,7 +102,9 @@ void main() {
       dueAt: DateTime.now().toUtc().add(const Duration(days: 2)), visit: false), throwsStateError);
     store.dismissIncoming(incoming.id);
     expect(store.incoming.any((row) => row.id == incoming.id), isFalse);
-    expect(store.resolvedIncoming.any((row) => row.id == incoming.id), isTrue);
+    final resolved = store.resolvedIncoming.firstWhere((row) => row.id == incoming.id);
+    expect(resolved.activity.first.title, 'ورودی رد / بسته شد');
+    expect(resolved.activity.first.occurredAt, isNotNull);
     expect(() => store.addIncoming(type: 'درخواست بازدید', title: 'زمان گذشته',
       requestedVisitAt: DateTime.now().toUtc().subtract(const Duration(days: 1))), throwsArgumentError);
     expect(() => store.addIncoming(type: 'سایر ورودی‌ها', title: 'زمان نامرتبط',
