@@ -60,8 +60,9 @@ void main() {
     expect(find.text('دفتر اداری نوساز'), findsWidgets);
 
     final footer = find.text('پرونده نمایشی؛ هنوز به اطلاعات سرور متصل نیست.');
-    await tester.ensureVisible(footer);
+    await tester.drag(find.byKey(const Key('property-detail-screen')), const Offset(0, -5000));
     await tester.pumpAndSettle();
+    expect(footer, findsOneWidget);
     final swipeStart = tester.getCenter(footer);
     final heroBottom = tester.getBottomLeft(find.byKey(const Key('property-hero-1'))).dy;
     expect(swipeStart.dy, greaterThan(heroBottom));
@@ -70,8 +71,9 @@ void main() {
     expect(find.text('واحد اداری بازسازی‌شده'), findsWidgets);
 
     final reverseFooter = find.text('پرونده نمایشی؛ هنوز به اطلاعات سرور متصل نیست.');
-    await tester.ensureVisible(reverseFooter);
+    await tester.drag(find.byKey(const Key('property-detail-screen')), const Offset(0, -5000));
     await tester.pumpAndSettle();
+    expect(reverseFooter, findsOneWidget);
     await tester.dragFrom(tester.getCenter(reverseFooter), const Offset(520, 0));
     await tester.pumpAndSettle();
     expect(find.text('دفتر اداری نوساز'), findsWidgets);
