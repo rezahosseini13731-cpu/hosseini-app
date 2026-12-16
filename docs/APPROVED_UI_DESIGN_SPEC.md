@@ -729,7 +729,7 @@ Exact facial poses, animation timing/curves, transition behavior, expression int
 - If a task has unusually extensive information or activity history, expose a secondary route from the expanded item to a dedicated full-detail page.
 - Keep the expanded content readable rather than turning the list into a dense form. Motion should be restrained, and ordinary vertical scrolling must remain predictable.
 
-**Still open:** Exact row/card anatomy, expansion height, animation, scroll positioning, whether multiple rows may remain expanded, action placement, and the contents/layout of the secondary full-detail page. This is a UX approval only; no implementation is authorized.
+**Still open:** Exact row/card anatomy, expansion height, animation, scroll positioning, action placement, and the contents/layout of the secondary full-detail page. The owner has approved that only one task may remain expanded at a time. This is a UX approval only; no implementation is authorized.
 
 
 ## 2026-12-16 — Person Profile header and contact-action layout approved
@@ -805,3 +805,14 @@ This clarifies data-entry behavior only. It does not complete all property-type 
 The owner considers the customer information section sufficiently defined and has approved not returning to or expanding it during the current design work. Treat this section as **FROZEN**. Do not proactively reopen its groups, fields or details. Revisit only on the owner's explicit request, or if a concrete blocking inconsistency is found; explain such an issue before making changes.
 
 The freeze is not a claim that every possible field/edge case has been exhaustively specified and is not implementation authorization. All existing decisions remain in force, including optional staff-entered fields, explicit unknown values, property-type-specific relevance and strict matching semantics.
+
+
+## 2026-12-16 — Follow-ups: single expanded task at a time approved
+
+- At most one task row may be expanded in the Follow-ups list.
+- Tapping a collapsed row expands it inline. Tapping that same row again collapses it.
+- Tapping another row collapses the previously expanded task and opens the newly selected task.
+- Preserve the user's current list context, group and scroll position; do not navigate away as part of this interaction.
+- Keep task actions visible only in the expanded state.
+
+This resolves the simultaneous-expansion question. Exact row/card anatomy, expansion height, animation, scroll positioning, action placement and the secondary full-detail page remain OPEN. UX approval only; no implementation is authorized.
