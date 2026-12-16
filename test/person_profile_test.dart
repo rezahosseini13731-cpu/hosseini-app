@@ -143,7 +143,12 @@ void main() {
   });
 
   testWidgets('new-person form permits missing phone and appends its initial note', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: PersonFormScreen(initialRoles: {'مشتری'})));
+    await tester.pumpWidget(MaterialApp(home: Builder(builder: (context) => Scaffold(body: TextButton(
+      onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const PersonFormScreen(initialRoles: {'مشتری'}))),
+      child: const Text('بازکردن فرم'),
+    )))));
+    await tester.tap(find.text('بازکردن فرم'));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('person-name')), 'مشتری بدون شماره');
     await tester.enterText(find.byType(TextFormField).last, 'یادداشت زمان ایجاد پرونده');
     await tester.tap(find.byKey(const Key('person-save')));
