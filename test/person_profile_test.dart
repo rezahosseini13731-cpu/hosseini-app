@@ -124,9 +124,27 @@ void main() {
     await tester.tap(find.text('نگهبان‌ها'));
     await tester.pumpAndSettle();
     expect(find.text('نگهبان فیلتر تست'), findsOneWidget);
-    await tester.tap(find.text('سایر اشخاص'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'سایر اشخاص'));
     await tester.pumpAndSettle();
     expect(find.text('سایر فیلتر تست'), findsOneWidget);
+  });
+
+  testWidgets('person profile can append an internal note', (tester) async {
+    final store = DemoRecords.instance;
+    store.addPerson(PersonRecord(id: 0, name: 'یادداشت رابط تست', phone: '09120000009',
+      roles: const {'مشتری'}, areas: '', notes: ''));
+    final person = store.people.first;
+    await tester.pumpWidget(MaterialApp(home: PersonProfileScreen(id: person.id)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('یادداشت‌های داخلی'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('افزودن یادداشت'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'یادداشت ثبت‌شده از رابط');
+    await tester.tap(find.text('ثبت یادداشت'));
+    await tester.pumpAndSettle();
+    expect(find.text('یادداشت ثبت‌شده از رابط'), findsOneWidget);
+    expect(store.notesFor(person.id), hasLength(1));
   });
 
 }
