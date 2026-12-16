@@ -3,7 +3,7 @@ import '../../core/theme/hosseini_theme.dart';
 import '../../core/utils/jalali_date.dart';
 import '../../core/widgets/section_heading.dart';
 import 'record_flows.dart' show DemoRecords, PropertyDetailScreen;
-import 'customer_flows.dart' show PersonProfileScreen;
+import 'person_profile_screen.dart' show PersonProfileScreen;
 
 const followUpTypes = <String>['تماس', 'یادآوری', 'بازدید', 'مذاکره', 'ارسال فایل', 'سایر'];
 const followUpOpenStatuses = <String>['در حال پیگیری', 'منتظر پاسخ', 'به تعویق افتاده'];
