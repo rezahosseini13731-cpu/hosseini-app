@@ -1028,3 +1028,16 @@ A follow-on design proposal was prepared after the owner agreed to examine the c
 - Sequential post-write fetch completed for all three required documents. Verified UX blob SHA `e6f35eab7ee183cd8b5b569f8b60e6ad3aeeb567`, UI blob SHA `a2cb9c11241a97ef9ca10f3fba366f7e90079922`, and Master blob SHA `3697992cfcac5db8b52f392eb6e10ac6f0541ba4` before this addendum. The approval wording and owner-section visibility constraint were confirmed in the fetched contents.
 - At the time of this check, PR #1 remained Open, Draft, and unmerged; its head was `19f11ed6caf211cc653000d9dee5a04cfc48c12c`. Workflow run `49762809766` for that head was queued, not completed. The combined commit-status endpoint returned no status entries. Do not describe CI as passed or failed based on this queued run.
 - This addendum itself is a documentation-only update. A final sequential fetch of the Master Handoff and current PR/CI state is still required after this commit.
+
+
+### 2026-12-16 — Owner approval: Follow-ups incoming-work separation
+
+- **Contributor/agent:** ChatGPT.
+- **Owner decision:** The owner explicitly approved keeping «ورودی‌های جدید» as a distinct section at the top of Follow-ups, separate from ordinary day-to-day open work. Requests and items awaiting review or owner decision must not be mixed into overdue/today/upcoming work before explicit review and triage.
+- **Approved conceptual order:** Incoming items first; ordinary open work grouped into overdue/today/upcoming; completed and rejected/cancelled outcomes remain distinct; calendar remains inside Follow-ups and uses the same authoritative items without creating duplicate tasks.
+- **Approval boundary:** This confirms the information hierarchy and separation rule only. Exact card anatomy, header/action placement, dimensions, typography, semantic colors, calendar details, empty/loading/error states and remaining interaction edge cases remain OPEN. No coding or implementation authorization is granted.
+- **Starting state checked:** Fetched all three required documents from `work/foundation-hardening`: UX blob SHA `e6f35eab7ee183cd8b5b569f8b60e6ad3aeeb567`; UI blob SHA `a2cb9c11241a97ef9ca10f3fba366f7e90079922`; Master blob SHA `7e28bb4850ac17338e6bb2b8349fb11010ee12a8`. PR #1 was Open, Draft and unmerged; the API reported current head `dc8ad7a2fd20e02c57481c94237c84a81ecab5c1`. A workflow run for prior commit `1bab35ca37e8220bb8c48c9dde19c20df16c02a1` was successful, but it is not evidence for the current PR head. Combined status response for the prior commit contained no status entries.
+- **Work performed:** Documentation-only recording of this explicit owner decision in the UX log, UI specification and Master Handoff.
+- **Not done:** No application code, assets, Figma file, prototype, tests, build, database, backend, API, migration, merge, release or deployment.
+- **Next step:** Continue reviewing remaining Follow-ups details; mark only explicitly accepted details Approved. Do not implement until separately authorized.
+- **Handoff verification:** Pending sequential post-write fetch and current PR/CI verification.
