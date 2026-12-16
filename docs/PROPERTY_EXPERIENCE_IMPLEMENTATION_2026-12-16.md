@@ -62,3 +62,15 @@ No authentication, authorization, encryption, backend, API, database, migration,
 ## Repository boundary
 
 PR #1 remains Open / Draft / Unmerged. No merge to `main`, release or deployment was performed.
+
+
+## Regression follow-up — 2026-12-16
+
+The earlier 62-pass result above belongs to CI run #49846712158 and its earlier source head. It does **not** establish that the later adjacent-property swipe correction passed.
+
+- Source head `3130b91b6a1b3fea7d0e4dd5eb7bc984ce444d26` had a failing CI run [#49862914395](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49862914395): static analysis passed; **62 tests passed and 1 failed**. The failing test was the adjacent-property horizontal swipe test; the second property's title was not found after the gesture.
+- Source inspection found the recognizer attached outside the nested photo hero/gallery. The test's previous gesture origin was the center of the whole ListView and did not explicitly target the area below the hero.
+- Test-only correction commit: `a3467a6709ed45ab4483c93bd61e6da07379a0c5`. The test now starts both swipe directions at `Offset(240, 520)`, explicitly below the hero. No production widget code was changed in this correction.
+- Follow-up CI run [#49865188932](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49865188932) was **in progress** when this note was written. Its result is intentionally not claimed here; consult the linked run and the Master Handoff's latest append-only entry for the final outcome.
+
+The security/data boundary and all prototype limitations above remain unchanged. PR #1 remains Open / Draft / Unmerged; no release or deployment.
