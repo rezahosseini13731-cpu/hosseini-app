@@ -173,6 +173,8 @@ void main() {
     await tester.tap(find.text('مدیریت رسانه‌های ملک'));
     await tester.pumpAndSettle();
     expect(find.text('هنوز عکسی برای این پرونده انتخاب نشده است.'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
     final detailScroll = find.descendant(
       of: find.byKey(const Key('property-detail-screen')),
