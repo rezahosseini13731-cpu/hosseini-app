@@ -1008,3 +1008,16 @@ A follow-on design proposal was prepared after the owner agreed to examine the c
 - **Resulting project status:** Documentation-only design proposal updated; PR remains Draft/unmerged. The existing property-detail visual baseline remains protected.
 - **Exact next step:** Present the refined Person Profile and Follow-ups proposal to the owner; incorporate feedback and mark only explicitly accepted details Approved. Do not code until separately authorized.
 - **Handoff verification:** Pending sequential post-write fetch and verification of all three updated documents.
+
+
+### 2026-12-16 — Owner approval: Person Profile structure and owner visibility rule
+
+- **Contributor/agent:** ChatGPT.
+- **Owner decision:** The owner explicitly approved the detailed Person Profile structure and behavior, with one mandatory clarification: customer status does not imply owner status. The «اطلاعات مالک» section must appear only when the person has at least one actual ownership relationship to a property registered in the system. If no such registered relationship exists, omit the section entirely; do not render an empty/placeholder accordion. Ownership must not be inferred from customer status, property inquiries, contact/representative relationships, or unverified claims.
+- **Other approved Person Profile elements:** One canonical identity header with only genuine role chips; conditional communication shortcuts; upcoming actions only when real authoritative linked items exist; independent role accordions collapsed by default; person-level communication timeline; distinct internal notes; separate profile activity/audit history; canonical links and no duplicate tasks/events.
+- **Approval boundary:** Person Profile structure/behavior is now Approved subject to the owner-section condition. Exact visual tokens, dimensions, typography, and remaining component states are still open. The detailed Follow-ups visual/interaction proposal remains open pending separate owner review. No code or implementation authorization was granted.
+- **Starting state checked:** All three documents fetched from work/foundation-hardening; UX blob SHA 622bff9a9a2b9e0552500e101249cbb58e1d0147; UI blob SHA 62748bfde40a2c5545ca59c80d43ad989b459d28; Master blob SHA b161f422f5e7da982b54eefaf44f4e245454f175. PR #1 was Open, Draft, and unmerged, with head commit 1bab35ca37e8220bb8c48c9dde19c20df16c02a1. Pull-request workflow run 49761741986 completed successfully; combined commit-status endpoint returned no status entries. No merge attempted.
+- **Work performed:** Documentation-only recording of the explicit Person Profile approval and the owner-role visibility constraint in the UX log, UI specification, and Master Handoff.
+- **Not done:** No application code, assets, Figma file, prototype, tests, build, database, backend, API, migration, merge, release, or deployment changed or performed. Follow-ups proposal not approved in this turn.
+- **Next step:** Continue reviewing the Follow-ups proposal separately. Keep Person Profile approved within the stated boundary; do not begin implementation until separately authorized.
+- **Handoff verification:** Pending sequential post-write fetch and SHA/content verification of all three documents.
