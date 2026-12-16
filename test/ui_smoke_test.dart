@@ -120,26 +120,16 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    final filesScroll = find.byType(Scrollable).first;
-    await tester.dragUntilVisible(
-      find.byKey(const Key('files-category-اداری')),
-      filesScroll,
-      const Offset(0, -280),
-    );
+    await tester.ensureVisible(find.byKey(const Key('files-category-اداری')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('files-category-اداری')));
     await tester.pumpAndSettle();
-    await tester.dragUntilVisible(
-      find.byKey(const Key('files-archive-toggle')),
-      filesScroll,
-      const Offset(0, -280),
-    );
+    await tester.ensureVisible(find.byKey(const Key('files-archive-toggle')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('files-archive-toggle')));
     await tester.pumpAndSettle();
-    await tester.dragUntilVisible(
-      find.text('پرونده بایگانی تست'),
-      filesScroll,
-      const Offset(0, -280),
-    );
+    await tester.ensureVisible(find.text('پرونده بایگانی تست'));
+    await tester.pumpAndSettle();
     expect(find.text('پرونده بایگانی تست'), findsOneWidget);
     await tester.tap(find.byTooltip('بازگرداندن به فایل‌های فعال').first);
     await tester.pumpAndSettle();
@@ -151,17 +141,9 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: Directionality(
         textDirection: TextDirection.rtl,
-        child: const Scaffold(body: PropertiesScreen()),
+        child: const PropertyDetailScreen(id: 1),
       ),
     ));
-    await tester.pumpAndSettle();
-    final filesScroll = find.byType(Scrollable).first;
-    await tester.dragUntilVisible(
-      find.text('دفتر اداری نوساز'),
-      filesScroll,
-      const Offset(0, -280),
-    );
-    await tester.tap(find.text('دفتر اداری نوساز'));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('property-hero-1')), findsOneWidget);

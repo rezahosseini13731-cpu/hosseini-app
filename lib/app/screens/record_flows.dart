@@ -675,7 +675,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
             key: const Key('files-category-grid'), shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(), itemCount: propertyTypes.length,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2, mainAxisSpacing: 8, crossAxisSpacing: 8, childAspectRatio: 2.45),
+              crossAxisCount: 3, mainAxisSpacing: 8, crossAxisSpacing: 8, childAspectRatio: 1.28),
             itemBuilder: (context, i) {
               final t = propertyTypes[i], selected = typeFilter == t;
               return Material(
@@ -684,13 +684,13 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                 child: InkWell(
                   key: Key('files-category-$t'), borderRadius: BorderRadius.circular(15),
                   onTap: () => setState(() => typeFilter = selected ? 'همه' : t),
-                  child: Padding(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    child: Row(children: [
-                      Icon(icons[t], color: selected ? HColors.teal : HColors.muted, size: 22),
-                      const SizedBox(width: 7),
-                      Expanded(child: Text(t, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12, fontWeight: selected ? FontWeight.w800 : FontWeight.w600))),
-                      Text('${counts[t]}', style: const TextStyle(fontSize: 11, color: HColors.muted)),
+                  child: Padding(padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 7),
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Icon(icons[t], color: selected ? HColors.teal : HColors.muted, size: 21),
+                      const SizedBox(height: 3),
+                      Text(t, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 10, fontWeight: selected ? FontWeight.w800 : FontWeight.w600)),
+                      Text('${counts[t]} فایل', style: const TextStyle(fontSize: 9, color: HColors.muted)),
                     ])),
                 ),
               );
