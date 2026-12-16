@@ -88,6 +88,13 @@ class PersonActivityRecord {
   final String title, detail;
   final DateTime occurredAt;
 }
+class PersonInternalNoteRecord {
+  const PersonInternalNoteRecord({required this.id, required this.body, required this.createdAt, this.author});
+  final int id;
+  final String body;
+  final DateTime createdAt;
+  final String? author;
+}
 class GuardPropertyAssignment {
   const GuardPropertyAssignment({required this.personId, required this.propertyId, required this.roleLabel, required this.isCurrent, required this.assignedAt, this.endedAt});
   final int personId, propertyId;
@@ -131,6 +138,7 @@ class DemoRecords extends ChangeNotifier {
   final Map<int, List<PersonPhoneHistoryRecord>> _phoneHistory = {};
   final Map<int, List<PersonCommunicationRecord>> _communications = {};
   final Map<int, List<PersonActivityRecord>> _personActivity = {};
+  final Map<int, List<PersonInternalNoteRecord>> _personNotes = {};
   final Map<int, List<GuardPropertyAssignment>> _guardAssignments = {};
   final Map<int, DateTime> _personUpdatedAt = {};
 
@@ -140,6 +148,8 @@ class DemoRecords extends ChangeNotifier {
       List.unmodifiable(_communications[personId] ?? const <PersonCommunicationRecord>[]);
   List<PersonActivityRecord> personActivityFor(int personId) =>
       List.unmodifiable(_personActivity[personId] ?? const <PersonActivityRecord>[]);
+  List<PersonInternalNoteRecord> notesFor(int personId) =>
+      List.unmodifiable(_personNotes[personId] ?? const <PersonInternalNoteRecord>[]);
   List<GuardPropertyAssignment> guardAssignmentsFor(int personId) =>
       List.unmodifiable(_guardAssignments[personId] ?? const <GuardPropertyAssignment>[]);
   DateTime? lastPersonUpdateAt(int personId) => _personUpdatedAt[personId];
@@ -149,6 +159,15 @@ class DemoRecords extends ChangeNotifier {
     rows.insert(0, PersonActivityRecord(id: _nextPersonEventId++, title: title,
       detail: detail, occurredAt: DateTime.now().toUtc()));
     _personUpdatedAt[personId] = DateTime.now().toUtc();
+  }
+
+  void addPersonNote(int personId, String body) {
+    if (!people.any((person) => person.id == personId)) throw ArgumentError.value(personId, 'personId', 'Person does not exist');
+    if (body.trim().isEmpty) throw ArgumentError.value(body, 'body', 'A note cannot be empty');
+    final rows = _personNotes.putIfAbsent(personId, () => <PersonInternalNoteRecord>[]);
+    rows.insert(0, PersonInternalNoteRecord(id: _nextPersonEventId++, body: body.trim(), createdAt: DateTime.now().toUtc()));
+    _recordPersonActivity(personId, 'یادداشت داخلی ثبت شد', 'یک یادداشت داخلی جدید ثبت شد');
+    notifyListeners();
   }
 
   void recordPersonCommunication(int personId, {required String channel, required String direction, required String summary}) {
