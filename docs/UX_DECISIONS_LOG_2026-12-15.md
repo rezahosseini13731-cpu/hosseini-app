@@ -1297,3 +1297,48 @@ This page is specified as a secondary detail/history view. Do not add state-chan
 No task state-changing actions on this page, note editing/creation/deletion, rescheduling, cancellation/rejection/completion, overflow menu, attachments/media, filtering/search/pagination, event taxonomy changes or canonical relationship changes. Any such behavior requires separate explicit owner approval.
 
 **Authorization:** UX/UI design only. No code, assets, Figma, tests, build, data/backend/API/database/migration, merge, release or deployment authorized.
+
+
+## 2026-12-16 — Person Profile: completed visual and role-content design
+
+**Status: DESIGN COMPLETE for the current approved scope.** This closes the current Person Profile design pass. The previously frozen customer-information scope is preserved without expansion.
+
+### Final page order
+1. Identity/contact header.
+2. Appointments and upcoming actions, only when real authoritative items exist.
+3. Role-specific information (independent accordions for genuine roles).
+4. Person-level communication/follow-up history and contact-number history.
+5. Internal notes.
+6. Profile activity/audit history.
+
+Use one canonical person record and one continuous RTL vertical page. No role tabs, duplicate profiles or sticky action footer.
+
+### Role content completed
+- **Customer:** preserve the existing frozen five-group scope unchanged; do not reopen or expand it.
+- **Owner:** registered canonical properties only; show recorded ownership share if present, support multiple owners/properties, indicate incomplete share totals below 100% and invalid totals above 100%, show primary property-contact designation only if recorded, and keep explicit participation intent separate from ownership. No ownership section without a genuine registered ownership relationship.
+- **Guard/caretaker:** show only recorded property assignments and role label, current/previous assignment only if stored, canonical property links and available contact details. Never infer employment, authority, ownership or assignment. Preserve shared phone history.
+- **Other people:** keep the approved catch-all with no nested taxonomy. Show only explicitly recorded relationship labels and canonical links. Builder/developer, representative, colleague or service-provider relationships appear only if explicitly recorded; no new role is inferred or imposed.
+
+### Contact, communication and history rules
+- Preserve the approved identity header and separate call/SMS/WhatsApp/Telegram shortcuts. Messenger verification belongs to the exact contact detail; phone presence or handoff does not verify ownership or prove message delivery/read.
+- Current phone numbers appear first with one explicit primary designation; previous numbers remain in a quieter history with status/dates when stored. Replacing a number appends history; it does not erase the old number or transfer messenger verification.
+- Person-level communication history contains only actually recorded interactions, newest first. Keep it separate from property/offer negotiation history and task activity. Show direction, channel, summary, time and actor only when known/stored. A shortcut or app handoff is not a communication event.
+- Internal notes remain distinct from messages and audit events, newest first, with author/time only if stored. Do not duplicate notes in the activity list.
+- Profile activity is a factual audit view of changes/actions on the person record, newest first. Task lifecycle and property/offer negotiation histories remain in their authoritative records. Passive profile viewing does not reorder the People directory or manufacture activity.
+
+### Visual and interaction specification
+- Mobile-first Persian RTL, single-column, consistent gutters, comfortable line length and ordinary vertical scrolling.
+- Approved light icy-blue/white palette and restrained Liquid Glass; avoid nested glass cards. Use whitespace and subtle dividers.
+- Compact identity header; quiet factual role chips; consistent restrained icons; readable title/section/metadata hierarchy.
+- All applicable role accordions start collapsed and can remain independently open simultaneously. Use subtle short transitions and preserve normal scroll.
+- No sticky action footer. Wider layouts retain the same reading order and comfortable max-width.
+- Keep larger text sizes readable and do not rely on color alone for meaning.
+
+### Empty/loading/error states
+- Omit inapplicable role sections, missing shortcuts and absent relationships; never use placeholders that imply facts.
+- A genuine role with no expected relationship record may show a short factual empty line, not a blank card.
+- Loading may use quiet geometry-matched skeletons, never record-like fake content.
+- Page-level failure shows a clear non-destructive message, does not expose fabricated/partial records for editing, and preserves a safe back route. Retry mechanics are not specified.
+- Preserve profile scroll context when returning from canonical records where supported.
+
+**Scope boundary:** Customer information remains FROZEN. This design adds no role taxonomy, automatic identity/ownership/participation inference, messenger-verification automation, communication-sending flow, task workflow, note permission/editor behavior, audit schema or backend/data changes. UX/UI design only; no implementation authorization.
