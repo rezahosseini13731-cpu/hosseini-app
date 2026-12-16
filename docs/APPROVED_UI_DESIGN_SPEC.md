@@ -352,3 +352,11 @@ This addendum captures the current visual direction from the reviewed full Home-
 - Display only sections for roles the person actually has; do not show empty role sections for unrelated roles.
 - Preserve the previously approved overall profile order: appointments/actions; role-specific information; communication/follow-ups; notes; activity history.
 - Exact role-specific fields, empty states, default expansion state, and details for roles other than customer/owner remain open. This is an information-architecture/interaction approval only, not implementation authorization.
+
+
+## Person profile — role-specific sections collapsed by default (owner-approved, 2026-12-16)
+
+- On first opening a person profile, all applicable role-specific accordion sections (for example, **اطلاعات مشتری** and **اطلاعات مالک**) start collapsed.
+- Each role section can be expanded or collapsed independently by the user.
+- This default-state decision applies only to role-specific sections. It does not establish default expansion states for the other profile sections.
+- Preserve one canonical profile and render only the role sections corresponding to roles the person actually has.
