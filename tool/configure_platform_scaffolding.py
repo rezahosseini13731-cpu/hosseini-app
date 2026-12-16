@@ -20,31 +20,34 @@ if info_plist.is_file():
         source = app_delegate.read_text()
         marker = "hosseini/communication"
         if marker not in source:
-            registration = "GeneratedPluginRegistrant.register(with: self)"
-            if registration not in source:
-                raise SystemExit(f"Could not locate plugin registration in {app_delegate}.")
             channel = '''
-    let controller = window?.rootViewController as! FlutterViewController
-    let communication = FlutterMethodChannel(
-      name: "hosseini/communication",
-      binaryMessenger: controller.binaryMessenger
-    )
-    communication.setMethodCallHandler { call, result in
-      guard call.method == "open",
-            let arguments = call.arguments as? [String: Any],
-            let raw = arguments["uri"] as? String,
-            let url = URL(string: raw),
-            let scheme = url.scheme,
-            ["tel", "sms"].contains(scheme) else {
-        result(FlutterError(code: "invalid_uri", message: "Only tel and sms links are supported.", details: nil))
-        return
-      }
-      UIApplication.shared.open(url, options: [:]) { opened in
-        result(opened)
+    if let controller = window?.rootViewController as? FlutterViewController {
+      let communication = FlutterMethodChannel(
+        name: "hosseini/communication",
+        binaryMessenger: controller.binaryMessenger
+      )
+      communication.setMethodCallHandler { call, result in
+        guard call.method == "open",
+              let arguments = call.arguments as? [String: Any],
+              let raw = arguments["uri"] as? String,
+              let url = URL(string: raw),
+              let scheme = url.scheme,
+              ["tel", "sms"].contains(scheme) else {
+          result(FlutterError(code: "invalid_uri", message: "Only tel and sms links are supported.", details: nil))
+          return
+        }
+        UIApplication.shared.open(url, options: [:]) { opened in
+          result(opened)
+        }
       }
     }
 '''
-            source = source.replace(registration, registration + "\n" + channel)
+            launch_marker = "didFinishLaunchingWithOptions"
+            launch_index = source.find(launch_marker)
+            body_start = source.find("{", launch_index)
+            if launch_index < 0 or body_start < 0:
+                raise SystemExit(f"Could not locate application launch method in {app_delegate}.")
+            source = source[:body_start + 1] + "\n" + channel + source[body_start + 1:]
             app_delegate.write_text(source)
     configured = True
 
