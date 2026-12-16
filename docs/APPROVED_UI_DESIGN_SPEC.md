@@ -767,3 +767,16 @@ Organize customer-role information into five conceptual subject groups:
 This grouping is approved to avoid a single long, undifferentiated form. It does not finalize exact fields, internal field order, labels, visual/card anatomy, editing behavior, validation or data architecture. Missing or unverified information must remain identified as such and must not be inferred.
 
 Exact detailed content and all visual/interaction specifications remain OPEN. This is conceptual UX approval only; no implementation, tests, build, data/backend/API/database/migration, merge, release or deployment is authorized.
+
+
+## 2026-12-16 — Customer need group: four core fields approved
+
+The «نیاز خرید یا اجاره» group contains four core areas:
+1. Transaction type: purchase, rent/lease, or both.
+2. Need status: active, or inactive/archived.
+3. Transaction purpose: residential use, investment, office use, commercial use, or other.
+4. Timing: immediate, within one month, one to three months, more than three months, or unknown.
+
+**Important distinction:** Transaction type and property type/use are separate dimensions. «Purchase» is a transaction; «office» is a property/use category. Do not combine them into one field. Unknown timing must remain explicit and must not be inferred.
+
+Exact controls, multi-value behavior, labels, validation, editing/history behavior, visual anatomy and edge cases remain OPEN. Content/UX approval only; no implementation or data/backend/API/database changes are authorized.
