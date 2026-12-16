@@ -628,3 +628,25 @@ This decision defines the verification principle and owner authority only. It do
 - Do not collapse these outcomes into one generic closed/done state; preserve their different meanings in history and reporting.
 - This approval establishes only the distinction between the two terminal outcomes. It does **not** approve the previously proposed full status list (new, awaiting review, in progress, waiting for response, deferred, etc.), exact labels, allowed transitions, reopening rules, or status behavior for incoming requests and visits. Those remain open for further design.
 - This is a UX/workflow decision only. It does not authorize implementation, code, database/API changes, migrations, or deployment.
+
+
+## Follow-ups — ordinary lifecycle, repeatable response cycle, and mandatory deferral reminder (owner-approved, 2026-12-16)
+
+### Incoming-item review state
+- **در انتظار بررسی** is reserved for items in the **ورودی‌های جدید** incoming-items section. It is not a status for ordinary follow-ups.
+- After an incoming item is reviewed, the owner explicitly converts it to the appropriate ordinary follow-up/task, scheduled visit, sharing action, deferred item, or rejected/cancelled outcome. The incoming-review state must not be used as a general waiting state for ordinary work.
+
+### Ordinary follow-up response cycle
+- An ordinary follow-up may move repeatedly between **در حال پیگیری** and **منتظر پاسخ** as the interaction develops.
+- Example: the owner contacts the customer (**در حال پیگیری**), then waits for the customer's response (**منتظر پاسخ**); after the response arrives and another action is needed, the item returns to **در حال پیگیری**. The cycle may repeat.
+- Each status transition must be recorded as a separate history/activity event. Do not overwrite or erase earlier transitions.
+
+### Deferring an ordinary follow-up
+- Moving a follow-up to **به تعویق افتاده** requires both a reminder date and a reminder time. Saving a deferred state without both values is not allowed.
+- When the reminder time arrives, the item becomes due/eligible for the due follow-up queue and an appropriate reminder may be surfaced under the app's notification rules.
+- Reaching the reminder time must **not** automatically change the follow-up's status to **در حال پیگیری**. The owner remains responsible for taking or recording the next action.
+- Exact reminder notification channels, delivery/deduplication, snooze behavior, time-zone edge cases, and calendar presentation remain open for later specification.
+
+### Scope and status
+- These approvals specify the incoming-review boundary, repeatable ordinary status cycle, and required date/time for deferral. They do not approve a complete exhaustive status model or every transition.
+- This is UX/workflow approval only. It does not authorize implementation, scheduling services, push/local notification integration, API/database changes, migrations, tests, builds, or deployment.
