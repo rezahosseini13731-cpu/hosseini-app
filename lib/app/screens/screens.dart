@@ -7,12 +7,12 @@ import '../../core/theme/hosseini_theme.dart';
 import '../../core/utils/jalali_date.dart';
 import '../../core/widgets/hosseini_orb.dart';
 import '../../core/widgets/section_heading.dart';
-import 'follow_up_flows.dart' show FollowUpRecords, FollowUpTask;
+import 'follow_up_flows.dart' show FollowUpRecords;
 
 export 'record_flows.dart' show PropertiesScreen;
 export 'customer_flows.dart' show CustomersScreen, CustomerDetailScreen, CustomerRecords;
 export 'person_profile_screen.dart' show PeopleDirectoryScreen, PersonProfileScreen;
-export 'follow_up_flows.dart' show FollowUpsScreen, FollowUpFullDetailScreen, FollowUpRecords;
+export 'follow_up_flows.dart' show FollowUpsScreen, FollowUpFullDetailScreen, FollowUpRecords, showFollowUpTaskComposer;
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key, this.onOpenFollowUps});
