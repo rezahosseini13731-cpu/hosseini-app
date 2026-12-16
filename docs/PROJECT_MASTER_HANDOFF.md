@@ -487,7 +487,7 @@ The current working mode is **documentation and UX/UI decision consolidation fir
 
 ### Immediate next step
 
-Continue the UX/UI specification and resolve the known quick-customer presentation conflict before implementing that flow. Keep the approved decisions recorded in the UX log and UI spec. Do not start backend, database, or feature implementation as a side effect.
+The current Person Profile UX/UI design pass is complete and documented in all three reference documents. The customer-information scope remains frozen. The next authorized project activity is a separate read-only repository audit of the current branch and an implementation gap report against the now-stabilized approved UX/UI specifications. Do not fix gaps or start implementation as part of that audit.
 
 ### After UX/UI decisions are stable
 
@@ -1492,3 +1492,112 @@ All three reference documents were fetched again from `work/foundation-hardening
 - APPROVED_UI_DESIGN_SPEC.md: `4ec9fbf1384b88cf3ee9de06c51922eca636cbe1`
 
 Design documentation commit: `e95367dc2aa4c7d3d23bd00c300a7cf8916c7714`. At verification time, Flutter CI push run #49821804288 and pull_request run #49821816169 were both in progress; no success is claimed. PR #1 remains Open/Draft/unmerged. No implementation or data changes were made.
+
+
+### Person Profile — completed visual and role-content specification (2026-12-16)
+
+**Status: DESIGN COMPLETE for the current approved product scope.** This specification completes the Person Profile composition and non-customer role sections. The customer-role information remains FROZEN exactly as previously approved; it is referenced but not expanded or redefined here.
+
+#### 1. Page composition and reading order
+
+Preserve the already-approved page order without adding tabs or duplicate destinations:
+1. Identity/contact header.
+2. Appointments and upcoming actions, only when real authoritative items exist.
+3. Role-specific information, with one independent accordion for each genuine role.
+4. Communication and follow-up history, including contact-number history.
+5. Internal notes.
+6. Profile activity/audit history.
+
+Use one continuous, normal vertical scroll. No sticky action footer, no tabbed role pages, and no separate identity profile per role. Canonical links open the authoritative person/property/offer/task record. Returning from a linked record should preserve the profile context where supported by navigation.
+
+#### 2. Identity header and contact controls
+
+- Retain the approved single identity row: photo or neutral default avatar, full name, and only genuine recorded role chips.
+- Primary phone appears immediately below the identity row when present. Do not show an invented placeholder number.
+- Keep the approved separate icon row for call, SMS, WhatsApp and Telegram. Render each action only when its required valid contact detail exists. A phone number alone never establishes messenger ownership or verification.
+- Keep secondary operations in a restrained three-dot menu. Its visual placement is specified, but do not add destructive or new account/identity actions by implication. Menu action inventory remains limited to separately authorized existing capabilities.
+- Messenger verification is shown against the exact contact detail and person association. Distinguish not verified, owner-confirmed, and unknown/unverifiable; never use a generic verified badge for a person as a whole. A changed number does not inherit old messenger verification. Opening/handoff is not proof of sending, delivery, reading, or identity.
+
+#### 3. Appointments and upcoming actions
+
+- This section is a compact, time-oriented preview of actual upcoming appointments/actions linked to this person.
+- Show only items with an authoritative task/appointment record. Each row may show title/type, due/appointment date and time, actual status, and canonical linked property/offer when present.
+- Tapping opens the same authoritative item; it must not create another task or appointment. Do not duplicate the Follow-ups record as a second profile event.
+- Sort by nearest upcoming time. Overdue items may be surfaced only if they are still open and have a real due time; do not infer overdue from missing dates. If there are no upcoming/overdue items, omit the section rather than showing an empty card or fabricated reminder.
+- This is a preview, not a separate task-management surface. Status changes and scheduling remain governed by the Follow-ups workflow.
+
+#### 4. Role-specific information
+
+Each genuine role has its own independent accordion. All applicable role accordions start collapsed on first profile opening; multiple accordions may remain open simultaneously. Omit a role section entirely when the person does not hold that role. Do not infer roles from phone calls, inquiries, messages, property mentions or unverified statements.
+
+**Customer role — FROZEN:** Keep the existing five approved groups and their current scope unchanged: purchase/rental need; desired property characteristics; budget/financial conditions; preferred areas/priorities; customer notes/constraints. Do not add fields, expand apartment requirements, or revisit this scope during this design pass. Preserve optional staff-entered data, explicit unknowns, property-type relevance and strict matching semantics.
+
+**Owner role — ownership records:**
+- Show only properties with an actual registered ownership relationship to this person.
+- Present each property as a compact canonical property row with cover thumbnail when available, property title/location, and recorded ownership share when supplied.
+- Support multiple owners per property and multiple owned properties per person. Shares are optional and must never be inferred or auto-corrected. A total below 100% is visibly incomplete; a total above 100% is invalid and must not be presented as a valid ownership distribution.
+- Show the primary property-contact designation only when explicitly recorded; this designation does not erase or supersede other owners.
+- Keep participation/development intent separate from ownership. Display it only when the owner has explicitly stated and the system has recorded that intent; property type (including old/land properties) does not imply participation intent.
+- Tapping a property opens its canonical property file. Do not duplicate property details or negotiations in the person profile.
+- If no actual registered ownership relationship exists, omit the owner accordion entirely, even if the person is a customer, representative, contact, inquiry source or claimant.
+
+**Guard/caretaker role:**
+- Show only recorded property assignments/associations, each linking to the canonical property file.
+- For each association, display the recorded role label (guard/caretaker), current/previous assignment state only when stored, and relevant phone/contact details only when present.
+- Do not infer employment, authority, ownership, residence or current assignment from a phone number or a mention in a property note.
+- Preserve contact-number history under the shared contact-history rules; do not create a separate duplicate phone record for the guard role.
+- If the role is genuine but no property assignment is recorded, show the role accordion with a concise «ملک مرتبط ثبت نشده» state; do not invent a property.
+
+**Other-person role:**
+- Keep «سایر اشخاص» as the approved general catch-all; do not add nested role taxonomy or force a person into a predefined category.
+- Show only explicitly recorded relationship labels and canonical links to relevant properties/projects/people when such relationships exist.
+- Any builder/developer, representative, colleague, service provider or other relationship is shown only when explicitly recorded; do not create a new role or infer it from context. Avoid copying property/project details into this accordion.
+- If the person is in the catch-all role but has no additional structured relationship details, show a concise recorded relationship/description if present; otherwise keep the accordion minimal rather than fabricating fields.
+
+#### 5. Communication and follow-ups
+
+- Keep a person-level communication history distinct from property/offer negotiation history and from the task's own activity history.
+- Show only communications/interactions that were actually recorded. Each entry may show channel/type, inbound/outbound direction when known, concise recorded summary, date/time and responsible staff member only when stored.
+- A call shortcut, messenger handoff, attempted launch, notification or page view is not proof that a conversation/message occurred. Never label an item sent/delivered/read unless the system has reliable evidence for that exact state.
+- Keep phone numbers in a dedicated «شماره‌های تماس» subsection: current numbers first, primary designation explicit, then previous numbers in a visually quieter collapsed history. Preserve number, status, and effective/change dates when stored. Replacing a number appends history; it must not silently erase the old number or transfer messenger verification.
+- Communication history is newest first. Link to a related property/offer only when the authoritative relation is recorded; do not copy the full negotiation thread here.
+- If no recorded communication exists, use a small quiet empty line, not a large empty card. Do not add a new send-message or call-logging workflow as part of this visual specification.
+
+#### 6. Internal notes
+
+- Keep internal notes separate from customer-facing messages and communication events.
+- Show notes newest first, with readable body text and subdued author/time metadata only when stored.
+- Notes remain factual and internal; never treat a note as verified property/customer data or as a canonical relationship by itself.
+- Do not duplicate the same note in activity history. The activity log may record that a note was added/changed only if that audit event is actually stored.
+- If there are no notes, use a compact non-blocking empty line. Creation/edit/deletion permissions and detailed note editor behavior are not expanded by this design pass.
+
+#### 7. Profile activity and audit history
+
+- This is a factual audit view of changes/actions on the canonical person record, not a duplicate communication timeline.
+- Show recorded events newest first. Each item includes a concise event label, changed field/context where safely available, event time and actor only when stored.
+- Keep communication events in the communication section; task lifecycle belongs to the authoritative Follow-ups item; property/offer negotiations belong to the property/offer history. Use canonical references where appropriate instead of duplicating full histories.
+- Passive profile viewing must not reorder the People directory and must not create a meaningful activity event unless an explicit audit policy later says otherwise.
+- Never fabricate actor, time, previous value, outcome or event. If no audit entries exist, show a compact empty state.
+
+#### 8. Visual language, layout and interaction
+
+- Mobile-first, Persian RTL, one-column reading flow with consistent horizontal gutters and comfortable line lengths.
+- Use the approved light icy-blue/white palette and restrained Liquid Glass treatment. Avoid stacking translucent cards inside other translucent cards; use whitespace and subtle separators to establish hierarchy.
+- Keep the identity header visually clear but compact. Role chips are quiet and factual; do not make every role a colorful badge. Use consistent icon weight and modest touch targets for shortcuts/canonical links.
+- Role accordions use a clear title, genuine role label and subtle expand/collapse affordance. Multiple can stay open; no forced collapse of sibling sections. Animate only a short, subtle height/opacity transition and preserve normal vertical scroll.
+- Use consistent typography: name and key property/person titles strongest; section titles medium; labels and timestamps subdued. Maintain readability with larger system text sizes; do not rely on color alone.
+- No fixed bottom action bar. Keep all sections in the approved order. On wider screens, retain the same order and single-column reading rhythm within a comfortable max-width.
+
+#### 9. Empty, loading and error states
+
+- Omit inapplicable role accordions, absent shortcuts, unknown contact fields, and empty property relationships; never use placeholders that imply missing facts.
+- For an applicable role with no expected relationship record (such as a guard with no linked property), show a short factual empty line only when it helps explain the role; do not create a blank card.
+- Loading may use quiet skeletons matching the final geometry; skeletons must not resemble real records.
+- A page-level load failure must not display partial fabricated data or allow edits against stale values. Show a clear non-destructive failure message and preserve a safe route back. Retry mechanics are not specified here.
+- Preserve the user's scroll position when returning from a canonical linked record where navigation supports it.
+
+#### 10. Scope closure and exclusions
+
+This completes the current Person Profile UX/UI design specification, except the customer information section which remains frozen at its previously approved scope. It does not authorize implementation. No new role taxonomy, identity merge, automatic ownership inference, participation inference, messenger verification automation, communication sending, task workflow, note editing permissions, audit schema, database/API/backend change, or security behavior is introduced. Any material change to those domains requires separate explicit owner approval.
+
+**Authorization boundary:** UX/UI design and documentation only. No code, assets, Figma, tests, build, data/backend/API/database/migration, merge, release or deployment authorized.
