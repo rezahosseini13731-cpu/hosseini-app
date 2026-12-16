@@ -33,20 +33,23 @@ class PropertyRecord {
   const PropertyRecord({required this.id, required this.title, required this.type,
     required this.neighborhood, required this.size, required this.status,
     this.notes = '', this.details = const PropertyDetails(),
-    this.verificationStatus = 'تأییدنشده', this.lastReviewedAt, this.lastVisitedAt});
+    this.verificationStatus = 'تأییدنشده', this.lastReviewedAt, this.lastVisitedAt,
+    this.createdAt, this.updatedAt});
   final int id;
   final String title, type, neighborhood, size, status, notes, verificationStatus;
-  final DateTime? lastReviewedAt, lastVisitedAt;
+  final DateTime? lastReviewedAt, lastVisitedAt, createdAt, updatedAt;
   final PropertyDetails details;
   PropertyRecord copyWith({String? title, String? type, String? neighborhood,
     String? size, String? status, String? notes, PropertyDetails? details,
-    String? verificationStatus, DateTime? lastReviewedAt, DateTime? lastVisitedAt}) => PropertyRecord(
+    String? verificationStatus, DateTime? lastReviewedAt, DateTime? lastVisitedAt,
+    DateTime? createdAt, DateTime? updatedAt}) => PropertyRecord(
       id: id, title: title ?? this.title, type: type ?? this.type,
       neighborhood: neighborhood ?? this.neighborhood, size: size ?? this.size,
       status: status ?? this.status, notes: notes ?? this.notes, details: details ?? this.details,
       verificationStatus: verificationStatus ?? this.verificationStatus,
       lastReviewedAt: lastReviewedAt ?? this.lastReviewedAt,
-      lastVisitedAt: lastVisitedAt ?? this.lastVisitedAt);
+      lastVisitedAt: lastVisitedAt ?? this.lastVisitedAt,
+      createdAt: createdAt ?? this.createdAt, updatedAt: updatedAt ?? this.updatedAt);
 }
 
 class OfferRecord {
@@ -127,12 +130,21 @@ class PropertyActivityRecord {
   final DateTime occurredAt;
 }
 
+class OfferActivityRecord {
+  const OfferActivityRecord({required this.id, required this.offerId,
+    required this.action, required this.detail, required this.occurredAt});
+  final int id, offerId;
+  final String action, detail;
+  final DateTime occurredAt;
+}
+
 class DemoRecords extends ChangeNotifier {
   DemoRecords._();
   static final instance = DemoRecords._();
   int _nextPropertyId = 5, _nextOfferId = 5, _nextPersonId = 4, _nextActivityId = 1, _nextMediaId = 1;
   final Map<int, List<OwnershipShare>> _ownership = {};
   final Map<int, List<PropertyActivityRecord>> _activity = {};
+  final Map<int, List<OfferActivityRecord>> _offerActivity = {};
   final Map<int, List<PropertyMediaRecord>> _media = {};
   final Map<int, int> _coverMediaIds = {};
   int _nextPersonEventId = 1;
@@ -216,6 +228,15 @@ class DemoRecords extends ChangeNotifier {
 
   List<PropertyActivityRecord> historyFor(int propertyId) =>
       List.unmodifiable(_activity[propertyId] ?? const <PropertyActivityRecord>[]);
+
+  List<OfferActivityRecord> offerHistoryFor(int offerId) =>
+      List.unmodifiable(_offerActivity[offerId] ?? const <OfferActivityRecord>[]);
+
+  void _recordOfferActivity(int offerId, String action, String detail) {
+    final rows = _offerActivity.putIfAbsent(offerId, () => <OfferActivityRecord>[]);
+    rows.insert(0, OfferActivityRecord(id: _nextActivityId++, offerId: offerId,
+      action: action, detail: detail, occurredAt: DateTime.now().toUtc()));
+  }
 
   List<PropertyMediaRecord> mediaFor(int propertyId) =>
       List.unmodifiable(_media[propertyId] ?? const <PropertyMediaRecord>[]);
@@ -323,8 +344,10 @@ class DemoRecords extends ChangeNotifier {
       throw ArgumentError.value(propertyId, 'propertyId', 'Property does not exist');
     }
     _validateOffer(deal: deal, price: price, status: status);
-    offers.insert(0, OfferRecord(id: _nextOfferId++, propertyId: propertyId,
-      deal: deal, price: price, status: status));
+    final offer = OfferRecord(id: _nextOfferId++, propertyId: propertyId,
+      deal: deal, price: price, status: status);
+    offers.insert(0, offer);
+    _recordOfferActivity(offer.id, 'پیشنهاد ثبت شد', '$deal · $price · وضعیت: $status');
     _recordActivity(propertyId, 'پیشنهاد معامله ثبت شد', '$deal · $price · وضعیت: $status');
     notifyListeners();
   }
@@ -338,6 +361,8 @@ class DemoRecords extends ChangeNotifier {
     _validateOffer(deal: value.deal, price: value.price, status: value.status);
     final previous = offers[index];
     offers[index] = value;
+    _recordOfferActivity(value.id, 'پیشنهاد ویرایش شد',
+      'قبل: ${previous.deal} · ${previous.price} · ${previous.status} | بعد: ${value.deal} · ${value.price} · ${value.status}');
     _recordActivity(value.propertyId, 'پیشنهاد معامله ویرایش شد',
       '${previous.deal} ← ${value.deal} · ${value.price} · وضعیت: ${value.status}');
     notifyListeners();
@@ -346,11 +371,14 @@ class DemoRecords extends ChangeNotifier {
   void addProperty(PropertyRecord value, {required String deal, required String price}) {
     _validateOffer(deal: deal, price: price, status: 'فعال');
     final id = _nextPropertyId++;
+    final now = DateTime.now().toUtc();
     properties.insert(0, PropertyRecord(id: id, title: value.title, type: value.type,
       neighborhood: value.neighborhood, size: value.size, status: value.status,
-      notes: value.notes, details: value.details));
-    offers.insert(0, OfferRecord(id: _nextOfferId++, propertyId: id,
-      deal: deal, price: price, status: 'فعال'));
+      notes: value.notes, details: value.details, createdAt: now, updatedAt: now));
+    final offer = OfferRecord(id: _nextOfferId++, propertyId: id,
+      deal: deal, price: price, status: 'فعال');
+    offers.insert(0, offer);
+    _recordOfferActivity(offer.id, 'پیشنهاد ثبت شد', '$deal · $price · وضعیت: فعال');
     _recordActivity(id, 'پرونده ملک ایجاد شد', '${value.title} · $deal');
     notifyListeners();
   }
@@ -359,7 +387,8 @@ class DemoRecords extends ChangeNotifier {
     final i = properties.indexWhere((e) => e.id == value.id);
     if (i < 0) throw ArgumentError.value(value.id, 'id', 'Property does not exist');
     final previous = properties[i];
-    properties[i] = value;
+    final now = DateTime.now().toUtc();
+    properties[i] = value.copyWith(createdAt: previous.createdAt ?? now, updatedAt: now);
     if (previous.title != value.title || previous.type != value.type ||
         previous.neighborhood != value.neighborhood || previous.size != value.size ||
         previous.status != value.status || previous.notes != value.notes ||
@@ -533,9 +562,17 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
       (dealFilter == 'همه معاملات' || DemoRecords.instance.offersFor(p.id).any((offer) => offer.deal == dealFilter)) &&
       (typeFilter == 'همه' || p.type == typeFilter) &&
       (query.trim().isEmpty || matches(p))).toList();
-    if (sortBy == 'قیمت') found.sort((a,b) => number(priceFor(a)).compareTo(number(priceFor(b))));
-    else if (sortBy == 'متراژ') found.sort((a,b) => number(a.size).compareTo(number(b.size)));
-    else found.sort((a,b) => b.id.compareTo(a.id));
+    if (sortBy == 'قیمت') {
+      found.sort((a,b) => number(priceFor(a)).compareTo(number(priceFor(b))));
+    } else if (sortBy == 'متراژ') {
+      found.sort((a,b) => number(a.size).compareTo(number(b.size)));
+    } else if (sortBy == 'آخرین به‌روزرسانی') {
+      found.sort((a,b) => (b.updatedAt ?? b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(b.id))
+          .compareTo(a.updatedAt ?? a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(a.id)));
+    } else {
+      found.sort((a,b) => (b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(b.id))
+          .compareTo(a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(a.id)));
+    }
     return found;
   }
 
@@ -696,7 +733,11 @@ class _PropertyFileTile extends StatelessWidget {
         child: cardView ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Hero(
             tag: 'property-image-${p.id}',
-            child: Container(
+            child: GestureDetector(
+              onTap: orderedPhotos.isEmpty ? null : () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => _PropertyGalleryScreen(photos: orderedPhotos),
+              )),
+              child: Container(
               height: 100,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
@@ -706,9 +747,17 @@ class _PropertyFileTile extends StatelessWidget {
                 ),
               ),
               child: Stack(fit: StackFit.expand, children: [
-                if (DemoRecords.instance.coverFor(p.id) case final cover?)
-                  Image.file(File(cover.path), fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                if (orderedPhotos.isNotEmpty)
+                  PageView.builder(
+                    key: Key('property-hero-gallery-${p.id}'),
+                    itemCount: orderedPhotos.length,
+                    itemBuilder: (context, index) => Image.file(
+                      File(orderedPhotos[index].path), fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                    ),
+                  )
+                else
+                  const Positioned.fill(child: SizedBox.shrink()),
                 const Positioned(left: 17, top: 12, child: Icon(
                   Icons.apartment_rounded, color: Colors.white24, size: 76,
                 )),
@@ -792,6 +841,11 @@ class PropertyDetailScreen extends StatelessWidget {
       final matches = DemoRecords.instance.properties.where((p) => p.id == id);
       if (matches.isEmpty) return const Scaffold(body: Center(child: Text('پرونده پیدا نشد.')));
       final p = matches.first;
+      final propertyPhotos = DemoRecords.instance.mediaFor(p.id);
+      final cover = DemoRecords.instance.coverFor(p.id);
+      final orderedPhotos = cover == null ? propertyPhotos : <PropertyMediaRecord>[
+        cover, ...propertyPhotos.where((photo) => photo.id != cover.id),
+      ];
       return Scaffold(
         appBar: AppBar(title: const Text('جزئیات ملک'), actions: [
           IconButton(
@@ -857,7 +911,14 @@ class PropertyDetailScreen extends StatelessWidget {
                 )),
               ]),
             ),
+            ),
           ),
+          if (orderedPhotos.isNotEmpty)
+            Align(alignment: Alignment.centerLeft, child: Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: Text('برای مشاهده گالری کامل، تصویر را لمس کن · ${orderedPhotos.length} عکس',
+                style: const TextStyle(fontSize: 10, color: HColors.muted)),
+            )),
           const SizedBox(height: 14),
           _PropertyMediaSection(propertyId: p.id),
           const SizedBox(height: 12),
@@ -868,25 +929,33 @@ class PropertyDetailScreen extends StatelessWidget {
           _OwnershipSection(propertyId: p.id),
           if (DemoRecords.instance.offersFor(p.id).isNotEmpty) ...[
             const SizedBox(height: 12),
-            const SectionHeading(title: 'پیشنهادهای معامله'),
-            for (final offer in DemoRecords.instance.offersFor(p.id))
-              Card(child: ListTile(
-                title: Text(offer.deal, style: const TextStyle(fontWeight: FontWeight.w800)),
-                subtitle: Text('${offer.price} · وضعیت پیشنهاد: ${offer.status}'),
-                trailing: IconButton(
-                  tooltip: 'ویرایش پیشنهاد',
-                  icon: const Icon(Icons.edit_outlined),
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => OfferFormScreen(propertyId: p.id, existing: offer),
-                  )),
-                ),
-              )),
+            Card(child: ExpansionTile(
+              key: PageStorageKey('property-offers-${p.id}'),
+              initiallyExpanded: false,
+              title: const Text('پیشنهادهای معامله', style: TextStyle(fontWeight: FontWeight.w800)),
+              subtitle: Text('${DemoRecords.instance.offersFor(p.id).length} پیشنهاد مستقل'),
+              children: [
+                for (final offer in DemoRecords.instance.offersFor(p.id))
+                  _OfferDetailTile(propertyId: p.id, offer: offer),
+              ],
+            )),
           ],
           if (_propertyDetailItems(p).isNotEmpty) ...[
             const SizedBox(height: 12),
-            _InfoCard(items: _propertyDetailItems(p)),
+            Card(child: ExpansionTile(
+              key: PageStorageKey('property-specs-${p.id}'),
+              initiallyExpanded: false,
+              title: const Text('مشخصات ملک', style: TextStyle(fontWeight: FontWeight.w800)),
+              subtitle: Text('${_propertyDetailItems(p).length} مشخصه ثبت‌شده'),
+              children: [Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                child: _InfoCard(items: _propertyDetailItems(p)))],
+            )),
           ],
-          if (p.notes.isNotEmpty) ...[const SizedBox(height: 12), _InfoCard(items: [('توضیحات', p.notes)])],
+          if (p.notes.isNotEmpty) ...[const SizedBox(height: 12), Card(child: ExpansionTile(
+            key: PageStorageKey('property-notes-${p.id}'), initiallyExpanded: false,
+            title: const Text('توضیحات و یادداشت ملک', style: TextStyle(fontWeight: FontWeight.w800)),
+            children: [Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), child: Text(p.notes))],
+          ))],
           const SizedBox(height: 12),
           _PropertyHistorySection(propertyId: p.id),
           const SizedBox(height: 14),
@@ -1177,6 +1246,64 @@ class _PropertyValiditySection extends StatelessWidget {
     Text(_formatPropertyTimestamp(value),
       style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
   ]);
+}
+
+class _PropertyGalleryScreen extends StatefulWidget {
+  const _PropertyGalleryScreen({required this.photos});
+  final List<PropertyMediaRecord> photos;
+  @override State<_PropertyGalleryScreen> createState() => _PropertyGalleryScreenState();
+}
+
+class _PropertyGalleryScreenState extends State<_PropertyGalleryScreen> {
+  late final PageController _controller = PageController();
+  int _index = 0;
+  @override void dispose() { _controller.dispose(); super.dispose(); }
+  @override Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Colors.black,
+    appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white,
+      title: Text('${_index + 1} از ${widget.photos.length}', style: const TextStyle(fontSize: 14)),
+      actions: [IconButton(tooltip: 'بستن گالری', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded))]),
+    body: SafeArea(child: GestureDetector(
+      onVerticalDragEnd: (details) {
+        if ((details.primaryVelocity ?? 0) > 450) Navigator.maybePop(context);
+      },
+      child: PageView.builder(
+        controller: _controller, itemCount: widget.photos.length,
+        onPageChanged: (value) => setState(() => _index = value),
+        itemBuilder: (context, index) => Center(child: InteractiveViewer(
+          minScale: 1, maxScale: 4,
+          child: Image.file(File(widget.photos[index].path), fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: Colors.white54, size: 56)),
+        )),
+      ),
+    )),
+  );
+}
+
+class _OfferDetailTile extends StatelessWidget {
+  const _OfferDetailTile({required this.propertyId, required this.offer});
+  final int propertyId;
+  final OfferRecord offer;
+  @override Widget build(BuildContext context) {
+    final history = DemoRecords.instance.offerHistoryFor(offer.id);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      ListTile(
+        title: Text(offer.deal, style: const TextStyle(fontWeight: FontWeight.w800)),
+        subtitle: Text('${offer.price} · وضعیت: ${offer.status}'),
+        trailing: IconButton(tooltip: 'ویرایش پیشنهاد', icon: const Icon(Icons.edit_outlined),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => OfferFormScreen(propertyId: propertyId, existing: offer))),),
+      ),
+      if (history.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('تاریخچه همین پیشنهاد', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+          for (final item in history.take(5)) Padding(padding: const EdgeInsets.only(top: 5),
+            child: Text('${item.action}: ${item.detail} · ${_formatPropertyTimestamp(item.occurredAt)}',
+              style: const TextStyle(fontSize: 10, color: HColors.muted, height: 1.5))),
+        ])),
+      const Divider(height: 1),
+    ]);
+  }
 }
 
 class _PropertyMediaSection extends StatefulWidget {
