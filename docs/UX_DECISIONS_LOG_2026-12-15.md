@@ -854,3 +854,19 @@ The example should be considered coherent only if a reviewer can answer without 
 ### Still open — no implicit approval
 
 Exact component placement, row/card dimensions, visual states, labels for every relationship type, multi-offer/multi-customer density handling, timeline event taxonomy, and edge cases such as repeated viewing requests remain open. The proposal does not supersede any existing owner-approved screen order, accordion default, property hero, navigation, reminder timing, or incoming-request state.
+
+
+## Owner decision — connected three-screen responsibility model (APPROVED, 2026-12-16)
+
+The owner reviewed the detailed fictional customer/two-property scenario and explicitly accepted the overall three-screen architecture. The following responsibility boundaries and continuity principles are now **APPROVED**:
+
+- **Person profile = relationship hub:** one canonical person record; identity, role-specific customer needs, communication context, and person-level history belong here.
+- **Property file = asset/offer hub:** one canonical physical property; ownership, property facts/status, and its independent sale/rent offers belong here.
+- **Follow-ups = action/incoming-work hub:** one authoritative record for each actionable follow-up or incoming request; due/open/completed/rejected/cancelled work is managed here.
+- Linked customer/property/offer references open canonical records; task/request references open the authoritative Follow-ups item.
+- Person communication events and property/offer-specific negotiation events retain their appropriate history context. Cross-screen references must not create duplicate events or duplicate tasks.
+- Customer requirements, property facts, offer terms, match eligibility, task urgency, and visit-confirmation state remain distinct.
+- Matching must continue to enforce all recorded mandatory criteria. A known mandatory mismatch excludes a property from eligible matches; evidence and unknowns must be explainable. No opaque score may override a failed mandatory criterion.
+- A suggested match requires owner review before sharing. A sent file is not proof of interest. A viewing request begins «در انتظار هماهنگی» and is not a confirmed visit.
+
+**Approval boundary:** This approval is for the responsibility model and cross-screen behavior above, including the illustrative pass/fail logic in the fictional scenario. It does **not** approve exact card placement/anatomy, dimensions, typography, all relationship labels, timeline taxonomy, multi-record density behavior, repeated viewing-request edge cases, or implementation. Those remain OPEN and require separate review. Existing approved screen order, accordion defaults, property hero, navigation, and reminder rules are unchanged.
