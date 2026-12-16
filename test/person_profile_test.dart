@@ -97,6 +97,16 @@ void main() {
       roles: const {'مشتری'}, areas: '')), throwsArgumentError);
   });
 
+  test('person identity may exist without a phone but rejects malformed dialable values', () {
+    final store = DemoRecords.instance;
+    store.addPerson(PersonRecord(id: 0, name: 'شخص بدون شماره', phone: '',
+      roles: const {'سایر اشخاص'}, areas: ''));
+    expect(store.people.first.name, 'شخص بدون شماره');
+    expect(store.people.first.phone, isEmpty);
+    expect(() => store.addPerson(PersonRecord(id: 0, name: 'شماره با علامت نامعتبر',
+      phone: '++09121234567', roles: const {'مشتری'}, areas: '')), throwsArgumentError);
+  });
+
   test('guard assignment cannot silently overwrite a different current role', () {
     final store = DemoRecords.instance;
     store.addPerson(PersonRecord(id: 0, name: 'نگهبان تغییر نقش', phone: '09128888888',
