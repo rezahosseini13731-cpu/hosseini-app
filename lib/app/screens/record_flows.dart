@@ -763,6 +763,7 @@ class _PropertyFileTile extends StatelessWidget {
           PropertyDetailScreen(id: p.id, propertyIds: propertyIds))),
         child: cardView ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Hero(
+            key: heroKey,
             tag: 'property-image-${p.id}',
             child: Container(
               height: 100,
@@ -873,6 +874,9 @@ class PropertyDetailScreen extends StatelessWidget {
       final p = matches.first;
       final adjacentPropertyIds = propertyIds ?? DemoRecords.instance.properties
           .map((item) => item.id).toList(growable: false);
+      final heroKey = GlobalKey();
+      Offset? dragStart;
+      bool dragStartedInsideHero = false;
       final propertyPhotos = DemoRecords.instance.mediaFor(p.id);
       final cover = DemoRecords.instance.coverFor(p.id);
       final orderedPhotos = cover == null ? propertyPhotos : <PropertyMediaRecord>[
@@ -890,19 +894,37 @@ class PropertyDetailScreen extends StatelessWidget {
           IconButton(tooltip: 'ویرایش مشخصات ملک', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PropertyFormScreen(existing: p))),
             icon: const Icon(Icons.edit_outlined)),
         ]),
-        body: GestureDetector(
+        body: Listener(
           behavior: HitTestBehavior.translucent,
-          onHorizontalDragEnd: (details) {
-            final velocity = details.primaryVelocity ?? 0;
+          onPointerDown: (event) {
+            dragStart = event.position;
+            final renderObject = heroKey.currentContext?.findRenderObject();
+            if (renderObject is RenderBox) {
+              final topLeft = renderObject.localToGlobal(Offset.zero);
+              dragStartedInsideHero = (topLeft & renderObject.size).contains(event.position);
+            } else {
+              dragStartedInsideHero = false;
+            }
+          },
+          onPointerUp: (event) {
+            final start = dragStart;
+            dragStart = null;
+            if (start == null || dragStartedInsideHero) return;
+            final delta = event.position - start;
+            if (delta.dx.abs() < 100 || delta.dx.abs() < delta.dy.abs() * 1.2) return;
             final currentIndex = adjacentPropertyIds.indexOf(p.id);
-            if (currentIndex < 0 || velocity.abs() < 350) return;
-            final nextIndex = velocity < 0 ? currentIndex + 1 : currentIndex - 1;
+            if (currentIndex < 0) return;
+            final nextIndex = delta.dx < 0 ? currentIndex + 1 : currentIndex - 1;
             if (nextIndex < 0 || nextIndex >= adjacentPropertyIds.length) return;
             Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
               builder: (_) => PropertyDetailScreen(
                 id: adjacentPropertyIds[nextIndex], propertyIds: adjacentPropertyIds,
               ),
             ));
+          },
+          onPointerCancel: (_) {
+            dragStart = null;
+            dragStartedInsideHero = false;
           },
           child: ListView(key: const Key('property-detail-screen'), padding: const EdgeInsets.all(18), children: [
           Hero(
