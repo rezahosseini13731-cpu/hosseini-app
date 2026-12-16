@@ -257,7 +257,7 @@ class _TaskRow extends StatelessWidget {
     final person=task.personId==null?null:_person(task.personId!), property=task.propertyId==null?null:_property(task.propertyId!);
     return Padding(padding:const EdgeInsetsDirectional.fromSTEB(12,0,12,8),child:Column(children:[
       InkWell(key:Key('task-row-${task.id}'),onTap:onToggle,borderRadius:BorderRadius.circular(14),child:Padding(padding:const EdgeInsets.symmetric(horizontal:6,vertical:10),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-        Row(children:[Text(task.status,style:TextStyle(fontSize:10,color:task.status=='به تعویق افتاده'?HColors.gold:HColors.teal,fontWeight:FontWeight.w800)),const Spacer(),Text(formatFollowUpDateTime(task.dueAt),style:const TextStyle(fontSize:10,color:HColors.muted))]),
+        Row(children:[Text(task.status,style:TextStyle(fontSize:10,color:task.status=='به تعویق افتاده'?HColors.gold:HColors.teal,fontWeight:FontWeight.w800)),if(task.visitConfirmed)Padding(padding:const EdgeInsetsDirectional.only(start:8),child:const Text('بازدید هماهنگ‌شده',style:TextStyle(fontSize:9,color:HColors.teal))),const Spacer(),Text(formatFollowUpDateTime(task.dueAt),style:const TextStyle(fontSize:10,color:HColors.muted))]),
         const SizedBox(height:6),Text(task.title,style:const TextStyle(fontSize:14,fontWeight:FontWeight.w800)),
         if(person!=null||property!=null) Padding(padding:const EdgeInsets.only(top:5),child:Wrap(spacing:12,children:[if(person!=null)_Relation(icon:Icons.person_outline,label:person.name),if(property!=null)_Relation(icon:Icons.apartment_outlined,label:property.title)])),
       ]))),
@@ -320,7 +320,7 @@ class FollowUpFullDetailScreen extends StatelessWidget {
     if(task==null)return const Scaffold(body:Center(child:Text('پیگیری پیدا نشد.')));
     return Scaffold(appBar:AppBar(title:const Text('جزئیات کامل پیگیری')),body:ListView(padding:const EdgeInsets.all(18),children:[
       Card(child:Padding(padding:const EdgeInsets.all(18),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Text(task.status,style:const TextStyle(color:HColors.teal,fontWeight:FontWeight.w700)),const SizedBox(height:8),
+        Text(task.status,style:const TextStyle(color:HColors.teal,fontWeight:FontWeight.w700)),if(task.visitConfirmed)const Padding(padding:EdgeInsets.only(top:4),child:Text('بازدید هماهنگ‌شده',style:TextStyle(fontSize:11,color:HColors.teal))),const SizedBox(height:8),
         Text(task.title,style:const TextStyle(fontSize:20,fontWeight:FontWeight.w900)),
         if(task.description.isNotEmpty)Padding(padding:const EdgeInsets.only(top:8),child:Text(task.description)),
         const SizedBox(height:10),Text('موعد فعلی: ${formatFollowUpDateTime(task.dueAt)}'),
