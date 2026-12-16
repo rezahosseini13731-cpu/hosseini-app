@@ -50,18 +50,18 @@ class IncomingWorkItem {
   const IncomingWorkItem({
     required this.id, required this.type, required this.title, required this.status,
     required this.receivedAt, this.detail = '', this.source = 'ثبت دستی مالک',
-    this.personId, this.propertyId, this.requestedVisitAt, this.remindAt, this.convertedTaskId,
+    this.personId, this.propertyId, this.offerId, this.requestedVisitAt, this.remindAt, this.convertedTaskId,
   });
   final int id;
   final String type, title, status, detail, source;
   final DateTime receivedAt;
-  final int? personId, propertyId, convertedTaskId;
+  final int? personId, propertyId, offerId, convertedTaskId;
   final DateTime? requestedVisitAt, remindAt;
   bool get isOpen => convertedTaskId == null && status != 'ردشده / بسته‌شده';
   IncomingWorkItem copyWith({String? status, DateTime? remindAt, int? convertedTaskId}) =>
     IncomingWorkItem(id: id, type: type, title: title, status: status ?? this.status,
       receivedAt: receivedAt, detail: detail, source: source, personId: personId,
-      propertyId: propertyId, requestedVisitAt: requestedVisitAt,
+      propertyId: propertyId, offerId: offerId, requestedVisitAt: requestedVisitAt,
       remindAt: remindAt ?? this.remindAt, convertedTaskId: convertedTaskId ?? this.convertedTaskId);
 }
 
@@ -75,19 +75,21 @@ class FollowUpRecords extends ChangeNotifier {
   List<IncomingWorkItem> get incoming => List.unmodifiable(_incoming.where((e) => e.isOpen));
   FollowUpTask? taskById(int id) { for (final t in _tasks) { if (t.id == id) return t; } return null; }
 
-  void _validateLinks(int? personId, int? propertyId) {
+  void _validateLinks(int? personId, int? propertyId, int? offerId) {
     if (personId != null && !DemoRecords.instance.people.any((p) => p.id == personId)) throw ArgumentError('شخص مرتبط پیدا نشد.');
     if (propertyId != null && !DemoRecords.instance.properties.any((p) => p.id == propertyId)) throw ArgumentError('ملک مرتبط پیدا نشد.');
+    if (offerId != null && !DemoRecords.instance.offers.any((o) => o.id == offerId)) throw ArgumentError('پیشنهاد مرتبط پیدا نشد.');
+    if (offerId != null && propertyId != null && DemoRecords.instance.offers.firstWhere((o) => o.id == offerId).propertyId != propertyId) throw ArgumentError('پیشنهاد متعلق به ملک انتخاب‌شده نیست.');
   }
   FollowUpTask addTask({required String title, required String type, required DateTime dueAt,
-    String description = '', int? personId, int? propertyId, bool visitConfirmed = false}) {
+    String description = '', int? personId, int? propertyId, int? offerId, bool visitConfirmed = false}) {
     if (title.trim().isEmpty) throw ArgumentError('عنوان کار الزامی است.');
     if (!followUpTypes.contains(type)) throw ArgumentError.value(type, 'type');
-    _validateLinks(personId, propertyId);
+    _validateLinks(personId, propertyId, offerId);
     final now = DateTime.now().toUtc();
     final task = FollowUpTask(id: _taskId++, title: title.trim(), type: type,
       status: 'در حال پیگیری', dueAt: dueAt.toUtc(), createdAt: now,
-      description: description.trim(), personId: personId, propertyId: propertyId,
+      description: description.trim(), personId: personId, propertyId: propertyId, offerId: offerId,
       visitConfirmed: visitConfirmed,
       activity: [FollowUpActivity(_activityId++, 'پیگیری ثبت شد', title.trim(), now)]);
     _tasks.insert(0, task); notifyListeners(); return task;
@@ -115,14 +117,14 @@ class FollowUpRecords extends ChangeNotifier {
     notifyListeners();
   }
   IncomingWorkItem addIncoming({required String type, required String title, String detail = '',
-    int? personId, int? propertyId, DateTime? requestedVisitAt}) {
+    int? personId, int? propertyId, int? offerId, DateTime? requestedVisitAt}) {
     if (!['درخواست بازدید', 'پیشنهاد تطبیق', 'سایر ورودی‌ها'].contains(type)) throw ArgumentError.value(type, 'type');
     if (title.trim().isEmpty) throw ArgumentError('عنوان ورودی الزامی است.');
-    _validateLinks(personId, propertyId);
+    _validateLinks(personId, propertyId, offerId);
     final item = IncomingWorkItem(id: _incomingId++, type: type, title: title.trim(),
       status: type == 'درخواست بازدید' ? 'در انتظار هماهنگی' : 'در انتظار بررسی',
       receivedAt: DateTime.now().toUtc(), detail: detail.trim(),
-      personId: personId, propertyId: propertyId, requestedVisitAt: requestedVisitAt?.toUtc());
+      personId: personId, propertyId: propertyId, offerId: offerId, requestedVisitAt: requestedVisitAt?.toUtc());
     _incoming.insert(0, item); notifyListeners(); return item;
   }
   FollowUpTask convertIncoming(int id, {required DateTime dueAt, required bool visit}) {
@@ -131,7 +133,7 @@ class FollowUpRecords extends ChangeNotifier {
     final item = _incoming[i];
     final task = addTask(title: visit ? 'بازدید هماهنگ‌شده: ${item.title}' : 'پیگیری ارسال فایل: ${item.title}',
       type: visit ? 'بازدید' : 'ارسال فایل', dueAt: dueAt, description: item.detail,
-      personId: item.personId, propertyId: item.propertyId, visitConfirmed: visit);
+      personId: item.personId, propertyId: item.propertyId, offerId: item.offerId, visitConfirmed: visit);
     _incoming[i] = item.copyWith(status: 'تبدیل به پیگیری', convertedTaskId: task.id);
     notifyListeners(); return task;
   }
