@@ -871,6 +871,8 @@ class PropertyDetailScreen extends StatelessWidget {
       final matches = DemoRecords.instance.properties.where((p) => p.id == id);
       if (matches.isEmpty) return const Scaffold(body: Center(child: Text('پرونده پیدا نشد.')));
       final p = matches.first;
+      final adjacentPropertyIds = propertyIds ?? DemoRecords.instance.properties
+          .map((item) => item.id).toList(growable: false);
       final propertyPhotos = DemoRecords.instance.mediaFor(p.id);
       final cover = DemoRecords.instance.coverFor(p.id);
       final orderedPhotos = cover == null ? propertyPhotos : <PropertyMediaRecord>[
@@ -1680,8 +1682,6 @@ class PersonDetailScreen extends StatelessWidget {
       final matches = DemoRecords.instance.people.where((p) => p.id == id);
       if (matches.isEmpty) return const Scaffold(body: Center(child: Text('شخص پیدا نشد.')));
       final p = matches.first;
-      final adjacentPropertyIds = propertyIds ?? DemoRecords.instance.properties
-          .map((item) => item.id).toList(growable: false);
       return Scaffold(
         appBar: AppBar(title: const Text('پرونده شخص'), actions: [
           IconButton(tooltip: 'ویرایش شخص', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PersonFormScreen(existing: p))),
