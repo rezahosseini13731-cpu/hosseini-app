@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/hosseini_theme.dart';
 import '../../core/utils/jalali_date.dart';
 import '../../core/widgets/section_heading.dart';
-import 'record_flows.dart' show DemoRecords, PersonRecord, PropertyRecord, PropertyDetailScreen;
+import 'record_flows.dart' show DemoRecords, PersonRecord, PropertyRecord, OfferRecord, PropertyDetailScreen;
 import 'person_profile_screen.dart' show PersonProfileScreen;
 
 const followUpTypes = <String>['تماس', 'یادآوری', 'بازدید', 'مذاکره', 'ارسال فایل', 'سایر'];
