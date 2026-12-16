@@ -1183,3 +1183,10 @@ The owner approved showing the task title, status, due date/time, and existing c
 **Verification context at decision capture:** branch `work/foundation-hardening`, commit `5e299b78fc1767df8143397c3fdb6801bfa56b61`; PR #1 Open/Draft/unmerged; Flutter CI push run #49801328915 completed successfully for this exact commit.
 
 **Still open:** remaining exact visual anatomy, dimensions, typography, spacing, colors, icon treatment, animation, scroll positioning, action placement, confirmation dialogs, edge cases, and secondary full-detail page content/layout.
+
+
+## 2026-12-16 — Follow-ups collapsed-row status/date placement and design delegation
+
+The owner approved placing status and due date/time together on a single line above the task title in the collapsed ordinary-task row. In RTL layout, status sits at the line's leading/start side and due date/time at the opposite end. The task title remains the primary text below; the approved quiet person/property relationship line remains below the title; actions remain hidden until expansion.
+
+The owner also delegated minor visual/presentation choices for the remaining Follow-ups row design to the assistant, so each low-impact detail need not be separately submitted for approval. This is narrowly limited to presentation decisions such as spacing, alignment, subtle icon treatment and visual hierarchy, within already approved behavior and product rules. Changes to workflows, data meaning, matching, canonical relationships, permissions, security, destructive actions, or material interaction/behavior still require explicit owner approval. Record decisions made under this delegation. UX/design only; no implementation authorization.
