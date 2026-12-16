@@ -184,7 +184,7 @@ class _AppShellState extends State<AppShell> {
                 const SizedBox(width: 62),
                 Expanded(child: _NavItem(
                   icon: Icons.people_outline_rounded, selectedIcon: Icons.people_rounded,
-                  label: 'مشتریان', selected: index == 2,
+                  label: 'اشخاص', selected: index == 2,
                   onTap: () => setState(() => index = 2),
                 )),
                 Expanded(child: _NavItem(
