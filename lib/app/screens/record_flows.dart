@@ -436,13 +436,14 @@ class DemoRecords extends ChangeNotifier {
     notifyListeners();
   }
 
-  void addPerson(PersonRecord value) {
+  int addPerson(PersonRecord value) {
     _validatePerson(value);
     final id = _nextPersonId++;
     people.insert(0, PersonRecord(id: id, name: value.name.trim(), phone: value.phone.trim(),
       roles: Set.unmodifiable(value.roles), areas: value.areas.trim(), notes: value.notes.trim(), relationshipLabel: value.relationshipLabel.trim()));
     _recordPersonActivity(id, 'پرونده شخص ثبت شد', 'هویت جدید در فهرست اشخاص ثبت شد');
     notifyListeners();
+    return id;
   }
   void _validatePerson(PersonRecord value) {
     if (value.name.trim().isEmpty) throw ArgumentError('نام شخص الزامی است.');
@@ -1743,8 +1744,13 @@ class _PersonFormScreenState extends State<PersonFormScreen> {
     if (roles.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('حداقل یک نقش انتخاب کنید.'))); return; }
     final old = widget.existing;
     final value = PersonRecord(id: old?.id ?? 0, name: name.text.trim(), phone: phone.text.trim(),
-      roles: Set.unmodifiable(roles), areas: areas.text.trim(), notes: notes.text.trim(), relationshipLabel: relationshipLabel.text.trim());
-    if (old == null) DemoRecords.instance.addPerson(value); else DemoRecords.instance.updatePerson(value);
+      roles: Set.unmodifiable(roles), areas: areas.text.trim(), notes: old?.notes ?? '', relationshipLabel: relationshipLabel.text.trim());
+    if (old == null) {
+      final id = DemoRecords.instance.addPerson(value);
+      if (notes.text.trim().isNotEmpty) DemoRecords.instance.addPersonNote(id, notes.text);
+    } else {
+      DemoRecords.instance.updatePerson(value);
+    }
     Navigator.pop(context);
   }
   @override Widget build(BuildContext context) => Scaffold(
@@ -1768,8 +1774,10 @@ class _PersonFormScreenState extends State<PersonFormScreen> {
       TextFormField(controller: areas, decoration: const InputDecoration(labelText: 'محله‌ها یا محدوده‌های موردنظر')),
       if (roles.contains('سایر اشخاص')) TextFormField(controller: relationshipLabel, decoration: const InputDecoration(labelText: 'نوع ارتباط ثبت‌شده (اختیاری)')),
       const SizedBox(height: 12),
-      TextFormField(controller: notes, minLines: 3, maxLines: 5,
-        decoration: const InputDecoration(labelText: 'یادداشت (اختیاری)', alignLabelWithHint: true)),
+      TextFormField(controller: notes, minLines: 3, maxLines: 5, readOnly: widget.existing != null,
+        decoration: InputDecoration(labelText: widget.existing == null ? 'یادداشت داخلی اولیه (اختیاری)' : 'یادداشت ثبت‌شده (فقط مشاهده)',
+          helperText: widget.existing == null ? 'یادداشت اولیه به‌صورت سابقه جدید ثبت می‌شود.' : 'برای حفظ سابقه، یادداشت قبلی قابل بازنویسی نیست؛ یادداشت تازه را از پرونده شخص اضافه کنید.',
+          alignLabelWithHint: true)),
       const SizedBox(height: 20),
       FilledButton.icon(key: const Key('person-save'), onPressed: save, icon: const Icon(Icons.check_rounded),
         label: Text(widget.existing == null ? 'ثبت در نمونه موقت' : 'ذخیره تغییرات موقت')),
