@@ -85,8 +85,9 @@ class FollowUpRecords extends ChangeNotifier {
     String description = '', int? personId, int? propertyId, int? offerId, bool visitConfirmed = false}) {
     if (title.trim().isEmpty) throw ArgumentError('عنوان کار الزامی است.');
     if (!followUpTypes.contains(type)) throw ArgumentError.value(type, 'type');
-    _validateLinks(personId, propertyId, offerId);
     final now = DateTime.now().toUtc();
+    if (!dueAt.toUtc().isAfter(now)) throw ArgumentError.value(dueAt, 'dueAt', 'Task due time must be in the future');
+    _validateLinks(personId, propertyId, offerId);
     final task = FollowUpTask(id: _taskId++, title: title.trim(), type: type,
       status: 'در حال پیگیری', dueAt: dueAt.toUtc(), createdAt: now,
       description: description.trim(), personId: personId, propertyId: propertyId, offerId: offerId,
@@ -99,6 +100,7 @@ class FollowUpRecords extends ChangeNotifier {
     final i = _tasks.indexWhere((t) => t.id == id);
     if (i < 0) throw ArgumentError.value(id, 'id', 'Task not found');
     final old = _tasks[i]; if (old.status == status) return;
+    if (followUpClosedStatuses.contains(old.status)) throw StateError('وضعیت نهایی پیگیری بدون گردش‌کار تأییدشده قابل بازگشایی نیست.');
     final now = DateTime.now().toUtc();
     _tasks[i] = old.copyWith(status: status, activity: [
       FollowUpActivity(_activityId++, 'وضعیت پیگیری تغییر کرد', '${old.status} ← ${status}', now), ...old.activity,
@@ -111,6 +113,7 @@ class FollowUpRecords extends ChangeNotifier {
     final old = _tasks[i];
     if (followUpClosedStatuses.contains(old.status)) throw StateError('کار بسته‌شده قابل تغییر موعد نیست.');
     final now = DateTime.now().toUtc(), next = dueAt.toUtc();
+    if (!next.isAfter(now)) throw ArgumentError.value(dueAt, 'dueAt', 'موعد جدید باید در آینده باشد.');
     _tasks[i] = old.copyWith(dueAt: next,
       dueChanges: [...old.dueChanges, FollowUpDueChange(old.dueAt, next, now)],
       activity: [FollowUpActivity(_activityId++, 'موعد تغییر کرد', '${formatFollowUpDateTime(old.dueAt)} ← ${formatFollowUpDateTime(next)}', now), ...old.activity]);
@@ -144,7 +147,9 @@ class FollowUpRecords extends ChangeNotifier {
   void deferIncoming(int id, DateTime reminderAt) {
     final i = _incoming.indexWhere((e) => e.id == id && e.isOpen);
     if (i < 0) throw StateError('ورودی دیگر باز نیست.');
-    _incoming[i] = _incoming[i].copyWith(status: 'موکول‌شده', remindAt: reminderAt.toUtc()); notifyListeners();
+    final reminder = reminderAt.toUtc();
+    if (!reminder.isAfter(DateTime.now().toUtc())) throw ArgumentError.value(reminderAt, 'reminderAt', 'زمان یادآوری باید در آینده باشد.');
+    _incoming[i] = _incoming[i].copyWith(status: 'موکول‌شده', remindAt: reminder); notifyListeners();
   }
   void dismissIncoming(int id) {
     final i = _incoming.indexWhere((e) => e.id == id && e.isOpen);
@@ -177,7 +182,12 @@ Future<DateTime?> pickFollowUpDateTime(BuildContext context, {DateTime? initial}
   if (date == null || !context.mounted) return null;
   final time = await showTimePicker(context: context, initialTime: TimeOfDay(hour:start.hour,minute:start.minute), helpText:'انتخاب ساعت دقیق');
   if (time == null) return null;
-  return DateTime.utc(date.year,date.month,date.day,time.hour,time.minute).subtract(const Duration(hours:3,minutes:30));
+  final result = DateTime.utc(date.year,date.month,date.day,time.hour,time.minute).subtract(const Duration(hours:3,minutes:30));
+  if (!result.isAfter(DateTime.now().toUtc())) {
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('موعد باید در آینده انتخاب شود.')));
+    return null;
+  }
+  return result;
 }
 
 class FollowUpsScreen extends StatefulWidget {
