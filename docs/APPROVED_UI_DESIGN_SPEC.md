@@ -457,3 +457,19 @@ The following public references were reviewed to inform future visual/interactio
 - Persian RTL GitHub reference: https://github.com/Erfaani/real-estate-crm — useful for domain terminology and right-to-left examples, but repository adoption and quality are not established.
 
 Research caution: portfolio mockups and repository feature lists do not prove usability or production readiness. HOSSEINI's approved visual direction and owner decisions remain authoritative. No new UI pattern or feature is approved by this reference list.
+
+
+## Connected-screen interaction review — person, property, and Follow-ups (proposal only, 2026-12-16)
+
+This is a non-binding design exploration to keep the three core work surfaces coherent. It does not supersede any owner-approved layout or interaction decision and does not authorize implementation.
+
+- Preserve the existing navigation and screen responsibilities: the canonical person profile owns relationship context; the property detail owns the property/offer context; Follow-ups owns actionable work and incoming items.
+- Use consistent linked-record affordances so a person/property/offer reference opens its canonical detail. Avoid duplicate embedded profile/property cards that compete with the main record.
+- In Follow-ups, a compact context line may identify the related person and property/offer, while the row's primary hierarchy remains the action title, due/overdue cue, and current state. Exact layout remains open.
+- In the person profile, a concise last-interaction/next-action summary may be explored, but it must not duplicate the full task queue or displace the already approved section order.
+- In property detail, a compact related-customers/request entry point may be explored. It must distinguish interest, match suggestion, submitted viewing request, and confirmed visit; these are not interchangeable statuses.
+- When navigating from a linked record back to a list, preserve search/filter/scroll context where practical. Do not change the already approved property hero gestures, person-profile accordion rules, or bottom navigation.
+- Reuse the app's established visual language and compact hierarchy. Do not import desktop CRM density, Kanban boards, 14-stage pipelines, or decorative KPI cards from benchmark references.
+- The exact summary components, placement, row/card anatomy, badges, timeline visualization, and navigation transition remain OPEN pending owner review.
+
+No visual assets were copied. No implementation or production-readiness claim is made.
