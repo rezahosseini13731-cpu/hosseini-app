@@ -194,7 +194,7 @@ class _OwnerRoleSection extends StatelessWidget {
       final mine=shares.where((s)=>s.personId==personId);
       final percent=mine.isEmpty?null:mine.first.percent;
       final extra=f.details.participationIntent=='نامشخص'?'':' · تمایل به مشارکت: ${f.details.participationIntent}';
-      return ListTile(dense:true,leading:const Icon(Icons.apartment_outlined,color:HColors.teal),title:Text(f.title),subtitle:Text('${f.neighborhood} · ${percent==null?'سهم ثبت نشده':'سهم ثبت‌شده: $percent٪'}${total<100?' · مجموع سهم‌ها ناقص است':''}$extra'),trailing:const Icon(Icons.chevron_left_rounded),onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>PropertyDetailScreen(id:f.id))));
+      return ListTile(dense:true,leading:const Icon(Icons.apartment_outlined,color:HColors.teal),title:Text(f.title),subtitle:Text('${f.neighborhood} · ${percent==null?'سهم ثبت نشده':'سهم ثبت‌شده: $percent٪'}${total<100?' · مجموع سهم‌ها ناقص است':total>100?' · مجموع سهم‌ها نامعتبر است':''}$extra'),trailing:const Icon(Icons.chevron_left_rounded),onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>PropertyDetailScreen(id:f.id))));
     }),
   ]);
 }
