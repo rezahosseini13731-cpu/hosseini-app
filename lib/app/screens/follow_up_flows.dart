@@ -134,7 +134,7 @@ class FollowUpRecords extends ChangeNotifier {
     if (!['درخواست بازدید', 'پیشنهاد تطبیق', 'سایر ورودی‌ها'].contains(type)) throw ArgumentError.value(type, 'type');
     if (title.trim().isEmpty) throw ArgumentError('عنوان ورودی الزامی است.');
     if (requestedVisitAt != null && type != 'درخواست بازدید') throw ArgumentError('زمان پیشنهادی فقط برای درخواست بازدید قابل ثبت است.');
-    if (requestedVisitAt != null && !requestedVisitAt!.toUtc().isAfter(DateTime.now().toUtc())) throw ArgumentError('زمان پیشنهادی بازدید باید در آینده باشد.');
+    if (requestedVisitAt != null && !requestedVisitAt.toUtc().isAfter(DateTime.now().toUtc())) throw ArgumentError('زمان پیشنهادی بازدید باید در آینده باشد.');
     _validateLinks(personId, propertyId, offerId);
     final item = IncomingWorkItem(id: _incomingId++, type: type, title: title.trim(),
       status: type == 'درخواست بازدید' ? 'در انتظار هماهنگی' : 'در انتظار بررسی',
