@@ -330,3 +330,15 @@ This addendum captures the current visual direction from the reviewed full Home-
 - Preserve entered values unless explicitly discarded. Keyboard handling must keep the focused field and primary save action reachable.
 - The already approved post-save choices remain **ذخیره و بازگشت** and **ذخیره و تکمیل پروفایل**.
 - This explicit later owner decision supersedes every earlier standalone-form statement in this UI spec. Dark-mode colors remain pending owner input; do not invent them.
+
+
+## People directory — owner-approved filter structure (2026-12-16)
+
+- Use one shared people directory with role-based filtered views, not separate independent contact databases.
+- Show exactly four filters: **مشتری‌ها**, **مالکین**, **نگهبان‌ها**, and **سایر اشخاص**. Do not include an **همه** filter.
+- Select **مشتری‌ها** by default whenever the People screen opens.
+- Keep search above the list and apply it within the selected role view.
+- Treat **سایر اشخاص** as one general catch-all view. Do not add predefined subcategories or a nested role taxonomy unless the owner explicitly approves them later.
+- A person with multiple roles may appear in more than one relevant view, but all entries must open the same canonical profile. No duplicate identity records.
+- The list remains one continuous compact list, sorted by latest meaningful activity; passive profile viewing does not change order. The exact meaningful-activity event taxonomy remains open.
+- This is an approved information-architecture decision only. It does not authorize implementation or changes to code, data, backend, or APIs.
