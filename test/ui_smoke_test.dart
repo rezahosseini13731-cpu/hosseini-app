@@ -158,7 +158,15 @@ void main() {
     await tester.ensureVisible(find.text('مدیریت رسانه‌های ملک'));
     await tester.tap(find.text('مدیریت رسانه‌های ملک'));
     await tester.pumpAndSettle();
-    expect(find.text('هنوز عکسی برای این پرونده انتخاب نشده است.'), findsOneWidget);
+    expect(find.text('هنوز عکس یا ویدئویی برای این پرونده انتخاب نشده است.'), findsOneWidget);
+    expect(find.byKey(const Key('property-add-videos')), findsOneWidget);
+    DemoRecords.instance.addPropertyVideos(1, ['/tmp/property-test-video.mp4']);
+    await tester.pumpAndSettle();
+    expect(find.text('property-test-video.mp4'), findsOneWidget);
+    final video = DemoRecords.instance.videosFor(1).single;
+    await tester.tap(find.byKey(Key('property-remove-video-${video.id}')));
+    await tester.pumpAndSettle();
+    expect(DemoRecords.instance.videosFor(1), isEmpty);
     await tester.pageBack();
     await tester.pumpAndSettle();
 
@@ -326,6 +334,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('property-wizard-next')));
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('property-add-new-photos')), findsOneWidget);
+    expect(find.byKey(const Key('property-add-new-videos')), findsOneWidget);
     await tester.tap(find.byKey(const Key('property-save')));
     await tester.pumpAndSettle();
 

@@ -1198,11 +1198,14 @@ class PropertyDetailScreen extends StatelessWidget {
               ),
             ),
           ),
-          if (orderedPhotos.isNotEmpty)
+          if (orderedPhotos.isNotEmpty || DemoRecords.instance.videosFor(p.id).isNotEmpty)
             Align(alignment: Alignment.centerLeft, child: Padding(
               padding: const EdgeInsets.only(top: 5),
-              child: Text('برای مشاهده آلبوم، تصویر را لمس کن · ${orderedPhotos.length} عکس',
-                style: const TextStyle(fontSize: 10, color: HColors.muted)),
+              child: Text(
+                '${orderedPhotos.isEmpty ? 'بدون عکس' : 'برای مشاهده آلبوم، تصویر را لمس کن · ${orderedPhotos.length} عکس'}'
+                '${DemoRecords.instance.videosFor(p.id).isEmpty ? '' : ' · ${DemoRecords.instance.videosFor(p.id).length} ویدئو؛ مدیریت در ویرایش پرونده'}',
+                style: const TextStyle(fontSize: 10, color: HColors.muted),
+              ),
             )),
           const SizedBox(height: 14),
           _PropertyValiditySection(propertyId: p.id),
@@ -2196,7 +2199,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   Widget _newPropertyMediaFields() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const Text('تصاویر ملک', style: TextStyle(fontWeight: FontWeight.w800)),
+      const Text('رسانه‌های ملک', style: TextStyle(fontWeight: FontWeight.w800)),
       const Text('عکس کاور در کارت فایل و تصویر اصلی پرونده نمایش داده می‌شود.',
         style: TextStyle(color: HColors.muted, fontSize: 11)),
       const SizedBox(height: 8),
