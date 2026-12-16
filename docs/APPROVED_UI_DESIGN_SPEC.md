@@ -708,3 +708,12 @@ This approves the content set and compact-summary intent only. Exact typography,
 
 ### Still open / not approved
 Exact facial poses, animation timing/curves, transition behavior, expression intensity, asset variants, placement, component sizing and final visual tokens remain open for later design review. This approval does not authorize image generation, asset creation, Figma changes, implementation, tests, builds, merge or release.
+
+
+## 2026-12-16 — Follow-ups daily-work groups approved
+
+**Owner-approved structure:** Below the separate «ورودی‌های جدید» section, present ordinary open work in three independent accordion groups, ordered «عقب‌افتاده»، «امروز»، «آینده». Show each group's item count beside its title. Emphasize «عقب‌افتاده» more strongly only when it contains one or more items; an empty overdue group must not look like an active warning.
+
+**Expanded task content:** Opening a task reveals its title and description, canonical linked person/property/offer as applicable, due date/time and due-date change history, notes, and follow-up activity history. Provide explicit task actions as appropriate, including completion, rescheduling, and cancellation/rejection. Opening a task or receiving/dismissing a notification never completes it; completion requires an explicit owner action. Completed and rejected/cancelled remain distinct outcomes.
+
+**Visual/interaction boundary:** This approval does not finalize exact card/row anatomy, dimensions, typography, spacing, colors, icons, animation, confirmation dialogs, or all edge cases. Keep «ورودی‌های جدید» separate and above these daily-work groups. No implementation is authorized.
