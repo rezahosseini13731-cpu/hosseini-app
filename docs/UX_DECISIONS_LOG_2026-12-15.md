@@ -1144,3 +1144,14 @@ Keep transaction type distinct from property type: for example, «purchase» des
 - This decision is about conditional field visibility and applicability. It does not by itself approve the complete field taxonomy, which fields are mandatory versus preferred, matching weights, or the detailed UI.
 
 **Approval boundary:** Dynamic field relevance by property type is approved. Exact field lists per type, required/preferred/optional rules, validation, multi-value/range behavior, labels, visual anatomy and matching treatment remain OPEN. UX approval only; no implementation, tests, build, data/backend/API/database/migration, merge, release or deployment is authorized.
+
+
+## 2026-12-16 — Property requirement fields are optional staff-entered information
+
+**Owner decision: APPROVED.** The owner clarified that the proposed property requirement fields in the customer profile are entered by the HOSSEINI team based on information obtained from the customer; they are not mandatory fields that must all be completed. Missing values must be allowed, and an incomplete customer profile must not be blocked merely because one or more property characteristics have not been collected.
+
+The owner also indicated that the current level of definition for the apartment field proposal is sufficient for now; do not continue expanding this field list unless requested.
+
+**Important boundary:** Optional data entry does not mean that a known mandatory customer requirement becomes optional in matching. When a criterion is actually collected and explicitly designated as mandatory, existing strict matching rules continue to apply. Missing/uncollected information must remain unknown, not be interpreted as «doesn't matter», «not required» or a match.
+
+**Approval boundary:** This clarifies data-entry optionality and pauses further field-list elaboration at the current scope. It does not finalize all property-type field catalogs, exact controls, validation or implementation. No implementation, tests, build, data/backend/API/database/migration, merge, release or deployment is authorized.
