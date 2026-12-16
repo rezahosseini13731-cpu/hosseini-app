@@ -1119,3 +1119,16 @@ Opening a task reveals its full details, including its title/description, canoni
 This is a content-organization decision for the customer role section, intended to avoid one long, undifferentiated form. It does not establish exact field lists, field order within each group, data model, validation rules, editing behavior, or visual/card anatomy. Any information not supplied or verified must remain explicitly unknown/unverified rather than inferred.
 
 **Approval boundary:** Conceptual grouping only. Detailed content, exact labels, accordion behavior within the customer role, dimensions, typography, spacing, visual states and interaction details remain OPEN. No implementation, tests, build, data/backend/API/database/migration, merge, release or deployment is authorized.
+
+
+## 2026-12-16 — Customer need group: four core fields approved
+
+**Owner decision: APPROVED.** The owner approved four core information areas for the Person Profile's customer-role group «نیاز خرید یا اجاره»:
+1. **Transaction type:** purchase, rent/lease, or both.
+2. **Need status:** currently active, or inactive/archived.
+3. **Transaction purpose:** residential use, investment, office use, commercial use, or another purpose.
+4. **Timing:** immediate, within one month, one to three months, more than three months, or unknown.
+
+Keep transaction type distinct from property type: for example, «purchase» describes the transaction while «office» describes the intended property/use category. Do not conflate these dimensions. Unknown timing must remain explicitly unknown, not defaulted or inferred.
+
+**Approval boundary:** This approves the four core information areas and the stated conceptual options only. Exact field controls, whether/how multiple values are supported, detailed labels, validation, edit/history behavior, visual anatomy and edge cases remain OPEN. UX/content approval only; no implementation, tests, build, data/backend/API/database/migration, merge, release or deployment is authorized.
