@@ -151,6 +151,10 @@ void main() {
     expect(find.text('مدیریت رسانه‌های ملک'), findsNothing);
     await tester.tap(find.byTooltip('ویرایش مشخصات ملک'));
     await tester.pumpAndSettle();
+    for (var i = 0; i < 5; i++) {
+      await tester.tap(find.byKey(const Key('property-wizard-next')));
+      await tester.pumpAndSettle();
+    }
     await tester.ensureVisible(find.text('مدیریت رسانه‌های ملک'));
     await tester.tap(find.text('مدیریت رسانه‌های ملک'));
     await tester.pumpAndSettle();
