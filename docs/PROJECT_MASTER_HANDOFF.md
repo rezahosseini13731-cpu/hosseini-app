@@ -1145,3 +1145,17 @@ A follow-on design proposal was prepared after the owner agreed to examine the c
 ### Person Profile — header composition (owner-approved 2026-12-16)
 
 The owner approved a compact identity header with photo/default avatar, full name and genuine role chips in one row; primary phone below when available; secondary operations in a restrained three-dot overflow menu; and independent call/SMS/WhatsApp/Telegram icon shortcuts in a separate row, shown only when supported by valid contact details. Messenger ownership/verification must never be inferred from a phone number and remains governed by the existing explicit verification rules. Exact dimensions, typography, spacing, icon treatment, menu contents and visual states remain OPEN. This is design approval only, not implementation authorization.
+
+
+### Person Profile — simultaneous role-accordion expansion (owner-approved 2026-12-16)
+
+Applicable role accordions are independent and may remain expanded simultaneously; expanding one must not collapse another. All applicable role accordions still start collapsed on the profile's initial opening. Only genuine roles are rendered, and the ownership section appears only for an actual ownership relationship to a property registered in the system. Expanded content remains in the normal vertical page flow and readable. Exact row anatomy, spacing, animation, scroll positioning, expanded-state persistence after navigation/re-entry and detailed role content remain OPEN. UX approval only; no implementation authorization.
+
+#### Decision record — 2026-12-16 — Person Profile role accordions
+
+- **Owner decision:** Approved simultaneous expansion of independent role accordions.
+- **Scope:** UX behavior only; no code/assets/Figma/tests/build/data/backend/API/database/migration/merge/release/deployment authorized.
+- **Work performed:** Updated the UX decision log, approved UI design specification and Master Handoff only.
+- **Verification:** Post-write fetch and content/SHA verification recorded below.
+- **Open items:** Exact accordion anatomy, dimensions, typography, spacing, motion, scroll behavior and expanded-state persistence.
+- **Next step:** Continue visual/interaction design of expanded role-section content; do not implement without separate owner authorization.
