@@ -74,7 +74,7 @@ class _AppShellState extends State<AppShell> {
                       crossAxisCount: 3,
                       mainAxisSpacing: 8,
                       crossAxisSpacing: 8,
-                      childAspectRatio: 1.55,
+                      mainAxisExtent: 60,
                       physics: const NeverScrollableScrollPhysics(),
                       children: [
                         _CreateGridAction(icon: Icons.apartment_rounded, title: 'ثبت ملک',
@@ -357,7 +357,7 @@ class _CreateGridAction extends StatelessWidget {
           borderRadius: BorderRadius.circular(17),
           border: Border.all(color: HColors.outline),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(icon, size: 25, color: HColors.ink),
           const SizedBox(height: 5),
