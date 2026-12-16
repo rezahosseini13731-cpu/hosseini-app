@@ -70,6 +70,31 @@ class PersonRecord {
       roles: roles ?? this.roles, areas: areas ?? this.areas, notes: notes ?? this.notes);
 }
 
+class PersonPhoneHistoryRecord {
+  const PersonPhoneHistoryRecord({required this.number, required this.changedAt});
+  final String number;
+  final DateTime changedAt;
+}
+class PersonCommunicationRecord {
+  const PersonCommunicationRecord({required this.id, required this.channel, required this.direction, required this.summary, required this.occurredAt});
+  final int id;
+  final String channel, direction, summary;
+  final DateTime occurredAt;
+}
+class PersonActivityRecord {
+  const PersonActivityRecord({required this.id, required this.title, required this.detail, required this.occurredAt});
+  final int id;
+  final String title, detail;
+  final DateTime occurredAt;
+}
+class GuardPropertyAssignment {
+  const GuardPropertyAssignment({required this.personId, required this.propertyId, required this.roleLabel, required this.isCurrent, required this.assignedAt, this.endedAt});
+  final int personId, propertyId;
+  final String roleLabel;
+  final bool isCurrent;
+  final DateTime assignedAt;
+  final DateTime? endedAt;
+}
 class OwnershipShare {
   const OwnershipShare({required this.personId, required this.percent});
   final int personId;
@@ -101,6 +126,64 @@ class DemoRecords extends ChangeNotifier {
   final Map<int, List<PropertyActivityRecord>> _activity = {};
   final Map<int, List<PropertyMediaRecord>> _media = {};
   final Map<int, int> _coverMediaIds = {};
+  int _nextPersonEventId = 1;
+  final Map<int, List<PersonPhoneHistoryRecord>> _phoneHistory = {};
+  final Map<int, List<PersonCommunicationRecord>> _communications = {};
+  final Map<int, List<PersonActivityRecord>> _personActivity = {};
+  final Map<int, List<GuardPropertyAssignment>> _guardAssignments = {};
+  final Map<int, DateTime> _personUpdatedAt = {};
+
+  List<PersonPhoneHistoryRecord> phoneHistoryFor(int personId) =>
+      List.unmodifiable(_phoneHistory[personId] ?? const <PersonPhoneHistoryRecord>[]);
+  List<PersonCommunicationRecord> communicationsFor(int personId) =>
+      List.unmodifiable(_communications[personId] ?? const <PersonCommunicationRecord>[]);
+  List<PersonActivityRecord> personActivityFor(int personId) =>
+      List.unmodifiable(_personActivity[personId] ?? const <PersonActivityRecord>[]);
+  List<GuardPropertyAssignment> guardAssignmentsFor(int personId) =>
+      List.unmodifiable(_guardAssignments[personId] ?? const <GuardPropertyAssignment>[]);
+  DateTime? lastPersonUpdateAt(int personId) => _personUpdatedAt[personId];
+
+  void _recordPersonActivity(int personId, String title, String detail) {
+    final rows = _personActivity.putIfAbsent(personId, () => <PersonActivityRecord>[]);
+    rows.insert(0, PersonActivityRecord(id: _nextPersonEventId++, title: title,
+      detail: detail, occurredAt: DateTime.now().toUtc()));
+    _personUpdatedAt[personId] = DateTime.now().toUtc();
+  }
+
+  void recordPersonCommunication(int personId, {required String channel, required String direction, required String summary}) {
+    if (!people.any((person) => person.id == personId)) throw ArgumentError.value(personId, 'personId', 'Person does not exist');
+    if (summary.trim().isEmpty) throw ArgumentError.value(summary, 'summary', 'A factual interaction summary is required');
+    if (!['تماس', 'پیامک', 'ملاقات', 'سایر'].contains(channel)) throw ArgumentError.value(channel, 'channel');
+    if (!['ورودی', 'خروجی'].contains(direction)) throw ArgumentError.value(direction, 'direction');
+    final rows = _communications.putIfAbsent(personId, () => <PersonCommunicationRecord>[]);
+    rows.insert(0, PersonCommunicationRecord(id: _nextPersonEventId++, channel: channel,
+      direction: direction, summary: summary.trim(), occurredAt: DateTime.now().toUtc()));
+    notifyListeners();
+  }
+
+  void addGuardAssignment(int personId, int propertyId, {String roleLabel = 'نگهبان/سرایدار'}) {
+    final person = people.where((p) => p.id == personId);
+    if (person.isEmpty || !person.first.roles.contains('نگهبان/سرایدار')) throw ArgumentError('نقش نگهبان/سرایدار باید صریحاً ثبت شده باشد.');
+    if (!properties.any((p) => p.id == propertyId)) throw ArgumentError('ملک انتخاب‌شده وجود ندارد.');
+    final rows = _guardAssignments.putIfAbsent(personId, () => <GuardPropertyAssignment>[]);
+    if (rows.any((a) => a.propertyId == propertyId && a.isCurrent)) return;
+    rows.insert(0, GuardPropertyAssignment(personId: personId, propertyId: propertyId,
+      roleLabel: roleLabel, isCurrent: true, assignedAt: DateTime.now().toUtc()));
+    _recordPersonActivity(personId, 'ارتباط با ملک ثبت شد', 'ارتباط با ملک شماره $propertyId ثبت شد');
+    notifyListeners();
+  }
+
+  void endGuardAssignment(int personId, int propertyId) {
+    final rows = _guardAssignments[personId];
+    if (rows == null) return;
+    final index = rows.indexWhere((a) => a.propertyId == propertyId && a.isCurrent);
+    if (index < 0) return;
+    final old = rows[index];
+    rows[index] = GuardPropertyAssignment(personId: old.personId, propertyId: old.propertyId,
+      roleLabel: old.roleLabel, isCurrent: false, assignedAt: old.assignedAt, endedAt: DateTime.now().toUtc());
+    _recordPersonActivity(personId, 'ارتباط با ملک پایان یافت', 'ارتباط با ملک شماره $propertyId پایان یافت');
+    notifyListeners();
+  }
 
   List<OwnershipShare> ownersFor(int propertyId) =>
       List.unmodifiable(_ownership[propertyId] ?? const <OwnershipShare>[]);
@@ -328,13 +411,37 @@ class DemoRecords extends ChangeNotifier {
   }
 
   void addPerson(PersonRecord value) {
-    people.insert(0, PersonRecord(id: _nextPersonId++, name: value.name, phone: value.phone,
-      roles: Set.unmodifiable(value.roles), areas: value.areas, notes: value.notes));
+    final id = _nextPersonId++;
+    people.insert(0, PersonRecord(id: id, name: value.name.trim(), phone: value.phone.trim(),
+      roles: Set.unmodifiable(value.roles), areas: value.areas.trim(), notes: value.notes.trim()));
+    _recordPersonActivity(id, 'پرونده شخص ثبت شد', 'هویت جدید در فهرست اشخاص ثبت شد');
     notifyListeners();
   }
   void updatePerson(PersonRecord value) {
     final i = people.indexWhere((e) => e.id == value.id);
-    if (i >= 0) people[i] = value;
+    if (i < 0) throw ArgumentError.value(value.id, 'id', 'Person does not exist');
+    final old = people[i];
+    final hasOwnership = properties.any((property) => ownersFor(property.id).any((share) => share.personId == value.id));
+    if (hasOwnership && !value.roles.contains('مالک')) {
+      throw StateError('ابتدا باید رابطه مالکیت واقعی تعیین تکلیف شود؛ نقش مالک قابل حذف نیست.');
+    }
+    if (guardAssignmentsFor(value.id).any((a) => a.isCurrent) && !value.roles.contains('نگهبان/سرایدار')) {
+      throw StateError('ابتدا ارتباط‌های فعلی با ملک را تعیین تکلیف کنید؛ نقش نگهبان/سرایدار قابل حذف نیست.');
+    }
+    if (old.phone.trim() != value.phone.trim() && old.phone.trim().isNotEmpty) {
+      _phoneHistory.putIfAbsent(value.id, () => <PersonPhoneHistoryRecord>[]).insert(0,
+        PersonPhoneHistoryRecord(number: old.phone.trim(), changedAt: DateTime.now().toUtc()));
+      _recordPersonActivity(value.id, 'شماره اصلی تغییر کرد', 'شماره قبلی در تاریخچه نگهداری شد');
+    }
+    final changes = <String>[];
+    if (old.name != value.name) changes.add('نام');
+    if (old.phone != value.phone) changes.add('شماره اصلی');
+    if (old.areas != value.areas) changes.add('محدوده');
+    if (old.roles.length != value.roles.length || !old.roles.containsAll(value.roles)) changes.add('نقش‌ها');
+    if (old.notes != value.notes) changes.add('یادداشت');
+    people[i] = PersonRecord(id: value.id, name: value.name.trim(), phone: value.phone.trim(),
+      roles: Set.unmodifiable(value.roles), areas: value.areas.trim(), notes: value.notes.trim());
+    if (changes.isNotEmpty) _recordPersonActivity(value.id, 'اطلاعات شخص ویرایش شد', changes.join('، '));
     notifyListeners();
   }
 }
@@ -1574,8 +1681,9 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   );
 }
 class PersonFormScreen extends StatefulWidget {
-  const PersonFormScreen({super.key, this.existing});
+  const PersonFormScreen({super.key, this.existing, this.initialRoles = const <String>{}});
   final PersonRecord? existing;
+  final Set<String> initialRoles;
   @override State<PersonFormScreen> createState() => _PersonFormScreenState();
 }
 class _PersonFormScreenState extends State<PersonFormScreen> {
@@ -1584,7 +1692,7 @@ class _PersonFormScreenState extends State<PersonFormScreen> {
   late final phone = TextEditingController(text: widget.existing?.phone ?? '');
   late final areas = TextEditingController(text: widget.existing?.areas ?? '');
   late final notes = TextEditingController(text: widget.existing?.notes ?? '');
-  late Set<String> roles = {...?widget.existing?.roles};
+  late Set<String> roles = {...(widget.existing?.roles ?? widget.initialRoles)};
   @override void dispose() { name.dispose(); phone.dispose(); areas.dispose(); notes.dispose(); super.dispose(); }
   String? requiredValue(String? v) => v == null || v.trim().isEmpty ? 'این فیلد الزامی است.' : null;
   String? validatePhone(String? v) {
@@ -1614,7 +1722,7 @@ class _PersonFormScreenState extends State<PersonFormScreen> {
       const SizedBox(height: 18),
       const Text('نقش‌های این شخص', style: TextStyle(fontWeight: FontWeight.w700)),
       const SizedBox(height: 8),
-      Wrap(spacing: 8, children: ['مالک', 'مشتری'].map((role) => FilterChip(
+      Wrap(spacing: 8, children: ['مالک', 'مشتری', 'نگهبان/سرایدار', 'سایر اشخاص'].map((role) => FilterChip(
         label: Text(role), selected: roles.contains(role),
         onSelected: (selected) => setState(() { if (selected) { roles.add(role); } else { roles.remove(role); } }),
       )).toList()),
