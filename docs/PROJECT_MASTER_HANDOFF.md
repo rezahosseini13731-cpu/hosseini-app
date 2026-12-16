@@ -695,4 +695,4 @@ The append-only session records follow.
 - **Risks, blockers, approvals needed:** No blocker for this documentation-only update. This design approval is not implementation authorization.
 - **Resulting project status:** The expandable per-role-section behavior is owner-approved and documented in all three authoritative project documents.
 - **Exact next step:** Continue to the next unresolved UX/UI topic in sequence; do not begin implementation until separately authorized.
-- **Handoff verification:** Pending final fetch verification of all three updated documents and refresh of PR #1 / CI after the documentation commits.
+- **Handoff verification:** All three updated documents were fetched again from GitHub and their role-section decision was verified. PR #1 was refreshed after the three documentation commits and remained Open, Draft, and unmerged, targeting `main`; the resulting head was `091ccd28da05053c7577defcfcaca44d580a14ff`. Flutter CI push run #253 (ID `49747905757`) was queued for that head at the time of the check. No code tests were run for this documentation-only task.
