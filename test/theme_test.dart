@@ -12,6 +12,7 @@ void main() {
     expect(theme.scaffoldBackgroundColor, const Color(0xFFF5FBFF));
     expect(theme.colorScheme.primary, const Color(0xFF78C6FF));
     expect(theme.colorScheme.secondary, const Color(0xFF9DD7FF));
+    expect(theme.colorScheme.surface, const Color(0xFFEAF7FF));
     expect(theme.cardTheme.color, const Color(0xFFEAF7FF));
     expect(theme.inputDecorationTheme.fillColor, const Color(0xFFEAF7FF));
   });
