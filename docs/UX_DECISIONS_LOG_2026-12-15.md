@@ -678,7 +678,8 @@ This decision defines the verification principle and owner authority only. It do
 - Preserve the existing distinction between **انجام‌شده** and **ردشده / لغوشده**; do not treat rejection/cancellation as completion.
 
 ### Still open
-- Whether reminders can repeat (and the supported recurrence patterns).
-- Exact notification channel(s), delivery guarantees, deduplication, quiet hours, and permission behavior for ordinary follow-ups and standalone tasks.
-- How overdue items are visually grouped after their due day, and the precise calendar/list presentation.
+- **Recurrence:** recurring/repeating reminders are outside the initial approved scope. Each standalone scheduled task and ordinary follow-up is a one-time item; revisit recurrence only if real use demonstrates a need.
+- **Notification implementation details remain open:** exact delivery channel(s) (for example, local/device push versus in-app), delivery guarantees, deduplication, quiet hours, and OS permission behavior. The user-facing timing is fixed: standalone tasks notify at their selected date/time; ordinary customer follow-ups notify at the start of their due day.
+- **Overdue behavior:** an ordinary follow-up that is not explicitly completed remains in the open list after its due day and is treated/displayed as overdue until completed or otherwise explicitly resolved. Showing/delivering a reminder never completes it. Do not invent repeated daily notifications; reminder frequency beyond the initial due-time alert is not approved.
+- Detailed calendar/list visual presentation remains open for later refinement.
 - This is a UX/workflow decision only. It does not authorize implementation, scheduling services, local/push notification integration, API/database changes, migrations, tests, builds, or deployment.
