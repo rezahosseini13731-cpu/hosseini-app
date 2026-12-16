@@ -60,9 +60,10 @@ class _AppShellState extends State<AppShell> {
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
           child: Container(
-            color: Theme.of(context).brightness == Brightness.dark
-                ? HColors.darkSurface.withValues(alpha: .94)
-                : Colors.white.withValues(alpha: .90),
+            decoration: BoxDecoration(
+              color: HColors.surface.withValues(alpha: .92),
+              border: Border.all(color: Colors.white.withValues(alpha: .88)),
+            ),
             child: SafeArea(
               top: false,
               child: ConstrainedBox(
@@ -155,22 +156,47 @@ class _AppShellState extends State<AppShell> {
           onPressed: _openCreateSheet,
           tooltip: 'ثبت مورد جدید',
           elevation: 4,
-          backgroundColor: HColors.midnight,
-          foregroundColor: Colors.white,
+          backgroundColor: HColors.primary,
+          foregroundColor: HColors.ink,
           shape: const CircleBorder(),
           child: const Icon(Icons.add_rounded, size: 31),
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
         bottomNavigationBar: SizedBox(
-          height: 76,
-          child: BottomAppBar(
-            color: Theme.of(context).brightness == Brightness.dark ? HColors.darkSurface : Colors.white,
-            elevation: 8,
-            shape: const CircularNotchedRectangle(),
-            notchMargin: 8,
-            padding: const EdgeInsets.fromLTRB(8, 7, 8, 5),
-            child: Row(
-              children: [
+          height: 84,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 9),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(26),
+                boxShadow: [
+                  BoxShadow(
+                    color: HColors.primary.withValues(alpha: .16),
+                    blurRadius: 22,
+                    offset: const Offset(0, 7),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(26),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: HColors.surface.withValues(alpha: .82),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: .92),
+                        width: 1,
+                      ),
+                    ),
+                    child: BottomAppBar(
+                      color: Colors.transparent,
+                      elevation: 0,
+                      shape: const CircularNotchedRectangle(),
+                      notchMargin: 8,
+                      padding: const EdgeInsets.fromLTRB(8, 7, 8, 5),
+                      child: Row(
+                        children: [
                 Expanded(child: _NavItem(
                   icon: Icons.home_outlined, selectedIcon: Icons.home_rounded,
                   label: 'خانه', selected: index == 0,
@@ -192,7 +218,11 @@ class _AppShellState extends State<AppShell> {
                   label: 'پیگیری‌ها', selected: index == 3,
                   onTap: () => setState(() => index = 3),
                 )),
-              ],
+                        ],
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -270,8 +300,8 @@ class _CreateAction extends StatelessWidget {
         child: ListTile(
         contentPadding: EdgeInsets.zero,
         leading: CircleAvatar(
-          backgroundColor: HColors.teal.withValues(alpha: .11),
-          child: Icon(icon, color: HColors.teal),
+          backgroundColor: HColors.primary.withValues(alpha: .22),
+          child: Icon(icon, color: HColors.ink),
         ),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
         trailing: const Icon(Icons.chevron_left_rounded, color: HColors.muted),
