@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/hosseini_theme.dart';
 import '../../core/widgets/hosseini_orb.dart';
 import '../screens/record_flows.dart' show PropertyFormScreen;
-import '../screens/customer_flows.dart' show QuickCustomerFormSheet;
+import '../screens/customer_flows.dart' show QuickCustomerFormScreen;
 import '../screens/screens.dart';
 
 class AppShell extends StatefulWidget {
