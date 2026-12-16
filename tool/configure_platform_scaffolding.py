@@ -1,20 +1,99 @@
 #!/usr/bin/env python3
-"""Apply platform metadata required by the mobile photo picker after flutter create."""
+"""Configure generated mobile platform metadata and native contact handoff."""
 from pathlib import Path
 import plistlib
 
+configured = False
+
 info_plist = Path("ios/Runner/Info.plist")
-if not info_plist.is_file():
-    raise SystemExit(f"Expected generated iOS plist at {info_plist}; run flutter create first.")
+if info_plist.is_file():
+    with info_plist.open("rb") as source:
+        settings = plistlib.load(source)
+    settings["NSPhotoLibraryUsageDescription"] = (
+        "برای افزودن عکس‌های انتخابی شما به پرونده ملک، دسترسی به گالری لازم است."
+    )
+    with info_plist.open("wb") as target:
+        plistlib.dump(settings, target, sort_keys=False)
 
-with info_plist.open("rb") as source:
-    settings = plistlib.load(source)
+    app_delegate = Path("ios/Runner/AppDelegate.swift")
+    if app_delegate.is_file():
+        source = app_delegate.read_text()
+        marker = "hosseini/communication"
+        if marker not in source:
+            registration = "GeneratedPluginRegistrant.register(with: self)"
+            if registration not in source:
+                raise SystemExit(f"Could not locate plugin registration in {app_delegate}.")
+            channel = '''
+    let controller = window?.rootViewController as! FlutterViewController
+    let communication = FlutterMethodChannel(
+      name: "hosseini/communication",
+      binaryMessenger: controller.binaryMessenger
+    )
+    communication.setMethodCallHandler { call, result in
+      guard call.method == "open",
+            let arguments = call.arguments as? [String: Any],
+            let raw = arguments["uri"] as? String,
+            let url = URL(string: raw),
+            let scheme = url.scheme,
+            ["tel", "sms"].contains(scheme) else {
+        result(FlutterError(code: "invalid_uri", message: "Only tel and sms links are supported.", details: nil))
+        return
+      }
+      UIApplication.shared.open(url, options: [:]) { opened in
+        result(opened)
+      }
+    }
+'''
+            source = source.replace(registration, registration + "\n" + channel)
+            app_delegate.write_text(source)
+    configured = True
 
-settings["NSPhotoLibraryUsageDescription"] = (
-    "برای افزودن عکس‌های انتخابی شما به پرونده ملک، دسترسی به گالری لازم است."
-)
+android_activity = Path("android/app/src/main/kotlin/com/example/hosseini_app/MainActivity.kt")
+if android_activity.is_file():
+    source = android_activity.read_text()
+    if "hosseini/communication" not in source:
+        source = """package com.example.hosseini_app
 
-with info_plist.open("wb") as target:
-    plistlib.dump(settings, target, sort_keys=False)
+import android.content.Intent
+import android.net.Uri
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
-print("Configured iOS photo-library usage description.")
+class MainActivity : FlutterActivity() {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hosseini/communication")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "open") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                val raw = call.argument<String>("uri")
+                val uri = raw?.let { Uri.parse(it) }
+                val intent = when (uri?.scheme) {
+                    "tel" -> Intent(Intent.ACTION_DIAL, uri)
+                    "sms" -> Intent(Intent.ACTION_SENDTO, uri)
+                    else -> null
+                }
+                if (intent == null) {
+                    result.error("invalid_uri", "Only tel and sms links are supported.", null)
+                    return@setMethodCallHandler
+                }
+                try {
+                    startActivity(intent)
+                    result.success(true)
+                } catch (error: Exception) {
+                    result.error("launch_failed", error.message, null)
+                }
+            }
+    }
+}
+"""
+        android_activity.write_text(source)
+    configured = True
+
+if not configured:
+    raise SystemExit("No generated Android or iOS platform files were found. Run flutter create first.")
+
+print("Configured mobile photo-library metadata and tel/sms handoff channels.")
