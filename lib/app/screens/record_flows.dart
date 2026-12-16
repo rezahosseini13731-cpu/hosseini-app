@@ -135,6 +135,13 @@ class PropertyMediaRecord {
   final DateTime addedAt;
 }
 
+class PropertyVideoRecord {
+  const PropertyVideoRecord({required this.id, required this.propertyId, required this.path, required this.addedAt});
+  final int id, propertyId;
+  final String path;
+  final DateTime addedAt;
+}
+
 class PropertyActivityRecord {
   const PropertyActivityRecord({
     required this.id, required this.propertyId, required this.action,
@@ -156,12 +163,13 @@ class OfferActivityRecord {
 class DemoRecords extends ChangeNotifier {
   DemoRecords._();
   static final instance = DemoRecords._();
-  int _nextPropertyId = 5, _nextOfferId = 5, _nextPersonId = 4, _nextActivityId = 1, _nextMediaId = 1, _nextDraftId = 1;
+  int _nextPropertyId = 5, _nextOfferId = 5, _nextPersonId = 4, _nextActivityId = 1, _nextMediaId = 1, _nextVideoId = 1, _nextDraftId = 1;
   final List<PropertyDraftRecord> propertyDrafts = [];
   final Map<int, List<OwnershipShare>> _ownership = {};
   final Map<int, List<PropertyActivityRecord>> _activity = {};
   final Map<int, List<OfferActivityRecord>> _offerActivity = {};
   final Map<int, List<PropertyMediaRecord>> _media = {};
+  final Map<int, List<PropertyVideoRecord>> _videos = {};
   final Map<int, int> _coverMediaIds = {};
   int _nextPersonEventId = 1;
   final Map<int, List<PersonPhoneHistoryRecord>> _phoneHistory = {};
@@ -305,6 +313,33 @@ class DemoRecords extends ChangeNotifier {
 
   List<PropertyMediaRecord> mediaFor(int propertyId) =>
       List.unmodifiable(_media[propertyId] ?? const <PropertyMediaRecord>[]);
+
+  List<PropertyVideoRecord> videosFor(int propertyId) =>
+      List.unmodifiable(_videos[propertyId] ?? const <PropertyVideoRecord>[]);
+
+  void addPropertyVideos(int propertyId, Iterable<String> paths) {
+    if (!properties.any((property) => property.id == propertyId)) {
+      throw ArgumentError.value(propertyId, 'propertyId', 'Property does not exist');
+    }
+    final validPaths = paths.map((path) => path.trim()).where((path) => path.isNotEmpty).toList();
+    if (validPaths.isEmpty) return;
+    final rows = _videos.putIfAbsent(propertyId, () => []);
+    for (final path in validPaths) {
+      rows.add(PropertyVideoRecord(
+        id: _nextVideoId++, propertyId: propertyId, path: path, addedAt: DateTime.now().toUtc(),
+      ));
+    }
+    _recordActivity(propertyId, 'ویدئو به پرونده افزوده شد', '${validPaths.length} ویدئو انتخاب شد');
+    notifyListeners();
+  }
+
+  void removePropertyVideo(int propertyId, int videoId) {
+    final rows = _videos[propertyId];
+    if (rows == null || !rows.any((video) => video.id == videoId)) return;
+    rows.removeWhere((video) => video.id == videoId);
+    _recordActivity(propertyId, 'ویدئو از پرونده حذف شد', 'یک ویدئو از رسانه‌های پرونده حذف شد');
+    notifyListeners();
+  }
 
   PropertyMediaRecord? coverFor(int propertyId) {
     final coverId = _coverMediaIds[propertyId];
