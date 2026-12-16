@@ -114,7 +114,7 @@ void main() {
     store.addPerson(PersonRecord(id: 0, name: 'نگهبان فیلتر تست', phone: '09129999992',
       roles: const {'نگهبان/سرایدار'}, areas: 'جردن'));
     store.addPerson(PersonRecord(id: 0, name: 'سایر فیلتر تست', phone: '09129999993',
-      roles: const {'سایر اشخاص'}, areas: 'محمودیه'));
+      roles: const {'سایر اشخاص'}, areas: 'محمودیه', relationshipLabel: 'نماینده مالک'));
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: PeopleDirectoryScreen())));
     await tester.pumpAndSettle();
     await tester.tap(find.text('مالکین'));
@@ -125,6 +125,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('نگهبان فیلتر تست'), findsOneWidget);
     await tester.tap(find.widgetWithText(ChoiceChip, 'سایر اشخاص'));
+    await tester.pumpAndSettle();
+    expect(find.text('سایر فیلتر تست'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'نماینده مالک');
     await tester.pumpAndSettle();
     expect(find.text('سایر فیلتر تست'), findsOneWidget);
   });
