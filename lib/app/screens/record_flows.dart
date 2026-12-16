@@ -521,7 +521,7 @@ class PropertiesScreen extends StatefulWidget {
 }
 
 class _PropertiesScreenState extends State<PropertiesScreen> {
-  String query = '', dealFilter = 'همه معاملات', typeFilter = 'همه', sortBy = 'جدیدترین';
+  String query = '', dealFilter = 'همه معاملات', typeFilter = 'همه', statusFilter = 'همه وضعیت‌ها', sortBy = 'جدیدترین';
   bool cardView = true, searchWithinFilters = false;
 
   static const icons = <String, IconData>{
@@ -541,11 +541,19 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
   }
 
   bool matches(PropertyRecord p) {
-    final offerText = DemoRecords.instance.offersFor(p.id)
+    final records = DemoRecords.instance;
+    final offerText = records.offersFor(p.id)
         .map((offer) => '${offer.deal} ${offer.price} ${offer.status}').join(' ');
+    final ownerText = records.ownersFor(p.id).map((share) =>
+      records.people.where((person) => person.id == share.personId)
+        .map((person) => '${person.name} ${person.phone}').join(' ')).join(' ');
+    final d = p.details;
     return [
-      p.title, p.neighborhood, p.type, p.size, p.status, p.notes, offerText,
-      p.details.usage, p.details.frontage, p.details.landArea, p.details.buildingArea,
+      p.title, p.neighborhood, p.type, p.size, p.status, p.notes, offerText, ownerText,
+      p.verificationStatus, d.buildingAge, d.floor, d.unitCount, d.bedrooms,
+      d.parking, d.elevator, d.storage, d.ceilingHeight, d.usableCeilingHeight,
+      d.landArea, d.buildingArea, d.frontage, d.doorwayWidth, d.landLength,
+      d.landWidth, d.floorCount, d.yardArea, d.usage, d.goodwill, d.rentalIncome,
     ].join(' ').toLowerCase().contains(query.trim().toLowerCase());
   }
 
@@ -562,6 +570,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
     final found = all.where((p) => global ? matches(p) :
       (dealFilter == 'همه معاملات' || DemoRecords.instance.offersFor(p.id).any((offer) => offer.deal == dealFilter)) &&
       (typeFilter == 'همه' || p.type == typeFilter) &&
+      (statusFilter == 'همه وضعیت‌ها' || p.status == statusFilter) &&
       (query.trim().isEmpty || matches(p))).toList();
     if (sortBy == 'قیمت') {
       found.sort((a,b) => number(priceFor(a)).compareTo(number(priceFor(b))));
@@ -587,10 +596,16 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
             const Text('فیلترهای پیشرفته', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
             const SizedBox(height: 12),
             const Text('مرتب‌سازی'),
-            Wrap(spacing: 7, children: ['جدیدترین','آخرین به‌روزرسانی','قیمت','متراژ'].map((v) =>
+            Wrap(spacing: 7, runSpacing: 6, children: ['جدیدترین','آخرین به‌روزرسانی','قیمت','متراژ'].map((v) =>
               ChoiceChip(label: Text(v), selected: sortBy == v, onSelected: (_) {
                 update(() => sortBy = v); setState(() {});
               })).toList()),
+            const SizedBox(height: 10),
+            const Text('وضعیت پرونده ملک'),
+            Wrap(spacing: 7, runSpacing: 6, children: [
+              'همه وضعیت‌ها','فعال','متوقف','فروخته‌شده','اجاره‌رفته','ناموجود','بایگانی',
+            ].map((v) => ChoiceChip(label: Text(v), selected: statusFilter == v,
+              onSelected: (_) { update(() => statusFilter = v); setState(() {}); })).toList()),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('جست‌وجو فقط در محدوده فیلترهای انتخاب‌شده'),
@@ -611,7 +626,8 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
       final counts = <String,int>{for (final t in propertyTypes) t: all.where((p) =>
         (dealFilter == 'همه معاملات' || DemoRecords.instance.offersFor(p.id).any((offer) => offer.deal == dealFilter)) &&
         (!searchWithinFilters || query.isEmpty || matches(p)) && p.type == t).length};
-      final active = dealFilter != 'همه معاملات' || typeFilter != 'همه' || sortBy != 'جدیدترین';
+      final active = dealFilter != 'همه معاملات' || typeFilter != 'همه' ||
+          statusFilter != 'همه وضعیت‌ها' || sortBy != 'جدیدترین';
       return ListView(
         key: const Key('files-screen'),
         padding: const EdgeInsets.fromLTRB(18,8,18,112),
@@ -685,6 +701,8 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
               onDeleted: () => setState(() => dealFilter = 'همه معاملات')),
             if (typeFilter != 'همه') InputChip(label: Text(typeFilter),
               onDeleted: () => setState(() => typeFilter = 'همه')),
+            if (statusFilter != 'همه وضعیت‌ها') InputChip(label: Text(statusFilter),
+              onDeleted: () => setState(() => statusFilter = 'همه وضعیت‌ها')),
             if (query.isNotEmpty) InputChip(label: Text('جست‌وجو: $query'),
               onDeleted: () => setState(() => query = '')),
             if (sortBy != 'جدیدترین') InputChip(label: Text('مرتب‌سازی: $sortBy'),
@@ -772,9 +790,19 @@ class _PropertyFileTile extends StatelessWidget {
             ])),
         ]) : ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-          leading: Container(width: 43, height: 43,
-            decoration: BoxDecoration(color: HColors.teal.withValues(alpha: .11), borderRadius: BorderRadius.circular(12)),
-            child: const Icon(Icons.apartment_rounded, color: HColors.teal)),
+          leading: Builder(builder: (context) {
+            final cover = DemoRecords.instance.coverFor(p.id);
+            return ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(
+              width: 48, height: 48,
+              child: cover == null
+                ? Container(color: HColors.teal.withValues(alpha: .11),
+                    child: const Icon(Icons.apartment_rounded, color: HColors.teal))
+                : Image.file(File(cover.path), fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                      color: HColors.teal.withValues(alpha: .11),
+                      child: const Icon(Icons.apartment_rounded, color: HColors.teal))),
+            ));
+          }),
           title: Text(p.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
           subtitle: Text('${p.type} · ${p.neighborhood} · ${p.size} متر\n${priceLabel}',
             style: const TextStyle(fontSize: 10, height: 1.7)),
