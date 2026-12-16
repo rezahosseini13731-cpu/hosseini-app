@@ -1242,6 +1242,16 @@ This resolves the previously open question about whether multiple task rows may 
 - **Scope:** UX interaction only. No application code, assets, Figma work, tests, build, data, database, backend, API, migration, merge, release or deployment authorized.
 - **Pre-change checks:** Confirmed working branch work/foundation-hardening at 3b790b5e503ba37d04d5f871c7c7f1e61e15d8c6; PR #1 is Open/Draft/unmerged. CI run #49800738804 for that commit completed successfully.
 - **Work performed:** Documentation-only update to the UX decision log, approved UI specification and Master Handoff; no application source changed.
-- **Post-change verification:** Pending until all three files are fetched again and their contents/blob SHAs are checked.
+- **Post-change verification:** Completed after the documentation commits. All three files were fetched again from the working branch; their expected decision text and new blob SHAs were checked. The verified blob SHAs are recorded in the 2026-12-16 handoff verification note below.
 - **Open items:** Exact row/card anatomy, expansion height, animation, scroll positioning, action placement and secondary full-detail page.
 - **Next step:** Continue design of the remaining open Follow-ups presentation details; implementation still requires separate explicit owner authorization.
+
+
+#### Post-write verification note — 2026-12-16
+
+The three updated documents were fetched again from work/foundation-hardening after the writes. Verified blob SHAs:
+- PROJECT_MASTER_HANDOFF.md: ac0ba511a769d3cd9dfa403d11d5344410978199
+- UX_DECISIONS_LOG_2026-12-15.md: 82df1dce6d82db98dd3813d9c75d067f561c9ac0
+- APPROVED_UI_DESIGN_SPEC.md: 8795dcd147eabe94ca9bec3c605110a8ab72e405
+
+The owner-approved single-expanded-task behavior is present in all three documents. PR #1 remains Open/Draft/unmerged. The last successful CI run checked was run #49800738804 for parent source commit 3b790b5e503ba37d04d5f871c7c7f1e61e15d8c6; no CI run was returned for the subsequent documentation-only head commit at the time of this check.
