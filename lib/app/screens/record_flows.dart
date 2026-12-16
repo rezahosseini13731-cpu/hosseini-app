@@ -2466,19 +2466,21 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
         return [
           const Text('مرحله ۱ از ۶ · دسته‌بندی و نوع معامله', style: TextStyle(fontWeight: FontWeight.w800)),
           TextFormField(key: const Key('property-title'), controller: title,
+            validator: (value) => value == null || value.trim().isEmpty ? 'این فیلد الزامی است.' : null,
             decoration: const InputDecoration(labelText: 'عنوان پرونده')),
           _choice('دسته‌بندی نوع ملک', type, propertyTypes, (v) => setState(() => type = v ?? ''),
-            key: const Key('property-type')),
+            key: const Key('property-type'), required: true),
           if (widget.existing == null)
             _choice('نوع معامله', deal, ['فروش','اجاره'], (v) => setState(() => deal = v ?? ''),
-              key: const Key('property-deal')),
+              key: const Key('property-deal'), required: true),
         ];
       case 1:
         return [
           const Text('مرحله ۲ از ۶ · موقعیت ملک', style: TextStyle(fontWeight: FontWeight.w800)),
-          _field(neighborhood, 'محله', key: const Key('property-neighborhood')),
+          _field(neighborhood, 'محله', key: const Key('property-neighborhood'),
+            validator: (value) => value == null || value.trim().isEmpty ? 'محله را وارد کنید.' : null),
           _field(size, 'متراژ اصلی (مترمربع)', key: const Key('property-size'),
-            keyboardType: TextInputType.number),
+            keyboardType: TextInputType.number, validator: positiveNumber),
         ];
       case 2:
         return [
@@ -2489,7 +2491,8 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
         return [
           const Text('مرحله ۴ از ۶ · قیمت و شرایط مالی', style: TextStyle(fontWeight: FontWeight.w800)),
           if (widget.existing == null)
-            _field(price, 'قیمت یا شرایط مالی (تومان)', key: const Key('property-price'))
+            _field(price, 'قیمت یا شرایط مالی (تومان)', key: const Key('property-price'),
+              validator: (value) => value == null || value.trim().isEmpty ? 'شرایط مالی را وارد کنید.' : null)
           else
             const Padding(padding: EdgeInsets.only(top: 10), child: Text('پیشنهادهای فروش و اجاره در پرونده ملک، جداگانه و مستقل مدیریت می‌شوند.')),
           _choice('وضعیت پرونده', status, ['فعال','متوقف','فروخته‌شده','اجاره‌رفته','ناموجود','بایگانی'],
@@ -2589,12 +2592,15 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   }
 
   void _nextStep() {
-    if (step == 2 && !(formKey.currentState?.validate() ?? true)) return;
+    if (step <= 4 && !(formKey.currentState?.validate() ?? true)) return;
     setState(() => step = step < 5 ? step + 1 : 5);
   }
 
   void _showStepError(String message, int targetStep) {
     setState(() => step = targetStep);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) formKey.currentState?.validate();
+    });
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
@@ -2604,8 +2610,11 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     if (neighborhood.text.trim().isEmpty || positiveNumber(size.text) != null || size.text.trim().isEmpty) {
       _showStepError('محله و متراژ معتبر را وارد کنید.', 1); return;
     }
-    if (widget.existing == null && (deal.isEmpty || price.text.trim().isEmpty)) {
-      _showStepError('نوع معامله و شرایط مالی را وارد کنید.', 3); return;
+    if (widget.existing == null && deal.isEmpty) {
+      _showStepError('نوع معامله را انتخاب کنید.', 0); return;
+    }
+    if (widget.existing == null && price.text.trim().isEmpty) {
+      _showStepError('شرایط مالی را وارد کنید.', 3); return;
     }
     final shares = <OwnershipShare>[];
     for (final id in ownerIds) {
