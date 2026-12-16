@@ -19,8 +19,9 @@ class HosseiniApp extends StatelessWidget {
           GlobalCupertinoLocalizations.delegate,
         ],
         theme: HosseiniTheme.light,
-        darkTheme: HosseiniTheme.dark,
-        themeMode: ThemeMode.system,
+        // Keep the app on the approved light palette until the owner supplies
+        // and approves a separate dark-mode palette.
+        themeMode: ThemeMode.light,
         home: const LaunchScreen(),
       );
 }
