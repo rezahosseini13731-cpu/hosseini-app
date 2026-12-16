@@ -49,6 +49,19 @@ void main() {
     expect(store.people.firstWhere((p) => p.id == person.id).roles, contains('سایر اشخاص'));
   });
 
+  testWidgets('other-person relationship label is shown only when explicitly recorded', (tester) async {
+    final store = DemoRecords.instance;
+    store.addPerson(PersonRecord(id: 0, name: 'نماینده تست', phone: '09126666666',
+      roles: const {'سایر اشخاص'}, areas: '', notes: '', relationshipLabel: 'نماینده مالک'));
+    final person = store.people.first;
+    await tester.pumpWidget(MaterialApp(home: PersonProfileScreen(id: person.id)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('سایر اطلاعات'));
+    await tester.pumpAndSettle();
+    expect(find.text('نوع ارتباط ثبت‌شده'), findsOneWidget);
+    expect(find.text('نماینده مالک'), findsOneWidget);
+  });
+
   testWidgets('person profile hides owner section without a recorded ownership relationship', (tester) async {
     final store = DemoRecords.instance;
     store.addPerson(PersonRecord(id: 0, name: 'مالک بدون ملک تست', phone: '09125555555',
