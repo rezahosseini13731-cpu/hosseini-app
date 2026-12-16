@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/hosseini_theme.dart';
+import '../../core/utils/contact_actions.dart';
 import '../../core/utils/jalali_date.dart';
 import '../../core/widgets/section_heading.dart';
-import 'record_flows.dart' show DemoRecords, propertyTypes;
+import 'record_flows.dart' show DemoRecords, PersonRecord, propertyTypes;
 
 const customerStages = <String>[
   'مشتری جدید',
@@ -39,18 +40,25 @@ class CustomerProfile {
     this.stage = 'مشتری جدید',
     this.priority = 'عادی',
     this.needs = const <CustomerNeed>[],
+    this.budget = '', this.desiredAreaRange = '', this.preferredLocations = '', this.occupation = '',
   });
 
   final int personId;
   final String stage, priority;
   final List<CustomerNeed> needs;
+  final String budget, desiredAreaRange, preferredLocations, occupation;
 
-  CustomerProfile copyWith({String? stage, String? priority, List<CustomerNeed>? needs}) =>
+  CustomerProfile copyWith({String? stage, String? priority, List<CustomerNeed>? needs,
+    String? budget, String? desiredAreaRange, String? preferredLocations, String? occupation}) =>
       CustomerProfile(
         personId: personId,
         stage: stage ?? this.stage,
         priority: priority ?? this.priority,
         needs: needs ?? this.needs,
+        budget: budget ?? this.budget,
+        desiredAreaRange: desiredAreaRange ?? this.desiredAreaRange,
+        preferredLocations: preferredLocations ?? this.preferredLocations,
+        occupation: occupation ?? this.occupation,
       );
 }
 
@@ -102,6 +110,17 @@ class CustomerRecords extends ChangeNotifier {
       detail: detail,
       occurredAt: DateTime.now().toUtc(),
     ));
+  }
+
+  void updateQuickDetails(int personId, {String budget = '', String desiredAreaRange = '',
+    String preferredLocations = '', String occupation = ''}) {
+    final old = ensureProfile(personId);
+    _profiles[personId] = old.copyWith(
+      budget: budget.trim(), desiredAreaRange: desiredAreaRange.trim(),
+      preferredLocations: preferredLocations.trim(), occupation: occupation.trim(),
+    );
+    _record(personId, 'اطلاعات اولیه مشتری ثبت شد', 'اطلاعات اختیاری ثبت/به‌روزرسانی شد');
+    notifyListeners();
   }
 
   void updateStage(int personId, String stage) {
@@ -180,6 +199,167 @@ class CustomerRecords extends ChangeNotifier {
     _record(personId, kind, clean);
     notifyListeners();
   }
+}
+
+class QuickCustomerFormSheet extends StatefulWidget {
+  const QuickCustomerFormSheet({super.key, required this.onSaved});
+  final void Function(int personId, bool completeProfile) onSaved;
+  @override State<QuickCustomerFormSheet> createState() => _QuickCustomerFormSheetState();
+}
+
+class _QuickCustomerFormSheetState extends State<QuickCustomerFormSheet> {
+  final formKey = GlobalKey<FormState>();
+  final name = TextEditingController();
+  final phone = TextEditingController();
+  final budget = TextEditingController();
+  final areaRange = TextEditingController();
+  final locations = TextEditingController();
+  final occupation = TextEditingController();
+  bool saving = false;
+
+  @override
+  void dispose() {
+    for (final controller in [name, phone, budget, areaRange, locations, occupation]) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<int?> _resolvePerson() async {
+    final cleanName = name.text.trim();
+    final cleanPhone = phone.text.trim();
+    final matches = DemoRecords.instance.people.where((person) =>
+      person.phone.trim() == cleanPhone ||
+      person.name.trim().toLowerCase() == cleanName.toLowerCase()).toList();
+    if (matches.isEmpty) {
+      return DemoRecords.instance.addPerson(PersonRecord(
+        id: 0, name: cleanName, phone: cleanPhone, roles: const {'مشتری'},
+        areas: locations.text.trim(),
+      ));
+    }
+    final choice = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('رکورد مشابه پیدا شد'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text('برای جلوگیری از ادغام ناخواسته، خودت مشخص کن این شخص همان هویت قبلی است یا باید پرونده جدا ساخته شود.'),
+          const SizedBox(height: 8),
+          for (final person in matches)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(person.name),
+              subtitle: Text(person.phone),
+              onTap: () => Navigator.pop(dialogContext, person.id),
+            ),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, -1),
+            child: const Text('ساخت پرونده جدا')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('بازگشت')),
+        ],
+      ),
+    );
+    if (choice == null) return null;
+    if (choice == -1) {
+      return DemoRecords.instance.addPerson(PersonRecord(
+        id: 0, name: cleanName, phone: cleanPhone, roles: const {'مشتری'},
+        areas: locations.text.trim(),
+      ));
+    }
+    final existing = DemoRecords.instance.people.firstWhere((person) => person.id == choice);
+    if (!existing.roles.contains('مشتری')) {
+      DemoRecords.instance.updatePerson(existing.copyWith(roles: {...existing.roles, 'مشتری'}));
+    }
+    return choice;
+  }
+
+  Future<void> _save() async {
+    if (saving || !formKey.currentState!.validate()) return;
+    setState(() => saving = true);
+    try {
+      final personId = await _resolvePerson();
+      if (!mounted || personId == null) return;
+      CustomerRecords.instance.updateQuickDetails(
+        personId, budget: budget.text, desiredAreaRange: areaRange.text,
+        preferredLocations: locations.text, occupation: occupation.text,
+      );
+      final completeProfile = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('مشتری ثبت شد'),
+          content: const Text('پرونده مشتری به هویت مشترک اشخاص متصل شد. مرحله بعد را انتخاب کن.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('ذخیره و بازگشت')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('ذخیره و تکمیل پروفایل')),
+          ],
+        ),
+      );
+      if (!mounted || completeProfile == null) return;
+      Navigator.pop(context);
+      widget.onSaved(personId, completeProfile);
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('ثبت مشتری انجام نشد: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('ثبت سریع مشتری')),
+    body: Form(
+      key: formKey,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
+        children: [
+          const Text('اطلاعات هویتی', style: TextStyle(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          TextFormField(
+            key: const Key('quick-customer-name'), controller: name,
+            validator: (value) => value == null || value.trim().isEmpty ? 'نام مشتری الزامی است.' : null,
+            decoration: const InputDecoration(labelText: 'نام و نام خانوادگی *'),
+          ),
+          const SizedBox(height: 10),
+          TextFormField(
+            key: const Key('quick-customer-phone'), controller: phone,
+            keyboardType: TextInputType.phone,
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) return 'شماره موبایل الزامی است.';
+              if (!ContactActions.canUsePhone(value)) return 'قالب شماره موبایل معتبر نیست.';
+              return null;
+            },
+            decoration: const InputDecoration(labelText: 'شماره موبایل *'),
+          ),
+          const SizedBox(height: 18),
+          const Text('اطلاعات تکمیلی اختیاری', style: TextStyle(fontWeight: FontWeight.w800)),
+          TextFormField(key: const Key('quick-customer-budget'), controller: budget,
+            decoration: const InputDecoration(labelText: 'بودجه یا توان مالی')),
+          TextFormField(key: const Key('quick-customer-area-range'), controller: areaRange,
+            decoration: const InputDecoration(labelText: 'محدوده متراژ موردنظر')),
+          TextFormField(key: const Key('quick-customer-locations'), controller: locations,
+            decoration: const InputDecoration(labelText: 'محدوده یا محله‌های ترجیحی')),
+          TextFormField(key: const Key('quick-customer-occupation'), controller: occupation,
+            decoration: const InputDecoration(labelText: 'شرکت یا شغل')),
+          const SizedBox(height: 18),
+          FilledButton.icon(
+            key: const Key('quick-customer-save'),
+            onPressed: saving ? null : _save,
+            icon: saving ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.check_rounded),
+            label: const Text('ثبت مشتری'),
+          ),
+          const SizedBox(height: 8),
+          const Text('شماره یا نام مشابه فقط برای هشدار استفاده می‌شود؛ هیچ هویتی بدون انتخاب صریح ادغام نمی‌شود.',
+            textAlign: TextAlign.center, style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
+        ],
+      ),
+    ),
+  );
 }
 
 class CustomersScreen extends StatefulWidget {
@@ -355,6 +535,13 @@ class CustomerDetailScreen extends StatelessWidget {
               Text(person.phone, textAlign: TextAlign.center,
                 style: const TextStyle(color: HColors.muted)),
               const SizedBox(height: 18),
+              if ([profile.budget, profile.desiredAreaRange, profile.preferredLocations, profile.occupation].any((value) => value.trim().isNotEmpty)) ...[
+                const SectionHeading(title: 'اطلاعات اولیه ثبت‌شده'),
+                if (profile.budget.isNotEmpty) ListTile(dense: true, title: const Text('بودجه'), subtitle: Text(profile.budget)),
+                if (profile.desiredAreaRange.isNotEmpty) ListTile(dense: true, title: const Text('محدوده متراژ'), subtitle: Text(profile.desiredAreaRange)),
+                if (profile.preferredLocations.isNotEmpty) ListTile(dense: true, title: const Text('محدوده‌های ترجیحی'), subtitle: Text(profile.preferredLocations)),
+                if (profile.occupation.isNotEmpty) ListTile(dense: true, title: const Text('شرکت یا شغل'), subtitle: Text(profile.occupation)),
+              ],
               const SectionHeading(title: 'مرحله کاری'),
               DropdownButtonFormField<String>(
                 key: const Key('customer-stage'),
