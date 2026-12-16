@@ -46,23 +46,31 @@ class FollowUpTask {
       personId: personId, propertyId: propertyId, offerId: offerId, visitConfirmed: visitConfirmed,
       dueChanges: dueChanges ?? this.dueChanges, notes: notes ?? this.notes, activity: activity ?? this.activity);
 }
+class IncomingActivity {
+  const IncomingActivity(this.title, this.detail, this.occurredAt);
+  final String title, detail;
+  final DateTime occurredAt;
+}
 class IncomingWorkItem {
   const IncomingWorkItem({
     required this.id, required this.type, required this.title, required this.status,
     required this.receivedAt, this.detail = '', this.source = 'ثبت دستی مالک',
     this.personId, this.propertyId, this.offerId, this.requestedVisitAt, this.remindAt, this.convertedTaskId,
+    this.activity = const [],
   });
   final int id;
   final String type, title, status, detail, source;
   final DateTime receivedAt;
   final int? personId, propertyId, offerId, convertedTaskId;
   final DateTime? requestedVisitAt, remindAt;
+  final List<IncomingActivity> activity;
   bool get isOpen => convertedTaskId == null && status != 'ردشده / بسته‌شده';
-  IncomingWorkItem copyWith({String? status, DateTime? remindAt, int? convertedTaskId}) =>
+  IncomingWorkItem copyWith({String? status, DateTime? remindAt, int? convertedTaskId, List<IncomingActivity>? activity}) =>
     IncomingWorkItem(id: id, type: type, title: title, status: status ?? this.status,
       receivedAt: receivedAt, detail: detail, source: source, personId: personId,
       propertyId: propertyId, offerId: offerId, requestedVisitAt: requestedVisitAt,
-      remindAt: remindAt ?? this.remindAt, convertedTaskId: convertedTaskId ?? this.convertedTaskId);
+      remindAt: remindAt ?? this.remindAt, convertedTaskId: convertedTaskId ?? this.convertedTaskId,
+      activity: activity ?? this.activity);
 }
 
 class FollowUpRecords extends ChangeNotifier {
@@ -140,7 +148,8 @@ class FollowUpRecords extends ChangeNotifier {
     final item = IncomingWorkItem(id: _incomingId++, type: type, title: title.trim(),
       status: type == 'درخواست بازدید' ? 'در انتظار هماهنگی' : 'در انتظار بررسی',
       receivedAt: DateTime.now().toUtc(), detail: detail.trim(),
-      personId: personId, propertyId: propertyId, offerId: offerId, requestedVisitAt: requestedVisitAt?.toUtc());
+      personId: personId, propertyId: propertyId, offerId: offerId, requestedVisitAt: requestedVisitAt?.toUtc(),
+      activity: [IncomingActivity('ورودی دریافت شد', 'ورودی برای بررسی مالک ثبت شد', DateTime.now().toUtc())]);
     _incoming.insert(0, item); notifyListeners(); return item;
   }
   FollowUpTask convertIncoming(int id, {required DateTime dueAt, required bool visit}) {
@@ -151,7 +160,8 @@ class FollowUpRecords extends ChangeNotifier {
     final task = addTask(title: visit ? 'بازدید هماهنگ‌شده: ${item.title}' : 'پیگیری ارسال فایل: ${item.title}',
       type: visit ? 'بازدید' : 'ارسال فایل', dueAt: dueAt, description: item.detail,
       personId: item.personId, propertyId: item.propertyId, offerId: item.offerId, visitConfirmed: visit);
-    _incoming[i] = item.copyWith(status: 'تبدیل به پیگیری', convertedTaskId: task.id);
+    _incoming[i] = item.copyWith(status: 'تبدیل به پیگیری', convertedTaskId: task.id,
+      activity: [IncomingActivity('به پیگیری تبدیل شد', 'پیگیری شماره ${task.id} ایجاد شد', DateTime.now().toUtc()), ...item.activity]);
     notifyListeners(); return task;
   }
   void deferTask(int id, DateTime reminderAt) {
@@ -163,12 +173,18 @@ class FollowUpRecords extends ChangeNotifier {
     if (i < 0) throw StateError('ورودی دیگر باز نیست.');
     final reminder = reminderAt.toUtc();
     if (!reminder.isAfter(DateTime.now().toUtc())) throw ArgumentError.value(reminderAt, 'reminderAt', 'زمان یادآوری باید در آینده باشد.');
-    _incoming[i] = _incoming[i].copyWith(status: 'موکول‌شده', remindAt: reminder); notifyListeners();
+    final old = _incoming[i];
+    _incoming[i] = old.copyWith(status: 'موکول‌شده', remindAt: reminder,
+      activity: [IncomingActivity('بررسی به تعویق افتاد', 'یادآوری بررسی: ${formatFollowUpDateTime(reminder)}', DateTime.now().toUtc()), ...old.activity]);
+    notifyListeners();
   }
   void dismissIncoming(int id) {
     final i = _incoming.indexWhere((e) => e.id == id && e.isOpen);
     if (i < 0) throw StateError('ورودی دیگر باز نیست.');
-    _incoming[i] = _incoming[i].copyWith(status: 'ردشده / بسته‌شده'); notifyListeners();
+    final old = _incoming[i];
+    _incoming[i] = old.copyWith(status: 'ردشده / بسته‌شده',
+      activity: [IncomingActivity('ورودی رد / بسته شد', 'با تصمیم صریح مالک از موارد باز خارج شد', DateTime.now().toUtc()), ...old.activity]);
+    notifyListeners();
   }
   DateTime? latestActivityForPerson(int id) {
     final dates = _tasks.where((task) => task.personId == id)
