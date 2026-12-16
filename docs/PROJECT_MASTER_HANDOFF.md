@@ -1284,3 +1284,14 @@ After recording the owner's collapsed-row decision, all three reference document
 At verification, branch head was `d1498173b0e09ae81b6fccf9990068b1d098e6e2`. PR #1 was Open/Draft/unmerged. No push-triggered CI run was returned for that latest documentation head at that time. The immediately preceding source commit `5e299b78fc1767df8143397c3fdb6801bfa56b61` did have successful Flutter CI push run #49801328915. This status supersedes the older note that no CI run had yet appeared for `5e299b7...`; it does not claim CI success for the new documentation commits.
 
 No application code, assets, tests, build, data, backend, API, database, migration, merge, release or deployment was performed or authorized.
+
+
+## 2026-12-16 — Follow-ups collapsed-row hierarchy and bounded design delegation
+
+**Owner decision: APPROVED.** In the collapsed ordinary-task row, place status and due date/time together on one line above the task title. Put the status at the RTL leading/start side of that line and the due date/time at the opposite end. The title remains the primary text below. The previously approved separate quiet line for canonical person/property links remains below the title; task actions remain hidden until expansion.
+
+**Bounded design delegation:** The owner authorized the assistant to resolve remaining minor visual/presentation details in the Follow-ups row design using design judgment, without asking for separate approval for every small detail. This delegation is limited to low-impact visual choices (for example spacing, alignment, subtle icon treatment, and restrained visual hierarchy) within the already approved behavior and product rules. It does not authorize changes to workflows, data meaning, matching, canonical relationships, permissions, security, destructive actions, or any material interaction/behavior; those still require owner approval. Decisions made under this delegation must be recorded in the project documents. No implementation is authorized.
+
+**Pre-change verification:** branch `work/foundation-hardening` at `a108c4868eb896989d6315fe170eca7abaa42d49`; PR #1 Open/Draft/unmerged; Flutter CI push run #49802903405 completed successfully for that exact pre-change commit. All three reference documents were fetched before editing.
+
+**Remaining open:** material behavior/interaction decisions and the previously listed full-detail page content/layout remain subject to owner review. No code, tests, build, data, backend, API, database, migration, merge, release or deployment performed.
