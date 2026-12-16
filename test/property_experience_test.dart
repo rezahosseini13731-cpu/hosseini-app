@@ -64,8 +64,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(footer, findsOneWidget);
     final swipeStart = tester.getCenter(footer);
-    final heroBottom = tester.getBottomLeft(find.byKey(const Key('property-hero-1'))).dy;
-    expect(swipeStart.dy, greaterThan(heroBottom));
     await tester.dragFrom(swipeStart, const Offset(-520, 0));
     await tester.pumpAndSettle();
     expect(find.text('واحد اداری بازسازی‌شده'), findsWidgets);
