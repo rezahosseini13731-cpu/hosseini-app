@@ -342,3 +342,13 @@ This addendum captures the current visual direction from the reviewed full Home-
 - A person with multiple roles may appear in more than one relevant view, but all entries must open the same canonical profile. No duplicate identity records.
 - The list remains one continuous compact list, sorted by latest meaningful activity; passive profile viewing does not change order. The exact meaningful-activity event taxonomy remains open.
 - This is an approved information-architecture decision only. It does not authorize implementation or changes to code, data, backend, or APIs.
+
+
+## Person profile — separate expandable sections for each applicable role (owner-approved, 2026-12-16)
+
+- Maintain one canonical person profile and one identity header for each person, regardless of how many roles they hold.
+- Inside the role-specific information area, render a distinct expandable/collapsible section for every role assigned to that person. Examples include **اطلاعات مشتری** and **اطلاعات مالک** when both roles apply.
+- Each role section can be expanded or collapsed independently. Never create duplicate person profiles to separate role data.
+- Display only sections for roles the person actually has; do not show empty role sections for unrelated roles.
+- Preserve the previously approved overall profile order: appointments/actions; role-specific information; communication/follow-ups; notes; activity history.
+- Exact role-specific fields, empty states, default expansion state, and details for roles other than customer/owner remain open. This is an information-architecture/interaction approval only, not implementation authorization.
