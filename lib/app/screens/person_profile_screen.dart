@@ -186,9 +186,8 @@ class _GuardRoleSection extends StatelessWidget {
 class _OtherRoleSection extends StatelessWidget {
   const _OtherRoleSection({required this.person}); final PersonRecord person;
   @override Widget build(BuildContext context)=>ExpansionTile(title:const Text('سایر اطلاعات',style:TextStyle(fontWeight:FontWeight.w800)),children:[
-    if(person.areas.isNotEmpty)ListTile(dense:true,title:const Text('محدوده / ارتباط ثبت‌شده'),subtitle:Text(person.areas)),
     if(person.notes.isNotEmpty)ListTile(dense:true,title:const Text('توضیح ثبت‌شده'),subtitle:Text(person.notes)),
-    if(person.areas.isEmpty&&person.notes.isEmpty)const Padding(padding:EdgeInsets.all(12),child:Text('جزئیات ارتباط دیگری ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11))),
+    if(person.notes.isEmpty)const Padding(padding:EdgeInsets.all(12),child:Text('جزئیات ارتباط دیگری ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11))),
   ]);
 }
 class _ProfileHeading extends StatelessWidget {
