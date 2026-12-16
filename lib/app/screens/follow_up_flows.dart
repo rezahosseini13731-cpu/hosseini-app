@@ -133,6 +133,8 @@ class FollowUpRecords extends ChangeNotifier {
     int? personId, int? propertyId, int? offerId, DateTime? requestedVisitAt}) {
     if (!['درخواست بازدید', 'پیشنهاد تطبیق', 'سایر ورودی‌ها'].contains(type)) throw ArgumentError.value(type, 'type');
     if (title.trim().isEmpty) throw ArgumentError('عنوان ورودی الزامی است.');
+    if (requestedVisitAt != null && type != 'درخواست بازدید') throw ArgumentError('زمان پیشنهادی فقط برای درخواست بازدید قابل ثبت است.');
+    if (requestedVisitAt != null && !requestedVisitAt!.toUtc().isAfter(DateTime.now().toUtc())) throw ArgumentError('زمان پیشنهادی بازدید باید در آینده باشد.');
     _validateLinks(personId, propertyId, offerId);
     final item = IncomingWorkItem(id: _incomingId++, type: type, title: title.trim(),
       status: type == 'درخواست بازدید' ? 'در انتظار هماهنگی' : 'در انتظار بررسی',
@@ -144,6 +146,7 @@ class FollowUpRecords extends ChangeNotifier {
     final i = _incoming.indexWhere((e) => e.id == id && e.isOpen);
     if (i < 0) throw StateError('ورودی دیگر باز نیست.');
     final item = _incoming[i];
+    if (visit != (item.type == 'درخواست بازدید')) throw StateError('نوع تبدیل با نوع ورودی سازگار نیست.');
     final task = addTask(title: visit ? 'بازدید هماهنگ‌شده: ${item.title}' : 'پیگیری ارسال فایل: ${item.title}',
       type: visit ? 'بازدید' : 'ارسال فایل', dueAt: dueAt, description: item.detail,
       personId: item.personId, propertyId: item.propertyId, offerId: item.offerId, visitConfirmed: visit);
