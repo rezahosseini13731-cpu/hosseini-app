@@ -1017,3 +1017,12 @@ This approval confirms the conceptual separation and hierarchy only. Exact card 
 For an expanded incoming item, show as applicable: canonical person profile; exact property/offer record; the customer's original request/message; customer-proposed visit time when supplied; received timestamp; known missing/unknown information; and relevant coordination/review history. Available actions depend on item type and must preserve the already approved domain rules (e.g. a viewing request starts as «در انتظار هماهنگی» and is not confirmed merely by opening or reviewing it).
 
 **Approval boundary:** This approves the summary-collapsed / detail-expanded interaction pattern and the categories of detail to reveal. Exact card dimensions, typography, colors, iconography, animation, exact field ordering, and edge cases remain open. No coding or implementation authorization is granted.
+
+
+## 2026-12-16 — Incoming-card actions restricted to expanded state
+
+**Owner decision: APPROVED.** The owner explicitly approved that collapsed «ورودی‌های جدید» cards show only their compact summary and status. No decision buttons or direct action controls appear on the collapsed card. All review, decision and action controls are available only after the owner opens the card and sees its details/evidence.
+
+This reduces accidental or premature actions on unreviewed incoming work. It does not change item-specific authorization, evidence requirements, or the underlying state transitions.
+
+**Approval boundary:** This approves the placement/visibility rule for actions. Exact control labels, layout, ordering, confirmation dialogs and item-specific edge cases remain open. No coding or implementation authorization is granted.
