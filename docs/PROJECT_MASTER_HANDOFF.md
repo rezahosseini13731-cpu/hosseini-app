@@ -1054,3 +1054,15 @@ A follow-on design proposal was prepared after the owner agreed to examine the c
 - **Not done:** No application code, assets, Figma file, prototype, tests, build, database, backend, API, migration, merge, release or deployment.
 - **Next step:** Continue reviewing remaining Follow-ups details. Treat only explicitly accepted details as Approved; do not implement until separately authorized.
 - **Handoff verification:** Pending sequential post-write fetch and current PR/CI verification.
+
+
+### 2026-12-16 — Owner approval: actions only inside expanded incoming cards
+
+- **Owner decision:** Collapsed «ورودی‌های جدید» cards show only compact summary and status; no decision buttons or direct action controls are shown. All review, decision and action controls are available only after opening the card and inspecting its details/evidence.
+- **Rationale:** Reduce accidental or premature actions on unreviewed incoming work.
+- **Boundary:** Item-specific authorization, evidence requirements and domain state transitions are unchanged. Exact labels, layout/order, confirmation dialogs and edge cases remain OPEN. No coding or implementation authorization is granted.
+- **Starting state checked:** UX blob SHA `61034092f7598a9f492d2559651a52937406702a`; UI blob SHA `b04e55f36bf3874a3061936c1c23e2a74c90d4bd`; Master blob SHA `5386fab2095c55259b81074dc174526050f8c452`. PR #1 Open/Draft/unmerged at `5be8314c7fb8c1e3af4788500b491f4cd59468af`. Workflow run `49763650857` was in progress; combined status returned no entries.
+- **Work performed:** Documentation-only recording in the UX log, UI specification and Master Handoff.
+- **Not done:** No application code, assets, prototype, tests, build, database, backend, API, migration, merge, release or deployment.
+- **Next step:** Continue remaining Follow-ups interaction details; implement only after separate explicit authorization.
+- **Handoff verification:** Pending post-write fetch and current PR/CI verification.
