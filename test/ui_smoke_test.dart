@@ -122,7 +122,9 @@ void main() {
 
     expect(find.byKey(const Key('property-hero-1')), findsOneWidget);
     expect(find.byType(Hero), findsWidgets);
-    expect(find.text('عکس‌های ملک'), findsOneWidget);
+    expect(find.text('گالری تصاویر ملک'), findsOneWidget);
+    await tester.tap(find.text('گالری تصاویر ملک'));
+    await tester.pumpAndSettle();
     expect(find.text('هنوز عکسی برای این پرونده انتخاب نشده است.'), findsOneWidget);
 
     final detailScroll = find.descendant(
@@ -134,6 +136,8 @@ void main() {
       detailScroll,
       const Offset(0, -260),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('اعتبار و بازبینی اطلاعات'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('property-verification-status')), findsOneWidget);
     await tester.tap(find.byKey(const Key('property-verification-status')));
