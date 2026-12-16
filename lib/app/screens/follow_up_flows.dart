@@ -300,26 +300,25 @@ class _TaskExpanded extends StatelessWidget {
   const _TaskExpanded({required this.task,required this.readOnly,required this.onComplete,required this.onReschedule,required this.onCancel});
   final FollowUpTask task; final bool readOnly; final VoidCallback onComplete; final Future<void> Function() onReschedule,onCancel;
   Future<void> _addNote(BuildContext context) async {
-    final controller=TextEditingController();
-    final saved=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(
-      title:const Text('یادداشت پیگیری جدید'),
-      content:TextField(controller:controller,autofocus:true,minLines:3,maxLines:6,
-        decoration:const InputDecoration(labelText:'متن یادداشت *',alignLabelWithHint:true)),
-      actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('انصراف')),
-        FilledButton(onPressed:()=>Navigator.pop(c,controller.text.trim().isNotEmpty),child:const Text('ثبت یادداشت'))],
+    var body = '';
+    final saved = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
+      title: const Text('یادداشت پیگیری جدید'),
+      content: TextField(autofocus: true, minLines: 3, maxLines: 6,
+        onChanged: (value) => body = value,
+        decoration: const InputDecoration(labelText: 'متن یادداشت *', alignLabelWithHint: true)),
+      actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('انصراف')),
+        FilledButton(onPressed: () => Navigator.pop(c, body.trim().isNotEmpty), child: const Text('ثبت یادداشت'))],
     ));
-    if(saved==true)FollowUpRecords.instance.addNote(task.id,controller.text);
-    controller.dispose();
+    if (saved == true) FollowUpRecords.instance.addNote(task.id, body);
   }
   @override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.fromLTRB(8,8,8,12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
     if(task.description.isNotEmpty) Text(task.description,style:const TextStyle(height:1.7)),
     _Links(personId:task.personId,propertyId:task.propertyId,offerId:task.offerId),
     if(task.dueChanges.isNotEmpty)...[const _Subheading('تاریخچه تغییر موعد'),for(final d in task.dueChanges)Text('${formatFollowUpDateTime(d.previousDueAt)} ← ${formatFollowUpDateTime(d.newDueAt)} · ${formatFollowUpDateTime(d.changedAt)}',style:const TextStyle(fontSize:10,color:HColors.muted))],
     if(task.notes.isNotEmpty)...[const _Subheading('یادداشت‌ها'),for(final n in task.notes)ListTile(dense:true,title:Text(n.body),subtitle:n.createdAt==null&&n.author==null?null:Text('${n.createdAt==null?'':'${formatFollowUpDateTime(n.createdAt!)}'}${n.author==null?'':' · ${n.author}'}'))],
-    if(!readOnly)Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()async{var body='';final saved=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('یادداشت پیگیری'),content:TextField(autofocus:true,minLines:2,maxLines:5,onChanged:(value)=>body=value,decoration:const InputDecoration(labelText:'متن یادداشت *')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('انصراف')),FilledButton(onPressed:()=>Navigator.pop(c,body.trim().isNotEmpty),child:const Text('ثبت'))]));if(saved==true)FollowUpRecords.instance.addNote(task.id,body);},icon:const Icon(Icons.note_add_outlined),label:const Text('افزودن یادداشت'))),
     const _Subheading('سوابق فعالیت'),
     for(final a in task.activity.take(3))Text('${a.title} · ${a.detail} · ${formatFollowUpDateTime(a.occurredAt)}',style:const TextStyle(fontSize:10,color:HColors.muted)),
-    if(task.activity.length>3)Align(alignment:Alignment.centerRight,child:TextButton(onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>FollowUpFullDetailScreen(taskId:task.id))),child:const Text('مشاهده همه سوابق'))),
+    if(task.activity.isNotEmpty)Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>FollowUpFullDetailScreen(taskId:task.id))),icon:const Icon(Icons.open_in_new_rounded,size:15),label:const Text('مشاهده همه سوابق'))),
     const SizedBox(height:8),
     if(readOnly)const Padding(padding:EdgeInsets.only(top:8),child:Text('این پیگیری بسته شده و فقط برای مشاهده نگهداری می‌شود.',style:TextStyle(color:HColors.muted,fontSize:11))),
     if(!readOnly)Wrap(spacing:6,runSpacing:4,children:[
