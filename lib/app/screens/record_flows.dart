@@ -672,7 +672,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
             itemBuilder: (context, i) {
               final t = propertyTypes[i], selected = typeFilter == t;
               return Material(
-                color: selected ? HColors.teal.withValues(alpha: .13) : Theme.of(context).colorScheme.surface,
+                color: selected ? HColors.primary.withValues(alpha: .20) : Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(15),
                 child: InkWell(
                   key: Key('files-category-$t'), borderRadius: BorderRadius.circular(15),
@@ -770,7 +770,7 @@ class _PropertyFileTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
                 gradient: const LinearGradient(
                   begin: Alignment.topRight, end: Alignment.bottomLeft,
-                  colors: [Color(0xFF243B43), Color(0xFF718B86)],
+                  colors: [HColors.secondary, HColors.accent],
                 ),
               ),
               child: Stack(fit: StackFit.expand, children: [
