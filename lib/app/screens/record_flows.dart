@@ -527,7 +527,7 @@ class PropertiesScreen extends StatefulWidget {
 
 class _PropertiesScreenState extends State<PropertiesScreen> {
   String query = '', dealFilter = 'همه معاملات', typeFilter = 'همه', statusFilter = 'همه وضعیت‌ها', sortBy = 'جدیدترین';
-  bool cardView = true, searchWithinFilters = false;
+  bool cardView = true, searchWithinFilters = false, archiveView = false;
 
   static const icons = <String, IconData>{
     'اداری': Icons.business_center_outlined, 'مسکونی': Icons.home_outlined,
@@ -572,11 +572,16 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
 
   List<PropertyRecord> results(List<PropertyRecord> all) {
     final global = query.trim().isNotEmpty && !searchWithinFilters;
-    final found = all.where((p) => global ? matches(p) :
-      (dealFilter == 'همه معاملات' || DemoRecords.instance.offersFor(p.id).any((offer) => offer.deal == dealFilter)) &&
-      (typeFilter == 'همه' || p.type == typeFilter) &&
-      (statusFilter == 'همه وضعیت‌ها' || p.status == statusFilter) &&
-      (query.trim().isEmpty || matches(p))).toList();
+    const archivedStatuses = {'فروخته‌شده', 'اجاره‌رفته', 'متوقف', 'بایگانی'};
+    final found = all.where((p) {
+      final isArchived = archivedStatuses.contains(p.status);
+      if (isArchived != archiveView) return false;
+      return global ? matches(p) :
+        (dealFilter == 'همه معاملات' || DemoRecords.instance.offersFor(p.id).any((offer) => offer.deal == dealFilter)) &&
+        (typeFilter == 'همه' || p.type == typeFilter) &&
+        (statusFilter == 'همه وضعیت‌ها' || p.status == statusFilter) &&
+        (query.trim().isEmpty || matches(p));
+    }).toList();
     if (sortBy == 'قیمت') {
       found.sort((a,b) => number(priceFor(a)).compareTo(number(priceFor(b))));
     } else if (sortBy == 'متراژ') {
@@ -628,7 +633,9 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
     animation: DemoRecords.instance,
     builder: (context, _) {
       final all = DemoRecords.instance.properties, rows = results(DemoRecords.instance.properties);
+      const archivedStatuses = {'فروخته‌شده', 'اجاره‌رفته', 'متوقف', 'بایگانی'};
       final counts = <String,int>{for (final t in propertyTypes) t: all.where((p) =>
+        archivedStatuses.contains(p.status) == archiveView &&
         (dealFilter == 'همه معاملات' || DemoRecords.instance.offersFor(p.id).any((offer) => offer.deal == dealFilter)) &&
         (statusFilter == 'همه وضعیت‌ها' || p.status == statusFilter) &&
         (!searchWithinFilters || query.isEmpty || matches(p)) && p.type == t).length};
@@ -690,8 +697,21 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
             },
           ),
           const SizedBox(height: 16),
+          SegmentedButton<bool>(
+            key: const Key('files-archive-toggle'),
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(value: false, label: Text('فایل‌های فعال')),
+              ButtonSegment(value: true, label: Text('بایگانی این دسته')),
+            ],
+            selected: {archiveView},
+            onSelectionChanged: (value) => setState(() => archiveView = value.first),
+          ),
+          const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: Text(typeFilter == 'همه' ? 'نتایج فایل‌ها' : 'فایل‌های $typeFilter',
+            Expanded(child: Text(typeFilter == 'همه'
+                ? (archiveView ? 'بایگانی فایل‌ها' : 'نتایج فایل‌های فعال')
+                : (archiveView ? 'بایگانی $typeFilter' : 'فایل‌های فعال $typeFilter'),
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
             SegmentedButton<bool>(
               key: const Key('files-view-mode'), showSelectedIcon: false,
@@ -727,6 +747,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
             ]),
           ) else for (final p in rows) _PropertyFileTile(
             property: p, cardView: cardView, selectedDeal: dealFilter,
+            isArchived: archiveView,
             propertyIds: rows.map((item) => item.id).toList(growable: false),
           ),
           const SizedBox(height: 12),
@@ -740,9 +761,9 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
 
 class _PropertyFileTile extends StatelessWidget {
   const _PropertyFileTile({required this.property, required this.cardView,
-    required this.selectedDeal, required this.propertyIds});
+    required this.selectedDeal, required this.isArchived, required this.propertyIds});
   final PropertyRecord property;
-  final bool cardView;
+  final bool cardView, isArchived;
   final String selectedDeal;
   final List<int> propertyIds;
 
@@ -765,7 +786,7 @@ class _PropertyFileTile extends StatelessWidget {
           Hero(
             tag: 'property-image-${p.id}',
             child: Container(
-              height: 100,
+              height: 176,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
                 gradient: const LinearGradient(
@@ -787,19 +808,65 @@ class _PropertyFileTile extends StatelessWidget {
                 )),
                 Positioned(right: 13, bottom: 10, child: Text(p.neighborhood,
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700))),
+                if (isArchived)
+                  Positioned(left: 8, top: 8, child: IconButton(
+                    tooltip: 'بازگرداندن به فایل‌های فعال',
+                    style: IconButton.styleFrom(backgroundColor: Colors.black54, foregroundColor: Colors.white),
+                    onPressed: () {
+                      DemoRecords.instance.updateProperty(p.copyWith(status: 'فعال'));
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                        content: Text('پرونده فعال شد؛ وضعیت پیشنهادهای معامله تغییر نکرد.'),
+                      ));
+                    },
+                    icon: const Icon(Icons.unarchive_outlined),
+                  )),
               ]),
             ),
           ),
-          Padding(padding: const EdgeInsets.fromLTRB(13,10,13,12), child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(p.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-              const SizedBox(height: 6),
-              Row(children: [
-                Text('${p.size} متر', style: const TextStyle(color: HColors.muted, fontSize: 11)),
-                const Spacer(), Text(dealLabel, style: const TextStyle(color: HColors.teal, fontSize: 11)),
+          Transform.translate(
+            offset: const Offset(0, -20),
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
+              decoration: BoxDecoration(
+                color: HColors.surface,
+                borderRadius: BorderRadius.circular(17),
+                border: Border.all(color: HColors.primary.withValues(alpha: .24)),
+                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .05), blurRadius: 12, offset: const Offset(0, 4))],
+              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(p.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+                const SizedBox(height: 5),
+                Row(children: [
+                  Text(p.type, style: const TextStyle(color: HColors.muted, fontSize: 10)),
+                  const SizedBox(width: 8),
+                  Text('${p.neighborhood}', style: const TextStyle(color: HColors.muted, fontSize: 10)),
+                  const Spacer(),
+                  Text('${p.size} متر', style: const TextStyle(color: HColors.muted, fontSize: 10)),
+                ]),
+                const SizedBox(height: 5),
+                Row(children: [
+                  Text(p.status, style: const TextStyle(color: HColors.teal, fontSize: 10, fontWeight: FontWeight.w700)),
+                  const Spacer(),
+                  Text(dealLabel, style: const TextStyle(color: HColors.teal, fontSize: 10)),
+                ]),
               ]),
-              const SizedBox(height: 6), Text(priceLabel, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-            ])),
+            ),
+          ),
+          Padding(padding: const EdgeInsets.fromLTRB(13, 0, 13, 13), child: Row(children: [
+            Expanded(child: Text(priceLabel, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
+            if (isArchived) IconButton(
+              tooltip: 'بازگرداندن به فایل‌های فعال',
+              onPressed: () {
+                DemoRecords.instance.updateProperty(p.copyWith(status: 'فعال'));
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                  content: Text('پرونده فعال شد؛ وضعیت پیشنهادهای معامله تغییر نکرد.'),
+                ));
+              },
+              icon: const Icon(Icons.unarchive_outlined),
+            ),
+          ])),
         ]) : ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
           leading: Builder(builder: (context) {
@@ -818,7 +885,18 @@ class _PropertyFileTile extends StatelessWidget {
           title: Text(p.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
           subtitle: Text('${p.type} · ${p.neighborhood} · ${p.size} متر\n${priceLabel}',
             style: const TextStyle(fontSize: 10, height: 1.7)),
-          isThreeLine: true, trailing: const Icon(Icons.chevron_left_rounded, color: HColors.muted),
+          isThreeLine: true, trailing: isArchived
+            ? IconButton(
+                tooltip: 'بازگرداندن به فایل‌های فعال',
+                onPressed: () {
+                  DemoRecords.instance.updateProperty(p.copyWith(status: 'فعال'));
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                    content: Text('پرونده فعال شد؛ وضعیت پیشنهادهای معامله تغییر نکرد.'),
+                  ));
+                },
+                icon: const Icon(Icons.unarchive_outlined),
+              )
+            : const Icon(Icons.chevron_left_rounded, color: HColors.muted),
         ),
       ),
     );
@@ -984,12 +1062,10 @@ class PropertyDetailScreen extends StatelessWidget {
           if (orderedPhotos.isNotEmpty)
             Align(alignment: Alignment.centerLeft, child: Padding(
               padding: const EdgeInsets.only(top: 5),
-              child: Text('برای مشاهده گالری کامل، تصویر را لمس کن · ${orderedPhotos.length} عکس',
+              child: Text('برای مشاهده آلبوم، تصویر را لمس کن · ${orderedPhotos.length} عکس',
                 style: const TextStyle(fontSize: 10, color: HColors.muted)),
             )),
           const SizedBox(height: 14),
-          _PropertyMediaSection(propertyId: p.id),
-          const SizedBox(height: 12),
           _PropertyValiditySection(propertyId: p.id),
           const SizedBox(height: 12),
           _InfoCard(items: [('متراژ اصلی', '${p.size} متر'), ('وضعیت ملک', p.status)]),
@@ -1499,7 +1575,7 @@ class _PropertyMediaSectionState extends State<_PropertyMediaSection> {
       return Card(child: ExpansionTile(
         key: PageStorageKey('property-media-section-${widget.propertyId}'),
         initiallyExpanded: false,
-        title: const Text('گالری تصاویر ملک', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: const Text('مدیریت رسانه‌های ملک', style: TextStyle(fontWeight: FontWeight.w800)),
         subtitle: Text('${photos.length} عکس · ${cover == null ? 'بدون کاور' : 'کاور انتخاب‌شده'}'),
         trailing: IconButton(
           key: const Key('property-add-photos'),
@@ -1983,6 +2059,10 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       _choice('وضعیت پرونده', status, ['فعال','متوقف','فروخته‌شده','اجاره‌رفته','ناموجود','بایگانی'], (v) => setState(() => status = v ?? status)),
       const SizedBox(height: 12),
       TextFormField(controller: notes, minLines: 3, maxLines: 5, decoration: const InputDecoration(labelText: 'توضیحات (اختیاری)', alignLabelWithHint: true)),
+      if (widget.existing != null) ...[
+        const SizedBox(height: 16),
+        _PropertyMediaSection(propertyId: widget.existing!.id),
+      ],
       const SizedBox(height: 20),
       FilledButton.icon(key: const Key('property-save'), onPressed: save, icon: const Icon(Icons.check_rounded),
         label: Text(widget.existing == null ? 'ثبت در نمونه موقت' : 'ذخیره تغییرات موقت')),

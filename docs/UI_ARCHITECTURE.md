@@ -14,10 +14,11 @@
 - Property and offer records are now separate in-memory models. A property can own multiple sale/rent offers; the Files filter selects properties by linked offers without duplicating the physical property. Property status and each offer status are independent.
 - Property detail shows linked offers and supports adding/editing each offer through a dedicated flow. Property editing no longer edits offer terms.
 - Property detail uses a shared-element Hero transition from the property card artwork into a larger detail hero. The hero overlays property title, neighborhood, area, category, and the primary linked offer terms.
-- Property detail supports selecting multiple photos from the device gallery, showing a photo grid, choosing/removing a cover, and reusing that cover in the Files card and detail Hero. The selected photos are held as local file paths in process memory only; no file copy, durable storage, upload, video handling, or sharing service exists yet.
+- Property Detail presents a single photo hero with horizontal paging; tapping opens the full-screen album. The separate lower gallery is removed. Add/remove/select-cover controls are in the Property Edit form under «مدیریت رسانه‌های ملک». The selected cover is reused in the hero and Files cards. Photos still use process-memory local paths; durable storage, upload, encryption, and video playback remain unavailable.
 - Property detail includes an owner/share section: multiple registered owner contacts can be linked with integer percentages; duplicate owners, non-owner contacts, invalid percentages, and totals above 100% are rejected. Totals below 100% are explicitly marked incomplete; no automatic normalization or inferred remainder is applied.
 - Property detail includes an append-only, in-memory activity timeline for property creation/edits, owner-share changes, and offer creation/edits. Event timestamps are stored as UTC and displayed using the Tehran business-time offset and Jalali date.
 - Property detail includes explicit information-validity states (`تأییدشده`, `اظهار مالک`, `تأییدنشده`, `نیازمند به‌روزرسانی`) plus independent last-reviewed and last-visited timestamps. Changing validity, recording a review, and recording a visit are separate owner actions and create local activity events; none is inferred from another.
+- Category file cards use a larger photo with an overlapping icy information plaque. Each category exposes separate active and archive views; sold, rented, paused and archived property statuses are excluded from ordinary active results. Restoration changes only the property status and never silently reopens a closed offer.
 - File cards use the selected property cover when available and retain a restrained placeholder when no cover exists or a local path is unavailable.
 
 ## Theme implementation — 2026-12-17
@@ -62,3 +63,11 @@ All active screens still use mock or in-memory UI state. No backend, production 
 4. HOSSEINI AI listening/processing/speaking states and owner approval interactions.
 5. Replace process-memory Property/Offer models with approved typed persistence and server contracts only after security, audit, and sync design.
 6. Review Android and iOS layouts on real target devices and verify reduced-motion behavior.
+
+
+## Property media and Files archive — 2026-12-17
+
+- Property media management is reached through the Property Edit form, not a second gallery section in Property Detail.
+- Category lists now distinguish active files from their archive. Restoration is an explicit owner action and does not change independent offer statuses.
+- Category cards use the approved large-photo / overlapping-information-plaque composition.
+- Video selection/playback, durable media storage, secure file copying, upload and device verification remain unimplemented.

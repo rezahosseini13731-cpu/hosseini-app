@@ -102,6 +102,36 @@ void main() {
     expect(find.text('فایلی با این مشخصات پیدا نشد.'), findsOneWidget);
   });
 
+
+  testWidgets('category archive separates sold files and restores them explicitly', (tester) async {
+    final store = DemoRecords.instance;
+    store.addProperty(
+      const PropertyRecord(
+        id: 0, title: 'پرونده بایگانی تست', type: 'اداری',
+        neighborhood: 'ونک', size: '۱۰۰', status: 'فعال',
+      ),
+      deal: 'فروش',
+      price: 'قیمت توافقی',
+    );
+    final property = store.properties.first;
+    store.updateProperty(property.copyWith(status: 'فروخته‌شده'));
+
+    await tester.pumpWidget(const HosseiniApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('فایل‌ها'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('files-category-اداری')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('files-archive-toggle')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('پرونده بایگانی تست'), findsOneWidget);
+    await tester.tap(find.byTooltip('بازگرداندن به فایل‌های فعال').first);
+    await tester.pumpAndSettle();
+    expect(store.properties.firstWhere((item) => item.id == property.id).status, 'فعال');
+    expect(find.text('پرونده فعال شد؛ وضعیت پیشنهادهای معامله تغییر نکرد.'), findsOneWidget);
+  });
+
   testWidgets('a property can add a separate offer without changing property status', (tester) async {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
@@ -122,8 +152,11 @@ void main() {
 
     expect(find.byKey(const Key('property-hero-1')), findsOneWidget);
     expect(find.byType(Hero), findsWidgets);
-    expect(find.text('گالری تصاویر ملک'), findsOneWidget);
-    await tester.tap(find.text('گالری تصاویر ملک'));
+    expect(find.text('مدیریت رسانه‌های ملک'), findsNothing);
+    await tester.tap(find.byTooltip('ویرایش مشخصات ملک'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('مدیریت رسانه‌های ملک'));
+    await tester.tap(find.text('مدیریت رسانه‌های ملک'));
     await tester.pumpAndSettle();
     expect(find.text('هنوز عکسی برای این پرونده انتخاب نشده است.'), findsOneWidget);
 

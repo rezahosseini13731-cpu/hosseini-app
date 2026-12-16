@@ -1357,3 +1357,12 @@ The owner authorized completion of the first usable property-management incremen
 - No interest is inferred from sharing/opening; no duplicate customer, offer or task records are created.
 
 The implementation does not change the approved person/customer/follow-up architecture or the protected property hero design. Data remains in-memory-only; security and persistence remain deferred by explicit owner instruction.
+
+
+## 2026-12-17 — Property media responsibility split — owner-approved
+
+- Property Detail has one unified photo experience: the hero is the only photo entry point; horizontal paging changes photos of the current property; tapping the hero opens the full-screen album.
+- The separate lower gallery/media browsing surface is removed from Property Detail.
+- Adding/removing photos and choosing/changing the cover are performed from **ویرایش پرونده ملک** in a dedicated «مدیریت رسانه‌های ملک» section. The selected cover remains the image shown in the Property Detail hero and Files cards.
+- The album remains a viewing/browsing surface; it is not a second media-management entry point.
+- This decision supersedes the unresolved placement note in the 2026-12-17 Master Handoff audit. It does not authorize insecure persistence, media upload, or real-data use.
