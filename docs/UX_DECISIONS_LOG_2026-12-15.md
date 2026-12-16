@@ -565,3 +565,23 @@ The owner approved a simplified role-filter structure for the shared people dire
 - The user can expand or collapse each applicable role section independently.
 - This default applies specifically to the role-specific information sections. It does not decide the initial state of the other profile sections (appointments/actions, communication/follow-ups, notes, or activity history).
 - Keep one canonical person profile and show only sections for roles the person actually has.
+
+
+## WhatsApp and Telegram contact verification — owner-approved (2026-12-16)
+
+- A phone number by itself never proves that a WhatsApp or Telegram account belongs to the person in the HOSSEINI person record.
+- The app may open or hand off to the relevant messenger so the owner can inspect the destination/contact. Opening the messenger, attempting to start a conversation, or finding an account does **not** by itself mark the contact as verified.
+- The owner may manually mark a specific WhatsApp or Telegram contact as verified only after personally satisfying themselves that the account belongs to the correct person. This is an owner confirmation, not an automated platform verification claim.
+- Automatic verification is permitted only if a reliable, technically supported, and permitted verification method is actually available. Do not simulate verification or infer it from a phone-number match, app launch, profile lookup, or message handoff.
+- Keep the contact's verification state explicit. At minimum distinguish **تأییدنشده** (not verified), **تأییدشده توسط مالک** (manually confirmed by owner), and **نامشخص / قابل احراز نیست** (cannot currently be established). Do not present an unknown/unavailable state as verified.
+- Verification belongs to the exact messenger contact detail and person association that the owner checked. It is not a blanket verification of every number or account associated with that person.
+- If a phone number changes, the previous WhatsApp/Telegram verification must not transfer to the new number. The new contact detail remains unverified until separately checked and confirmed.
+- Keep the person's ordinary phone-number history separate from messenger contact/verification metadata; do not overwrite or rewrite phone history when messenger details are added or verified.
+
+### Still open
+- Exact data model for messenger contact identifiers (phone number, username, profile link, or supported combination).
+- Exact screen placement, confirmation affordance, audit/history details, and wording for owner confirmation.
+- Detailed fallback when WhatsApp/Telegram is not installed, the destination cannot be opened, or the messenger does not expose a reliable way to inspect the intended account. In all such cases, do not claim verification; retain an unverified/unknown state.
+- Whether an unverified contact can still be opened as an explicitly unverified attempt, and the precise warning/confirmation shown before doing so.
+
+This decision defines the verification principle and owner authority only. It does not authorize implementation, integration with messenger APIs, or any code/backend/database changes.
