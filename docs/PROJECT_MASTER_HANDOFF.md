@@ -863,4 +863,6 @@ The append-only session records follow.
 - **Exact next step:** Use the shortlist to inform a small number of Follow-ups design decisions only after owner discussion; keep the first version simpler than feature-heavy CRM examples.
 - **Handoff verification:** All three updated documents were fetched again from GitHub after the sequential writes and their research sections/content were verified.
 
+
+- **CI/PR checkpoint:** For verification commit `d32f8e1a7c256e26ab3bb6cd419eba78c4d81743`, GitHub returned Flutter CI push run #319 (`49756184624`) as **pending**; no pull_request run was returned for that SHA. PR #1 metadata could not be refreshed because the available GitHub connector actions in this session did not include a PR read operation. No merge was attempted.
 - **Post-write verification:** Fetched all three documents again from GitHub after the sequential writes. Verified UX blob `45f6047e88f54f0572ca4665a67f4615193fec6a` contains the benchmark shortlist and caveats; UI blob `83da95daf51d7cdd1b0ebc8d5aeead55d6f10c68` contains the visual-reference section; Master blob `164313b78717804010971c46dd00ccc85254b2bd` contains the research summary and this session record. Latest commit/CI must be checked after this verification-note commit; PR metadata could not be refreshed because no PR read action was available.
