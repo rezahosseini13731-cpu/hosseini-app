@@ -1008,3 +1008,12 @@ Exact placement and size of header actions; exact role-summary synopsis; timelin
 **Owner decision: APPROVED.** The owner explicitly approved keeping «ورودی‌های جدید» as a distinct section at the top of the Follow-ups screen, separate from ordinary day-to-day open work. New requests and items awaiting review/owner decision must not be mixed into overdue/today/upcoming work before they have been reviewed and explicitly triaged. This preserves the previously proposed ordering: incoming items first; then ordinary open work grouped as overdue, today and upcoming; completed and rejected/cancelled outcomes remain distinct; calendar stays within Follow-ups and does not create duplicate tasks.
 
 This approval confirms the conceptual separation and hierarchy only. Exact card anatomy, header/action placement, dimensions, typography, semantic colors, calendar details, empty/loading/error states, and remaining interaction edge cases stay OPEN pending further owner review. No coding or implementation authorization is granted.
+
+
+## 2026-12-16 — Follow-ups incoming-card progressive disclosure approved
+
+**Owner decision: APPROVED.** The owner explicitly approved a compact, summary-only default presentation for each «ورودی‌های جدید» card. Opening a card reveals the full relevant details, evidence, unknown/missing information, and available owner decision actions. The collapsed card should expose only essential scan-friendly context; it must not become a dense miniature form.
+
+For an expanded incoming item, show as applicable: canonical person profile; exact property/offer record; the customer's original request/message; customer-proposed visit time when supplied; received timestamp; known missing/unknown information; and relevant coordination/review history. Available actions depend on item type and must preserve the already approved domain rules (e.g. a viewing request starts as «در انتظار هماهنگی» and is not confirmed merely by opening or reviewing it).
+
+**Approval boundary:** This approves the summary-collapsed / detail-expanded interaction pattern and the categories of detail to reveal. Exact card dimensions, typography, colors, iconography, animation, exact field ordering, and edge cases remain open. No coding or implementation authorization is granted.
