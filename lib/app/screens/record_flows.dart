@@ -871,11 +871,6 @@ class PropertyDetailScreen extends StatelessWidget {
       final matches = DemoRecords.instance.properties.where((p) => p.id == id);
       if (matches.isEmpty) return const Scaffold(body: Center(child: Text('پرونده پیدا نشد.')));
       final p = matches.first;
-      final adjacentPropertyIds = propertyIds ?? DemoRecords.instance.properties
-          .map((item) => item.id).toList(growable: false);
-      final heroKey = GlobalKey();
-      Offset? dragStart;
-      bool dragStartedInsideHero = false;
       final propertyPhotos = DemoRecords.instance.mediaFor(p.id);
       final cover = DemoRecords.instance.coverFor(p.id);
       final orderedPhotos = cover == null ? propertyPhotos : <PropertyMediaRecord>[
@@ -893,37 +888,20 @@ class PropertyDetailScreen extends StatelessWidget {
           IconButton(tooltip: 'ویرایش مشخصات ملک', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PropertyFormScreen(existing: p))),
             icon: const Icon(Icons.edit_outlined)),
         ]),
-        body: Listener(
+        body: GestureDetector(
           behavior: HitTestBehavior.translucent,
-          onPointerDown: (event) {
-            dragStart = event.position;
-            final renderObject = heroKey.currentContext?.findRenderObject();
-            if (renderObject is RenderBox) {
-              final topLeft = renderObject.localToGlobal(Offset.zero);
-              dragStartedInsideHero = (topLeft & renderObject.size).contains(event.position);
-            } else {
-              dragStartedInsideHero = false;
-            }
-          },
-          onPointerUp: (event) {
-            final start = dragStart;
-            dragStart = null;
-            if (start == null || dragStartedInsideHero) return;
-            final delta = event.position - start;
-            if (delta.dx.abs() < 100 || delta.dx.abs() < delta.dy.abs() * 1.2) return;
+          onHorizontalDragEnd: (details) {
+            final velocity = details.primaryVelocity ?? 0;
+            if (velocity.abs() < 350) return;
             final currentIndex = adjacentPropertyIds.indexOf(p.id);
             if (currentIndex < 0) return;
-            final nextIndex = delta.dx < 0 ? currentIndex + 1 : currentIndex - 1;
+            final nextIndex = velocity < 0 ? currentIndex + 1 : currentIndex - 1;
             if (nextIndex < 0 || nextIndex >= adjacentPropertyIds.length) return;
             Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
               builder: (_) => PropertyDetailScreen(
                 id: adjacentPropertyIds[nextIndex], propertyIds: adjacentPropertyIds,
               ),
             ));
-          },
-          onPointerCancel: (_) {
-            dragStart = null;
-            dragStartedInsideHero = false;
           },
           child: ListView(key: const Key('property-detail-screen'), padding: const EdgeInsets.all(18), children: [
           Hero(
@@ -1702,6 +1680,8 @@ class PersonDetailScreen extends StatelessWidget {
       final matches = DemoRecords.instance.people.where((p) => p.id == id);
       if (matches.isEmpty) return const Scaffold(body: Center(child: Text('شخص پیدا نشد.')));
       final p = matches.first;
+      final adjacentPropertyIds = propertyIds ?? DemoRecords.instance.properties
+          .map((item) => item.id).toList(growable: false);
       return Scaffold(
         appBar: AppBar(title: const Text('پرونده شخص'), actions: [
           IconButton(tooltip: 'ویرایش شخص', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PersonFormScreen(existing: p))),
