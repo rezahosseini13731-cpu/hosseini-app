@@ -71,7 +71,7 @@ void main() {
   });
 
   testWidgets('Follow-ups screen exposes the approved work groups and incoming section', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: FollowUpsScreen()));
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: FollowUpsScreen())));
     await tester.pumpAndSettle();
     expect(find.text('ورودی‌های جدید'), findsOneWidget);
     expect(find.text('عقب‌افتاده'), findsOneWidget);
@@ -126,7 +126,7 @@ void main() {
     final second = store.addTask(title: 'کار دوم برای بازشدن', type: 'یادآوری',
       dueAt: DateTime.now().toUtc().add(const Duration(days: 3)),
       description: 'شرح اختصاصی کار دوم');
-    await tester.pumpWidget(const MaterialApp(home: FollowUpsScreen()));
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: FollowUpsScreen())));
     await tester.pumpAndSettle();
     final firstRow = find.byKey(Key('task-row-${first.id}'));
     final secondRow = find.byKey(Key('task-row-${second.id}'));
