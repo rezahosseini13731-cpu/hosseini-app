@@ -623,9 +623,9 @@ class _TaskComposerSheetState extends State<_TaskComposerSheet> {
 }
 
 class _TaskDraft { const _TaskDraft(this.title,this.type,this.dueAt,this.description,this.personId,this.propertyId,this.offerId); final String title,type,description; final DateTime dueAt; final int? personId,propertyId,offerId; }
-class _TaskDialog extends StatefulWidget { const _TaskDialog({this.initialType = 'یادآوری'}); final String initialType; @override State<_TaskDialog> createState()=>_TaskDialogState(); }
+class _TaskDialog extends StatefulWidget { const _TaskDialog(); @override State<_TaskDialog> createState()=>_TaskDialogState(); }
 class _TaskDialogState extends State<_TaskDialog> {
-  final title=TextEditingController(),description=TextEditingController(); late String type=widget.initialType; DateTime? dueAt; int? personId,propertyId,offerId;
+  final title=TextEditingController(),description=TextEditingController(); String type='یادآوری'; DateTime? dueAt; int? personId,propertyId,offerId;
   @override void dispose(){title.dispose();description.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>AlertDialog(title:const Text('ثبت پیگیری جدید'),content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
     TextField(controller:title,autofocus:true,decoration:const InputDecoration(labelText:'عنوان کار *')),
