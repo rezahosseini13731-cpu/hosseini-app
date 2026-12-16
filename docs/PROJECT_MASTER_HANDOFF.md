@@ -1482,3 +1482,13 @@ The documentation commit for the UI specification is `fd17623aba4981724f91cdf081
 - **Behavior preserved:** secondary route only; same authoritative task record; return to originating list with expanded task/group/scroll context preserved; no duplicate tasks/notes/events; no new state-changing controls.
 - **Not performed:** No code, assets, Figma, tests, build, data/backend/API/database/migration, merge, release or deployment.
 - **Next step:** The visual design of this page is complete. Any implementation requires separate explicit authorization; behavior excluded above remains unresolved.
+
+
+#### Post-write verification — final full-detail page design (2026-12-16)
+
+All three reference documents were fetched again from `work/foundation-hardening`; the completed page design is present in the Master Handoff and approved UI spec, and the final design decisions/exclusions are present in the UX log. Verified blob SHAs:
+- PROJECT_MASTER_HANDOFF.md: `664a763d1dd7ab7d82410dcb2d91ce1ef9c01a41`
+- UX_DECISIONS_LOG_2026-12-15.md: `56b15e51ad5519f98a529a787a8030b4c90bace8`
+- APPROVED_UI_DESIGN_SPEC.md: `4ec9fbf1384b88cf3ee9de06c51922eca636cbe1`
+
+Design documentation commit: `e95367dc2aa4c7d3d23bd00c300a7cf8916c7714`. At verification time, Flutter CI push run #49821804288 and pull_request run #49821816169 were both in progress; no success is claimed. PR #1 remains Open/Draft/unmerged. No implementation or data changes were made.
