@@ -1190,3 +1190,32 @@ The owner approved showing the task title, status, due date/time, and existing c
 The owner approved placing status and due date/time together on a single line above the task title in the collapsed ordinary-task row. In RTL layout, status sits at the line's leading/start side and due date/time at the opposite end. The task title remains the primary text below; the approved quiet person/property relationship line remains below the title; actions remain hidden until expansion.
 
 The owner also delegated minor visual/presentation choices for the remaining Follow-ups row design to the assistant, so each low-impact detail need not be separately submitted for approval. This is narrowly limited to presentation decisions such as spacing, alignment, subtle icon treatment and visual hierarchy, within already approved behavior and product rules. Changes to workflows, data meaning, matching, canonical relationships, permissions, security, destructive actions, or material interaction/behavior still require explicit owner approval. Record decisions made under this delegation. UX/design only; no implementation authorization.
+
+
+## 2026-12-16 — Follow-ups expanded ordinary-task detail presentation
+
+**Design decision recorded under the owner's bounded visual-design delegation.** The expanded task remains an inline continuation of its row, within the same list and accordion group. Use a clear vertical reading order with restrained section separation; do not turn the expanded area into a dense editable form.
+
+### Expanded content order
+1. **Task identity:** retain the task title as the heading and show its description directly beneath it when a description exists. Do not invent a description or show an empty placeholder.
+2. **Canonical relationships:** show linked person, property and/or offer as compact, clearly labelled references only when the corresponding canonical relationship exists. Each reference must open its authoritative record. Omit absent relationships; never infer a person, property or offer from text or proximity.
+3. **Due information and due-date history:** keep the current due date/time easy to locate. If the due date has been changed, show a compact history of recorded changes, with previous and new values and change time where those values are actually stored. If no change history exists, omit this subsection rather than showing an empty history.
+4. **Notes:** show recorded task notes as a distinct section, with their recorded time/author metadata when available. Do not fabricate metadata. This presentation decision does not add a note-creation or editing workflow.
+5. **Activity history:** show factual, recorded task events in a compact timeline, newest first. Distinguish event time from due time. Do not treat opening the task, viewing a notification, or dismissing a notification as completion. When the history is too extensive for comfortable inline reading, provide a secondary «مشاهده همه سوابق» route to the dedicated full-detail page; do not navigate there automatically.
+
+### Action area
+- Place task actions after the information/history sections, separated visually from the record content.
+- Keep «انجام‌شده» as the most prominent action, «تغییر موعد» secondary, and «لغو / رد» visually restrained and clearly distinct from completion.
+- Actions remain available only while the task is expanded. They require an explicit owner action; merely opening the row never changes task status.
+- This records presentation hierarchy only. It does not define confirmation-dialog copy/behavior, scheduling-sheet mechanics, cancellation reason requirements, or additional status transitions.
+
+### Visual and interaction constraints
+- Preserve the approved one-expanded-task-at-a-time behavior, inline expansion, tap-again-to-collapse behavior, and list/group/scroll context.
+- Use readable spacing, quiet section labels, subtle dividers, and restrained iconography consistent with the approved light icy-blue/white Liquid Glass direction. Do not invent or finalize the dark palette.
+- Keep content in normal vertical flow; avoid a fixed/sticky action bar that consumes list space.
+- Omit empty sections and unavailable data rather than rendering empty cards or guessed values.
+- The secondary full-detail route is an escape hatch for unusually extensive information/history, not the default task-opening path.
+
+**Still OPEN:** exact typography, dimensions, section spacing, animation/scroll positioning, threshold for offering the full-detail route, confirmation behavior, rescheduling interaction, cancellation/rejection details, and full-detail page composition.
+
+**Approval boundary:** This is a presentation specification made within the owner's limited delegation for minor Follow-ups visual details. It does not authorize implementation, assets, Figma work, tests, builds, data/backend/API/database/migrations, merge, release or deployment. Any material workflow or behavior change still requires explicit owner approval.
