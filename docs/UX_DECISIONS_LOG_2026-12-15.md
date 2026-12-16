@@ -922,3 +922,17 @@ The owner reviewed the detailed fictional customer/two-property scenario and exp
 
 ### ثبت مرز تأیید
 این پیشنهاد فقط برای بررسی بصری/تعامل مالک ثبت شده است. معماری سه صفحه‌ای قبلاً تأیید شده؛ هیچ جزئیات جدید این بخش Approved محسوب نمی‌شود. هیچ مجوزی برای کد، داده، API، backend، database، migration، test، build، merge، release یا deployment صادر نشده است.
+
+
+## Owner confirmation — retain the previously approved property-detail visual model (2026-12-16)
+
+The owner approved the overall proposed visual/interaction direction for the three connected screens, with an explicit constraint: the property detail screen must retain the already-agreed visually rich presentation and must not be simplified or visually redesigned as part of this pass.
+
+The existing property-detail visual model remains authoritative:
+- Large, high-quality property photo in a rounded hero at the top; title, location, price/offer context and status overlay the image on a restrained dark gradient.
+- Bright, clearly separated information cards/sections below the hero; use expandable/collapsible sections rather than topic tabs and avoid a long undifferentiated text block.
+- Preserve the approved property-specific photo gestures: horizontal swipe within the hero changes photos; tap opens the full gallery; horizontal swipe outside the hero navigates adjacent properties in the current list context; vertical movement remains normal scrolling. Full-screen viewer retains horizontal photo paging, downward dismissal and visible back control.
+- Preserve the established luxury/minimal real-estate presentation reference and quality: high-quality photography, generous spacing, clean Persian typography, restrained dark surfaces and carefully controlled glass/blur. The reference is inspiration, not a screen-for-screen copy.
+- Property identity/details remain distinct from sale/rent offer records. The new three-screen proposal may improve relationships and information hierarchy around this visual model but must not flatten, replace or weaken its hero/gallery presentation.
+
+The owner approval applies to the overall three-screen direction and to preservation of this previously approved property visual model. It does not approve unreviewed exact dimensions, final typography/color tokens, new component states or any implementation. No coding, backend, database, API, migration, tests, build, merge, release or deployment is authorized.
