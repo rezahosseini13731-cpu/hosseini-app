@@ -1677,30 +1677,43 @@ class _OfferDetailTile extends StatelessWidget {
 class _PropertyMediaSection extends StatefulWidget {
   const _PropertyMediaSection({required this.propertyId});
   final int propertyId;
-
-  @override
-  State<_PropertyMediaSection> createState() => _PropertyMediaSectionState();
+  @override State<_PropertyMediaSection> createState() => _PropertyMediaSectionState();
 }
 
 class _PropertyMediaSectionState extends State<_PropertyMediaSection> {
   final ImagePicker _picker = ImagePicker();
-  bool _picking = false;
+  bool _pickingPhotos = false;
+  bool _pickingVideos = false;
 
   Future<void> _addPhotos() async {
-    if (_picking) return;
-    setState(() => _picking = true);
+    if (_pickingPhotos) return;
+    setState(() => _pickingPhotos = true);
     try {
       final selected = await _picker.pickMultiImage(imageQuality: 88);
       if (!mounted || selected.isEmpty) return;
       DemoRecords.instance.addPropertyMedia(widget.propertyId, selected.map((file) => file.path));
     } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('انتخاب عکس انجام نشد: $error')),
-        );
-      }
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('انتخاب عکس انجام نشد: $error')),
+      );
     } finally {
-      if (mounted) setState(() => _picking = false);
+      if (mounted) setState(() => _pickingPhotos = false);
+    }
+  }
+
+  Future<void> _addVideo() async {
+    if (_pickingVideos) return;
+    setState(() => _pickingVideos = true);
+    try {
+      final selected = await _picker.pickVideo(source: ImageSource.gallery);
+      if (!mounted || selected == null) return;
+      DemoRecords.instance.addPropertyVideos(widget.propertyId, [selected.path]);
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('انتخاب ویدئو انجام نشد: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _pickingVideos = false);
     }
   }
 
@@ -1710,27 +1723,43 @@ class _PropertyMediaSectionState extends State<_PropertyMediaSection> {
     builder: (context, _) {
       final records = DemoRecords.instance;
       final photos = records.mediaFor(widget.propertyId);
+      final videos = records.videosFor(widget.propertyId);
       final cover = records.coverFor(widget.propertyId);
       return Card(child: ExpansionTile(
         key: PageStorageKey('property-media-section-${widget.propertyId}'),
         initiallyExpanded: false,
         title: const Text('مدیریت رسانه‌های ملک', style: TextStyle(fontWeight: FontWeight.w800)),
-        subtitle: Text('${photos.length} عکس · ${cover == null ? 'بدون کاور' : 'کاور انتخاب‌شده'}'),
-        trailing: IconButton(
-          key: const Key('property-add-photos'),
-          tooltip: 'افزودن عکس',
-          onPressed: _picking ? null : _addPhotos,
-          icon: _picking
-            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-            : const Icon(Icons.add_photo_alternate_outlined),
-        ),
+        subtitle: Text('${photos.length} عکس · ${videos.length} ویدئو · ${cover == null ? 'بدون کاور' : 'کاور انتخاب‌شده'}'),
+        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+          IconButton(
+            key: const Key('property-add-photos'),
+            tooltip: 'افزودن عکس',
+            onPressed: _pickingPhotos ? null : _addPhotos,
+            icon: _pickingPhotos
+              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.add_photo_alternate_outlined),
+          ),
+          IconButton(
+            key: const Key('property-add-videos'),
+            tooltip: 'افزودن ویدئو',
+            onPressed: _pickingVideos ? null : _addVideo,
+            icon: _pickingVideos
+              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.video_call_outlined),
+          ),
+        ]),
         childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
         children: [
-          if (photos.isEmpty)
-            const Padding(padding: EdgeInsets.symmetric(vertical: 10),
-              child: Text('هنوز عکسی برای این پرونده انتخاب نشده است.',
-                style: TextStyle(color: HColors.muted, fontSize: 12)))
-          else ...[
+          if (photos.isEmpty && videos.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 10),
+              child: Text('هنوز عکس یا ویدئویی برای این پرونده انتخاب نشده است.',
+                style: TextStyle(color: HColors.muted, fontSize: 12)),
+            ),
+          if (photos.isNotEmpty) ...[
+            const Align(alignment: Alignment.centerRight,
+              child: Padding(padding: EdgeInsets.only(top: 6, bottom: 4),
+                child: Text('عکس‌ها', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)))),
             GridView.builder(
               key: const Key('property-media-grid'),
               shrinkWrap: true,
@@ -1785,7 +1814,31 @@ class _PropertyMediaSectionState extends State<_PropertyMediaSection> {
             const Text('برای مشاهده تمام‌صفحه هر عکس را لمس کن. عکس کاور در کارت فایل و تصویر اصلی جزئیات نمایش داده می‌شود.',
               style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
           ],
-          const Text('این نسخه فقط عکس‌های انتخاب‌شده را در حافظه موقت نگه می‌دارد؛ بارگذاری سرور، ذخیره امن دائمی و ویدئو هنوز فعال نیست.',
+          if (videos.isNotEmpty) ...[
+            const Align(alignment: Alignment.centerRight,
+              child: Padding(padding: EdgeInsets.only(top: 12, bottom: 4),
+                child: Text('ویدئوها', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)))),
+            for (final video in videos)
+              ListTile(
+                key: Key('property-video-${video.id}'),
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.videocam_outlined, color: HColors.teal),
+                title: Text(File(video.path).uri.pathSegments.isEmpty
+                  ? 'ویدئوی انتخاب‌شده' : File(video.path).uri.pathSegments.last,
+                  maxLines: 1, overflow: TextOverflow.ellipsis),
+                subtitle: const Text('ویدئو به پرونده پیوست شده است.'),
+                trailing: IconButton(
+                  key: Key('property-remove-video-${video.id}'),
+                  tooltip: 'حذف ویدئو',
+                  onPressed: () => records.removePropertyVideo(widget.propertyId, video.id),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                ),
+              ),
+            const Text('در این مرحله افزودن و حذف ویدئو فعال است؛ پخش درون‌برنامه‌ای هنوز پیاده‌سازی نشده است.',
+              style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
+          ],
+          const Text('رسانه‌ها فعلاً با مسیر محلی و در حافظه موقت نمونه نگه‌داری می‌شوند؛ ذخیره امن دائمی و بارگذاری سرور فعال نیست.',
             style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
         ],
       ));
