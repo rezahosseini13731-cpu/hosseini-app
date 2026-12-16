@@ -1431,3 +1431,13 @@ Omit empty sections and missing data; do not show blank cards or guessed placeho
 - **Open items:** Full-page action availability, overflow-menu contents, history filtering/pagination, attachment/media handling and editing workflow remain unresolved and require explicit owner approval if they change behavior.
 - **CI:** No workflow run was returned for latest commit `7983ffb...` during this check; no new CI success is claimed.
 - **Next step:** Review the full-detail page design and continue only with non-behavioral visual refinement; do not implement without separate explicit authorization.
+
+
+#### Post-write verification note — 2026-12-16 — full-detail task page
+
+After the three-document update, all three reference files were fetched again from `work/foundation-hardening`; the new full-detail page specification was confirmed present. Verified blob SHAs:
+- PROJECT_MASTER_HANDOFF.md: `7bc06a0f3a1e98c26bd02e03da9b9f65e5d809c0`
+- UX_DECISIONS_LOG_2026-12-15.md: `5da8f99f598a1cce0b5819321c95d7ecea2a1901`
+- APPROVED_UI_DESIGN_SPEC.md: `2c9e0cb1402ddd44d2d9e6f62a0abbc1ce600952`
+
+The documentation commit for the UI specification is `fd17623aba4981724f91cdf0819b472fd90e6257`. At the time of this verification, Flutter CI push run #49816758999 and pull_request run #49816767929 were both queued; neither is claimed successful. PR #1 remains Open/Draft/unmerged. No implementation or data changes were made.
