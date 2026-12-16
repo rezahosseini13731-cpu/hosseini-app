@@ -734,11 +734,7 @@ class _PropertyFileTile extends StatelessWidget {
         child: cardView ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Hero(
             tag: 'property-image-${p.id}',
-            child: GestureDetector(
-              onTap: orderedPhotos.isEmpty ? null : () => Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => _PropertyGalleryScreen(photos: orderedPhotos),
-              )),
-              child: Container(
+            child: Container(
               height: 100,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
@@ -748,17 +744,9 @@ class _PropertyFileTile extends StatelessWidget {
                 ),
               ),
               child: Stack(fit: StackFit.expand, children: [
-                if (orderedPhotos.isNotEmpty)
-                  PageView.builder(
-                    key: Key('property-hero-gallery-${p.id}'),
-                    itemCount: orderedPhotos.length,
-                    itemBuilder: (context, index) => Image.file(
-                      File(orderedPhotos[index].path), fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                    ),
-                  )
-                else
-                  const Positioned.fill(child: SizedBox.shrink()),
+                if (DemoRecords.instance.coverFor(p.id) case final cover?)
+                  Image.file(File(cover.path), fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink()),
                 const Positioned(left: 17, top: 12, child: Icon(
                   Icons.apartment_rounded, color: Colors.white24, size: 76,
                 )),
@@ -862,56 +850,66 @@ class PropertyDetailScreen extends StatelessWidget {
         body: ListView(key: const Key('property-detail-screen'), padding: const EdgeInsets.all(18), children: [
           Hero(
             tag: 'property-image-${p.id}',
-            child: Container(
-              key: Key('property-hero-${p.id}'),
-              height: 218,
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(22),
-                gradient: const LinearGradient(
-                  begin: Alignment.topRight, end: Alignment.bottomLeft,
-                  colors: [HColors.midnight, Color(0xFF536B70), Color(0xFF78928A)],
+            child: GestureDetector(
+              onTap: orderedPhotos.isEmpty ? null : () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => _PropertyGalleryScreen(photos: orderedPhotos),
+              )),
+              child: Container(
+                key: Key('property-hero-${p.id}'),
+                height: 218,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topRight, end: Alignment.bottomLeft,
+                    colors: [HColors.midnight, Color(0xFF536B70), Color(0xFF78928A)],
+                  ),
                 ),
+                child: Stack(fit: StackFit.expand, children: [
+                  if (orderedPhotos.isNotEmpty)
+                    PageView.builder(
+                      key: Key('property-hero-gallery-${p.id}'),
+                      itemCount: orderedPhotos.length,
+                      itemBuilder: (context, index) => Image.file(
+                        File(orderedPhotos[index].path), fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                      ),
+                    ),
+                  const Positioned(left: 18, top: 16, child: Icon(
+                    Icons.apartment_rounded, color: Colors.white24, size: 112,
+                  )),
+                  DecoratedBox(decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                      colors: [Colors.black.withValues(alpha: .05), Colors.black.withValues(alpha: .68)],
+                    ),
+                  )),
+                  Positioned(right: 15, top: 14, child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: .28),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: Colors.white24),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      child: Text(p.type, style: const TextStyle(color: Colors.white, fontSize: 10)),
+                    ),
+                  )),
+                  Positioned(
+                    right: 16, left: 16, bottom: 53,
+                    child: Text(p.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
+                  ),
+                  Positioned(right: 16, bottom: 29, child: Text(
+                    '${p.neighborhood} · ${p.size} متر',
+                    style: const TextStyle(color: Colors.white70, fontSize: 11),
+                  )),
+                  Positioned(left: 16, bottom: 13, child: Text(
+                    DemoRecords.instance.primaryOfferFor(p.id)?.price ?? 'بدون پیشنهاد معامله',
+                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                  )),
+                ]),
               ),
-              child: Stack(fit: StackFit.expand, children: [
-                if (DemoRecords.instance.coverFor(p.id) case final cover?)
-                  Image.file(File(cover.path), fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-                const Positioned(left: 18, top: 16, child: Icon(
-                  Icons.apartment_rounded, color: Colors.white24, size: 112,
-                )),
-                DecoratedBox(decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                    colors: [Colors.black.withValues(alpha: .05), Colors.black.withValues(alpha: .68)],
-                  ),
-                )),
-                Positioned(right: 15, top: 14, child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: .28),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: Colors.white24),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    child: Text(p.type, style: const TextStyle(color: Colors.white, fontSize: 10)),
-                  ),
-                )),
-                Positioned(
-                  right: 16, left: 16, bottom: 53,
-                  child: Text(p.title, maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
-                ),
-                Positioned(right: 16, bottom: 29, child: Text(
-                  '${p.neighborhood} · ${p.size} متر',
-                  style: const TextStyle(color: Colors.white70, fontSize: 11),
-                )),
-                Positioned(left: 16, bottom: 13, child: Text(
-                  DemoRecords.instance.primaryOfferFor(p.id)?.price ?? 'بدون پیشنهاد معامله',
-                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
-                )),
-              ]),
-            ),
             ),
           ),
           if (orderedPhotos.isNotEmpty)
