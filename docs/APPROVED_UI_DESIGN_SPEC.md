@@ -798,3 +798,10 @@ The proposed property requirement fields are entered by HOSSEINI staff from info
 **Matching distinction:** Optional data entry does not weaken strict matching. A criterion explicitly collected and marked mandatory remains mandatory for matching. A missing value is unknown; it must not be treated as «doesn't matter», «not required», or a match.
 
 This clarifies data-entry behavior only. It does not complete all property-type catalogs or authorize implementation, tests, build, data/backend/API/database/migration, merge, release or deployment.
+
+
+## 2026-12-16 — Customer information design frozen at current scope
+
+The owner considers the customer information section sufficiently defined and has approved not returning to or expanding it during the current design work. Treat this section as **FROZEN**. Do not proactively reopen its groups, fields or details. Revisit only on the owner's explicit request, or if a concrete blocking inconsistency is found; explain such an issue before making changes.
+
+The freeze is not a claim that every possible field/edge case has been exhaustively specified and is not implementation authorization. All existing decisions remain in force, including optional staff-entered fields, explicit unknown values, property-type-specific relevance and strict matching semantics.
