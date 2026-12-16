@@ -743,3 +743,13 @@ Exact facial poses, animation timing/curves, transition behavior, expression int
 
 ### Still open
 Exact dimensions, avatar size, typography, spacing, icon treatment, overflow-menu contents, responsive behavior and visual states remain OPEN. This approval covers only the header hierarchy and independent communication-shortcut arrangement, not the full Person Profile design. No asset generation, Figma work, implementation, tests, build, merge, release or deployment is authorized.
+
+
+## 2026-12-16 — Person Profile role accordions: simultaneous expansion approved
+
+- Role sections are independent accordions and may remain expanded simultaneously; opening one does not collapse another.
+- Preserve the approved initial state: all applicable role sections start collapsed when the profile is first opened.
+- Render only genuine roles. The ownership section appears only when a real ownership relationship to a registered property exists; customer status or other indirect clues never imply ownership.
+- Expanded sections remain in the normal vertical page flow and readable.
+
+Exact row anatomy, spacing, animation, scroll positioning, expanded-state persistence after navigation/re-entry and detailed role content remain OPEN. This is UX approval only; no implementation, tests, build, merge, release or deployment is authorized.
