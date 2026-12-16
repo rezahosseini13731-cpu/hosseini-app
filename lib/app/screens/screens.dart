@@ -274,7 +274,8 @@ class _RecentPropertyFiles extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: DemoRecords.instance,
     builder: (context, _) {
-      final rows = [...DemoRecords.instance.properties]
+      final rows = DemoRecords.instance.properties.where((property) =>
+        !{'فروخته‌شده', 'اجاره‌رفته', 'متوقف', 'بایگانی'}.contains(property.status)).toList()
         ..sort((a, b) => (b.updatedAt ?? b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(b.id))
           .compareTo(a.updatedAt ?? a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(a.id)));
       if (rows.isEmpty) {
