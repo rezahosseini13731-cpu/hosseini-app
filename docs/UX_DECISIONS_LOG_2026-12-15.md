@@ -547,3 +547,13 @@ The owner approved a simplified role-filter structure for the shared people dire
 - **سایر اشخاص** is intentionally a general-purpose catch-all role view for people associated with real-estate work who do not belong in the other three views. Do not invent predefined subcategories or a nested role taxonomy for it at this stage.
 - Preserve the canonical shared-person model: a person with multiple roles may appear in each applicable filtered view, but every entry opens the same person profile; never create duplicate person records to populate role views.
 - This is a functional information-architecture decision, not a visual styling approval or implementation authorization. Detailed event taxonomy for meaningful-activity sorting remains open.
+
+
+## 10. Role-specific person-profile sections — owner-approved (2026-12-16)
+
+- Keep exactly one canonical person profile even when the person has multiple roles.
+- Within the existing **اطلاعات اختصاصی نقش‌ها** area, show a separate expandable/collapsible section for each role that actually applies to that person (for example, **اطلاعات مشتری** and **اطلاعات مالک**).
+- Each role section can be opened or closed independently. Do not create a separate profile or duplicate the person's identity for another role.
+- Show only the role-specific information relevant to the person's assigned roles. Do not display empty sections for roles the person does not have.
+- Keep the already approved overall profile section order unchanged: appointments/actions; role-specific information; communication/follow-ups; notes; activity history.
+- The exact fields, empty states, initial open/closed state, and detailed content of roles beyond customer and owner remain open. This approval defines the information architecture and accordion behavior only; it does not authorize implementation or changes to code, data, backend, or APIs.
