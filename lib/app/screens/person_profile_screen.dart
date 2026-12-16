@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/theme/hosseini_theme.dart';
 import '../../core/utils/jalali_date.dart';
+import '../../core/utils/contact_actions.dart';
 import 'record_flows.dart' show DemoRecords, PersonRecord, PersonFormScreen, PropertyRecord, PropertyDetailScreen, GuardPropertyAssignment;
 import 'customer_flows.dart' show CustomerRecords, CustomerDetailScreen;
 import 'follow_up_flows.dart' show FollowUpRecords, FollowUpFullDetailScreen, formatFollowUpDateTime;
@@ -111,7 +112,13 @@ class PersonProfileScreen extends StatelessWidget {
               Wrap(spacing:5,runSpacing:4,children:[for(final r in p.roles)Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:3),decoration:BoxDecoration(color:HColors.teal.withValues(alpha:.08),borderRadius:BorderRadius.circular(9)),child:Text(r,style:const TextStyle(fontSize:10,color:HColors.teal,fontWeight:FontWeight.w700)))]),
             ])),
           ]),
-          if(p.phone.trim().isNotEmpty)Padding(padding:const EdgeInsets.only(top:12),child:Row(children:[const Icon(Icons.phone_outlined,size:16,color:HColors.muted),const SizedBox(width:8),Expanded(child:SelectableText(p.phone,style:const TextStyle(fontWeight:FontWeight.w700))),IconButton(tooltip:'کپی شماره تماس',onPressed:()=>Clipboard.setData(ClipboardData(text:p.phone)),icon:const Icon(Icons.copy_rounded,size:18))])),
+          if(p.phone.trim().isNotEmpty)Padding(padding:const EdgeInsets.only(top:12),child:Column(children:[
+            Row(children:[const Icon(Icons.phone_outlined,size:16,color:HColors.muted),const SizedBox(width:8),Expanded(child:SelectableText(p.phone,style:const TextStyle(fontWeight:FontWeight.w700))),IconButton(tooltip:'کپی شماره تماس',onPressed:()=>Clipboard.setData(ClipboardData(text:p.phone)),icon:const Icon(Icons.copy_rounded,size:18))]),
+            if(ContactActions.canUsePhone(p.phone))Row(children:[
+              IconButton(tooltip:'تماس تلفنی',onPressed:()async{final opened=await ContactActions.call(p.phone);if(!opened&&context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('بازکردن برنامه تماس در این دستگاه در دسترس نیست.')));},icon:const Icon(Icons.call_outlined)),
+              IconButton(tooltip:'ارسال پیامک',onPressed:()async{final opened=await ContactActions.sms(p.phone);if(!opened&&context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('بازکردن برنامه پیامک در این دستگاه در دسترس نیست.')));},icon:const Icon(Icons.sms_outlined)),
+            ]),
+          ])),
           if(tasks.isNotEmpty)...[
             const _ProfileHeading('قرارها و اقدام‌های نزدیک'),
             for(final t in tasks.take(4))ListTile(dense:true,contentPadding:EdgeInsets.zero,leading:const Icon(Icons.event_note_outlined,color:HColors.teal),title:Text(t.title,style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text('${t.status} · ${formatFollowUpDateTime(t.dueAt)}'),onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>FollowUpFullDetailScreen(taskId:t.id)))),
