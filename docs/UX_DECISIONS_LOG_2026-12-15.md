@@ -1132,3 +1132,15 @@ This is a content-organization decision for the customer role section, intended 
 Keep transaction type distinct from property type: for example, «purchase» describes the transaction while «office» describes the intended property/use category. Do not conflate these dimensions. Unknown timing must remain explicitly unknown, not defaulted or inferred.
 
 **Approval boundary:** This approves the four core information areas and the stated conceptual options only. Exact field controls, whether/how multiple values are supported, detailed labels, validation, edit/history behavior, visual anatomy and edge cases remain OPEN. UX/content approval only; no implementation, tests, build, data/backend/API/database/migration, merge, release or deployment is authorized.
+
+
+## 2026-12-16 — Property-type-specific customer requirements fields approved
+
+**Owner decision: APPROVED.** In the customer-role «مشخصات ملک موردنظر» group, the fields shown must depend on the selected property type. Show only fields relevant to that property type; do not display irrelevant fields as empty, disabled or placeholder controls.
+
+- Use property-type-specific field sets rather than one universal checklist for all property types.
+- A characteristic that is not applicable to a property type must not be presented as a requirement for that type.
+- Example: room count must not be mandatory by default for an office property; include it only where relevant and where the customer's actual requirement calls for it.
+- This decision is about conditional field visibility and applicability. It does not by itself approve the complete field taxonomy, which fields are mandatory versus preferred, matching weights, or the detailed UI.
+
+**Approval boundary:** Dynamic field relevance by property type is approved. Exact field lists per type, required/preferred/optional rules, validation, multi-value/range behavior, labels, visual anatomy and matching treatment remain OPEN. UX approval only; no implementation, tests, build, data/backend/API/database/migration, merge, release or deployment is authorized.
