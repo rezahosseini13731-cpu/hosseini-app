@@ -431,7 +431,6 @@ class DemoRecords extends ChangeNotifier {
     if (old.phone.trim() != value.phone.trim() && old.phone.trim().isNotEmpty) {
       _phoneHistory.putIfAbsent(value.id, () => <PersonPhoneHistoryRecord>[]).insert(0,
         PersonPhoneHistoryRecord(number: old.phone.trim(), changedAt: DateTime.now().toUtc()));
-      _recordPersonActivity(value.id, 'شماره اصلی تغییر کرد', 'شماره قبلی در تاریخچه نگهداری شد');
     }
     final changes = <String>[];
     if (old.name != value.name) changes.add('نام');
