@@ -71,6 +71,7 @@ jobs:
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"
           flutter create --platforms=android --project-name hosseini_app .
+          python3 tool/configure_platform_scaffolding.py
           sed -i 's/android:label="[^"]*"/android:label="HOSSEINI"/' android/app/src/main/AndroidManifest.xml
 
       - name: Build debug APK
