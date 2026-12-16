@@ -180,3 +180,52 @@ This ordering is a recommendation based on the observed gaps. It does not author
 
 ---
 **Final audit status:** Read-only source audit complete. No application source or data was changed. The prototype is suitable for continued controlled development, but not for real business data or production use.
+
+
+## 8. Addendum — owner-authorized first-version implementation work (2026-12-16)
+
+The owner subsequently authorized implementation work to bring the **People directory / Person Profile** and **Follow-ups** closer to the already-approved first-version UX. The owner explicitly deferred the broader security work to a later stage. This addendum records the implementation delta; it does not rewrite the historical read-only findings above.
+
+### 8.1 People directory and Person Profile — implemented prototype scope
+
+- The unified `PeopleDirectoryScreen` is available in the active app shell with the four approved role filters: Customers (default), Owners, Guards/Caretakers, and Other People. Search covers name, phone, areas, and explicitly recorded relationship labels. Rows are ordered by latest recorded person/task activity where available.
+- The canonical Person Profile now presents identity and factual role chips; optional primary phone; call/SMS handoff only when the number passes dialable-number validation; open upcoming tasks; the customer role section; registered owner-property relationships only; explicit guard/caretaker property assignments with current/previous dates; explicitly recorded Other People relationship labels; communication history; phone-number history; internal notes; and person activity history.
+- Owner information is omitted when no registered ownership relationship exists. Ownership-share completeness/invalidity is displayed from recorded totals. Property-level participation intent is not attributed to every owner in the Person Profile.
+- Guard assignments are explicit canonical property links. Ending a current assignment requires confirmation and retains the historical assignment.
+- Phone number is optional for a person record. If supplied, Persian/Arabic digits and ordinary formatting are normalized for call/SMS handoff; malformed values are rejected. A changed primary number is retained in phone history. No identity merge is performed from a shared number.
+- Internal notes are append-only in the profile workflow. The initial note on person creation is appended to note history; existing legacy note text is read-only during person edits.
+- Communication history is a manually recorded factual interaction, distinct from a call/SMS app handoff. WhatsApp/Telegram shortcuts are omitted because the current model has no verified per-number messenger association. No verification or delivery state is inferred.
+- The previously frozen five-group customer information scope remains unchanged.
+
+### 8.2 Follow-ups — implemented prototype scope
+
+- Added in-memory authoritative task and incoming-work records, canonical relationship validation, and offer/property consistency validation. An offer link cannot be recorded without its owning property and cannot point to an offer belonging to another property.
+- Incoming work is shown before ordinary task groups. A collapsed incoming card shows type, review status, known person, one-line request summary and received time; decision controls remain inside the expanded card.
+- Expanded incoming items distinguish the original request, available evidence and unknown relationships, owner actions, and factual review history. Deferred, dismissed and converted incoming items remain inspectable in a resolved-history section; converted items link to the resulting task.
+- A viewing request begins as awaiting coordination. It becomes a confirmed visit task only after the owner explicitly chooses the coordination action and selects a due time. A matching suggestion creates a follow-up to send/review a file; it does not send a file automatically.
+- Ordinary tasks are grouped as overdue, today and upcoming, with distinct completed and rejected/cancelled groups. The row shows status and due date/time, title, and only valid canonical person/property links.
+- Only one task detail is expanded at a time. Tapping another task switches the expanded detail; tapping the same task closes it. Collapsed task detail content is removed from the widget tree, not merely faded out.
+- Expanded task detail includes description, canonical links, due-date history newest-first, append-only timestamped notes, activity history and the approved secondary full-detail route. Terminal tasks remain read-only. State-changing controls remain in the inline expanded row, not the full-detail page.
+- The calendar/agenda uses the same task records and excludes terminal tasks from the open-day agenda. Friday selections now show a warning without blocking the user.
+- Incoming review decisions and task notes are recorded as factual in-memory activity. No actor is fabricated when the prototype has no authenticated actor identity.
+
+### 8.3 Regression verification
+
+- Focused People and Follow-ups tests were added/extended for role filters, relationship-label search, optional phone validation, append-only notes, guard/ownership invariants, incoming review retention, canonical offer/property validation, and single-expanded-task behavior.
+- Final CI push run [#49839753791](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49839753791) for source head `aee728321493c447a5200aaa41f6e688390b50f4` completed successfully. The workflow verified the committed dependency lockfile, generated Android/iOS CI scaffolding and launcher icons, completed static analysis, and passed **60 regression tests**.
+- This is not an APK/IPA build, an Android/iOS device test, or a release validation. No local device test is claimed.
+
+### 8.4 Remaining limitations and explicit safety boundary
+
+- The task, incoming, person, phone-history, communication, note and activity records remain process-memory prototype data. They are not durable and can be lost when the process ends. The same applies to the existing property/customer prototype stores.
+- There is still no production backend/API, server-authoritative record store, encrypted local business-data/media store, controlled sync/conflict resolution, immutable server audit, owner authentication, TOTP/recovery flow, server authorization or secure customer share-link service.
+- Push/local reminder delivery is not implemented. A recorded reminder time is data only; it is not proof that a notification will fire.
+- Official Iranian holiday data is not integrated. Friday warnings are present; holiday warnings remain open. Date display uses Jalali formatting, while the current date-selection control is still the Flutter system date picker rather than a dedicated Jalali calendar component.
+- Customer-originated portal intake and live matching integration are not implemented. Incoming items in this prototype are manually entered. Matching eligibility and send approval remain separate; no automatic sending is performed.
+- Offer links currently open the owning property record; a dedicated offer-detail route/anchor is not implemented.
+- Messenger-specific shortcuts, actor attribution, persistent audit, and durable history remain unavailable without the underlying verified contact/authentication/data model.
+- Property gallery gestures, property detail accordion interactions, broader customer workflow gaps, dashboard data integration and assistant execution remain outside this remediation pass.
+
+**Security decision:** no security implementation or security-hardening work was performed in this phase, in accordance with the owner's explicit deferral. The original prohibition on real customer/property data remains fully in force. The app is still a development prototype and is not approved for real business records.
+
+**Repository state:** source head `aee728321493c447a5200aaa41f6e688390b50f4`; PR #1 remains Open / Draft / Unmerged. No merge, APK/IPA build, device test, release or deployment was performed.
