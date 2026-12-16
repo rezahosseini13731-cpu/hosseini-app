@@ -155,7 +155,9 @@ Outgoing calls initiated through the app may be recorded as **call attempts/hand
 - Follow-ups is a dedicated work area; it must not be reduced to a dashboard card. Calendar belongs inside it.
 - The Follow-ups screen has a distinct **ورودی‌های جدید** section at the top, separate from ordinary open tasks (today, overdue, upcoming) and completed/history items.
 - Incoming items include system-generated property/customer match suggestions (owner reviews before any sharing; no automatic sending) and customer-submitted viewing requests from shared links (important notification plus an actionable request initially awaiting coordination, never presumed confirmed).
-- Notifications alert the owner but do not replace or complete the underlying Follow-ups item. Reviewed incoming items may be explicitly converted into a normal follow-up/task, scheduled visit, sharing action, deferred, or dismissed.
+- Notifications alert the owner but do not replace or complete the underlying Follow-ups item.
+- **Device push requirement for customer viewing requests:** an explicit request submitted through a shared property link must trigger a real push notification on the owner's authorized Android/iOS phone, including when HOSSEINI is backgrounded/not open (subject to OS permission/connectivity). Tapping opens the exact request in Follow-ups → **ورودی‌های جدید**. The server-persisted request remains the source of truth and stays **در انتظار هماهنگی** until owner coordination; push delivery/dismissal never completes the work item. Provider, permission UX, lock-screen privacy, retries/deduplication, and multi-device behavior remain open; design approval is not implementation authorization.
+ Reviewed incoming items may be explicitly converted into a normal follow-up/task, scheduled visit, sharing action, deferred, or dismissed.
 - Keep customer stage, follow-up urgency, property status, match outcome, and visit-confirmation state independent. Exact lifecycle/status transitions and notification rules remain open.
 - The Create (+) panel currently lists property, customer, visit, follow-up, and quick note as candidate actions. The five-action inventory is not final.
 - Detailed visit, follow-up, and note workflows are not fully designed or operational in the current UI.
@@ -750,3 +752,19 @@ The append-only session records follow.
 - **Resulting project status:** Incoming match opportunities and customer-submitted viewing requests are approved as Follow-ups workflows and documented in all three authoritative project documents, subject to post-write verification.
 - **Exact next step:** Continue specifying Follow-ups categories, status transitions, calendar behavior, reminders, and notification rules; do not begin implementation until separately authorized.
 - **Handoff verification:** All three updated documents were fetched from GitHub after their writes and the approved decision was confirmed. PR #1 and both CI workflow runs were refreshed; PR remains Open/Draft/unmerged and both runs were still in progress at the time recorded above.
+
+
+### 2026-12-16 — Confirm device push notification for shared-link viewing requests
+
+- **Contributor/agent:** ChatGPT.
+- **Owner-authorized scope:** Record the owner's explicit clarification and approval that customer-submitted viewing requests must produce a device-level push notification on the owner's phone; documentation only.
+- **Starting state checked:** Fetched the complete Master Handoff, UX Decisions Log, and Approved UI Design Spec from `work/foundation-hardening`; starting blob SHAs: Master `559ce4d4950f21679c21f1f54702b42294735908`, UX `94aa5ff2a2b7fb257f491e405dadb877b346b2aa`, UI `9fcbbef22ec257d8f228b7c10deb1771a442f77c`. Refreshed PR #1: Open, Draft, unmerged, head `ab2bfdd716afe36c52b2f797479a6de0a5bb04b3`.
+- **Work performed:** Clarified the incoming viewing-request notification requirement in the UX log and UI spec and added the concise requirement to the Master Handoff, with this dated session record.
+- **Decision confirmed:** When a customer explicitly submits **درخواست بازدید** through a shared property link, send a real device-level push notification to the owner's authorized phone on Android/iOS, including while the app is backgrounded/not open, subject to OS permission and connectivity. Tapping the push opens the exact request under Follow-ups → **ورودی‌های جدید**. The server-persisted request remains the source of truth and stays **در انتظار هماهنگی** until the owner coordinates; notification delivery/dismissal does not complete it.
+- **Files/artifacts changed:** `docs/UX_DECISIONS_LOG_2026-12-15.md`; `docs/APPROVED_UI_DESIGN_SPEC.md`; `docs/PROJECT_MASTER_HANDOFF.md`.
+- **Verification performed:** Pending sequential writes and final fetch verification.
+- **Not done / limitations:** Documentation only. No push provider selected; no code, API, backend, database, credentials, notification permission flow, build, merge, or deployment changed or run.
+- **Open decisions:** Provider choice; permission onboarding/settings; lock-screen content/privacy; retries and deduplication; multiple authorized devices; delivery handling for offline devices or denied OS permission.
+- **Risks/guardrails:** Do not promise delivery when the OS permission is denied or the device has no connectivity. A push is not the durable request record and must never be treated as confirmation of a visit.
+- **Exact next step:** Continue the Follow-ups UX specification, beginning with task/request lifecycle states and transitions; do not begin implementation without separate authorization.
+- **Handoff verification:** Pending post-write fetch of all three documents and PR/CI refresh.
