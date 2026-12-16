@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hosseini_app/app/screens/record_flows.dart';
 
@@ -51,4 +52,20 @@ void main() {
     expect(history.first.detail, contains('۶۵ میلیارد تومان'));
     expect(history.first.detail, contains('۶۷ میلیارد تومان'));
   });
+  testWidgets('horizontal swipe outside the hero navigates within the current property list', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: PropertyDetailScreen(id: 1, propertyIds: const [1, 2]),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('دفتر اداری نوساز'), findsWidgets);
+
+    await tester.drag(find.byKey(const Key('property-detail-screen')), const Offset(-520, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('واحد اداری بازسازی‌شده'), findsWidgets);
+
+    await tester.drag(find.byKey(const Key('property-detail-screen')), const Offset(520, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('دفتر اداری نوساز'), findsWidgets);
+  });
+
 }
