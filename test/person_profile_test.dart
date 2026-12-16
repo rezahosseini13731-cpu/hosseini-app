@@ -37,7 +37,7 @@ void main() {
     store.addPerson(PersonRecord(id: 0, name: 'نگهبان تست', phone: '09124444444',
       roles: const {'نگهبان/سرایدار'}, areas: '', notes: ''));
     final person = store.people.first;
-    store.addGuardAssignment(person.id, 1);
+    store.addGuardAssignment(person.id, 1, roleLabel: 'نگهبان');
     expect(store.guardAssignmentsFor(person.id).single.isCurrent, isTrue);
     expect(() => store.updatePerson(PersonRecord(id: person.id, name: person.name,
       phone: person.phone, roles: const {'سایر اشخاص'}, areas: '', notes: '')), throwsStateError);
