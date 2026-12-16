@@ -156,6 +156,12 @@ class FollowUpRecords extends ChangeNotifier {
     if (i < 0) throw StateError('ورودی دیگر باز نیست.');
     _incoming[i] = _incoming[i].copyWith(status: 'ردشده / بسته‌شده'); notifyListeners();
   }
+  DateTime? latestActivityForPerson(int id) {
+    final dates = _tasks.where((task) => task.personId == id)
+        .expand((task) => task.activity).map((event) => event.occurredAt).toList()
+      ..sort((a,b) => b.compareTo(a));
+    return dates.isEmpty ? null : dates.first;
+  }
   List<FollowUpTask> forPerson(int id) => _tasks.where((t) => t.personId == id && !followUpClosedStatuses.contains(t.status)).toList()..sort((a,b)=>a.dueAt.compareTo(b.dueAt));
   List<FollowUpTask> forDay(DateTime day) => _tasks.where((t) {
     final d = tehranBusinessDateTime(t.dueAt);
