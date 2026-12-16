@@ -1803,3 +1803,33 @@ The prior Library document `HOSSEINI_EXECUTION_PLAN_v1.3` (retrieved as the thir
 **Safety boundary remains active:** No real customer/property data in the prototype. No security implementation, DB changes, migration, APK/IPA build, merge, release or deployment was performed or authorized by this documentation task.
 
 **Next step:** Owner reviews the draft and resolves or explicitly defers its open decisions. Only then prepare a separately scoped implementation plan; no security implementation starts automatically.
+
+
+
+## 13. Append-only session record — 2026-12-16 — Android debug APK build
+
+**Request / authorization:** Owner explicitly requested creation of an Android APK from the current approved working branch and asked that any build error be diagnosed and fixed. No source-code correction was required because the workflow completed successfully. This record documents the build and artifact retrieval only.
+
+**Repository / workflow checks:**
+- The build workflow is `.github/workflows/build-apk.yml`; it requires explicit owner approval and restricts `source_ref` to `work/foundation-hardening`.
+- GitHub Actions run [#49885197217](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49885197217) (run number 22; `workflow_dispatch`) completed with conclusion **success**.
+- The run metadata reports `head_branch: main` because the workflow was manually dispatched from the default branch. This alone does not identify the checked-out application source. The job log was inspected and explicitly shows `SOURCE_REF: work/foundation-hardening`, checkout input `ref: work/foundation-hardening`, fetch of `origin/work/foundation-hardening`, and checkout of `refs/remotes/origin/work/foundation-hardening`. Therefore the APK was built from the approved working branch, not from `main`.
+- Job ID: `153731156873`. All workflow steps completed successfully: approval/branch validation, source checkout, Flutter 3.50.2 setup, dependency resolution, static analysis, tests, Android project generation, debug APK build, and artifact upload.
+- Build log confirms: `Built build/app/outputs/flutter-apk/app-debug.apk`.
+- No build error occurred; no code fix was needed.
+
+**Artifact:**
+- Artifact name: `hosseini-debug-apk`; GitHub artifact ID: `17040428161`.
+- Artifact size reported by GitHub: 77,431,054 bytes (ZIP); expiration: 2026-12-23 19:39:29 UTC.
+- Downloaded archive was inspected; it contains exactly `app-debug.apk`.
+- Extracted APK size: 156,604,616 bytes.
+- SHA-256 of extracted APK: `f76f14ca7b4c987b2e5aa145532b03ce80d2f834d95b8428c4064df9d36af9b0`.
+- The APK was made available to the owner in the conversation as a verified file link. The GitHub Actions artifact remains available until its stated expiration.
+
+**Limits / safety:**
+- This is an Android **debug** APK for prototype review, not a production/release build. It is not installable on iOS.
+- Successful static analysis, tests and APK compilation do not establish production readiness, security verification, durable persistence, or safe handling of real customer/property data.
+- Real customer/property data remains prohibited until the separate security and persistence gates are completed and verified.
+- PR #1 was rechecked and remains Open / Draft / Unmerged. No merge, release, deployment, backend/security implementation, or real-data onboarding was performed.
+
+**Next step:** Owner installs the debug APK on an Android device for visual/functional review and reports any reproducible issue. If a new build is requested, repeat the explicit approved-branch build and record its own run and artifact evidence.
