@@ -197,8 +197,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('مشتریان'));
     await tester.pumpAndSettle();
-    expect(find.text('نیاز، مرحله کاری و آخرین تعامل هر مشتری'), findsOneWidget);
+    expect(find.text('مالکین'), findsOneWidget);
+    expect(find.text('نگهبان‌ها'), findsOneWidget);
+    expect(find.text('سایر اشخاص'), findsOneWidget);
     await tester.tap(find.text('مشتری نمونه اول'));
+    await tester.pumpAndSettle();
+    expect(find.text('اطلاعات مشتری'), findsOneWidget);
+    await tester.tap(find.text('اطلاعات مشتری'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('مدیریت اطلاعات مشتری'));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('customer-stage')), findsOneWidget);
@@ -287,7 +294,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('person-name')), 'شخص تست UI');
     await tester.enterText(find.byKey(const Key('person-phone')), '09120000004');
     await tester.tap(find.text('مالک'));
-    await tester.tap(find.text('مشتری'));
+    // The quick-create flow preselects the Customer role; keep it selected.
     await tester.tap(find.byKey(const Key('person-save')));
     await tester.pumpAndSettle();
     expect(find.text('شخص تست UI'), findsOneWidget);
