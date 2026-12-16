@@ -1695,3 +1695,42 @@ Design specification commit: `91fcc03875bde7b96bd2d39b0762b09ffaaf5949`. Flutter
 - CI for the documentation commits was not yet complete at this check: audit push run #49840562272 was in progress and handoff push run #49840670959 was pending. No success is claimed for those documentation runs.
 - PR #1 remains Open / Draft / Unmerged. Latest PR metadata: 493 commits, 43 changed files, +11,348 / -560. No merge, build, release or deployment was performed.
 - No security work, production data changes, backend/API/database/migration changes or secrets were touched. Real-data prohibition remains in force.
+
+
+## 2026-12-16 — Owner-authorized Property Experience implementation increment
+
+**Owner authorization:** The owner explicitly authorized completion of the property file and property-management experience, including the necessary implementation and tests. Security remains explicitly deferred to a separate phase at the owner's instruction.
+
+**Implemented source head:** `1ffec4fa2c65e4c8542d09736c5de333149f6b6a` on `work/foundation-hardening`.
+
+### Delivered
+- Property directory: status filter, owner-aware and broader fact/offer search, cover thumbnails in list mode, newest/latest-updated/price/area sorting, and category counts respecting status.
+- Property detail: preserved approved photographic hero; property status shown on hero; horizontal hero photo paging; full-screen gallery with paging, count, close, pinch zoom and downward dismissal.
+- Media: collapsed-by-default gallery section; thumbnail opens selected image; add photos, set/remove cover.
+- Detail sections: media, validity/review, ownership, offers, type-specific specifications, notes and property history use progressive disclosure and start collapsed.
+- Offers: sale/rent remain separate from the physical property; each offer has append-only prototype history for creation and edits; property history also records offer changes.
+- Recency: explicit in-memory property creation/update timestamps; factual property activity updates latest-updated time.
+- Relationships: compact property-level customers/requests section reads only exact linked incoming items and tasks; canonical person and offer context shown when available; tasks open the exact full Follow-up record; converted incoming items are not duplicated beside their resulting task.
+- Search includes recorded owner name/phone and supported type-specific facts. No identity or ownership is inferred.
+
+### Verification
+- Flutter CI run [#49846712158](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49846712158) completed successfully.
+- Flutter 3.50.2 lockfile verification, Android/iOS CI scaffolding generation and static analysis passed.
+- Regression suite: **62 tests passed**.
+- Regression coverage added for explicit property timestamps and independent append-only offer history. UI regression now opens collapsed property sections before interacting with their controls.
+
+### Known limits / not delivered
+- All app records and histories remain in-memory-only; local media paths are not durable storage.
+- No server upload, encryption, backend, API, database, migration, authentication, authorization, sync or security hardening was performed.
+- Customer portal intake and live matching are not connected; incoming work is manually recorded in this prototype.
+- No dedicated offer-detail route, video support, map, LiDAR, floor-plan editor, 3D/virtual tour or external area-data integration.
+- No APK/IPA build, physical-device validation, release or deployment.
+
+### Version 1.3 execution-plan note preserved
+The prior Library document `HOSSEINI_EXECUTION_PLAN_v1.3` (retrieved as the third project note) has been preserved verbatim in `docs/HOSSEINI_EXECUTION_PLAN_v1.3.md`. Its backend, migration, authentication, authorization, audit, idempotency, sync and security gates remain authoritative for that future phase. This property UI increment does not pass, waive or start any of those gates. The owner will explicitly signal when security work is to begin.
+
+### Repository state
+- PR #1 remains Open / Draft / Unmerged.
+- No merge to `main`, production data entry, build, release or deployment.
+- Real customer/property data remains prohibited until the separate security and persistence work is completed.
+- Detailed implementation evidence: `docs/PROPERTY_EXPERIENCE_IMPLEMENTATION_2026-12-16.md`.
