@@ -1215,3 +1215,16 @@ The proposed customer property-requirement fields are entered by HOSSEINI staff 
 - **Verification:** Post-write fetch and content verification of all three documents.
 - **Open items:** Broader property-type field catalogs and detailed controls remain undefined; do not expand until requested.
 - **Next step:** Pause further elaboration of this group and continue only when the owner asks to resume or move to another topic.
+
+
+### Person Profile — customer information scope frozen (owner-approved 2026-12-16)
+
+The owner considers customer information sufficiently defined for the current scope and explicitly approved not returning to or expanding it during ongoing design. Treat this section as FROZEN; do not proactively reopen its groups, fields or details. Revisit only on explicit owner request, or if a concrete blocking inconsistency is discovered, and explain it before any change. This does not claim exhaustive specification of every possible field/edge case and does not authorize implementation. Preserve all existing decisions: fields are staff-entered and optional; missing information remains unknown; fields are property-type-specific; strict matching rules remain unchanged.
+
+#### Decision record — 2026-12-16 — Customer information scope freeze
+
+- **Owner decision:** Approved closing the customer-information design at its current scope and not revisiting it proactively.
+- **Scope:** Design-scope freeze only; no implementation authorization.
+- **Work performed:** Documentation-only update to the UX log, UI specification and Master Handoff.
+- **Verification:** All three documents re-fetched after write and checked for the freeze decision.
+- **Next step:** Move to the next unresolved design area; reopen customer information only under the conditions stated above.
