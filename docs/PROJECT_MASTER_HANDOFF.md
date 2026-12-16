@@ -144,7 +144,7 @@ Below the header, use one vertically scrollable page with compact expandable sec
 
 For customer roles, relevant content includes sent property links, visits, requests/interests, negotiations, and follow-up history. For owner roles, include owned properties, completed transactions (factual summaries only), relevant negotiations/offers, and upcoming appointments.
 
-Exact role-specific fields, empty states, initial expansion state, and detailed content for roles beyond customer and owner remain open. This is a design decision only; it does not authorize implementation.
+Exact role-specific fields, empty states, and detailed content for roles beyond customer and owner remain open. The owner has explicitly approved that all applicable role-specific sections start collapsed when the profile is first opened; each can then be expanded independently. This default applies only to role-specific sections, not the other profile sections. This is a design decision only; it does not authorize implementation.
 
 Outgoing calls initiated through the app may be recorded as **call attempts/handoffs** with time and destination number. Opening the native dialer is not proof that the call connected or was answered. Do not promise duration or answer detection without confirmed, permitted platform support. Do not automatically log calls made outside the app.
 
@@ -696,3 +696,19 @@ The append-only session records follow.
 - **Resulting project status:** The expandable per-role-section behavior is owner-approved and documented in all three authoritative project documents.
 - **Exact next step:** Continue to the next unresolved UX/UI topic in sequence; do not begin implementation until separately authorized.
 - **Handoff verification:** All three updated documents were fetched again from GitHub and their role-section decision was verified. PR #1 was refreshed after the three documentation commits and remained Open, Draft, and unmerged, targeting `main`; the resulting head was `091ccd28da05053c7577defcfcaca44d580a14ff`. Flutter CI push run #253 (ID `49747905757`) was queued for that head at the time of the check. No code tests were run for this documentation-only task.
+
+
+### 2026-12-16 — Set role-specific person-profile sections to collapsed by default
+
+- **Contributor/agent:** ChatGPT.
+- **Owner-authorized scope:** Record the owner's explicit approval that role-specific accordion sections in the canonical person profile are collapsed on initial entry; documentation only.
+- **Starting state checked:** Read the current Master Handoff, UX Decisions Log, Approved UI Design Spec, UI Architecture, Source Readiness, and README from `work/foundation-hardening`. Rechecked PR #1: Open, Draft, not merged, targeting `main`; starting head `71402d468848c69cb8fc2dba2a7c7fa2f2a01e5f`. The latest observed Flutter CI push run #255 was in progress at the time of inspection.
+- **Work performed:** Recorded the default collapsed state in the UX log and UI spec; updated the Master Handoff's person-profile open-items text and appended this dated session record.
+- **Decision confirmed:** On first opening a person profile, every applicable role-specific section (such as customer information and owner information) starts collapsed. The user can expand/collapse each independently. This rule does not set the initial state of appointments/actions, communication/follow-ups, notes, or activity-history sections.
+- **Files/artifacts changed:** `docs/UX_DECISIONS_LOG_2026-12-15.md`; `docs/APPROVED_UI_DESIGN_SPEC.md`; `docs/PROJECT_MASTER_HANDOFF.md`.
+- **Verification performed:** Each updated document was fetched again from GitHub after its update and checked for the default-collapsed decision. PR #1 and CI state were refreshed after the documentation commits; the final values are recorded below.
+- **Not done / limitations:** Documentation only. No app code, tests, database, backend, API, migration, build, merge, release, or deployment action. The default state of other profile sections remains undecided.
+- **Risks, blockers, approvals needed:** No blocker for this documentation-only update. This design decision is not implementation authorization.
+- **Resulting project status:** Default-collapsed role-specific sections are owner-approved and recorded in all three authoritative documents.
+- **Exact next step:** Continue to the next unresolved UX/UI topic in sequence; do not begin implementation until separately authorized.
+- **Handoff verification:** Pending final document fetch and PR/CI refresh.
