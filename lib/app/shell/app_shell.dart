@@ -33,6 +33,7 @@ class _AppShellState extends State<AppShell> {
 
   Future<void> _openCreateSheet() async {
     if (!mounted) return;
+    String? selectedAction;
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -43,7 +44,7 @@ class _AppShellState extends State<AppShell> {
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
           child: Container(
-            height: MediaQuery.of(sheetContext).size.height * .36,
+            height: MediaQuery.of(sheetContext).size.height * .40,
             decoration: BoxDecoration(
               color: HColors.surface.withValues(alpha: .94),
               border: Border.all(color: Colors.white.withValues(alpha: .88)),
@@ -56,28 +57,36 @@ class _AppShellState extends State<AppShell> {
                   Container(width: 34, height: 4,
                     decoration: BoxDecoration(color: HColors.muted.withValues(alpha: .45),
                       borderRadius: BorderRadius.circular(4))),
-                  const SizedBox(height: 12),
-                  const Align(alignment: Alignment.centerRight,
-                    child: Text('ثبت سریع', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
                   const SizedBox(height: 8),
+                  Row(children: [
+                    const Expanded(child: Text('ثبت سریع',
+                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+                    IconButton(
+                      key: const Key('create-panel-close'),
+                      tooltip: 'بستن پنل',
+                      onPressed: () => Navigator.pop(sheetContext),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ]),
+                  const SizedBox(height: 4),
                   Expanded(
                     child: GridView.count(
                       crossAxisCount: 3,
                       mainAxisSpacing: 8,
                       crossAxisSpacing: 8,
-                      childAspectRatio: 1.28,
+                      childAspectRatio: 1.55,
                       physics: const NeverScrollableScrollPhysics(),
                       children: [
                         _CreateGridAction(icon: Icons.apartment_rounded, title: 'ثبت ملک',
-                          onTap: () => _selectCreateAction(sheetContext, 'property')),
+                          onTap: () { selectedAction = 'property'; Navigator.pop(sheetContext); }),
                         _CreateGridAction(icon: Icons.person_add_alt_1_rounded, title: 'ثبت مشتری',
-                          onTap: () => _selectCreateAction(sheetContext, 'customer')),
+                          onTap: () { selectedAction = 'customer'; Navigator.pop(sheetContext); }),
                         _CreateGridAction(icon: Icons.visibility_outlined, title: 'ثبت بازدید',
-                          onTap: () => _selectCreateAction(sheetContext, 'visit')),
+                          onTap: () { selectedAction = 'visit'; Navigator.pop(sheetContext); }),
                         _CreateGridAction(icon: Icons.notifications_active_outlined, title: 'ثبت پیگیری',
-                          onTap: () => _selectCreateAction(sheetContext, 'followup')),
+                          onTap: () { selectedAction = 'followup'; Navigator.pop(sheetContext); }),
                         _CreateGridAction(icon: Icons.edit_note_rounded, title: 'یادداشت سریع',
-                          onTap: () => _selectCreateAction(sheetContext, 'note')),
+                          onTap: () { selectedAction = 'note'; Navigator.pop(sheetContext); }),
                       ],
                     ),
                   ),
@@ -88,13 +97,9 @@ class _AppShellState extends State<AppShell> {
         ),
       ),
     );
-  }
-
-  void _selectCreateAction(BuildContext sheetContext, String action) {
-    Navigator.pop(sheetContext);
-    Future<void>.delayed(const Duration(milliseconds: 220), () {
-      if (mounted) _openSelectedAction(action);
-    });
+    if (mounted && selectedAction != null) {
+      await _openSelectedAction(selectedAction!);
+    }
   }
 
   Future<void> _openSelectedAction(String action) async {
