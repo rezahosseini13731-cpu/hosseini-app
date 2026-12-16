@@ -40,11 +40,11 @@ class FollowUpTask {
   final List<FollowUpDueChange> dueChanges;
   final List<FollowUpNote> notes;
   final List<FollowUpActivity> activity;
-  FollowUpTask copyWith({String? status, DateTime? dueAt, List<FollowUpDueChange>? dueChanges, List<FollowUpActivity>? activity}) =>
+  FollowUpTask copyWith({String? status, DateTime? dueAt, List<FollowUpDueChange>? dueChanges, List<FollowUpActivity>? activity, List<FollowUpNote>? notes}) =>
     FollowUpTask(id: id, title: title, type: type, status: status ?? this.status,
       dueAt: dueAt ?? this.dueAt, createdAt: createdAt, description: description,
       personId: personId, propertyId: propertyId, offerId: offerId, visitConfirmed: visitConfirmed,
-      dueChanges: dueChanges ?? this.dueChanges, notes: notes, activity: activity ?? this.activity);
+      dueChanges: dueChanges ?? this.dueChanges, notes: notes ?? this.notes, activity: activity ?? this.activity);
 }
 class IncomingWorkItem {
   const IncomingWorkItem({
@@ -95,6 +95,15 @@ class FollowUpRecords extends ChangeNotifier {
       visitConfirmed: visitConfirmed,
       activity: [FollowUpActivity(_activityId++, 'پیگیری ثبت شد', title.trim(), now)]);
     _tasks.insert(0, task); notifyListeners(); return task;
+  }
+  void addNote(int id, String body) {
+    final i = _tasks.indexWhere((t) => t.id == id);
+    if (i < 0) throw ArgumentError.value(id, 'id', 'Task not found');
+    if (body.trim().isEmpty) throw ArgumentError.value(body, 'body', 'A note cannot be empty');
+    final old = _tasks[i], now = DateTime.now().toUtc();
+    _tasks[i] = old.copyWith(notes: [FollowUpNote(body.trim(), createdAt: now), ...old.notes],
+      activity: [FollowUpActivity(_activityId++, 'یادداشت پیگیری ثبت شد', 'یادداشت داخلی جدید ثبت شد', now), ...old.activity]);
+    notifyListeners();
   }
   void updateStatus(int id, String status) {
     if (![...followUpOpenStatuses, ...followUpClosedStatuses].contains(status)) throw ArgumentError.value(status, 'status');
@@ -281,7 +290,8 @@ class _TaskExpanded extends StatelessWidget {
     if(task.description.isNotEmpty) Text(task.description,style:const TextStyle(height:1.7)),
     _Links(personId:task.personId,propertyId:task.propertyId,offerId:task.offerId),
     if(task.dueChanges.isNotEmpty)...[const _Subheading('تاریخچه تغییر موعد'),for(final d in task.dueChanges)Text('${formatFollowUpDateTime(d.previousDueAt)} ← ${formatFollowUpDateTime(d.newDueAt)} · ${formatFollowUpDateTime(d.changedAt)}',style:const TextStyle(fontSize:10,color:HColors.muted))],
-    if(task.notes.isNotEmpty)...[const _Subheading('یادداشت‌ها'),for(final n in task.notes)Text(n.body)],
+    if(task.notes.isNotEmpty)...[const _Subheading('یادداشت‌ها'),for(final n in task.notes)ListTile(dense:true,title:Text(n.body),subtitle:n.createdAt==null&&n.author==null?null:Text('${n.createdAt==null?'':'${formatFollowUpDateTime(n.createdAt!)}'}${n.author==null?'':' · ${n.author}'}'))],
+    Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()async{final controller=TextEditingController();final saved=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('یادداشت پیگیری'),content:TextField(controller:controller,autofocus:true,minLines:2,maxLines:5,decoration:const InputDecoration(labelText:'متن یادداشت *')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('انصراف')),FilledButton(onPressed:()=>Navigator.pop(c,controller.text.trim().isNotEmpty),child:const Text('ثبت'))]));if(saved==true)FollowUpRecords.instance.addNote(task.id,controller.text);controller.dispose();},icon:const Icon(Icons.note_add_outlined),label:const Text('افزودن یادداشت'))),
     const _Subheading('سوابق فعالیت'),
     for(final a in task.activity.take(3))Text('${a.title} · ${a.detail} · ${formatFollowUpDateTime(a.occurredAt)}',style:const TextStyle(fontSize:10,color:HColors.muted)),
     if(task.activity.length>3)Align(alignment:Alignment.centerRight,child:TextButton(onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>FollowUpFullDetailScreen(taskId:task.id))),child:const Text('مشاهده همه سوابق'))),
@@ -335,7 +345,7 @@ class FollowUpFullDetailScreen extends StatelessWidget {
       ]))),
       _Links(personId:task.personId,propertyId:task.propertyId,offerId:task.offerId),
       if(task.dueChanges.isNotEmpty)...[const _Subheading('تاریخچه تغییر موعد'),for(final d in task.dueChanges)ListTile(dense:true,title:Text('${formatFollowUpDateTime(d.previousDueAt)} ← ${formatFollowUpDateTime(d.newDueAt)}'),subtitle:Text('زمان ثبت تغییر: ${formatFollowUpDateTime(d.changedAt)}'))],
-      if(task.notes.isNotEmpty)...[const _Subheading('یادداشت‌ها'),for(final n in task.notes)Card(child:Padding(padding:const EdgeInsets.all(14),child:Text(n.body)))],
+      if(task.notes.isNotEmpty)...[const _Subheading('یادداشت‌ها'),for(final n in task.notes)Card(child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(n.body),if(n.createdAt!=null||n.author!=null)Padding(padding:const EdgeInsets.only(top:6),child:Text('${n.createdAt==null?'':'${formatFollowUpDateTime(n.createdAt!)}'}${n.author==null?'':' · ${n.author}'}',style:const TextStyle(fontSize:10,color:HColors.muted)))])))],
       if(task.activity.isNotEmpty)...[const _Subheading('سوابق فعالیت'),for(final a in task.activity)ListTile(dense:true,leading:const Icon(Icons.circle,size:8,color:HColors.teal),title:Text(a.title),subtitle:Text('${a.detail} · ${formatFollowUpDateTime(a.occurredAt)}'))],
     ]));
   });
