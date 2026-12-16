@@ -59,32 +59,29 @@ class PersonProfileScreen extends StatelessWidget {
   final int id;
 
   Future<void> _addInternalNote(BuildContext context) async {
-    final controller = TextEditingController();
+    var body = '';
     final saved = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
       title: const Text('یادداشت داخلی جدید'),
-      content: TextField(controller: controller, autofocus: true, minLines: 3, maxLines: 6,
+      content: TextField(autofocus: true, minLines: 3, maxLines: 6, onChanged: (value) => body = value,
         decoration: const InputDecoration(labelText: 'متن یادداشت *', alignLabelWithHint: true)),
       actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('انصراف')),
-        FilledButton(onPressed: () => Navigator.pop(c, controller.text.trim().isNotEmpty), child: const Text('ثبت یادداشت'))],
+        FilledButton(onPressed: () => Navigator.pop(c, body.trim().isNotEmpty), child: const Text('ثبت یادداشت'))],
     ));
-    if (saved == true) DemoRecords.instance.addPersonNote(id, controller.text);
-    controller.dispose();
+    if (saved == true) DemoRecords.instance.addPersonNote(id, body);
   }
 
   Future<void> _recordCommunication(BuildContext context) async {
-    String channel='تماس', direction='خروجی';
-    final summary=TextEditingController();
+    String channel='تماس', direction='خروجی', summary='';
     final saved=await showDialog<bool>(context:context,builder:(c)=>StatefulBuilder(builder:(c,setDialog)=>AlertDialog(
       title:const Text('ثبت تعامل انجام‌شده'),
       content:Column(mainAxisSize:MainAxisSize.min,children:[
         DropdownButtonFormField<String>(value:channel,decoration:const InputDecoration(labelText:'روش ارتباط'),items:['تماس','پیامک','ملاقات','سایر'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setDialog(()=>channel=v??channel)),
         DropdownButtonFormField<String>(value:direction,decoration:const InputDecoration(labelText:'جهت ارتباط'),items:['ورودی','خروجی'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setDialog(()=>direction=v??direction)),
-        TextField(controller:summary,minLines:2,maxLines:4,decoration:const InputDecoration(labelText:'خلاصه واقعی تعامل *')),
+        TextField(minLines:2,maxLines:4,onChanged:(value)=>summary=value,decoration:const InputDecoration(labelText:'خلاصه واقعی تعامل *')),
       ]),
-      actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('انصراف')),FilledButton(onPressed:()=>Navigator.pop(c,summary.text.trim().isNotEmpty),child:const Text('ثبت تعامل'))],
+      actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('انصراف')),FilledButton(onPressed:()=>Navigator.pop(c,summary.trim().isNotEmpty),child:const Text('ثبت تعامل'))],
     )));
-    if(saved==true)DemoRecords.instance.recordPersonCommunication(id,channel:channel,direction:direction,summary:summary.text);
-    summary.dispose();
+    if(saved==true)DemoRecords.instance.recordPersonCommunication(id,channel:channel,direction:direction,summary:summary);
   }
 
   Future<void> _assignGuard(BuildContext context) async {
