@@ -1295,3 +1295,15 @@ No application code, assets, tests, build, data, backend, API, database, migrati
 **Pre-change verification:** branch `work/foundation-hardening` at `a108c4868eb896989d6315fe170eca7abaa42d49`; PR #1 Open/Draft/unmerged; Flutter CI push run #49802903405 completed successfully for that exact pre-change commit. All three reference documents were fetched before editing.
 
 **Remaining open:** material behavior/interaction decisions and the previously listed full-detail page content/layout remain subject to owner review. No code, tests, build, data, backend, API, database, migration, merge, release or deployment performed.
+
+
+#### Post-write verification note — 2026-12-16 — collapsed row hierarchy and bounded design delegation
+
+All three reference documents were fetched again after the updates. The new owner-approved status/date placement and bounded minor-visual-design delegation were confirmed in all three files. Verified blob SHAs at this check:
+- PROJECT_MASTER_HANDOFF.md: `6e83e2d24f2ef4bed0f33e39b65b09991c505f33`
+- UX_DECISIONS_LOG_2026-12-15.md: `44b4fdd814709839d3b101178a3f30e4c8143060`
+- APPROVED_UI_DESIGN_SPEC.md: `a8eee6aa71f6c46e919859cf5f86ee58d5e78ac1`
+
+Branch head at verification: `9acea858fb0f134f953b4cfeda8afee1f55fccc4`. PR #1 remains Open/Draft/unmerged. The immediately preceding source commit `a108c4868eb896989d6315fe170eca7abaa42d49` had successful Flutter CI push run #49802903405. No CI result for the new documentation head is claimed here.
+
+No application implementation, tests, build, data, backend, API, database, migration, merge, release or deployment was performed or authorized.
