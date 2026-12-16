@@ -152,7 +152,7 @@ Outgoing calls initiated through the app may be recorded as **call attempts/hand
 
 ### Follow-ups, visits, notes, offers
 
-- Follow-ups is a dedicated work area; it must not be reduced to a dashboard card. Calendar belongs inside it.
+- Follow-ups is a dedicated work area; it must not be reduced to a dashboard card. Calendar belongs inside it. The owner has approved a lightweight, Google-Tasks-like reminder capability: create a standalone task by entering its title and selecting a future date, without requiring a person/property link; when due, notify the owner and show it in Home → **برنامه روزانه**. This is a task reminder, not a confirmed appointment/visit. Exact time-of-day, notification delivery/channel, repeats, overdue handling, completion/rescheduling controls, and visual presentation remain open.
 - The Follow-ups screen has a distinct **ورودی‌های جدید** section at the top, separate from ordinary open tasks (today, overdue, upcoming) and completed/history items.
 - Incoming items include system-generated property/customer match suggestions (owner reviews before any sharing; no automatic sending) and customer-submitted viewing requests from shared links (important notification plus an actionable request initially awaiting coordination, never presumed confirmed).
 - Notifications alert the owner but do not replace or complete the underlying Follow-ups item.
@@ -798,3 +798,21 @@ The append-only session records follow.
 - **Resulting project status:** Incoming-review boundary, repeatable ordinary response cycle, and mandatory date/time for deferral are owner-approved and recorded in all three authoritative documents, subject to post-write verification.
 - **Exact next step:** Continue specifying remaining Follow-ups lifecycle details (including priorities, reminder behavior, calendar presentation, and unresolved transitions) before implementation planning.
 - **Handoff verification:** All three updated documents were fetched again from GitHub after their writes and the approved rules/session record were confirmed. Final blob SHAs: UX `c64159d7dece6982359bc7bd92c927ab54dd3c28`; UI `1b4395d0fab80df2ed779833e6ed6c0631c3f4d1`; Master `68dfcd37b915cab90ed3a16efbf522a06b1c43e4`. PR #1 was refreshed: Open, Draft, unmerged, base `main`, head `work/foundation-hardening`, resulting head SHA `71c9b2a55f82e15363db4e9e600d14afad75a756`. Push CI run #290 (`49753011420`) was `in_progress`; no pull_request run was returned for that head at the time of this check. No code tests were run in this documentation-only session.
+
+
+### 2026-12-16 — Approve simple dated task reminders in Follow-ups
+
+- **Contributor/agent:** ChatGPT.
+- **Owner-authorized scope:** Record the owner's clarification that the Follow-ups calendar should support simple future-dated task reminders, analogous in simplicity to Google Tasks; documentation only.
+- **Starting state checked:** Read the current Master Handoff, UX Decisions Log, and Approved UI Design Spec from `work/foundation-hardening`. Starting blob SHAs: Master `e63089008961ab95f22d4930c0f1a246df507c2e`; UX `dd63eeb0947a9fcac472f35eb9f70aef23875ad2`; UI `89d593fdc0babaefa44f3ad7679cf20fb1bbce3a`. Refreshed PR #1: Open, Draft, unmerged, base `main`, head `work/foundation-hardening`, head SHA `a99d83674766635efbe45dde087e2914752eb09a`. Push CI run #292 (`49753065226`) and pull_request CI run #293 (`49753077586`) both completed successfully for that starting head.
+- **Work performed:** Added the approved simple-reminder behavior to the UX Decisions Log and Approved UI Design Spec; updated the Master Handoff summary and appended this session record.
+- **Decisions confirmed:** A lightweight reminder is created with a task title and selected future date. It may stand alone and does not require a customer, owner, property, or other CRM association. When due, it must notify the owner and appear in Home → **برنامه روزانه**. The Google Tasks comparison is about simplicity only, not a requirement to copy its UI/features. A reminder to make a call is a task, not a confirmed meeting or visit.
+- **Files/artifacts changed:** `docs/UX_DECISIONS_LOG_2026-12-15.md`; `docs/APPROVED_UI_DESIGN_SPEC.md`; `docs/PROJECT_MASTER_HANDOFF.md`.
+- **Verification performed:** UX and UI documents were updated sequentially. This Master Handoff update follows those writes. All three files must be fetched again after the final write and their contents/blob SHAs verified; resulting PR head and CI must then be refreshed.
+- **Not done / limitations:** Documentation only. No application code, calendar implementation, scheduling service, local/push notification integration, API, database, migration, tests, build, merge, or deployment was changed or run.
+- **Open decisions:** Exact time-of-day support; notification channel/delivery and deduplication; recurring reminders; overdue behavior; completion/rescheduling controls; detailed calendar presentation. Do not infer these from the Google Tasks analogy.
+- **Risks/guardrails:** Do not conflate a task reminder with a confirmed appointment or visit. Do not require a CRM relationship for standalone reminders. Do not claim notification delivery guarantees before implementation and platform permissions/connectivity are addressed. This design approval is not implementation authorization.
+- **Resulting project status:** Simple standalone future-dated reminders, due notifications, and Home daily-plan surfacing are owner-approved at the UX/workflow level only.
+- **Exact next step:** Continue with the remaining Follow-ups reminder/priority rules; do not begin implementation without separate owner authorization.
+- **Handoff verification:** Pending post-write fetch/verification and PR/CI refresh in this session.
+
