@@ -1342,3 +1342,18 @@ Use one canonical person record and one continuous RTL vertical page. No role ta
 - Preserve profile scroll context when returning from canonical records where supported.
 
 **Scope boundary:** Customer information remains FROZEN. This design adds no role taxonomy, automatic identity/ownership/participation inference, messenger-verification automation, communication-sending flow, task workflow, note permission/editor behavior, audit schema or backend/data changes. UX/UI design only; no implementation authorization.
+
+
+## 2026-12-16 — Property Experience implementation record
+
+The owner authorized completion of the first usable property-management increment. This is an implementation record, not a new product decision.
+
+- Property directory now supports status filtering in addition to transaction/type filters; search includes explicit owner name/phone, offer data and supported property facts; list view uses the selected cover image.
+- Newest and latest-updated sorting use explicit in-memory timestamps. Factual property activity refreshes the updated timestamp.
+- The approved photographic hero is preserved. Its image area supports horizontal photo paging; tapping opens the full-screen paged gallery with count, close, zoom and downward dismissal.
+- Media, validity/review, ownership, offers, property facts, notes and property history use collapsed-by-default sections.
+- Sale/rent offers remain independent canonical records and each maintains its own append-only prototype history.
+- Property-level related work shows only incoming items and tasks explicitly linked to that property. Converted incoming records are not duplicated beside their resulting task. Task links open the exact full Follow-up record.
+- No interest is inferred from sharing/opening; no duplicate customer, offer or task records are created.
+
+The implementation does not change the approved person/customer/follow-up architecture or the protected property hero design. Data remains in-memory-only; security and persistence remain deferred by explicit owner instruction.
