@@ -140,7 +140,22 @@ class PersonProfileScreen extends StatelessWidget {
             if(ContactActions.canUsePhone(p.phone))Row(children:[
               IconButton(tooltip:'تماس تلفنی',onPressed:()async{final opened=await ContactActions.call(p.phone);if(!opened&&context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('بازکردن برنامه تماس در این دستگاه در دسترس نیست.')));},icon:const Icon(Icons.call_outlined)),
               IconButton(tooltip:'ارسال پیامک',onPressed:()async{final opened=await ContactActions.sms(p.phone);if(!opened&&context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('بازکردن برنامه پیامک در این دستگاه در دسترس نیست.')));},icon:const Icon(Icons.sms_outlined)),
+              IconButton(
+                tooltip:'واتساپ — اطلاعات حساب تأییدشده ثبت نشده است',
+                onPressed:null,
+                icon:const Icon(Icons.chat_outlined),
+              ),
+              IconButton(
+                tooltip:'تلگرام — اطلاعات حساب تأییدشده ثبت نشده است',
+                onPressed:null,
+                icon:const Icon(Icons.send_outlined),
+              ),
             ]),
+            const Align(
+              alignment:Alignment.centerRight,
+              child:Text('میان‌برهای واتساپ و تلگرام تا ثبت راه ارتباطی صریح و تأییدشده غیرفعال‌اند.',
+                style:TextStyle(color:HColors.muted,fontSize:10)),
+            ),
           ])),
           if(tasks.isNotEmpty)...[
             const _ProfileHeading('قرارها و اقدام‌های نزدیک'),
