@@ -424,3 +424,24 @@ This addendum captures the current visual direction from the reviewed full Home-
 - Keep the UI minimal; avoid forcing CRM fields or a complex task-creation flow for these reminders.
 - Exact time-of-day support, notification channel/delivery, repeat behavior, overdue handling, completion/rescheduling controls, and calendar visual design remain open.
 - UX/UI approval only; no implementation, scheduling service, local/push notification integration, API, database, migration, build, or deployment is authorized.
+
+## Follow-ups — distinct reminder timing and completion behavior (owner-approved, 2026-12-16)
+
+### Standalone scheduled tasks
+- The lightweight task form supports selecting a calendar date **and an exact time**.
+- Notify the owner at the selected date/time.
+- Keep CRM associations optional; a task can exist independently.
+- Do not visually present a reminder such as “call the owner” as a confirmed appointment or visit.
+
+### Ordinary customer follow-ups and office actions
+- Surface the reminder at the **start of the due day**.
+- Keep the item in the open follow-up/work list until the owner explicitly marks it **انجام‌شده**.
+- On explicit completion, remove it from the open list and place it in the separate **کارهای انجام‌شده** list/history.
+- Notification display/delivery alone never completes or removes the item.
+- Preserve **ردشده / لغوشده** as a separate outcome, not as a completed task.
+
+### Remaining open details
+- Recurrence/repeating reminder options.
+- Exact notification channel(s), delivery/deduplication, quiet hours, permission behavior, and delivery guarantees.
+- Visual grouping of overdue items and detailed calendar/list presentation.
+- UX/UI approval only; no implementation, scheduling/notification service, API, database, migration, build, or deployment is authorized.
