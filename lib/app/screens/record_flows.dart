@@ -1906,11 +1906,11 @@ List<(String, String)> _propertyDetailItems(PropertyRecord p) {
   add('کاربری', d.usage); add('سرقفلی', d.goodwill);
   if (d.rentalIncome.isNotEmpty) add('درآمد اجاره‌ای', d.rentalIncome);
   if (p.type == 'کلنگی' && d.participationIntent != 'نامشخص') add('تمایل به مشارکت', d.participationIntent);
-  final linkedGuardId = d.guardPersonId ?? DemoRecords.instance.people
-      .where((person) => DemoRecords.instance.guardAssignmentsFor(person.id).any(
-        (assignment) => assignment.propertyId == p.id && assignment.isCurrent,
-      ))
-      .map((person) => person.id).firstOrNull;
+  final linkedGuards = DemoRecords.instance.people.where((person) =>
+    DemoRecords.instance.guardAssignmentsFor(person.id).any(
+      (assignment) => assignment.propertyId == p.id && assignment.isCurrent,
+    )).toList();
+  final linkedGuardId = d.guardPersonId ?? (linkedGuards.isEmpty ? null : linkedGuards.first.id);
   if (linkedGuardId != null) {
     final guard = DemoRecords.instance.people.where((person) => person.id == linkedGuardId);
     if (guard.isNotEmpty) {
@@ -2330,7 +2330,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
 
   void _nextStep() {
     if (step == 2 && !(formKey.currentState?.validate() ?? true)) return;
-    setState(() => step = (step + 1).clamp(0, 5));
+    setState(() => step = step < 5 ? step + 1 : 5);
   }
 
   void _showStepError(String message, int targetStep) {
