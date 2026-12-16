@@ -77,14 +77,17 @@ class OfferRecord {
 
 class PersonRecord {
   const PersonRecord({required this.id, required this.name, required this.phone,
-    required this.roles, required this.areas, this.notes = '', this.relationshipLabel = ''});
+    required this.roles, required this.areas, this.notes = '', this.relationshipLabel = '', this.photoPath});
   final int id;
   final String name, phone, areas, notes, relationshipLabel;
+  final String? photoPath;
   final Set<String> roles;
-  PersonRecord copyWith({String? name, String? phone, Set<String>? roles, String? areas, String? notes, String? relationshipLabel}) =>
+  PersonRecord copyWith({String? name, String? phone, Set<String>? roles, String? areas,
+    String? notes, String? relationshipLabel, String? photoPath, bool clearPhoto = false}) =>
     PersonRecord(id: id, name: name ?? this.name, phone: phone ?? this.phone,
       roles: roles ?? this.roles, areas: areas ?? this.areas, notes: notes ?? this.notes,
-      relationshipLabel: relationshipLabel ?? this.relationshipLabel);
+      relationshipLabel: relationshipLabel ?? this.relationshipLabel,
+      photoPath: clearPhoto ? null : photoPath ?? this.photoPath);
 }
 
 class PersonPhoneHistoryRecord {
@@ -536,7 +539,7 @@ class DemoRecords extends ChangeNotifier {
     _validatePerson(value);
     final id = _nextPersonId++;
     people.insert(0, PersonRecord(id: id, name: value.name.trim(), phone: value.phone.trim(),
-      roles: Set.unmodifiable(value.roles), areas: value.areas.trim(), notes: value.notes.trim(), relationshipLabel: value.relationshipLabel.trim()));
+      roles: Set.unmodifiable(value.roles), areas: value.areas.trim(), notes: value.notes.trim(), relationshipLabel: value.relationshipLabel.trim(), photoPath: value.photoPath));
     _recordPersonActivity(id, 'پرونده شخص ثبت شد', 'هویت جدید در فهرست اشخاص ثبت شد');
     notifyListeners();
     return id;
@@ -574,7 +577,7 @@ class DemoRecords extends ChangeNotifier {
     if (old.notes != value.notes) changes.add('یادداشت');
     if (old.relationshipLabel != value.relationshipLabel) changes.add('نوع ارتباط');
     people[i] = PersonRecord(id: value.id, name: value.name.trim(), phone: value.phone.trim(),
-      roles: Set.unmodifiable(value.roles), areas: value.areas.trim(), notes: value.notes.trim(), relationshipLabel: value.relationshipLabel.trim());
+      roles: Set.unmodifiable(value.roles), areas: value.areas.trim(), notes: value.notes.trim(), relationshipLabel: value.relationshipLabel.trim(), photoPath: value.photoPath);
     if (changes.isNotEmpty) _recordPersonActivity(value.id, 'اطلاعات شخص ویرایش شد', changes.join('، '));
     notifyListeners();
   }
@@ -2423,6 +2426,30 @@ class PersonFormScreen extends StatefulWidget {
 }
 class _PersonFormScreenState extends State<PersonFormScreen> {
   final formKey = GlobalKey<FormState>();
+  final ImagePicker _personImagePicker = ImagePicker();
+  String? photoPath;
+  bool pickingPhoto = false;
+
+  @override
+  void initState() {
+    super.initState();
+    photoPath = widget.existing?.photoPath;
+  }
+
+  Future<void> _pickPhoto() async {
+    if (pickingPhoto) return;
+    setState(() => pickingPhoto = true);
+    try {
+      final image = await _personImagePicker.pickImage(source: ImageSource.gallery, imageQuality: 86);
+      if (mounted && image != null) setState(() => photoPath = image.path);
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('انتخاب عکس شخص انجام نشد: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => pickingPhoto = false);
+    }
+  }
   late final name = TextEditingController(text: widget.existing?.name ?? '');
   late final phone = TextEditingController(text: widget.existing?.phone ?? '');
   late final areas = TextEditingController(text: widget.existing?.areas ?? '');
@@ -2441,7 +2468,7 @@ class _PersonFormScreenState extends State<PersonFormScreen> {
     if (roles.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('حداقل یک نقش انتخاب کنید.'))); return; }
     final old = widget.existing;
     final value = PersonRecord(id: old?.id ?? 0, name: name.text.trim(), phone: phone.text.trim(),
-      roles: Set.unmodifiable(roles), areas: areas.text.trim(), notes: old?.notes ?? '', relationshipLabel: relationshipLabel.text.trim());
+      roles: Set.unmodifiable(roles), areas: areas.text.trim(), notes: old?.notes ?? '', relationshipLabel: relationshipLabel.text.trim(), photoPath: photoPath);
     if (old == null) {
       final id = DemoRecords.instance.addPerson(value);
       if (notes.text.trim().isNotEmpty) DemoRecords.instance.addPersonNote(id, notes.text);
@@ -2455,6 +2482,31 @@ class _PersonFormScreenState extends State<PersonFormScreen> {
     body: Form(key: formKey, child: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 30), children: [
       const Text('اطلاعات هویتی', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
       const SizedBox(height: 14),
+      Row(children: [
+        CircleAvatar(
+          radius: 34,
+          backgroundColor: HColors.gold.withValues(alpha: .16),
+          backgroundImage: photoPath == null ? null : FileImage(File(photoPath!)),
+          child: photoPath == null ? const Icon(Icons.person_outline_rounded, size: 32, color: HColors.gold) : null,
+        ),
+        const SizedBox(width: 12),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          OutlinedButton.icon(
+            key: const Key('person-pick-photo'),
+            onPressed: pickingPhoto ? null : _pickPhoto,
+            icon: const Icon(Icons.photo_library_outlined),
+            label: Text(pickingPhoto ? 'در حال انتخاب…' : 'انتخاب عکس شخص'),
+          ),
+          if (photoPath != null)
+            TextButton.icon(
+              key: const Key('person-remove-photo'),
+              onPressed: () => setState(() => photoPath = null),
+              icon: const Icon(Icons.delete_outline_rounded, size: 17),
+              label: const Text('حذف عکس'),
+            ),
+        ])),
+      ]),
+      const SizedBox(height: 12),
       TextFormField(key: const Key('person-name'), controller: name, validator: requiredValue,
         decoration: const InputDecoration(labelText: 'نام و نام خانوادگی')),
       const SizedBox(height: 12),

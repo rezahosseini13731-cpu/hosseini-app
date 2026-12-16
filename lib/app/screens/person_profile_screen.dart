@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/theme/hosseini_theme.dart';
@@ -42,7 +43,11 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
       SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(children:[for(final f in _filters)Padding(padding:const EdgeInsetsDirectional.only(end:6),child:ChoiceChip(label:Text(f),selected:filter==f,onSelected:(_)=>setState(()=>filter=f)))])),
       const SizedBox(height:10),
       for(final p in rows)Card(margin:const EdgeInsets.only(bottom:7),child:ListTile(
-        leading:CircleAvatar(backgroundColor:HColors.teal.withValues(alpha:.12),child:const Icon(Icons.person_outline,color:HColors.teal)),
+        leading:CircleAvatar(
+          backgroundColor:HColors.teal.withValues(alpha:.12),
+          backgroundImage:p.photoPath==null?null:FileImage(File(p.photoPath!)),
+          child:p.photoPath==null?const Icon(Icons.person_outline,color:HColors.teal):null,
+        ),
         title:Text(p.name,style:const TextStyle(fontWeight:FontWeight.w800)),
         subtitle:Text('${p.roles.join(' · ')}${p.phone.isEmpty?'':'\n${p.phone}'}',style:const TextStyle(fontSize:11,height:1.6)),
         trailing:const Icon(Icons.chevron_left_rounded),
@@ -117,7 +122,12 @@ class PersonProfileScreen extends StatelessWidget {
           PopupMenuButton<String>(tooltip:'عملیات بیشتر',onSelected:(v){if(v=='edit')Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>PersonFormScreen(existing:p)));},itemBuilder:(_)=>const [PopupMenuItem(value:'edit',child:Text('ویرایش اطلاعات شخص'))]),
         ]),body:ListView(padding:const EdgeInsets.fromLTRB(18,10,18,30),children:[
           Row(children:[
-            CircleAvatar(radius:30,backgroundColor:HColors.teal.withValues(alpha:.12),child:const Icon(Icons.person_outline_rounded,size:30,color:HColors.teal)),
+            CircleAvatar(
+              radius:30,
+              backgroundColor:HColors.teal.withValues(alpha:.12),
+              backgroundImage:p.photoPath==null?null:FileImage(File(p.photoPath!)),
+              child:p.photoPath==null?const Icon(Icons.person_outline_rounded,size:30,color:HColors.teal):null,
+            ),
             const SizedBox(width:12),
             Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
               Text(p.name,style:const TextStyle(fontSize:19,fontWeight:FontWeight.w900)),
