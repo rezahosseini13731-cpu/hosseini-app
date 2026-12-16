@@ -80,4 +80,42 @@ void main() {
     expect(find.text('کارهای انجام‌شده'), findsOneWidget);
     expect(find.text('ردشده / لغوشده'), findsOneWidget);
   });
+  test('task notes are timestamped, newest first and reflected in activity', () {
+    final store = FollowUpRecords.instance;
+    final task = store.addTask(title: 'ثبت یادداشت پیگیری', type: 'تماس',
+      dueAt: DateTime.now().toUtc().add(const Duration(days: 2)));
+    store.addNote(task.id, 'نتیجه تماس اول');
+    store.addNote(task.id, 'نتیجه تماس دوم');
+    final saved = store.taskById(task.id)!;
+    expect(saved.notes, hasLength(2));
+    expect(saved.notes.first.body, 'نتیجه تماس دوم');
+    expect(saved.notes.first.createdAt, isNotNull);
+    expect(saved.activity.first.title, 'یادداشت پیگیری ثبت شد');
+    expect(() => store.addNote(task.id, ' '), throwsArgumentError);
+  });
+
+  test('incoming review keeps resolved items and validates visit conversions', () {
+    final store = FollowUpRecords.instance;
+    final incoming = store.addIncoming(type: 'درخواست بازدید', title: 'درخواست بازدید با زمان',
+      requestedVisitAt: DateTime.now().toUtc().add(const Duration(days: 1)));
+    expect(() => store.convertIncoming(incoming.id,
+      dueAt: DateTime.now().toUtc().add(const Duration(days: 2)), visit: false), throwsStateError);
+    store.dismissIncoming(incoming.id);
+    expect(store.incoming.any((row) => row.id == incoming.id), isFalse);
+    expect(store.resolvedIncoming.any((row) => row.id == incoming.id), isTrue);
+    expect(() => store.addIncoming(type: 'درخواست بازدید', title: 'زمان گذشته',
+      requestedVisitAt: DateTime.now().toUtc().subtract(const Duration(days: 1))), throwsArgumentError);
+    expect(() => store.addIncoming(type: 'سایر ورودی‌ها', title: 'زمان نامرتبط',
+      requestedVisitAt: DateTime.now().toUtc().add(const Duration(days: 1))), throwsArgumentError);
+  });
+
+  test('task links reject mismatched offer and property records', () {
+    final store = FollowUpRecords.instance;
+    final offer = DemoRecords.instance.offers.first;
+    final otherProperty = DemoRecords.instance.properties.firstWhere((p) => p.id != offer.propertyId);
+    expect(() => store.addTask(title: 'پیگیری پیشنهاد ناسازگار', type: 'ارسال فایل',
+      dueAt: DateTime.now().toUtc().add(const Duration(days: 1)),
+      propertyId: otherProperty.id, offerId: offer.id), throwsArgumentError);
+  });
+
 }
