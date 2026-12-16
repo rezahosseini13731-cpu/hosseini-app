@@ -853,7 +853,7 @@ class _PropertyDraftList extends StatelessWidget {
                   icon: const Icon(Icons.delete_outline_rounded),
                 ),
                 onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => PropertyFormScreen(draft: draft),
+                  builder: (_) => PropertyFormScreen(draft: draft, saveDraftOnClose: true),
                 )),
               ),
           ],

@@ -418,7 +418,7 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 5),
                 child: Text(
-                  'نام یکسان در پرونده اشخاص: ${nameMatches.map((person) => person.name).join('، ')}. این شباهت فقط اطلاع‌رسانی است و مانع ثبت فرد متفاوت نمی‌شود.',
+                  'نام یکسان در پرونده اشخاص: ${nameMatches.map((person) => '${person.name} · ${person.phone}').join('، ')}. این شباهت فقط اطلاع‌رسانی است و مانع ثبت فرد متفاوت نمی‌شود.',
                   style: const TextStyle(color: HColors.muted, fontSize: 10, height: 1.5),
                 ),
               ),
@@ -989,7 +989,7 @@ String _customerActivityTime(DateTime utc) {
               Padding(
                 padding: const EdgeInsets.only(top: 5),
                 child: Text(
-                  'نام یکسان در پرونده اشخاص: ${nameMatches.map((person) => person.name).join('، ')}. این شباهت فقط اطلاع‌رسانی است و مانع ثبت فرد متفاوت نمی‌شود.',
+                  'نام یکسان در پرونده اشخاص: ${nameMatches.map((person) => '${person.name} · ${person.phone}').join('، ')}. این شباهت فقط اطلاع‌رسانی است و مانع ثبت فرد متفاوت نمی‌شود.',
                   style: const TextStyle(color: HColors.muted, fontSize: 10, height: 1.5),
                 ),
               ),
@@ -1032,6 +1032,9 @@ String _customerActivityTime(DateTime utc) {
             const SizedBox(height: 8),
             const Text('شماره موبایل تکراری مانع ایجاد هویت جدید می‌شود؛ نام مشابه فقط پیشنهاد بررسی است و ادغام خودکار انجام نمی‌شود.',
               textAlign: TextAlign.center, style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
+            const SizedBox(height: 5),
+            const Text('پیش‌نویس با بازگشت در همین نشست حفظ می‌شود؛ پس از بستن برنامه باقی نمی‌ماند.',
+              textAlign: TextAlign.center, style: TextStyle(color: HColors.muted, fontSize: 9)),
           ],
         ),
       ),
