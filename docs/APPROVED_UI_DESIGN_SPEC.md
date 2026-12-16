@@ -413,3 +413,14 @@ This addendum captures the current visual direction from the reviewed full Home-
 - At the reminder time, make the item due/eligible for the due queue and surface an appropriate reminder under the eventual notification rules. Do not automatically change its status to **در حال پیگیری**; the owner decides and records the next action.
 - Notification channels/delivery/deduplication, snooze behavior, time-zone edge cases, calendar presentation, and the exhaustive status/transition model remain open.
 - UX approval only; no implementation, scheduling/notification service, API, database, migration, build, or deployment is authorized.
+
+## Follow-ups — simple dated task reminders and calendar (owner-approved, 2026-12-16)
+
+- Include a lightweight calendar/task-reminder capability within the existing **Follow-ups** destination; do not add another bottom-navigation destination.
+- The owner can create a simple reminder with a task title and a selected future date. Linking it to a person, property, or other record is optional and must not be required.
+- The interaction should be as straightforward as Google Tasks: record what needs to be done, choose when, and receive a reminder when due. This is a simplicity reference, not a requirement to reproduce Google's UI or full feature set.
+- On the due date, surface the reminder in the Home screen's **برنامه روزانه**.
+- A reminder such as “call the owner” is a task, not a confirmed appointment, meeting, or property visit.
+- Keep the UI minimal; avoid forcing CRM fields or a complex task-creation flow for these reminders.
+- Exact time-of-day support, notification channel/delivery, repeat behavior, overdue handling, completion/rescheduling controls, and calendar visual design remain open.
+- UX/UI approval only; no implementation, scheduling service, local/push notification integration, API, database, migration, build, or deployment is authorized.
