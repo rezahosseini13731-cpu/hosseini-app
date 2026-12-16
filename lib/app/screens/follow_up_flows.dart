@@ -79,6 +79,7 @@ class FollowUpRecords extends ChangeNotifier {
   void _validateLinks(int? personId, int? propertyId, int? offerId) {
     if (personId != null && !DemoRecords.instance.people.any((p) => p.id == personId)) throw ArgumentError('شخص مرتبط پیدا نشد.');
     if (propertyId != null && !DemoRecords.instance.properties.any((p) => p.id == propertyId)) throw ArgumentError('ملک مرتبط پیدا نشد.');
+    if (offerId != null && propertyId == null) throw ArgumentError('ارتباط پیشنهاد بدون ملک مرجع مجاز نیست.');
     if (offerId != null && !DemoRecords.instance.offers.any((o) => o.id == offerId)) throw ArgumentError('پیشنهاد مرتبط پیدا نشد.');
     if (offerId != null && propertyId != null && DemoRecords.instance.offers.firstWhere((o) => o.id == offerId).propertyId != propertyId) throw ArgumentError('پیشنهاد متعلق به ملک انتخاب‌شده نیست.');
   }
