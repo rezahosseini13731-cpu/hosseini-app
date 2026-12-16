@@ -1906,10 +1906,20 @@ List<(String, String)> _propertyDetailItems(PropertyRecord p) {
   add('کاربری', d.usage); add('سرقفلی', d.goodwill);
   if (d.rentalIncome.isNotEmpty) add('درآمد اجاره‌ای', d.rentalIncome);
   if (p.type == 'کلنگی' && d.participationIntent != 'نامشخص') add('تمایل به مشارکت', d.participationIntent);
-  if (d.guardPersonId != null) {
-    final guard = DemoRecords.instance.people.where((person) => person.id == d.guardPersonId);
-    if (guard.isNotEmpty) add('${d.guardRole}', guard.first.phone.isEmpty
-      ? guard.first.name : '${guard.first.name} · ${guard.first.phone}');
+  final linkedGuardId = d.guardPersonId ?? DemoRecords.instance.people
+      .where((person) => DemoRecords.instance.guardAssignmentsFor(person.id).any(
+        (assignment) => assignment.propertyId == p.id && assignment.isCurrent,
+      ))
+      .map((person) => person.id).firstOrNull;
+  if (linkedGuardId != null) {
+    final guard = DemoRecords.instance.people.where((person) => person.id == linkedGuardId);
+    if (guard.isNotEmpty) {
+      final assignment = DemoRecords.instance.guardAssignmentsFor(linkedGuardId).where(
+        (item) => item.propertyId == p.id && item.isCurrent,
+      );
+      final role = assignment.isEmpty ? d.guardRole : assignment.first.roleLabel;
+      add(role, guard.first.phone.isEmpty ? guard.first.name : '${guard.first.name} · ${guard.first.phone}');
+    }
   }
   add('زمان بازدید', d.viewingSchedule);
   add('شرایط هماهنگی بازدید', d.viewingNotes);
@@ -1976,8 +1986,32 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   late String deal = _initial('deal', widget.existing == null ? '' : (DemoRecords.instance.primaryOfferFor(widget.existing!.id)?.deal ?? ''));
   late String status = _initial('status', widget.existing?.status ?? 'فعال');
   late String participationIntent = _initial('participationIntent', widget.existing?.details.participationIntent ?? 'نامشخص');
-  late int? guardPersonId = int.tryParse(_initial('guardPersonId', widget.existing?.details.guardPersonId?.toString() ?? ''));
-  late String guardRole = _initial('guardRole', widget.existing?.details.guardRole ?? 'نگهبان');
+  int? _linkedGuardPersonId() {
+    final propertyId = widget.existing?.id;
+    if (propertyId == null) return null;
+    if (widget.existing?.details.guardPersonId != null) return widget.existing!.details.guardPersonId;
+    for (final person in DemoRecords.instance.people) {
+      if (DemoRecords.instance.guardAssignmentsFor(person.id).any(
+        (assignment) => assignment.propertyId == propertyId && assignment.isCurrent,
+      )) return person.id;
+    }
+    return null;
+  }
+
+  String _linkedGuardRole() {
+    final propertyId = widget.existing?.id;
+    if (propertyId == null) return 'نگهبان';
+    for (final person in DemoRecords.instance.people) {
+      final assignments = DemoRecords.instance.guardAssignmentsFor(person.id).where(
+        (assignment) => assignment.propertyId == propertyId && assignment.isCurrent,
+      );
+      if (assignments.isNotEmpty) return assignments.first.roleLabel;
+    }
+    return 'نگهبان';
+  }
+
+  late int? guardPersonId = int.tryParse(_initial('guardPersonId', _linkedGuardPersonId()?.toString() ?? ''));
+  late String guardRole = _initial('guardRole', widget.existing?.details.guardRole ?? _linkedGuardRole());
 
   @override
   void initState() {
@@ -2294,6 +2328,11 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     Navigator.pop(context);
   }
 
+  void _nextStep() {
+    if (step == 2 && !(formKey.currentState?.validate() ?? true)) return;
+    setState(() => step = (step + 1).clamp(0, 5));
+  }
+
   void _showStepError(String message, int targetStep) {
     setState(() => step = targetStep);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
@@ -2398,7 +2437,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
             if (step < 5)
               FilledButton.icon(
                 key: const Key('property-wizard-next'),
-                onPressed: () => setState(() => step++),
+                onPressed: _nextStep,
                 icon: const Icon(Icons.arrow_forward_rounded),
                 label: const Text('مرحله بعد'),
               )
