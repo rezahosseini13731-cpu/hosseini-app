@@ -619,3 +619,12 @@ This decision defines the verification principle and owner authority only. It do
 - Tapping the notification should open HOSSEINI and navigate to the exact viewing-request record in Follow-ups / **ورودی‌های جدید**, with the request still in **در انتظار هماهنگی** until the owner coordinates and confirms it.
 - The server must persist the customer request and initiate push delivery; the push is an alert, not the source of truth. The request remains available in Follow-ups if a push is delayed, missed, or dismissed.
 - This approval establishes the required user experience and delivery target only. It does not select a push provider or authorize implementation, credentials, API/backend/database changes, or deployment. OS permission UX, notification content/privacy on lock screen, delivery retries/deduplication, multiple-device behavior, and provider choice remain open.
+
+
+## Follow-ups — distinct terminal outcomes (owner-approved, 2026-12-16)
+
+- The owner approved keeping **انجام‌شده** (completed) and **ردشده / لغوشده** (rejected/cancelled) as two distinct terminal outcomes for a follow-up item.
+- **انجام‌شده** means the intended action/work was carried out. **ردشده / لغوشده** means the item will not proceed and is being closed without being completed.
+- Do not collapse these outcomes into one generic closed/done state; preserve their different meanings in history and reporting.
+- This approval establishes only the distinction between the two terminal outcomes. It does **not** approve the previously proposed full status list (new, awaiting review, in progress, waiting for response, deferred, etc.), exact labels, allowed transitions, reopening rules, or status behavior for incoming requests and visits. Those remain open for further design.
+- This is a UX/workflow decision only. It does not authorize implementation, code, database/API changes, migrations, or deployment.
