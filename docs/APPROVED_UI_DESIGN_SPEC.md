@@ -695,3 +695,16 @@ A collapsed «ورودی‌های جدید» card displays these five content fi
 Keep the card compact. No decision buttons or direct action controls appear in the collapsed state. Expanded details/evidence and all owner actions remain available only after opening the card, following the approved order: original request; information/evidence and unknowns; owner actions.
 
 This approves the content set and compact-summary intent only. Exact typography, dimensions, icons, semantic colors, date formatting, truncation and empty/unknown-data handling remain OPEN. Missing values must not be invented or presented as facts. No implementation is authorized.
+
+## HOSSEINI AI agent avatar — owner-approved visual direction (2026-12-16)
+
+### Approved identity and material direction
+- Retain the existing HOSSEINI smiling 3D head as the single recognizable AI-agent identity; head only, without neck or shoulders.
+- Preserve the recognizable face shape, brown hair and smile.
+- Apply Liquid Glass sparingly: refined depth, subtle glass-like edge highlights and controlled reflections. The face itself must remain readable and must not become fully transparent or uniformly glass-like.
+- Maintain one consistent character across five behavioral states: idle/ready, listening, thinking, speaking and success.
+- Facial reactions may use natural, restrained eye movement, blinking, eyebrow and mouth changes; they must not alter the character's identity or create separate avatars.
+- OpenAI Dots, Meta agent reactions and Grok were inspiration references only, not templates to copy.
+
+### Still open / not approved
+Exact facial poses, animation timing/curves, transition behavior, expression intensity, asset variants, placement, component sizing and final visual tokens remain open for later design review. This approval does not authorize image generation, asset creation, Figma changes, implementation, tests, builds, merge or release.
