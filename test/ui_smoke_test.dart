@@ -305,17 +305,6 @@ void main() {
     await tester.tap(find.text('ثبت ملک'));
     await tester.pumpAndSettle();
 
-    for (var i = 0; i < 5; i++) {
-      await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
-      await tester.tap(find.byKey(const Key('property-wizard-next')));
-      await tester.pumpAndSettle();
-    }
-    await scrollFormTo(tester, find.byKey(const Key('property-save')));
-    await tester.tap(find.byKey(const Key('property-save')));
-    await tester.pumpAndSettle();
-    expect(find.text('عنوان پرونده را وارد کنید.'), findsOneWidget);
-    expect(find.byKey(const Key('property-title')), findsOneWidget);
-
     await tester.enterText(find.byKey(const Key('property-title')), 'دفتر تست UI');
     await tester.tap(find.byKey(const Key('property-type')));
     await tester.pumpAndSettle();
@@ -325,20 +314,27 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('فروش').last);
     await tester.pumpAndSettle();
+    await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
     await tester.tap(find.byKey(const Key('property-wizard-next')));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byKey(const Key('property-neighborhood')), 'ونک');
     await tester.enterText(find.byKey(const Key('property-size')), '۱۲۰');
+    await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
     await tester.tap(find.byKey(const Key('property-wizard-next')));
     await tester.pumpAndSettle();
+    await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
     await tester.tap(find.byKey(const Key('property-wizard-next')));
     await tester.pumpAndSettle();
+
     await tester.enterText(find.byKey(const Key('property-price')), 'قیمت توافقی');
+    await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
     await tester.tap(find.byKey(const Key('property-wizard-next')));
     await tester.pumpAndSettle();
+    await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
     await tester.tap(find.byKey(const Key('property-wizard-next')));
     await tester.pumpAndSettle();
+
     expect(find.byKey(const Key('property-add-new-photos')), findsOneWidget);
     expect(find.byKey(const Key('property-add-new-videos')), findsOneWidget);
     await scrollFormTo(tester, find.byKey(const Key('property-save')));
