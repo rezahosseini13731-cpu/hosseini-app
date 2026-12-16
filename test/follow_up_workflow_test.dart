@@ -118,4 +118,27 @@ void main() {
       propertyId: otherProperty.id, offerId: offer.id), throwsArgumentError);
   });
 
+  testWidgets('only one ordinary task detail remains expanded at a time', (tester) async {
+    final store = FollowUpRecords.instance;
+    final first = store.addTask(title: 'کار اول برای بازشدن', type: 'تماس',
+      dueAt: DateTime.now().toUtc().add(const Duration(days: 2)),
+      description: 'شرح اختصاصی کار اول');
+    final second = store.addTask(title: 'کار دوم برای بازشدن', type: 'یادآوری',
+      dueAt: DateTime.now().toUtc().add(const Duration(days: 3)),
+      description: 'شرح اختصاصی کار دوم');
+    await tester.pumpWidget(const MaterialApp(home: FollowUpsScreen()));
+    await tester.pumpAndSettle();
+    final firstRow = find.byKey(Key('task-row-${first.id}'));
+    final secondRow = find.byKey(Key('task-row-${second.id}'));
+    await tester.ensureVisible(firstRow);
+    await tester.tap(firstRow);
+    await tester.pumpAndSettle();
+    expect(find.text('شرح اختصاصی کار اول'), findsOneWidget);
+    await tester.ensureVisible(secondRow);
+    await tester.tap(secondRow);
+    await tester.pumpAndSettle();
+    expect(find.text('شرح اختصاصی کار اول'), findsNothing);
+    expect(find.text('شرح اختصاصی کار دوم'), findsOneWidget);
+  });
+
 }
