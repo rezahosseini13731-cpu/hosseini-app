@@ -58,6 +58,19 @@ class PersonProfileScreen extends StatelessWidget {
   const PersonProfileScreen({super.key,required this.id});
   final int id;
 
+  Future<void> _addInternalNote(BuildContext context) async {
+    final controller = TextEditingController();
+    final saved = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
+      title: const Text('یادداشت داخلی جدید'),
+      content: TextField(controller: controller, autofocus: true, minLines: 3, maxLines: 6,
+        decoration: const InputDecoration(labelText: 'متن یادداشت *', alignLabelWithHint: true)),
+      actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('انصراف')),
+        FilledButton(onPressed: () => Navigator.pop(c, controller.text.trim().isNotEmpty), child: const Text('ثبت یادداشت'))],
+    ));
+    if (saved == true) DemoRecords.instance.addPersonNote(id, controller.text);
+    controller.dispose();
+  }
+
   Future<void> _recordCommunication(BuildContext context) async {
     String channel='تماس', direction='خروجی';
     final summary=TextEditingController();
@@ -100,6 +113,7 @@ class PersonProfileScreen extends StatelessWidget {
         final comm=DemoRecords.instance.communicationsFor(id);
         final oldPhones=DemoRecords.instance.phoneHistoryFor(id);
         final notes=p.notes.trim();
+        final noteHistory=DemoRecords.instance.notesFor(id);
         final activity=DemoRecords.instance.personActivityFor(id);
         final tasks=FollowUpRecords.instance.forPerson(id);
         return Scaffold(appBar:AppBar(title:const Text('پرونده شخص'),actions:[
@@ -141,8 +155,10 @@ class PersonProfileScreen extends StatelessWidget {
             Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>_recordCommunication(context),icon:const Icon(Icons.add_comment_outlined),label:const Text('ثبت تعامل انجام‌شده'))),
           ]),
           ExpansionTile(title:const Text('یادداشت‌های داخلی',style:TextStyle(fontWeight:FontWeight.w800)),children:[
-            if(notes.isNotEmpty)Padding(padding:const EdgeInsets.fromLTRB(16,0,16,14),child:Align(alignment:Alignment.centerRight,child:Text(notes)))
-            else const Padding(padding:EdgeInsets.all(12),child:Text('یادداشت داخلی ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11))),
+            if(notes.isNotEmpty)ListTile(dense:true,title:const Text('یادداشت موجود'),subtitle:Text(notes)),
+            for(final note in noteHistory)ListTile(dense:true,leading:const Icon(Icons.sticky_note_2_outlined,color:HColors.muted),title:Text(note.body),subtitle:Text('${JalaliDate.fromGregorian(tehranBusinessDateTime(note.createdAt)).formatted}${note.author==null?'':' · ${note.author}'}')),
+            if(notes.isEmpty&&noteHistory.isEmpty)const Padding(padding:EdgeInsets.all(12),child:Text('یادداشت داخلی ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11))),
+            Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>_addInternalNote(context),icon:const Icon(Icons.note_add_outlined),label:const Text('افزودن یادداشت'))),
           ]),
           ExpansionTile(title:const Text('سوابق فعالیت پرونده شخص',style:TextStyle(fontWeight:FontWeight.w800)),children:[
             if(activity.isEmpty)const Padding(padding:EdgeInsets.all(12),child:Text('سابقه‌ای ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11)))
