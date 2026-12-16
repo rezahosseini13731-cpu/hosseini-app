@@ -1441,3 +1441,44 @@ After the three-document update, all three reference files were fetched again fr
 - APPROVED_UI_DESIGN_SPEC.md: `2c9e0cb1402ddd44d2d9e6f62a0abbc1ce600952`
 
 The documentation commit for the UI specification is `fd17623aba4981724f91cdf0819b472fd90e6257`. At the time of this verification, Flutter CI push run #49816758999 and pull_request run #49816767929 were both queued; neither is claimed successful. PR #1 remains Open/Draft/unmerged. No implementation or data changes were made.
+
+
+### Final visual specification — dedicated full-detail Follow-ups page (2026-12-16)
+
+**Design status:** Visual/page-composition specification completed under the owner's instruction to finish this page using design judgment. This closes the visual-design task for the dedicated full-detail page. It does not authorize implementation or change any workflow/data semantics.
+
+**Final mobile-first page anatomy (RTL):**
+1. **Top app bar:** compact back affordance on the RTL-leading side, centered/clear title «جزئیات کامل پیگیری», and no overflow menu in this version. Back returns to the originating Follow-ups list with the same task expanded and its group/scroll position preserved.
+2. **Task summary surface:** one restrained, lightly elevated surface containing a small status label/chip, a prominent task title, optional recorded description, and a distinct due-date/time row. Keep status and due date visually separate; never imply that a task is completed merely because it was opened or its due time passed. Do not place task action buttons here.
+3. **Related records:** a compact section with separate tappable rows for person, property and offer, each using its own subtle icon, explicit relationship label and canonical title. Render only existing authoritative links; omit absent relationships. Rows navigate to their canonical record.
+4. **Due-date history:** a quiet chronological change log, oldest to newest, with previous → new due value and recorded change timestamp. Emphasize the current due value as current, but do not merge change timestamps with due timestamps. Omit the entire section when no recorded due-date changes exist.
+5. **Notes:** separate readable note surfaces, newest first. Each note has body text and a subdued metadata line for author/time only if those values are stored. Preserve original text; no editing, adding, pinning or deleting controls in this page design.
+6. **Activity history:** the final and most comprehensive section, newest first, grouped under quiet date dividers. Each event uses a small timeline marker, concise event title, optional factual detail, and actor/time metadata only when recorded. Distinguish event time from the task due date. Do not synthesize page-view, notification-view or inferred events.
+
+**Visual system:**
+- Mobile-first, single-column RTL. Use full available width with consistent horizontal page gutters; keep text line length comfortable and avoid dense tables.
+- Use a restrained hierarchy: task title strongest; section titles medium; metadata and relationship labels quiet. Use the approved readable Persian typography and consistent Persian numerals/date formatting where the app's established locale conventions require them.
+- Follow the approved light icy-blue/white palette and moderate Liquid Glass treatment. Glass/blur is a subtle surface treatment, not a background behind every row. Do not invent dark-mode tokens; dark theme remains a separate unresolved design task.
+- Use rounded surfaces consistently, but reserve elevation for the task summary and note/event grouping where it improves separation. Prefer hairline dividers and whitespace over nested cards.
+- Use semantic, restrained status colors only for actual status values. Due-date history and activity markers remain neutral; do not turn ordinary history into warning colors.
+- Use stable iconography and visible touch targets for back and canonical links. Avoid decorative animation; any expansion/navigation motion must remain subtle and must not change task state.
+- On wider screens, retain the same reading order and single-column content with a comfortable maximum width; do not stretch paragraphs edge-to-edge.
+
+**Display rules and states:**
+- Missing description, actor, timestamp, relationship or history is omitted rather than replaced with guesses, fabricated defaults or empty cards.
+- Empty due-date history is omitted. Empty notes/activity sections are omitted; if all optional sections are absent, the task summary and any valid relationship rows remain sufficient.
+- Long notes and activity use normal vertical scrolling. No sticky action footer, filter controls, pagination controls or new toolbar actions are introduced.
+- Loading may use quiet skeleton placeholders matching the final section geometry; loading placeholders are not records. A page-level load failure must not display partial fabricated history or silently alter the task; the page should communicate that details could not be loaded and preserve a safe route back. Recovery/retry interaction is not specified here.
+- Ensure text remains readable at larger system font sizes, labels are not communicated by color alone, and tappable canonical rows have clear affordance.
+
+**Scope closure:** This completes the visual design for the dedicated full-detail page. Still excluded and not decided: task state-changing actions on this page, note editing/creation/deletion, rescheduling, cancellation/rejection/completion, overflow menu, attachments/media, filtering/search/pagination, and any change to event taxonomy or canonical relationships. Those require separate explicit owner approval if pursued.
+
+**Authorization boundary:** UX/UI design specification only. No app code, Figma assets, tests, build, data, backend, API, database, migrations, merge, release or deployment authorized.
+
+#### Decision record — 2026-12-16 — full-detail page visual design completed
+
+- **Owner instruction:** Complete the full-detail Follow-ups page using design judgment while preserving previous decisions and making no code/data changes.
+- **Design choices finalized:** top bar without overflow menu; task summary surface; canonical relationship rows; chronological due-date history; separate newest-first notes; newest-first date-grouped activity timeline; restrained mobile-first RTL visual hierarchy; omission of empty/unknown values; loading/error presentation; accessibility and wider-screen behavior.
+- **Behavior preserved:** secondary route only; same authoritative task record; return to originating list with expanded task/group/scroll context preserved; no duplicate tasks/notes/events; no new state-changing controls.
+- **Not performed:** No code, assets, Figma, tests, build, data/backend/API/database/migration, merge, release or deployment.
+- **Next step:** The visual design of this page is complete. Any implementation requires separate explicit authorization; behavior excluded above remains unresolved.
