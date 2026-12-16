@@ -780,3 +780,12 @@ The «نیاز خرید یا اجاره» group contains four core areas:
 **Important distinction:** Transaction type and property type/use are separate dimensions. «Purchase» is a transaction; «office» is a property/use category. Do not combine them into one field. Unknown timing must remain explicit and must not be inferred.
 
 Exact controls, multi-value behavior, labels, validation, editing/history behavior, visual anatomy and edge cases remain OPEN. Content/UX approval only; no implementation or data/backend/API/database changes are authorized.
+
+
+## 2026-12-16 — Property-type-specific customer requirement fields approved
+
+In the customer-role «مشخصات ملک موردنظر» group, display only the fields relevant to the selected property type. Do not show irrelevant fields as empty or disabled controls, and do not impose one universal field set across all property types.
+
+A characteristic not applicable to a property type must not become a requirement for that type. For example, room count is not mandatory by default for an office property; it should be included only when relevant and supported by the customer's actual stated need.
+
+This approves conditional visibility/applicability only. Exact per-type field lists, mandatory/preferred/optional classification, validation, ranges/multiple values, matching weights and detailed UI remain OPEN. No implementation is authorized.
