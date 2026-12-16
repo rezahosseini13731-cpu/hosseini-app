@@ -26,10 +26,12 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
       ...DemoRecords.instance.personActivityFor(p.id).map((e)=>e.occurredAt),
       ...DemoRecords.instance.communicationsFor(p.id).map((e)=>e.occurredAt),
       if(DemoRecords.instance.lastPersonUpdateAt(p.id)!=null)DemoRecords.instance.lastPersonUpdateAt(p.id)!,
+      if(FollowUpRecords.instance.latestActivityForPerson(p.id)!=null)FollowUpRecords.instance.latestActivityForPerson(p.id)!,
     ]..sort((a,b)=>b.compareTo(a));
     return all.isEmpty?DateTime.fromMillisecondsSinceEpoch(0):all.first;
   }
-  @override Widget build(BuildContext context)=>AnimatedBuilder(animation:DemoRecords.instance,builder:(context,_){
+  @override Widget build(BuildContext context)=>AnimatedBuilder(animation:DemoRecords.instance,builder:(context,_)=>
+    AnimatedBuilder(animation:FollowUpRecords.instance,builder:(context,_){
     final rows=DemoRecords.instance.people.where((p)=>_inFilter(p)&&'${p.name} ${p.phone} ${p.areas}'.toLowerCase().contains(query.toLowerCase())).toList()..sort((a,b)=>_last(b).compareTo(_last(a)));
     return ListView(padding:const EdgeInsets.fromLTRB(18,10,18,112),children:[
       Row(children:[const Expanded(child:Text('اشخاص',style:TextStyle(fontSize:20,fontWeight:FontWeight.w900))),IconButton(tooltip:'ثبت شخص جدید',onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const PersonFormScreen())),icon:const Icon(Icons.person_add_alt_1,color:HColors.teal))]),
@@ -49,7 +51,7 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
       if(rows.isEmpty)Padding(padding:const EdgeInsets.all(28),child:Text(query.isEmpty?'در این گروه هنوز شخصی ثبت نشده است.':'شخصی با این مشخصات پیدا نشد.',textAlign:TextAlign.center,style:const TextStyle(color:HColors.muted))),
       const Text('شماره مشترک به‌تنهایی دلیل ادغام هویت نیست.',textAlign:TextAlign.center,style:TextStyle(color:HColors.muted,fontSize:10)),
     ]);
-  });
+  }));
 }
 
 class PersonProfileScreen extends StatelessWidget {
