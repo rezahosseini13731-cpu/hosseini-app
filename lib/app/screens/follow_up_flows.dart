@@ -252,7 +252,7 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
     final groups=['عقب‌افتاده','امروز','آینده'];
     final done=FollowUpRecords.instance.tasks.where((t)=>t.status=='انجام‌شده').toList();
     final cancelled=FollowUpRecords.instance.tasks.where((t)=>t.status=='ردشده / لغوشده').toList();
-    final dayTasks=FollowUpRecords.instance.forDay(selectedDay);
+    final dayTasks=FollowUpRecords.instance.forDay(selectedDay).where((t)=>!followUpClosedStatuses.contains(t.status)).toList();
     return ListView(key:const Key('follow-ups-screen'),padding:const EdgeInsets.fromLTRB(18,10,18,112),children:[
       Row(children:[const Expanded(child:SectionHeading(title:'پیگیری‌ها',subtitle:'ورودی‌ها، کارهای روزمره و تقویم')),IconButton(tooltip:'ثبت پیگیری جدید',onPressed:_newTask,icon:const Icon(Icons.add_task_rounded,color:HColors.teal))]),
       Card(child:ListTile(leading:const Icon(Icons.calendar_month_rounded,color:HColors.teal),title:Text('${persianWeekday(selectedDay)}، ${JalaliDate.fromGregorian(selectedDay).formatted}'),subtitle:Text(calendarOpen?'تقویم را ببندید':'تقویم و برنامه روزانه'),trailing:Icon(calendarOpen?Icons.expand_less:Icons.expand_more),onTap:()=>setState(()=>calendarOpen=!calendarOpen))),
@@ -290,14 +290,14 @@ class _TaskRow extends StatelessWidget {
         const SizedBox(height:6),Text(task.title,style:const TextStyle(fontSize:14,fontWeight:FontWeight.w800)),
         if(person!=null||property!=null) Padding(padding:const EdgeInsets.only(top:5),child:Wrap(spacing:12,children:[if(person!=null)_Relation(icon:Icons.person_outline,label:person.name),if(property!=null)_Relation(icon:Icons.apartment_outlined,label:property.title)])),
       ]))),
-      AnimatedCrossFade(firstChild:const SizedBox(width:double.infinity),secondChild:_TaskExpanded(task:task,onComplete:onComplete,onReschedule:onReschedule,onCancel:onCancel),crossFadeState:expanded?CrossFadeState.showSecond:CrossFadeState.showFirst,duration:const Duration(milliseconds:180)),
+      AnimatedCrossFade(firstChild:const SizedBox(width:double.infinity),secondChild:_TaskExpanded(task:task,readOnly:followUpClosedStatuses.contains(task.status),onComplete:onComplete,onReschedule:onReschedule,onCancel:onCancel),crossFadeState:expanded?CrossFadeState.showSecond:CrossFadeState.showFirst,duration:const Duration(milliseconds:180)),
       const Divider(height:1),
     ]));
   }
 }
 class _TaskExpanded extends StatelessWidget {
-  const _TaskExpanded({required this.task,required this.onComplete,required this.onReschedule,required this.onCancel});
-  final FollowUpTask task; final VoidCallback onComplete; final Future<void> Function() onReschedule,onCancel;
+  const _TaskExpanded({required this.task,required this.readOnly,required this.onComplete,required this.onReschedule,required this.onCancel});
+  final FollowUpTask task; final bool readOnly; final VoidCallback onComplete; final Future<void> Function() onReschedule,onCancel;
   Future<void> _addNote(BuildContext context) async {
     final controller=TextEditingController();
     final saved=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(
@@ -315,12 +315,13 @@ class _TaskExpanded extends StatelessWidget {
     _Links(personId:task.personId,propertyId:task.propertyId,offerId:task.offerId),
     if(task.dueChanges.isNotEmpty)...[const _Subheading('تاریخچه تغییر موعد'),for(final d in task.dueChanges)Text('${formatFollowUpDateTime(d.previousDueAt)} ← ${formatFollowUpDateTime(d.newDueAt)} · ${formatFollowUpDateTime(d.changedAt)}',style:const TextStyle(fontSize:10,color:HColors.muted))],
     if(task.notes.isNotEmpty)...[const _Subheading('یادداشت‌ها'),for(final n in task.notes)ListTile(dense:true,title:Text(n.body),subtitle:n.createdAt==null&&n.author==null?null:Text('${n.createdAt==null?'':'${formatFollowUpDateTime(n.createdAt!)}'}${n.author==null?'':' · ${n.author}'}'))],
-    Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()async{final controller=TextEditingController();final saved=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('یادداشت پیگیری'),content:TextField(controller:controller,autofocus:true,minLines:2,maxLines:5,decoration:const InputDecoration(labelText:'متن یادداشت *')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('انصراف')),FilledButton(onPressed:()=>Navigator.pop(c,controller.text.trim().isNotEmpty),child:const Text('ثبت'))]));if(saved==true)FollowUpRecords.instance.addNote(task.id,controller.text);controller.dispose();},icon:const Icon(Icons.note_add_outlined),label:const Text('افزودن یادداشت'))),
+    if(!readOnly)Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()async{final controller=TextEditingController();final saved=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('یادداشت پیگیری'),content:TextField(controller:controller,autofocus:true,minLines:2,maxLines:5,decoration:const InputDecoration(labelText:'متن یادداشت *')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('انصراف')),FilledButton(onPressed:()=>Navigator.pop(c,controller.text.trim().isNotEmpty),child:const Text('ثبت'))]));if(saved==true)FollowUpRecords.instance.addNote(task.id,controller.text);controller.dispose();},icon:const Icon(Icons.note_add_outlined),label:const Text('افزودن یادداشت'))),
     const _Subheading('سوابق فعالیت'),
     for(final a in task.activity.take(3))Text('${a.title} · ${a.detail} · ${formatFollowUpDateTime(a.occurredAt)}',style:const TextStyle(fontSize:10,color:HColors.muted)),
     if(task.activity.length>3)Align(alignment:Alignment.centerRight,child:TextButton(onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>FollowUpFullDetailScreen(taskId:task.id))),child:const Text('مشاهده همه سوابق'))),
     const SizedBox(height:8),
-    Wrap(spacing:6,runSpacing:4,children:[
+    if(readOnly)const Padding(padding:EdgeInsets.only(top:8),child:Text('این پیگیری بسته شده و فقط برای مشاهده نگهداری می‌شود.',style:TextStyle(color:HColors.muted,fontSize:11))),
+    if(!readOnly)Wrap(spacing:6,runSpacing:4,children:[
       FilledButton.icon(onPressed:onComplete,icon:const Icon(Icons.check_rounded),label:const Text('انجام‌شده')),
       OutlinedButton.icon(onPressed:onReschedule,icon:const Icon(Icons.schedule),label:const Text('تغییر موعد')),
       TextButton.icon(onPressed:onCancel,icon:const Icon(Icons.close),label:const Text('لغو / رد')),
