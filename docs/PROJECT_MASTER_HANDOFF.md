@@ -1041,3 +1041,16 @@ A follow-on design proposal was prepared after the owner agreed to examine the c
 - **Not done:** No application code, assets, Figma file, prototype, tests, build, database, backend, API, migration, merge, release or deployment.
 - **Next step:** Continue reviewing remaining Follow-ups details; mark only explicitly accepted details Approved. Do not implement until separately authorized.
 - **Handoff verification:** Pending sequential post-write fetch and current PR/CI verification.
+
+
+### 2026-12-16 — Owner approval: Follow-ups incoming-card progressive disclosure
+
+- **Contributor/agent:** ChatGPT.
+- **Owner decision:** The owner explicitly approved compact summary-only incoming cards in their default collapsed state. Opening a card reveals full relevant details, evidence, unknown/missing information and available owner decision actions. The collapsed card must remain scannable, not a dense miniature form.
+- **Expanded information categories:** As applicable, show the canonical person profile; exact property/offer record; original customer request/message; customer-proposed visit time if supplied; received timestamp; missing/unknown information; and relevant coordination/review history. Item-specific actions must preserve approved domain rules, including that opening/reviewing a viewing request does not confirm the visit.
+- **Approval boundary:** This approves the progressive-disclosure pattern and information categories only. Exact dimensions, typography, colors, iconography, animation, field ordering and remaining edge cases stay OPEN. No coding or implementation authorization is granted.
+- **Starting state checked:** UX blob SHA `0e4809884808e7f8efed651f9983044958619e61`; UI blob SHA `4edf95bdf603f971eaac8cf2745aeb26a34cc504`; Master blob SHA `5802e7524216b3bec45bbd3959b2f635878b125d`, fetched from `work/foundation-hardening`. PR #1 Open, Draft and unmerged; head `027f72e0066399fa3fcd4e86a0cdb390b5a5cbce`. Workflow run `49763325797` was in progress at inspection; combined status endpoint returned no status entries. No merge attempted.
+- **Work performed:** Documentation-only recording of the explicit owner decision in the UX log, UI specification and Master Handoff.
+- **Not done:** No application code, assets, Figma file, prototype, tests, build, database, backend, API, migration, merge, release or deployment.
+- **Next step:** Continue reviewing remaining Follow-ups details. Treat only explicitly accepted details as Approved; do not implement until separately authorized.
+- **Handoff verification:** Pending sequential post-write fetch and current PR/CI verification.
