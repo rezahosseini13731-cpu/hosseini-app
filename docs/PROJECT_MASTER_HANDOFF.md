@@ -1078,3 +1078,15 @@ A follow-on design proposal was prepared after the owner agreed to examine the c
 - **Not done:** No application code, assets, prototype, tests, build, database, backend, API, migration, merge, release or deployment.
 - **Next step:** Continue remaining Follow-ups details; only explicitly accepted details become Approved; no implementation until separately authorized.
 - **Handoff verification:** Pending post-write fetch and current PR/CI verification.
+
+
+### 2026-12-16 — Owner approval: collapsed incoming-card summary fields
+
+- **Owner decision:** The owner explicitly approved five fields for a collapsed «ورودی‌های جدید» card: (1) incoming item type; (2) review/status state; (3) person name and role, only when known/available and never inferred; (4) one-line request summary; (5) received date/time.
+- **Interaction continuity:** The collapsed card remains compact and has no decision buttons/direct action controls. Expanded details/evidence and all owner actions appear only after opening the card, in the approved order: original request; information/evidence and unknowns; owner actions.
+- **Approval boundary:** Five-field content set and compact-summary intent only. Exact typography, dimensions, icons, semantic colors, date formatting, truncation and empty/unknown-data handling remain OPEN. Missing values must not be invented. No coding or implementation authorization is granted.
+- **Starting state checked:** UX blob SHA `e467da0ab5f25f7a4f8fc709e9a130d8a636f76b`; UI blob SHA `3a335d73034886351e57858856637e0ad766335a`; Master blob SHA `3f888f022f3df4df889a6071d97bbf66627fa1ea`. PR #1 Open/Draft/unmerged at `fb4a708c63107e484c0495d44b0cedb9626759ee`. Workflow run `49764042812` was in progress; combined status returned no entries.
+- **Work performed:** Documentation-only recording in the UX log, UI specification and Master Handoff.
+- **Not done:** No application code, assets, prototype, tests, build, database, backend, API, migration, merge, release or deployment.
+- **Next step:** Continue remaining Follow-ups design details. Implementation remains unauthorized unless separately approved.
+- **Handoff verification:** Pending post-write fetch and current PR/CI verification.
