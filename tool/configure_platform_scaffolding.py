@@ -71,7 +71,7 @@ class MainActivity : FlutterActivity() {
                 }
                 val raw = call.argument<String>("uri")
                 val uri = raw?.let { Uri.parse(it) }
-                val intent = when (uri?.scheme) {
+                val intent = if (uri == null) null else when (uri.scheme) {
                     "tel" -> Intent(Intent.ACTION_DIAL, uri)
                     "sms" -> Intent(Intent.ACTION_SENDTO, uri)
                     else -> null
