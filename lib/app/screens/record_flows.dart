@@ -293,10 +293,15 @@ class DemoRecords extends ChangeNotifier {
   }
 
   void _recordActivity(int propertyId, String action, String detail) {
+    final now = DateTime.now().toUtc();
+    final propertyIndex = properties.indexWhere((item) => item.id == propertyId);
+    if (propertyIndex >= 0) {
+      properties[propertyIndex] = properties[propertyIndex].copyWith(updatedAt: now);
+    }
     final rows = _activity.putIfAbsent(propertyId, () => []);
     rows.insert(0, PropertyActivityRecord(
       id: _nextActivityId++, propertyId: propertyId, action: action,
-      detail: detail, occurredAt: DateTime.now().toUtc(),
+      detail: detail, occurredAt: now,
     ));
   }
   final List<PropertyRecord> properties = [
@@ -625,6 +630,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
       final all = DemoRecords.instance.properties, rows = results(DemoRecords.instance.properties);
       final counts = <String,int>{for (final t in propertyTypes) t: all.where((p) =>
         (dealFilter == 'همه معاملات' || DemoRecords.instance.offersFor(p.id).any((offer) => offer.deal == dealFilter)) &&
+        (statusFilter == 'همه وضعیت‌ها' || p.status == statusFilter) &&
         (!searchWithinFilters || query.isEmpty || matches(p)) && p.type == t).length};
       final active = dealFilter != 'همه معاملات' || typeFilter != 'همه' ||
           statusFilter != 'همه وضعیت‌ها' || sortBy != 'جدیدترین';
@@ -910,6 +916,17 @@ class PropertyDetailScreen extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter, end: Alignment.bottomCenter,
                       colors: [Colors.black.withValues(alpha: .05), Colors.black.withValues(alpha: .68)],
+                    ),
+                  )),
+                  Positioned(left: 15, top: 14, child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: .28),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: Colors.white24),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      child: Text(p.status, style: const TextStyle(color: Colors.white, fontSize: 10)),
                     ),
                   )),
                   Positioned(right: 15, top: 14, child: DecoratedBox(
@@ -1280,13 +1297,19 @@ class _PropertyRelatedWorkSection extends StatelessWidget {
     return rows.isEmpty ? 'شخص در دسترس نیست' : rows.first.name;
   }
 
+  String _offerLabel(int? id) {
+    if (id == null) return 'پیشنهاد ثبت نشده';
+    final rows = DemoRecords.instance.offers.where((offer) => offer.id == id);
+    return rows.isEmpty ? 'پیشنهاد در دسترس نیست' : '${rows.first.deal} · ${rows.first.price}';
+  }
+
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: followups.FollowUpRecords.instance,
     builder: (context, _) {
       final store = followups.FollowUpRecords.instance;
       final incoming = [...store.incoming, ...store.resolvedIncoming]
-          .where((item) => item.propertyId == propertyId).toList()
+          .where((item) => item.propertyId == propertyId && item.convertedTaskId == null).toList()
         ..sort((a, b) => b.receivedAt.compareTo(a.receivedAt));
       final tasks = store.tasks.where((task) => task.propertyId == propertyId).toList()
         ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
@@ -1316,7 +1339,7 @@ class _PropertyRelatedWorkSection extends StatelessWidget {
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.inbox_outlined, color: HColors.teal),
                   title: Text(item.title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                  subtitle: Text('${item.type} · ${_personName(item.personId)} · ${item.status}',
+                  subtitle: Text('${item.type} · ${_personName(item.personId)} · ${_offerLabel(item.offerId)} · ${item.status}',
                     style: const TextStyle(fontSize: 10, height: 1.6)),
                 ),
             ],
@@ -1331,7 +1354,7 @@ class _PropertyRelatedWorkSection extends StatelessWidget {
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.task_alt_rounded, color: HColors.teal),
                   title: Text(task.title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                  subtitle: Text('${task.type} · ${_personName(task.personId)} · ${task.status}',
+                  subtitle: Text('${task.type} · ${_personName(task.personId)} · ${_offerLabel(task.offerId)} · ${task.status}',
                     style: const TextStyle(fontSize: 10, height: 1.6)),
                   trailing: const Icon(Icons.chevron_left_rounded, size: 18),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
