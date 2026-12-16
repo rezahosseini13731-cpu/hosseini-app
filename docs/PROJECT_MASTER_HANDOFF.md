@@ -1400,3 +1400,34 @@ Omit empty sections and missing data; do not show blank cards or guessed placeho
 - **Work performed:** Documentation-only definition of the full-detail page hierarchy, canonical relationship presentation, due-change history, notes, full activity timeline, visual direction, navigation and action boundaries.
 - **Not performed:** No application code, assets, Figma work, tests, build, data/backend/API/database/migration, merge, release or deployment.
 - **Next step:** Continue with any remaining Follow-ups details only when useful; do not implement without separate explicit authorization.
+
+
+### Follow-ups — dedicated full-detail task page (design specification, 2026-12-16)
+
+**Purpose and entry:** A secondary, read-oriented destination for unusually extensive task information/history, reached from the existing expanded inline task through «مشاهده همه سوابق». It is not the default task-opening path and is not a second task record. Back navigation returns to the originating Follow-ups list, preserving the same task's expanded state, group and scroll context.
+
+**Page composition (RTL):**
+1. Compact top bar with a clear back control and page title «جزئیات کامل پیگیری».
+2. Task identity header: task title, recorded description if present, current status and current due date/time. Status and due date remain distinct facts; do not conflate due time with event time.
+3. Canonical relationship section: person, property and/or offer references only where the authoritative relationship exists. Each opens the canonical record. Missing relationships are omitted, never inferred.
+4. Due-date history: current due value plus recorded prior changes in chronological sequence, showing previous/new values and change time only where stored. Omit the section when no history exists.
+5. Notes: recorded notes, with author/time metadata only when available. This page specification adds no note creation or editing.
+6. Complete task activity timeline: factual recorded events, newest first, with event timestamp and actor only when recorded. Keep event time visually distinct from due date/time. Do not synthesize events from page views, notification views/dismissals, or assumptions.
+
+**Visual hierarchy:** Use a calm, readable single-column page with generous section spacing, quiet labels, subtle separators and restrained icons. Use the approved light icy-blue/white and moderate Liquid Glass direction; do not invent the unapproved dark palette. Long history remains in normal vertical scrolling; no sticky/fixed action bar. Omit empty sections, blank cards and placeholder values.
+
+**Navigation/action boundary:** The page is a secondary detail/history view. Preserve existing task action semantics and do not add new state-changing controls, note editing, rescheduling, cancellation or completion behavior here without separate owner approval. Existing actions remain as previously specified in the expanded inline task. No duplicate task/event/note is created by navigation.
+
+**Still OPEN:** Whether the full-detail page should expose task actions, exact overflow-menu contents, history filtering/pagination, attachment/media handling, and any editing workflow. These are not implied by this presentation specification.
+
+**Authorization boundary:** UX/design specification only. No application code, assets, Figma work, tests, build, data, backend, API, database, migration, merge, release or deployment authorized.
+
+#### Decision record — 2026-12-16 — full-detail task page design
+
+- **Owner instruction:** Continue design of the dedicated full-detail Follow-ups page while preserving all previously approved decisions and making no code or data changes.
+- **Pre-change checks:** Confirmed working branch `work/foundation-hardening`; latest repository commit returned by GitHub was `7983ffbbec249b673e115099fd6a7975ef0daf73`. PR #1 remains Open/Draft/unmerged. The Master Handoff, UX decision log and approved UI specification were fetched from the working branch before this documentation update.
+- **Work performed:** Documentation-only specification of secondary full-detail page purpose, RTL composition, canonical references, due-date history, notes, activity timeline, navigation preservation and action boundary.
+- **Not performed:** No code, assets, Figma, tests, build, data/backend/API/database/migration, merge, release or deployment.
+- **Open items:** Full-page action availability, overflow-menu contents, history filtering/pagination, attachment/media handling and editing workflow remain unresolved and require explicit owner approval if they change behavior.
+- **CI:** No workflow run was returned for latest commit `7983ffb...` during this check; no new CI success is claimed.
+- **Next step:** Review the full-detail page design and continue only with non-behavioral visual refinement; do not implement without separate explicit authorization.
