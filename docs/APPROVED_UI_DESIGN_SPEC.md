@@ -593,3 +593,47 @@ Do not redesign or visually simplify the established property-detail model:
 - Property detail remains the physical asset record; sale/rent offers remain distinct records and must not be collapsed into the property visual identity.
 
 The connected-screen proposal may refine surrounding content and relationships, but this property hero, gallery behavior and presentation character are protected approved design decisions. Exact new dimensions/tokens and implementation details remain open unless separately approved. No code, data, API, backend, database, migration, test, build, merge, release or deployment is authorized.
+
+
+## 2026-12-16 — Refined Person Profile and Follow-ups visual/interaction proposal (OPEN)
+
+**Status:** Design proposal only. The existing approved architecture and interaction rules remain authoritative. New anatomy and presentation details below require owner review; no implementation is authorized.
+
+### Person Profile — proposed screen composition
+
+- **Header zone:** compact portrait/avatar at leading RTL edge; full name and actual role chips; primary phone shown clearly; a restrained overflow action. Keep one identity header regardless of role count.
+- **Contact actions:** compact icon-led actions for call, SMS, WhatsApp and Telegram. Render only actions supported by available contact details. Messenger verification is a small explicit state label, not a decorative checkmark; only owner-confirmed verification receives «تأییدشده توسط مالک».
+- **Next-action zone:** a compact, single-purpose row/card only when a real upcoming appointment or open Follow-ups item exists. Show title, date/due cue and linked record context. Tapping opens the canonical Follow-ups item. No permanent empty placeholder and no duplicate task controls.
+- **Role zone:** separate full-width accordion rows, independently expandable and collapsed by default. A concise one-line factual synopsis may sit under the role title when useful. Expanded content uses grouped label/value rows, with unknown/source/validity clearly visible. Customer-stated needs and internal office notes use different visual treatments.
+- **Communication timeline:** compact chronological rows with a subtle event icon, date/time, interaction type, direction and actual outcome. Keep person-level communication here; link out to property/offer negotiation context rather than repeating its full event.
+- **Internal notes:** visually distinct low-noise note cards, explicitly marked as internal.
+- **Profile activity:** subdued audit rows for profile/role/contact/requirement changes, visually quieter than the communication timeline.
+
+### Follow-ups — proposed screen composition
+
+- **Header:** «پیگیری‌ها» title, calendar control, search/filter control and one prominent but restrained «یادآور جدید» action.
+- **Incoming section:** first section, visually distinct with a subtle icy-blue surface and a small nonzero count. Cards use a compact two-line hierarchy: action/title first; person and property/offer context second; received time and current state as metadata. Expand/open to reveal evidence and review actions. Avoid bright warning colors except for genuine overdue/important conditions.
+- **Match-review detail:** use a clear criterion/evidence list rather than an opaque percentage gauge. Each mandatory row has a factual state (منطبق / مغایر / نامشخص) and evidence. The review decision is explicit; share action is visually primary only after the owner has inspected the criteria.
+- **Viewing-request detail:** keep «در انتظار هماهنگی» visible near the title. Display the exact customer-provided time preference/message, or «زمان پیشنهادی ثبت نشده» when absent. Coordination and confirmation are separate actions.
+- **Open-work list:** simple vertical groups «عقب‌افتاده»، «امروز»، «آینده». Task rows prioritize title and due date, then state and linked-record context. Use a compact explicit completion affordance; rejection/cancellation and deferral live in a secondary action menu.
+- **History:** completed and rejected/cancelled items are visually separated, not blended into a generic archive.
+- **Calendar:** lightweight month selector with small date markers and a selected-day agenda. Selecting a date filters the same task records; no separate calendar event objects. Avoid a full-screen calendar-first experience.
+- **Reminder creation:** short bottom sheet with title, date and exact time; optional person/property association below the required fields. No recurrence in the initial scope.
+
+### Property Detail — unchanged visual baseline
+
+The existing high-quality rounded photo hero, restrained dark-gradient overlay, bright information cards, expandable sections and approved gallery/property-navigation gestures remain protected. Only the already proposed compact relationship entry point and canonical links are in scope; do not add a competing hero-level banner or flatten the property presentation.
+
+### Visual rules carried forward
+
+- Use a shared light icy-blue/white and restrained frosted-glass language without making every surface translucent.
+- Preserve readable contrast, clear RTL alignment, generous but disciplined spacing and Persian numeral/price legibility.
+- Use semantic colors sparingly and consistently; exact tokens are not finalized.
+- Keep cards compact and scannable; progressive disclosure handles detail density.
+- Avoid desktop tables, default Kanban, excessive badges, decorative metrics, duplicated mini-profiles and duplicate task summaries.
+- Motion is restrained and must respect reduced-motion settings. Touch targets and accessible labels require validation on both Android and iOS.
+
+### Owner review required
+
+Header/action placement; exact role synopsis; timeline event taxonomy; card density and multiple-link behavior; completed/rejected history navigation; calendar details; repeated viewing-request handling; empty/loading/error states; exact type scale, spacing, semantic colors and motion. All remain OPEN.
+
