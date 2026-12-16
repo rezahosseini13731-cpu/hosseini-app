@@ -1090,3 +1090,17 @@ A follow-on design proposal was prepared after the owner agreed to examine the c
 - **Not done:** No application code, assets, prototype, tests, build, database, backend, API, migration, merge, release or deployment.
 - **Next step:** Continue remaining Follow-ups design details. Implementation remains unauthorized unless separately approved.
 - **Handoff verification:** Pending post-write fetch and current PR/CI verification.
+
+### 2026-12-16 — Owner approval: HOSSEINI AI head-avatar visual direction
+
+- **Owner approval:** The owner approved the visual direction for the HOSSEINI AI agent identity: retain the existing smiling 3D head logo as one consistent character; head only, without neck or shoulders; preserve its recognizable face, brown hair and smile.
+- **Approved treatment:** Add restrained Liquid Glass qualities through subtle edge highlights, controlled reflections and refined depth. Keep the face opaque/readable and avoid turning the whole head into a glass object.
+- **Approved behavior concept:** The same character has five states—idle/ready, listening, thinking, speaking and success—with restrained natural reactions through eyes, blinking, eyebrows and mouth. No alternate avatar identities.
+- **Reference boundary:** OpenAI Dots, Meta agent reactions and Grok are broad inspiration references only; no direct copying.
+- **Still open:** Exact expressions/poses, animation timing and curves, transitions, intensity, asset production, placement and component sizing remain unapproved design details.
+- **Authorization boundary:** This is a design-direction approval only. It does not authorize generating or editing image assets, Figma work, code, tests, builds, database/backend/API changes, migration, merge, release or deployment.
+- **Starting state checked:** The three required documents were fetched from `work/foundation-hardening` with blob SHAs UX `355bfd6e051e53b22ce815ae389dcc7cde6f0b30`, UI `1041e9533fc97a800e4150ccfcfe9b5a6df2f31b`, and Master `aa723125d3fd3b00037fd8b16e132cb2735572df`. PR #1 was Open/Draft/unmerged. Workflow run `49764392724` for commit `43fa0c08c61d34eb06f82c91e680d0025a36feb0` completed successfully; combined commit status returned no entries. No merge was attempted.
+- **Work performed:** Documentation-only update to the UX decision log, approved UI design specification, and Master Handoff.
+- **Not done:** No image assets, Figma file, application code, tests, build, data, backend, API, migration, merge, release or deployment were changed or performed.
+- **Next step:** Continue visual design detail review only as requested. Keep implementation blocked until separately authorized.
+- **Handoff verification:** Sequential post-write fetch and SHA/content verification of all three documents is required before declaring this documentation handoff complete.
