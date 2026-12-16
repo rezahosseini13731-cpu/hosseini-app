@@ -1125,7 +1125,7 @@ A follow-on design proposal was prepared after the owner agreed to examine the c
 - **Contributor/agent:** ChatGPT.
 - **Owner decision:** The owner explicitly approved inline expansion as the default response to tapping a task row in Follow-ups. The task details open within the existing list; tapping the same row again collapses them. Do not navigate to a dedicated detail screen for routine task inspection.
 - **Approved interaction principles:** Preserve the current list/group context and position while inspecting the task. Keep task actions inside the expanded state. If an item contains unusually extensive information or activity history, provide a secondary route from the expanded item to a dedicated full-detail page. Keep expanded content readable rather than turning the list into a dense form; preserve predictable vertical scrolling and use restrained motion.
-- **Still OPEN:** Exact row/card anatomy, expansion height, animation, scroll positioning, whether multiple items can remain expanded simultaneously, action placement, and the contents/layout of the secondary full-detail page.
+- **Still OPEN:** Exact row/card anatomy, expansion height, animation, scroll positioning, action placement, and the contents/layout of the secondary full-detail page. The owner has since approved that only one task may remain expanded at a time.
 - **Approval boundary:** UX/UI interaction approval only. No application code, assets, Figma work, tests, build, data, database, backend, API, migration, merge, release or deployment is authorized.
 - **Starting state checked:** Branch `work/foundation-hardening`; prior head `d90fc56154277f2bcec2b83a0e7e24a91ce37260`. Before the Master Handoff update, the UX log blob SHA was `4f812534a5435b5bd4081be11ea4c5db9d9ac422`, UI specification blob SHA `25bc6b834e6c2def42b291c86e390c25d402493f`, and Master Handoff blob SHA `f8d00705bb45a6b82520271a47bb706bcdc0e01a`. PR #1 was last confirmed Open/Draft/unmerged at the preceding project checkpoint; its current PR metadata was not independently available through the connected GitHub actions during this update. For commit `f6879837b04d8f59b69bea662da33be842507c4c`, no pull_request workflow runs were returned and the combined status response contained no status entries; therefore CI is **not verified** (neither pass nor fail).
 - **Work performed:** Documentation-only update to the UX decision log, approved UI design specification, and this Master Handoff.
@@ -1228,3 +1228,20 @@ The owner considers customer information sufficiently defined for the current sc
 - **Work performed:** Documentation-only update to the UX log, UI specification and Master Handoff.
 - **Verification:** All three documents re-fetched after write and checked for the freeze decision.
 - **Next step:** Move to the next unresolved design area; reopen customer information only under the conditions stated above.
+
+
+### Follow-ups — single expanded task at a time (owner-approved 2026-12-16)
+
+Within the Follow-ups list, at most one task row may be expanded at a time. Tapping a collapsed row expands its details inline. Tapping that same row again collapses it. Tapping a different row collapses the previously expanded task and expands the newly selected one. Preserve the current list context, group and scroll position; this interaction does not navigate to another page. Task actions remain available only inside the expanded state.
+
+This resolves the previously open question about whether multiple task rows may remain expanded simultaneously. Exact row/card anatomy, expansion height, animation, scroll positioning, action placement and the secondary full-detail page remain OPEN.
+
+#### Decision record — 2026-12-16 — Follow-ups single-expanded-task behavior
+
+- **Owner decision:** Explicitly approved only one expanded task at a time, with tap-to-toggle behavior and automatic collapse of the previously expanded task when another is opened.
+- **Scope:** UX interaction only. No application code, assets, Figma work, tests, build, data, database, backend, API, migration, merge, release or deployment authorized.
+- **Pre-change checks:** Confirmed working branch work/foundation-hardening at 3b790b5e503ba37d04d5f871c7c7f1e61e15d8c6; PR #1 is Open/Draft/unmerged. CI run #49800738804 for that commit completed successfully.
+- **Work performed:** Documentation-only update to the UX decision log, approved UI specification and Master Handoff; no application source changed.
+- **Post-change verification:** Pending until all three files are fetched again and their contents/blob SHAs are checked.
+- **Open items:** Exact row/card anatomy, expansion height, animation, scroll positioning, action placement and secondary full-detail page.
+- **Next step:** Continue design of the remaining open Follow-ups presentation details; implementation still requires separate explicit owner authorization.
