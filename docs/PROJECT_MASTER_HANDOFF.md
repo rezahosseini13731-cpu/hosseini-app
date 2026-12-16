@@ -152,7 +152,11 @@ Outgoing calls initiated through the app may be recorded as **call attempts/hand
 
 ### Follow-ups, visits, notes, offers
 
-- Follow-ups is a dedicated work area; it must not be reduced to a dashboard card.
+- Follow-ups is a dedicated work area; it must not be reduced to a dashboard card. Calendar belongs inside it.
+- The Follow-ups screen has a distinct **ورودی‌های جدید** section at the top, separate from ordinary open tasks (today, overdue, upcoming) and completed/history items.
+- Incoming items include system-generated property/customer match suggestions (owner reviews before any sharing; no automatic sending) and customer-submitted viewing requests from shared links (important notification plus an actionable request initially awaiting coordination, never presumed confirmed).
+- Notifications alert the owner but do not replace or complete the underlying Follow-ups item. Reviewed incoming items may be explicitly converted into a normal follow-up/task, scheduled visit, sharing action, deferred, or dismissed.
+- Keep customer stage, follow-up urgency, property status, match outcome, and visit-confirmation state independent. Exact lifecycle/status transitions and notification rules remain open.
 - The Create (+) panel currently lists property, customer, visit, follow-up, and quick note as candidate actions. The five-action inventory is not final.
 - Detailed visit, follow-up, and note workflows are not fully designed or operational in the current UI.
 - Offers are separate from physical property records and have independent transaction terms/statuses.
@@ -730,3 +734,19 @@ The append-only session records follow.
 - **Resulting project status:** The core WhatsApp/Telegram verification principle is owner-approved and recorded in all three authoritative project documents. This is not implementation authorization.
 - **Exact next step:** Continue to the next unresolved UX/UI topic in sequence: detailed Follow-ups categories and workflow/screen design.
 - **Handoff verification:** All three updated documents were fetched again from GitHub and the messenger-verification decision/session record were confirmed present. PR #1 remained Open, Draft, and unmerged, targeting `main`. At the post-documentation refresh, the push-triggered Flutter CI run for the updated documentation head was Pending; no pull_request-triggered run was returned for that head. No code tests were run for this documentation-only decision.
+
+
+### 2026-12-16 — Approve incoming opportunities and customer viewing requests in Follow-ups
+
+- **Contributor/agent:** ChatGPT.
+- **Owner-authorized scope:** Record the owner's approval of a distinct incoming-items section in Follow-ups for system match suggestions and customer-submitted viewing requests; documentation only.
+- **Starting state checked:** Fetched the Master Handoff, UX Decisions Log, and Approved UI Design Spec from `work/foundation-hardening`. Starting blob SHAs: Master `956832afe1640e40972b63941162384d76901e51`; UX `755b85d3ca0fe010e56a6744749005dcc77d5889`; UI `3ef4656262b643add1feaa81d4fb33de5a81b2b5`. PR #1 was confirmed Open, Draft, and not merged, targeting `main`.
+- **Work performed:** Added the incoming-items structure and workflows to the UX log and UI design spec; updated the Master Handoff summary and appended this session record.
+- **Decisions confirmed:** (1) A distinct **ورودی‌های جدید** section sits at the top of Follow-ups, separate from today/overdue/upcoming open tasks and completed/history. (2) A system-detected property/customer match creates a reviewable opportunity; the owner decides whether to share, defer, or dismiss, and matching alone never sends a property link automatically. (3) An explicit viewing request submitted by a customer through a shared link creates both an actionable incoming item and an important owner notification. Its initial state is **در انتظار هماهنگی**, not a confirmed visit; preserve only data actually submitted. (4) A notification does not replace, close, or complete the underlying item. (5) After review, incoming items may be explicitly converted into an ordinary follow-up/task, scheduled visit, sharing action, deferred, or dismissed. Customer stage, follow-up urgency, property status, match outcome, and visit-confirmation state remain independent.
+- **Files/artifacts changed:** `docs/UX_DECISIONS_LOG_2026-12-15.md`; `docs/APPROVED_UI_DESIGN_SPEC.md`; `docs/PROJECT_MASTER_HANDOFF.md`.
+- **Verification performed:** Pending sequential GitHub updates and post-write fetch verification.
+- **Not done / limitations:** Documentation only. No app code, matching algorithm, customer messaging, notification service, API, database, migration, tests, build, merge, or deployment was changed or run. Exact status transitions, notification deduplication/preferences, match-explanation content, and repeated-request handling remain open.
+- **Risks, blockers, approvals needed:** Do not imply a match is customer interest; do not send a property link without owner action; do not treat a customer request as a confirmed visit until coordination is complete. This UX approval is not implementation authorization.
+- **Resulting project status:** Incoming match opportunities and customer-submitted viewing requests are approved as Follow-ups workflows and documented in all three authoritative project documents, subject to post-write verification.
+- **Exact next step:** Continue specifying Follow-ups categories, status transitions, calendar behavior, reminders, and notification rules; do not begin implementation until separately authorized.
+- **Handoff verification:** Pending final fetch of all three updated files and refresh of PR/CI state.
