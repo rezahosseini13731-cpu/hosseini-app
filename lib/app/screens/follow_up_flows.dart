@@ -216,6 +216,9 @@ Future<DateTime?> pickFollowUpDateTime(BuildContext context, {DateTime? initial}
   final date = await showDatePicker(context: context, initialDate: initialDate,
     firstDate: first, lastDate: DateTime(now.year+5), helpText: 'انتخاب تاریخ موعد');
   if (date == null || !context.mounted) return null;
+  if (date.weekday == DateTime.friday) {
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('توجه: تاریخ انتخاب‌شده جمعه است.')));
+  }
   final time = await showTimePicker(context: context, initialTime: TimeOfDay(hour:start.hour,minute:start.minute), helpText:'انتخاب ساعت دقیق');
   if (time == null) return null;
   final result = DateTime.utc(date.year,date.month,date.day,time.hour,time.minute).subtract(const Duration(hours:3,minutes:30));
@@ -296,7 +299,7 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
       ),
       Card(child:ListTile(leading:const Icon(Icons.calendar_month_rounded,color:HColors.teal),title:Text('${persianWeekday(selectedDay)}، ${JalaliDate.fromGregorian(selectedDay).formatted}'),subtitle:Text(calendarOpen?'تقویم را ببندید':'تقویم و برنامه روزانه'),trailing:Icon(calendarOpen?Icons.expand_less:Icons.expand_more),onTap:()=>setState(()=>calendarOpen=!calendarOpen))),
       if(calendarOpen)...[
-        OutlinedButton.icon(onPressed:()async{final n=tehranBusinessDateTime();final d=await showDatePicker(context:context,initialDate:DateTime(selectedDay.year,selectedDay.month,selectedDay.day),firstDate:DateTime(n.year-1),lastDate:DateTime(n.year+5),helpText:'انتخاب روز');if(d!=null)setState(()=>selectedDay=d);},icon:const Icon(Icons.event),label:const Text('انتخاب تاریخ')),
+        OutlinedButton.icon(onPressed:()async{final n=tehranBusinessDateTime();final d=await showDatePicker(context:context,initialDate:DateTime(selectedDay.year,selectedDay.month,selectedDay.day),firstDate:DateTime(n.year-1),lastDate:DateTime(n.year+5),helpText:'انتخاب روز');if(d!=null){setState(()=>selectedDay=d);if(d.weekday==DateTime.friday)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('توجه: روز انتخاب‌شده جمعه است.')));}},icon:const Icon(Icons.event),label:const Text('انتخاب تاریخ')),
         if(dayTasks.isEmpty) const _Empty('برای این روز پیگیری ثبت نشده است.') else for(final t in dayTasks) _TaskRow(task:t,expanded:expandedId==t.id,onToggle:()=>setState(()=>expandedId=expandedId==t.id?null:t.id),onComplete:()=>FollowUpRecords.instance.updateStatus(t.id,'انجام‌شده'),onReschedule:()=>_reschedule(t),onCancel:()=>_cancel(t)),
       ],
       const SizedBox(height:10),
