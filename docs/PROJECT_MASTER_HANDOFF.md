@@ -132,6 +132,8 @@ There must be one canonical record per real-world person across the app. A perso
 
 The approved initial direction is a compact identity header with optional photo/default avatar, name, roles, secondary detail, edit action, and quick communication actions (call, SMS, WhatsApp, Telegram) where valid contact details exist.
 
+**Owner-approved messenger verification rule (2026-12-16):** A phone number alone never establishes WhatsApp/Telegram ownership. The app may open the relevant messenger for the owner to inspect, but opening it or locating an account is not verification. The owner may manually confirm the exact messenger contact only after personally satisfying themselves it belongs to the person. Automatic verification is allowed only through a reliable, technically supported, permitted method. Keep distinct not-verified, owner-confirmed, and unknown/unverifiable states; do not show unknown as verified. Verification is tied to the exact contact detail checked; a changed phone number does not inherit the previous verification and must be checked separately. Messenger metadata remains separate from ordinary phone-number history. Exact identifier model, confirmation/audit UI, unverified-launch behavior, and app-unavailable fallback remain open.
+
 Below the header, use one vertically scrollable page with compact expandable sections, in this order:
 
 1. Upcoming appointments and near-term actions.
@@ -425,7 +427,7 @@ These are known open items, not permission to decide them autonomously.
 9. **Offline persistence and sync:** encrypted local storage, server contracts, conflict records, idempotency, retries, and owner-controlled conflict resolution.
 10. **Customer sharing:** secure expiring/revocable links, explicit field/property grants, audit, and central AI restrictions.
 11. **Dark theme:** OPEN — the owner will provide the dark-mode palette later. Do not invent colors or finalize dark-theme tokens before that input.
-12. **Native platform feasibility:** Android/iOS behavior for outgoing call history, photo/media handling, permissions, and gestures.
+12. **Native platform and messenger fallback feasibility:** Android/iOS behavior for outgoing call history, photo/media handling, permissions, and gestures; exact WhatsApp/Telegram identifier model, unverified-launch behavior, and fallback when a messenger cannot be opened remain open.
 
 ### Design refinements that can follow
 
@@ -712,3 +714,19 @@ The append-only session records follow.
 - **Resulting project status:** Default-collapsed role-specific sections are owner-approved and recorded in all three authoritative documents.
 - **Exact next step:** Continue to the next unresolved UX/UI topic in sequence; do not begin implementation until separately authorized.
 - **Handoff verification:** All three updated documents were fetched again from GitHub and their default-collapsed role-section decision was verified. PR #1 was refreshed after the documentation commits and remained Open, Draft, and unmerged, targeting `main`; the checked head was `b11a7ea65ebfe3705917e67c2492d2c8da2152c5`. Flutter CI push run #260 (ID `49748346591`) was in progress for that head at the time of this check. No code tests were run specifically for this documentation-only decision.
+
+
+### 2026-12-16 — Approve WhatsApp and Telegram contact verification rules
+
+- **Contributor/agent:** ChatGPT.
+- **Owner-authorized scope:** Record the owner's explicit approval of the WhatsApp/Telegram contact-verification principle in the UX log, UI spec, and Master Handoff; documentation only.
+- **Starting state checked:** Fetched the complete current Master Handoff, UX Decisions Log, and Approved UI Design Spec from `work/foundation-hardening`. Rechecked PR #1: Open, Draft, not merged, base `main`, head `5f3b6a3d99e6703115b5231cea7a8451234a4bee`. Flutter CI for that starting head: push run #262 (ID `49748399163`) and pull_request run #263 (ID `49748401968`) both completed successfully.
+- **Work performed:** Added the approved messenger-verification principle and remaining open UI/data/fallback questions to the detailed UX and UI documents; summarized the rule and remaining open items in this Master Handoff.
+- **Decisions confirmed/changed:** A phone number alone does not prove WhatsApp/Telegram account ownership. The app may open the relevant messenger for owner inspection, but opening/lookup/handoff is not verification. The owner may manually confirm the exact contact only after personally satisfying themselves it belongs to the person. Automatic verification is allowed only through a reliable, technically supported, permitted method. UI must distinguish not verified, owner-confirmed, and unknown/unverifiable; unknown must never appear verified. Verification is tied to the exact messenger contact detail; a changed number does not inherit prior verification and requires a separate check. Messenger metadata remains separate from ordinary phone-number history.
+- **Files/artifacts changed:** `docs/UX_DECISIONS_LOG_2026-12-15.md`; `docs/APPROVED_UI_DESIGN_SPEC.md`; `docs/PROJECT_MASTER_HANDOFF.md`.
+- **Verification performed:** The three updated documents were fetched again from GitHub after their sequential updates and checked for the new decision and session record. PR #1 and CI were refreshed after the documentation commits; the final branch head, PR state, and workflow results are recorded in the handoff verification below. No code tests were run because this was documentation-only work.
+- **Not done / limitations:** No application code, messenger API integration, database, backend, API, migration, build, merge, release, or deployment action. Exact messenger identifier format, confirmation/audit UI, unverified-launch behavior, and app-unavailable fallback remain open.
+- **Risks, blockers, approvals needed:** Do not imply that an app handoff or account lookup verifies ownership. Do not implement messenger integration or data-model changes based only on this design approval.
+- **Resulting project status:** The core WhatsApp/Telegram verification principle is owner-approved and recorded in all three authoritative project documents. This is not implementation authorization.
+- **Exact next step:** Continue to the next unresolved UX/UI topic in sequence: detailed Follow-ups categories and workflow/screen design.
+- **Handoff verification:** Pending post-write fetch verification of all three updated documents and refreshed PR/CI state.
