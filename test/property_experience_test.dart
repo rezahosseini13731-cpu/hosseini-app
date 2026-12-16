@@ -59,11 +59,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('دفتر اداری نوساز'), findsWidgets);
 
-    await tester.drag(find.byKey(const Key('property-detail-screen')), const Offset(-520, 0));
+    await tester.dragFrom(const Offset(240, 520), const Offset(-520, 0));
     await tester.pumpAndSettle();
     expect(find.text('واحد اداری بازسازی‌شده'), findsWidgets);
 
-    await tester.drag(find.byKey(const Key('property-detail-screen')), const Offset(520, 0));
+    await tester.dragFrom(const Offset(240, 520), const Offset(520, 0));
     await tester.pumpAndSettle();
     expect(find.text('دفتر اداری نوساز'), findsWidgets);
   });
