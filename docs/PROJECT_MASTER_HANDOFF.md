@@ -1611,3 +1611,24 @@ All three reference documents were fetched again from `work/foundation-hardening
 - APPROVED_UI_DESIGN_SPEC.md: `0a4746cf98646f9e5e79ccb0f9a25592e7f842ae`
 
 Design specification commit: `91fcc03875bde7b96bd2d39b0762b09ffaaf5949`. Flutter CI push run #49822866202 and pull_request run #49822872733 were both in progress at verification; no CI success is claimed. PR #1 remains Open/Draft/unmerged. No implementation or data changes were made.
+
+
+### Read-only implementation gap audit — 2026-12-16
+
+**Status: COMPLETE.** The current `work/foundation-hardening` source was inspected read-only against the stabilized approved UX/UI specifications. Detailed findings and evidence are recorded in [READ_ONLY_IMPLEMENTATION_GAP_AUDIT_2026-12-16.md](READ_ONLY_IMPLEMENTATION_GAP_AUDIT_2026-12-16.md).
+
+**Audit baseline:** source head `a5614115b0ca2313a828e6aca266762168869ac1`; `main` head `7983ffbbec249b673e115099fd6a7975ef0daf73`. GitHub compare reports 396 commits ahead / 0 behind. PR #1 remains Open/Draft/unmerged. The PR body still says 189 commits ahead and is stale. Working branch protection is disabled and required status checks are not enforced.
+
+**Principal findings:**
+- Current app is an early Flutter prototype; no FastAPI backend, production authentication/authorization, encrypted local business-data/media store, server audit, controlled sync/conflict resolution or secure customer share links are present. Real-data prohibition remains in force.
+- Person Profile is a basic placeholder; approved role accordions, canonical ownership/guard/other-role sections, contact/phone history, communications, internal notes and person audit are not implemented. The approved four-filter People directory is not implemented and its PeopleScreen is not wired into AppShell.
+- Customer workflow is partial; the frozen customer need scope is not fully represented in the current data model/UI.
+- Follow-ups is a static date/type/empty-state screen; authoritative tasks, incoming triage, daily work groups, inline expansion, full-detail task page and functional calendar are absent. Quick-create follow-up/visit/note actions are not operational.
+- Property detail has a partial hero, media grid, offers, ownership-share validation and validity controls, but approved gallery gestures and expandable detail sections are missing; media and history are temporary.
+- Dashboard data surfaces and HOSSEINI AI remain mostly presentation/mock states.
+
+**Positive verification:** two Flutter CI jobs for audited source head `a561411...` completed successfully (push run #49822955350 and pull_request run #49822942910), including lockfile verification, generated Android/iOS scaffolding, static analysis and regression tests. This is not a device test or APK/IPA build. CI uses read-only contents permission, pinned actions and checkout without persisted credentials; APK workflow is manual-only with `build_approved=true`.
+
+**Work performed:** read-only inspection of branch tree, source, tests, workflows, PR and approved design docs. Added the audit report and this append-only handoff record only. No application source, tests, workflow, backend, database, migration, production data or secret was modified. No local test run, APK/IPA build, device test, merge, release or deployment was performed.
+
+**Recommended next activity:** review the audit priorities and approve a staged remediation plan. Do not start implementation or change repository settings, trigger a build, merge PR #1, or connect real data without the relevant explicit owner approval.
