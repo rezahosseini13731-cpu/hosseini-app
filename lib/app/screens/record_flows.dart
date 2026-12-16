@@ -891,7 +891,6 @@ class PropertyDetailScreen extends StatelessWidget {
             icon: const Icon(Icons.edit_outlined)),
         ]),
         body: GestureDetector(
-          key: const Key('property-detail-swipe-surface'),
           behavior: HitTestBehavior.translucent,
           onHorizontalDragEnd: (details) {
             final velocity = details.primaryVelocity ?? 0;
