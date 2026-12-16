@@ -683,3 +683,35 @@ This decision defines the verification principle and owner authority only. It do
 - **Overdue behavior:** an ordinary follow-up that is not explicitly completed remains in the open list after its due day and is treated/displayed as overdue until completed or otherwise explicitly resolved. Showing/delivering a reminder never completes it. Do not invent repeated daily notifications; reminder frequency beyond the initial due-time alert is not approved.
 - Detailed calendar/list visual presentation remains open for later refinement.
 - This is a UX/workflow decision only. It does not authorize implementation, scheduling services, local/push notification integration, API/database changes, migrations, tests, builds, or deployment.
+
+
+## External real-estate CRM and UX benchmark review — reference only (2026-12-16)
+
+This review was requested as research to inform future owner decisions. It is **not an owner-approved design change**, implementation instruction, or authorization to copy a product or codebase.
+
+### Shortlist and evidence
+- **EstBook (mobile UX portfolio case study):** https://contra.com/p/Y3UYmXcP-est-book-real-estate-crm-mobile-app-for-i-os-and-android — the designer describes a launched iOS/Android real-estate CRM connecting properties, clients, and tasks; the case study reports 150+ screens/states, list and Kanban pipelines, and a task calendar. Strongest visual/interaction reference for a mobile-first agent workflow. The portfolio claims were reviewed; independent usability testing or production metrics were not verified.
+- **Full Broker (product-design case study):** https://www.numaux.com/en/projects/full-broker — useful information architecture for properties, clients, calendar, and sales follow-up; the case study emphasizes readable operational lists, clear statuses, next steps, and responsive mobile views. Treat as a design case study, not verified evidence of a deployed production CRM.
+- **Realty CRM (GitHub):** https://github.com/nurpeisovnurbolofficial/realty-crm — useful task buckets (overdue/today/upcoming/done), deal history, task/note/activity relationship, validation, and a live demo. README reports tests and CI, but repository currently shows 0 stars and 0 forks; community adoption is not established. Treat as a learning/reference implementation, not a proven product benchmark.
+- **Melk-o-Memar CRM (GitHub, Persian RTL):** https://github.com/Erfaani/real-estate-crm — closest language/domain reference found: Persian/RTL, property files, attached customers, contact reports, quick/advanced search. Repository currently shows 0 stars, 0 forks, and 3 commits; its feature description is useful, but quality, security, and usability are not independently validated. Do not treat it as a production-quality baseline.
+- **InsulaCRM (GitHub):** https://github.com/InsulaCRM/InsulaCRM — broader open-source CRM with activity timeline, calendar, global search, Kanban, quick contact actions, and lead/property/deal modules. It is oriented substantially toward wholesaling and exposes 14 lead statuses plus extensive automation. Useful isolated patterns only; its breadth/status complexity is not a suitable default for HOSSEINI v1.
+- **Follow Up Boss (commercial product benchmark):** https://www.followupboss.com/ — a mature lead-response/call-centric reference. A third-party 2026 comparison highlights mobile access, calling, lead-source integration and broad integrations, while noting onboarding complexity. This is a product-function benchmark, not an open-source design/code reference.
+- **Dribbble real-estate CRM search:** https://dribbble.com/tags/real-estate-crm — useful for visual exploration only. Screenshots do not establish workflow quality, accessibility, or real product behavior.
+
+### Preliminary synthesis (not approved requirements)
+1. Keep the primary daily workflow mobile-first and centered on three connected objects: person, property, and next action.
+2. In work queues, make due state and next action immediately scannable; keep overdue/today/upcoming/completed distinctions simple and consistent with existing owner-approved rules.
+3. Keep a chronological activity/history trail for meaningful contact and status changes; do not overwrite prior events.
+4. Provide fast contextual actions (call/message/open linked property) without turning every task into a mandatory CRM form.
+5. Prefer a compact list with clear status and next-step information over a crowded dashboard or a large number of Kanban columns.
+6. Use Persian RTL examples as a domain-language reference, but do not inherit unverified implementation or security decisions from a small repository.
+7. Do not copy the 14-status pipeline, wholesale-specific scoring, drip campaigns, team routing, or analytics breadth into the first version without a demonstrated owner need.
+
+### Implications for the remaining Follow-ups design
+- The existing owner-approved separation between incoming items, ordinary open work, and completed history remains intact.
+- A priority/urgency model should be small and should not duplicate status or due-date semantics.
+- Calendar should support quick access to due work, not become a second complex task-management system.
+- These are research observations only. Priority labels, calendar presentation, notification behavior, and remaining status transitions are still OPEN until explicitly approved by the owner.
+
+### Scope and limitations
+This was desk research based on public portfolio pages, repository READMEs, and a third-party product comparison. No source code was cloned, executed, audited, or imported. No product was usability-tested directly. Claims made by project authors/review sites are attributed as such, not independently certified. No app code, data, backend, API, database, migration, tests, build, merge, or deployment was changed or run.
