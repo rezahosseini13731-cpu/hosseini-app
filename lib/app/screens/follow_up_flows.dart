@@ -353,15 +353,25 @@ class _IncomingCard extends StatelessWidget {
   @override Widget build(BuildContext context){
     final person=item.personId==null?null:_person(item.personId!), property=item.propertyId==null?null:_property(item.propertyId!), offer=item.offerId==null?null:_offer(item.offerId!);
     return Card(margin:const EdgeInsets.only(bottom:8),child:ExpansionTile(key:PageStorageKey('incoming-${item.id}'),title:Row(children:[Expanded(child:Text(item.type,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:13))),Text(item.status,style:const TextStyle(fontSize:10,color:HColors.teal))]),subtitle:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[if(person!=null)Text('${person.name} · ${person.roles.join('، ')}',style:const TextStyle(fontSize:10,color:HColors.muted)),Text(item.title,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:11)),Text('دریافت: ${formatFollowUpDateTime(item.receivedAt)}',style:const TextStyle(fontSize:10,color:HColors.muted))]),childrenPadding:const EdgeInsets.fromLTRB(16,0,16,16),children:[
+      const _Subheading('اصل درخواست مشتری'),
       Align(alignment:Alignment.centerRight,child:Text(item.title,style:const TextStyle(fontWeight:FontWeight.w800))),
       if(item.detail.isNotEmpty)Padding(padding:const EdgeInsets.only(top:6),child:Text(item.detail)),
+      const _Subheading('اطلاعات و شواهد'),
       Text('منبع: ${item.source}',style:const TextStyle(fontSize:10,color:HColors.muted)),
+      if(person==null)const Text('شخص مرتبط: مشخص نشده است.',style:TextStyle(fontSize:11,color:HColors.muted)),
+      if(property==null)const Text('ملک مرتبط: مشخص نشده است.',style:TextStyle(fontSize:11,color:HColors.muted)),
+      if(item.offerId==null)const Text('پیشنهاد مرتبط: مشخص نشده است.',style:TextStyle(fontSize:11,color:HColors.muted)),
       if(person!=null)_Link(label:'شخص',value:person.name,onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>PersonProfileScreen(id:person.id)))),
       if(property!=null)_Link(label:'ملک',value:property.title,onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>PropertyDetailScreen(id:property.id)))),
       if(offer!=null)_Link(label:'پیشنهاد',value:'${offer.deal} · ${offer.price}',onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>PropertyDetailScreen(id:offer.propertyId)))),
       if(item.type=='درخواست بازدید')Text(item.requestedVisitAt==null?'زمان پیشنهادی مشتری مشخص نشده است.':'زمان پیشنهادی مشتری: ${formatFollowUpDateTime(item.requestedVisitAt!)}'),
       if(item.remindAt!=null)Text('یادآوری بررسی: ${formatFollowUpDateTime(item.remindAt!)}'),
-      const SizedBox(height:10),
+      if(item.activity.isNotEmpty)...[
+        const _Subheading('سوابق بررسی'),
+        for(final event in item.activity)ListTile(dense:true,contentPadding:EdgeInsets.zero,leading:const Icon(Icons.circle,size:7,color:HColors.muted),title:Text(event.title,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w700)),subtitle:Text('${event.detail} · ${formatFollowUpDateTime(event.occurredAt)}',style:const TextStyle(fontSize:10,color:HColors.muted))),
+      ],
+      const _Subheading('اقدامات مالک'),
+      const SizedBox(height:4),
       Wrap(spacing:6,runSpacing:4,children:[
         if(item.type=='درخواست بازدید')FilledButton(onPressed:onVisit,child:const Text('ثبت بازدید هماهنگ‌شده')),
         if(item.type=='پیشنهاد تطبیق')FilledButton(onPressed:onConvert,child:const Text('ایجاد پیگیری ارسال فایل')),
