@@ -156,7 +156,7 @@ void main() {
       filesScroll,
       const Offset(0, -280),
     );
-    await tester.ensureVisible(find.text('دفتر اداری نوساز'), alignment: 0.15);
+    await tester.drag(filesScroll, const Offset(0, -180));
     await tester.pumpAndSettle();
     await tester.tap(find.text('دفتر اداری نوساز'));
     await tester.pumpAndSettle();
