@@ -579,3 +579,17 @@ The owner explicitly accepted the overall responsibility model after reviewing t
 Exact spacing/dimensions, typography scale, semantic status colors, component states, event taxonomy, multiple-record density, repeated viewing-request grouping, calendar/filter anatomy, empty/loading/error states and final microcopy require owner review. No dark palette is proposed.
 
 **No implementation authorization:** No application code, data, backend, API, database, migration, tests, build, merge, release or deployment is authorized by this proposal.
+
+
+## Owner confirmation — preserve approved property-detail presentation (2026-12-16)
+
+**Status:** The owner approved the overall three-screen design direction, with the following explicit preservation constraint for Property Detail. This is not authorization to implement.
+
+Do not redesign or visually simplify the established property-detail model:
+- Large rounded photographic hero with high-quality property imagery; title, location, price/offer context and status overlaid on a restrained dark gradient.
+- Bright, separated information cards/sections below; expandable/collapsible detail sections, not topic tabs or one long text block.
+- Preserve hero/gallery gestures: swipe inside hero changes photos; tap opens full gallery; horizontal swipe outside hero moves to adjacent property in the current list context; vertical movement scrolls normally. Full-screen gallery supports horizontal paging, downward dismissal and visible back control.
+- Retain the established luxury/minimal property-presentation quality: strong photography, generous spacing, clean Persian typography, restrained dark surfaces and controlled glass/blur. Aurex Living remains an inspiration reference only, never a screen-for-screen template.
+- Property detail remains the physical asset record; sale/rent offers remain distinct records and must not be collapsed into the property visual identity.
+
+The connected-screen proposal may refine surrounding content and relationships, but this property hero, gallery behavior and presentation character are protected approved design decisions. Exact new dimensions/tokens and implementation details remain open unless separately approved. No code, data, API, backend, database, migration, test, build, merge, release or deployment is authorized.
