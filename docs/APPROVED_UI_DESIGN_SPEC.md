@@ -646,3 +646,10 @@ Header/action placement; exact role synopsis; timeline event taxonomy; card dens
 The remainder of the proposed Person Profile structure is approved: one identity header with genuine roles; contact actions only when supported by contact data; real linked upcoming actions only; independent role accordions collapsed by default; person-level communication timeline; distinct internal notes; separate profile activity/audit history; canonical links without duplicated tasks or events.
 
 This approval does not finalize exact dimensions, typography, semantic color tokens, all visual states, or implementation. The Follow-ups proposal remains open for owner review. No implementation is authorized.
+
+
+## 2026-12-16 — Follow-ups incoming-work separation approved
+
+The owner explicitly approved the «ورودی‌های جدید» section as a distinct top-level section at the top of Follow-ups, separate from ordinary open work. Items awaiting review or an owner decision must not be mixed into overdue/today/upcoming work until explicitly reviewed and triaged. Preserve the existing conceptual order: incoming items first; ordinary open work grouped by overdue/today/upcoming; completed and rejected/cancelled kept distinct; calendar remains within Follow-ups and operates on the same authoritative items.
+
+This approval is limited to the information hierarchy and separation rule. Exact visual anatomy, card density, header controls, typography, dimensions, colors, calendar details and remaining states/interactions remain OPEN. No implementation is authorized.
