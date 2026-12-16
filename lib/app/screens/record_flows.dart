@@ -16,11 +16,15 @@ class PropertyDetails {
     this.frontage = '', this.doorwayWidth = '', this.landLength = '', this.landWidth = '',
     this.floorCount = '', this.yardArea = '', this.usage = '', this.goodwill = '',
     this.rentalIncome = '', this.participationIntent = 'نامشخص',
+    this.guardPersonId, this.guardRole = 'نگهبان',
+    this.viewingSchedule = '', this.viewingNotes = '',
   });
   final String buildingAge, floor, unitCount, bedrooms, parking, elevator, storage;
   final String ceilingHeight, usableCeilingHeight, landArea, buildingArea;
   final String frontage, doorwayWidth, landLength, landWidth, floorCount, yardArea;
   final String usage, goodwill, rentalIncome, participationIntent;
+  final int? guardPersonId;
+  final String guardRole, viewingSchedule, viewingNotes;
 }
 
 const List<String> propertyTypes = [
@@ -29,6 +33,13 @@ const List<String> propertyTypes = [
 const List<String> propertyVerificationStatuses = [
   'تأییدشده', 'اظهار مالک', 'تأییدنشده', 'نیازمند به‌روزرسانی',
 ];
+
+class PropertyDraftRecord {
+  const PropertyDraftRecord({required this.id, required this.values, required this.updatedAt});
+  final int id;
+  final Map<String, String> values;
+  final DateTime updatedAt;
+}
 
 class PropertyRecord {
   const PropertyRecord({required this.id, required this.title, required this.type,
@@ -142,7 +153,8 @@ class OfferActivityRecord {
 class DemoRecords extends ChangeNotifier {
   DemoRecords._();
   static final instance = DemoRecords._();
-  int _nextPropertyId = 5, _nextOfferId = 5, _nextPersonId = 4, _nextActivityId = 1, _nextMediaId = 1;
+  int _nextPropertyId = 5, _nextOfferId = 5, _nextPersonId = 4, _nextActivityId = 1, _nextMediaId = 1, _nextDraftId = 1;
+  final List<PropertyDraftRecord> propertyDrafts = [];
   final Map<int, List<OwnershipShare>> _ownership = {};
   final Map<int, List<PropertyActivityRecord>> _activity = {};
   final Map<int, List<OfferActivityRecord>> _offerActivity = {};
@@ -192,6 +204,55 @@ class DemoRecords extends ChangeNotifier {
     final rows = _communications.putIfAbsent(personId, () => <PersonCommunicationRecord>[]);
     rows.insert(0, PersonCommunicationRecord(id: _nextPersonEventId++, channel: channel,
       direction: direction, summary: summary.trim(), occurredAt: DateTime.now().toUtc()));
+    notifyListeners();
+  }
+
+  void setPropertyGuard(int propertyId, int? personId, {required String roleLabel}) {
+    if (!properties.any((property) => property.id == propertyId)) {
+      throw ArgumentError.value(propertyId, 'propertyId', 'Property does not exist');
+    }
+    if (personId != null) {
+      final person = people.where((item) => item.id == personId);
+      if (person.isEmpty || !person.first.roles.contains('نگهبان/سرایدار')) {
+        throw ArgumentError.value(personId, 'personId', 'A registered guard/caretaker is required');
+      }
+    }
+    final current = <int>[];
+    for (final entry in _guardAssignments.entries) {
+      if (entry.value.any((assignment) => assignment.propertyId == propertyId && assignment.isCurrent)) {
+        current.add(entry.key);
+      }
+    }
+    if (personId != null && current.length == 1 && current.first == personId) {
+      final assignment = guardAssignmentsFor(personId).firstWhere((a) => a.propertyId == propertyId && a.isCurrent);
+      if (assignment.roleLabel == roleLabel) return;
+    }
+    for (final oldPersonId in current) {
+      endGuardAssignment(oldPersonId, propertyId);
+    }
+    if (personId != null) addGuardAssignment(personId, propertyId, roleLabel: roleLabel);
+  }
+
+  int savePropertyDraft(Map<String, String> values, {int? draftId}) {
+    final cleaned = Map<String, String>.unmodifiable(values);
+    final index = propertyDrafts.indexWhere((draft) => draft.id == draftId);
+    if (index >= 0) {
+      propertyDrafts[index] = PropertyDraftRecord(
+        id: propertyDrafts[index].id, values: cleaned, updatedAt: DateTime.now().toUtc(),
+      );
+      notifyListeners();
+      return propertyDrafts[index].id;
+    }
+    final draft = PropertyDraftRecord(
+      id: _nextDraftId++, values: cleaned, updatedAt: DateTime.now().toUtc(),
+    );
+    propertyDrafts.insert(0, draft);
+    notifyListeners();
+    return draft.id;
+  }
+
+  void removePropertyDraft(int draftId) {
+    propertyDrafts.removeWhere((draft) => draft.id == draftId);
     notifyListeners();
   }
 
