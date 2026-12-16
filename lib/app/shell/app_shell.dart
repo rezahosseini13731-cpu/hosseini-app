@@ -197,28 +197,45 @@ class _AppShellState extends State<AppShell> {
                       padding: const EdgeInsets.fromLTRB(8, 7, 8, 5),
                       child: Row(
                         children: [
-                Expanded(child: _NavItem(
-                  icon: Icons.home_outlined, selectedIcon: Icons.home_rounded,
-                  label: 'خانه', selected: index == 0,
-                  onTap: () => setState(() => index = 0),
-                )),
-                Expanded(child: _NavItem(
-                  icon: Icons.domain_outlined, selectedIcon: Icons.domain_rounded,
-                  label: 'فایل‌ها', selected: index == 1,
-                  onTap: () => setState(() => index = 1),
-                )),
-                const SizedBox(width: 62),
-                Expanded(child: _NavItem(
-                  icon: Icons.people_outline_rounded, selectedIcon: Icons.people_rounded,
-                  label: 'اشخاص', selected: index == 2,
-                  onTap: () => setState(() => index = 2),
-                )),
-                Expanded(child: _NavItem(
-                  icon: Icons.event_note_outlined, selectedIcon: Icons.event_note_rounded,
-                  label: 'پیگیری‌ها', selected: index == 3,
-                  onTap: () => setState(() => index = 3),
-                )),
+                          Expanded(
+                            child: _NavItem(
+                              icon: Icons.home_outlined,
+                              selectedIcon: Icons.home_rounded,
+                              label: 'خانه',
+                              selected: index == 0,
+                              onTap: () => setState(() => index = 0),
+                            ),
+                          ),
+                          Expanded(
+                            child: _NavItem(
+                              icon: Icons.domain_outlined,
+                              selectedIcon: Icons.domain_rounded,
+                              label: 'فایل‌ها',
+                              selected: index == 1,
+                              onTap: () => setState(() => index = 1),
+                            ),
+                          ),
+                          const SizedBox(width: 62),
+                          Expanded(
+                            child: _NavItem(
+                              icon: Icons.people_outline_rounded,
+                              selectedIcon: Icons.people_rounded,
+                              label: 'اشخاص',
+                              selected: index == 2,
+                              onTap: () => setState(() => index = 2),
+                            ),
+                          ),
+                          Expanded(
+                            child: _NavItem(
+                              icon: Icons.event_note_outlined,
+                              selectedIcon: Icons.event_note_rounded,
+                              label: 'پیگیری‌ها',
+                              selected: index == 3,
+                              onTap: () => setState(() => index = 3),
+                            ),
+                          ),
                         ],
+                      ),
                     ),
                   ),
                 ),
