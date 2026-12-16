@@ -16,8 +16,12 @@ class ContactActions {
         output.write(faIndex);
       } else if (arIndex >= 0) {
         output.write(arIndex);
-      } else if (RegExp(r'[0-9]').hasMatch(char) || (char == '+' && output.isEmpty)) {
+      } else if (RegExp(r'[0-9]').hasMatch(char)) {
         output.write(char);
+      } else if (char == '+' && output.isEmpty) {
+        output.write(char);
+      } else if (!RegExp(r'[\\s().-]').hasMatch(char)) {
+        return '';
       }
     }
     return output.toString();
