@@ -187,7 +187,11 @@ class DemoRecords extends ChangeNotifier {
     if (!properties.any((p) => p.id == propertyId)) throw ArgumentError('ملک انتخاب‌شده وجود ندارد.');
     if (!['نگهبان', 'سرایدار'].contains(roleLabel)) throw ArgumentError.value(roleLabel, 'roleLabel', 'نقش ارتباط باید نگهبان یا سرایدار باشد.');
     final rows = _guardAssignments.putIfAbsent(personId, () => <GuardPropertyAssignment>[]);
-    if (rows.any((a) => a.propertyId == propertyId && a.isCurrent)) return;
+    final current = rows.where((a) => a.propertyId == propertyId && a.isCurrent);
+    if (current.isNotEmpty) {
+      if (current.first.roleLabel != roleLabel) throw StateError('برای تغییر نقش، ابتدا ارتباط فعلی را پایان دهید و سپس ارتباط جدید را ثبت کنید.');
+      return;
+    }
     rows.insert(0, GuardPropertyAssignment(personId: personId, propertyId: propertyId,
       roleLabel: roleLabel, isCurrent: true, assignedAt: DateTime.now().toUtc()));
     _recordPersonActivity(personId, 'ارتباط با ملک ثبت شد', 'ارتباط با ملک شماره $propertyId ثبت شد');
@@ -432,13 +436,24 @@ class DemoRecords extends ChangeNotifier {
   }
 
   void addPerson(PersonRecord value) {
+    _validatePerson(value);
     final id = _nextPersonId++;
     people.insert(0, PersonRecord(id: id, name: value.name.trim(), phone: value.phone.trim(),
       roles: Set.unmodifiable(value.roles), areas: value.areas.trim(), notes: value.notes.trim(), relationshipLabel: value.relationshipLabel.trim()));
     _recordPersonActivity(id, 'پرونده شخص ثبت شد', 'هویت جدید در فهرست اشخاص ثبت شد');
     notifyListeners();
   }
+  void _validatePerson(PersonRecord value) {
+    if (value.name.trim().isEmpty) throw ArgumentError('نام شخص الزامی است.');
+    if (value.roles.isEmpty || !value.roles.every((role) => ['مالک','مشتری','نگهبان/سرایدار','سایر اشخاص'].contains(role))) {
+      throw ArgumentError('حداقل یک نقش معتبر برای شخص انتخاب کنید.');
+    }
+    if (value.phone.trim().isNotEmpty && !RegExp(r'^[0-9۰-۹+() -]{7,22}$').hasMatch(value.phone.trim())) {
+      throw ArgumentError('قالب شماره تماس معتبر نیست.');
+    }
+  }
   void updatePerson(PersonRecord value) {
+    _validatePerson(value);
     final i = people.indexWhere((e) => e.id == value.id);
     if (i < 0) throw ArgumentError.value(value.id, 'id', 'Person does not exist');
     final old = people[i];
