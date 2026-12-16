@@ -20,7 +20,35 @@ if info_plist.is_file():
         source = app_delegate.read_text()
         marker = "hosseini/communication"
         if marker not in source:
-            channel = '''
+            scene_method = "func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {"
+            if scene_method in source:
+                channel = '''
+    let communication = FlutterMethodChannel(
+      name: "hosseini/communication",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    communication.setMethodCallHandler { call, result in
+      guard call.method == "open",
+            let arguments = call.arguments as? [String: Any],
+            let raw = arguments["uri"] as? String,
+            let url = URL(string: raw),
+            let scheme = url.scheme,
+            ["tel", "sms"].contains(scheme) else {
+        result(FlutterError(code: "invalid_uri", message: "Only tel and sms links are supported.", details: nil))
+        return
+      }
+      UIApplication.shared.open(url, options: [:]) { opened in
+        result(opened)
+      }
+    }
+'''
+                body_start = source.find("{", source.find(scene_method))
+                registration = "GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)"
+                registration_end = source.find(registration, body_start)
+                insertion = registration_end + len(registration) if registration_end >= 0 else body_start
+                source = source[:insertion] + "\n" + channel + source[insertion:]
+            else:
+                channel = '''
     if let controller = window?.rootViewController as? FlutterViewController {
       let communication = FlutterMethodChannel(
         name: "hosseini/communication",
@@ -42,12 +70,12 @@ if info_plist.is_file():
       }
     }
 '''
-            launch_marker = "didFinishLaunchingWithOptions"
-            launch_index = source.find(launch_marker)
-            body_start = source.find("{", launch_index)
-            if launch_index < 0 or body_start < 0:
-                raise SystemExit(f"Could not locate application launch method in {app_delegate}.")
-            source = source[:body_start + 1] + "\n" + channel + source[body_start + 1:]
+                launch_marker = "didFinishLaunchingWithOptions"
+                launch_index = source.find(launch_marker)
+                body_start = source.find("{", launch_index)
+                if launch_index < 0 or body_start < 0:
+                    raise SystemExit(f"Could not locate supported Flutter engine callback in {app_delegate}.")
+                source = source[:body_start + 1] + "\n" + channel + source[body_start + 1:]
             app_delegate.write_text(source)
     configured = True
 
