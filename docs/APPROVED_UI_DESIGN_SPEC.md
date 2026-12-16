@@ -753,3 +753,17 @@ Exact dimensions, avatar size, typography, spacing, icon treatment, overflow-men
 - Expanded sections remain in the normal vertical page flow and readable.
 
 Exact row anatomy, spacing, animation, scroll positioning, expanded-state persistence after navigation/re-entry and detailed role content remain OPEN. This is UX approval only; no implementation, tests, build, merge, release or deployment is authorized.
+
+
+## 2026-12-16 — Person Profile customer-role content groups approved
+
+Organize customer-role information into five conceptual subject groups:
+1. Purchase or rental need.
+2. Desired property characteristics.
+3. Budget and financial conditions.
+4. Preferred areas and priorities.
+5. Customer notes and constraints.
+
+This grouping is approved to avoid a single long, undifferentiated form. It does not finalize exact fields, internal field order, labels, visual/card anatomy, editing behavior, validation or data architecture. Missing or unverified information must remain identified as such and must not be inferred.
+
+Exact detailed content and all visual/interaction specifications remain OPEN. This is conceptual UX approval only; no implementation, tests, build, data/backend/API/database/migration, merge, release or deployment is authorized.
