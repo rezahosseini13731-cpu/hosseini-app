@@ -725,7 +725,10 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
               Text('فیلترها را تغییر بده یا عبارت جست‌وجو را پاک کن.',
                 style: TextStyle(color: HColors.muted, fontSize: 11)),
             ]),
-          ) else for (final p in rows) _PropertyFileTile(property: p, cardView: cardView, selectedDeal: dealFilter),
+          ) else for (final p in rows) _PropertyFileTile(
+            property: p, cardView: cardView, selectedDeal: dealFilter,
+            propertyIds: rows.map((item) => item.id).toList(growable: false),
+          ),
           const SizedBox(height: 12),
           const Text('این فهرست هنوز از داده‌های نمونه و موقت استفاده می‌کند. پیشنهادهای فروش و اجاره در مدل مستقل معامله در مراحل بعدی تکمیل می‌شوند.',
             textAlign: TextAlign.center, style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.7)),
@@ -736,10 +739,12 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
 }
 
 class _PropertyFileTile extends StatelessWidget {
-  const _PropertyFileTile({required this.property, required this.cardView, required this.selectedDeal});
+  const _PropertyFileTile({required this.property, required this.cardView,
+    required this.selectedDeal, required this.propertyIds});
   final PropertyRecord property;
   final bool cardView;
   final String selectedDeal;
+  final List<int> propertyIds;
 
   @override Widget build(BuildContext context) {
     final p = property;
@@ -754,7 +759,8 @@ class _PropertyFileTile extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 10), clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PropertyDetailScreen(id: p.id))),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) =>
+          PropertyDetailScreen(id: p.id, propertyIds: propertyIds))),
         child: cardView ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Hero(
             tag: 'property-image-${p.id}',
@@ -856,14 +862,17 @@ class _PeopleScreenState extends State<PeopleScreen> {
 }
 
 class PropertyDetailScreen extends StatelessWidget {
-  const PropertyDetailScreen({super.key, required this.id});
+  const PropertyDetailScreen({super.key, required this.id, this.propertyIds});
   final int id;
+  final List<int>? propertyIds;
   @override Widget build(BuildContext context) => AnimatedBuilder(
     animation: DemoRecords.instance,
     builder: (context, _) {
       final matches = DemoRecords.instance.properties.where((p) => p.id == id);
       if (matches.isEmpty) return const Scaffold(body: Center(child: Text('پرونده پیدا نشد.')));
       final p = matches.first;
+      final adjacentPropertyIds = propertyIds ?? DemoRecords.instance.properties
+          .map((item) => item.id).toList(growable: false);
       final propertyPhotos = DemoRecords.instance.mediaFor(p.id);
       final cover = DemoRecords.instance.coverFor(p.id);
       final orderedPhotos = cover == null ? propertyPhotos : <PropertyMediaRecord>[
@@ -881,7 +890,21 @@ class PropertyDetailScreen extends StatelessWidget {
           IconButton(tooltip: 'ویرایش مشخصات ملک', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PropertyFormScreen(existing: p))),
             icon: const Icon(Icons.edit_outlined)),
         ]),
-        body: ListView(key: const Key('property-detail-screen'), padding: const EdgeInsets.all(18), children: [
+        body: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onHorizontalDragEnd: (details) {
+            final velocity = details.primaryVelocity ?? 0;
+            final currentIndex = adjacentPropertyIds.indexOf(p.id);
+            if (currentIndex < 0 || velocity.abs() < 350) return;
+            final nextIndex = velocity < 0 ? currentIndex + 1 : currentIndex - 1;
+            if (nextIndex < 0 || nextIndex >= adjacentPropertyIds.length) return;
+            Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+              builder: (_) => PropertyDetailScreen(
+                id: adjacentPropertyIds[nextIndex], propertyIds: adjacentPropertyIds,
+              ),
+            ));
+          },
+          child: ListView(key: const Key('property-detail-screen'), padding: const EdgeInsets.all(18), children: [
           Hero(
             tag: 'property-image-${p.id}',
             child: GestureDetector(
@@ -1007,7 +1030,8 @@ class PropertyDetailScreen extends StatelessWidget {
           const SizedBox(height: 14),
           const Text('پرونده نمایشی؛ هنوز به اطلاعات سرور متصل نیست.', textAlign: TextAlign.center,
             style: TextStyle(color: HColors.muted, fontSize: 11)),
-        ]),
+          ]),
+        ),
       );
     });
 }
