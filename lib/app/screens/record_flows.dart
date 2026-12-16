@@ -1095,22 +1095,25 @@ class _OwnershipSection extends StatelessWidget {
       final total = shares.fold<int>(0, (sum, share) => sum + share.percent);
       final complete = total == 100;
       return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [
-              const Expanded(child: Text('مالکین و سهم مالکیت',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14))),
-              TextButton.icon(
-                key: const Key('property-add-owner'),
-                onPressed: () => _editOwner(context),
-                icon: const Icon(Icons.person_add_alt_1_rounded, size: 17),
-                label: const Text('افزودن'),
-              ),
-            ]),
+        child: ExpansionTile(
+          key: PageStorageKey('property-owners-$propertyId'),
+          initiallyExpanded: false,
+          title: const Text('مالکین و سهم مالکیت',
+            style: TextStyle(fontWeight: FontWeight.w800)),
+          subtitle: Text(shares.isEmpty ? 'مالک ثبت‌شده‌ای وجود ندارد' :
+            '${shares.length} مالک · ${total}٪ سهم ثبت‌شده · ${complete ? 'کامل' : 'ناقص'}'),
+          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          children: [
+            Align(alignment: Alignment.centerRight, child: TextButton.icon(
+              key: const Key('property-add-owner'),
+              onPressed: () => _editOwner(context),
+              icon: const Icon(Icons.person_add_alt_1_rounded, size: 17),
+              label: const Text('افزودن مالک'),
+            )),
             if (shares.isEmpty)
-              const Text('هنوز مالکی برای این پرونده ثبت نشده است.',
-                style: TextStyle(color: HColors.muted, fontSize: 12))
+              const Padding(padding: EdgeInsets.only(bottom: 10),
+                child: Text('هنوز مالکی برای این پرونده ثبت نشده است.',
+                  style: TextStyle(color: HColors.muted, fontSize: 12)))
             else ...[
               for (final share in shares)
                 Builder(builder: (context) {
@@ -1120,21 +1123,17 @@ class _OwnershipSection extends StatelessWidget {
                     contentPadding: EdgeInsets.zero,
                     title: Text(person.name, style: const TextStyle(fontWeight: FontWeight.w700)),
                     subtitle: Text(person.phone),
-                    leading: const CircleAvatar(
-                      radius: 17, child: Icon(Icons.person_outline_rounded, size: 18)),
+                    leading: const CircleAvatar(radius: 17,
+                      child: Icon(Icons.person_outline_rounded, size: 18)),
                     trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                       Text('${share.percent}٪', style: const TextStyle(fontWeight: FontWeight.w800)),
-                      IconButton(
-                        tooltip: 'ویرایش سهم',
+                      IconButton(tooltip: 'ویرایش سهم',
                         onPressed: () => _editOwner(context, existing: share),
-                        icon: const Icon(Icons.edit_outlined, size: 18),
-                      ),
-                      IconButton(
-                        tooltip: 'حذف مالک از این پرونده',
+                        icon: const Icon(Icons.edit_outlined, size: 18)),
+                      IconButton(tooltip: 'حذف مالک از این پرونده',
                         onPressed: () => records.setOwnerShares(propertyId,
                           shares.where((item) => item.personId != share.personId).toList()),
-                        icon: const Icon(Icons.close_rounded, size: 18),
-                      ),
+                        icon: const Icon(Icons.close_rounded, size: 18)),
                     ]),
                   );
                 }),
@@ -1147,13 +1146,11 @@ class _OwnershipSection extends StatelessWidget {
                     color: complete ? HColors.teal : HColors.gold)),
               ]),
               if (!complete)
-                const Padding(
-                  padding: EdgeInsets.only(top: 5),
+                const Padding(padding: EdgeInsets.only(top: 5),
                   child: Text('درصدهای ثبت‌شده کمتر از ۱۰۰٪ است؛ سیستم سهم باقی‌مانده را حدس نمی‌زند.',
-                    style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
-                ),
+                    style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6))),
             ],
-          ]),
+          ],
         ),
       );
     },
@@ -1169,36 +1166,32 @@ class _PropertyHistorySection extends StatelessWidget {
     animation: DemoRecords.instance,
     builder: (context, _) {
       final history = DemoRecords.instance.historyFor(propertyId);
-      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const SectionHeading(title: 'تاریخچه پرونده', subtitle: 'رویدادهای ثبت‌شده به ترتیب زمانی'),
-        if (history.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 10),
-            child: Text('هنوز رویدادی در تاریخچه این پرونده ثبت نشده است.',
-              style: TextStyle(color: HColors.muted, fontSize: 12)),
-          )
-        else
-          for (final item in history)
-            Card(
-              margin: const EdgeInsets.only(bottom: 7),
-              child: ListTile(
+      return Card(child: ExpansionTile(
+        key: PageStorageKey('property-history-$propertyId'),
+        initiallyExpanded: false,
+        title: const Text('تاریخچه پرونده', style: TextStyle(fontWeight: FontWeight.w800)),
+        subtitle: Text('${history.length} رویداد ثبت‌شده · جدیدترین ابتدا'),
+        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        children: [
+          if (history.isEmpty)
+            const Padding(padding: EdgeInsets.symmetric(vertical: 10),
+              child: Text('هنوز رویدادی در تاریخچه این پرونده ثبت نشده است.',
+                style: TextStyle(color: HColors.muted, fontSize: 12)))
+          else
+            for (final item in history)
+              Card(margin: const EdgeInsets.only(bottom: 7), child: ListTile(
                 dense: true,
                 leading: const Icon(Icons.history_rounded, color: HColors.teal),
                 title: Text(item.action, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                 subtitle: Text(item.detail, style: const TextStyle(fontSize: 11, height: 1.6)),
-                trailing: Builder(builder: (context) {
-                  final tehran = tehranBusinessDateTime(item.occurredAt);
-                  final jalali = JalaliDate.fromGregorian(tehran);
-                  final minute = tehran.minute.toString().padLeft(2, '0');
-                  return Text('${jalali.year}/${jalali.month.toString().padLeft(2, '0')}/${jalali.day.toString().padLeft(2, '0')}\n${tehran.hour.toString().padLeft(2, '0')}:$minute',
-                    textAlign: TextAlign.end,
-                    style: const TextStyle(color: HColors.muted, fontSize: 9, height: 1.6));
-                }),
-              ),
-            ),
-        const Text('این تاریخچه فقط رویدادهای همین نمونه موقت را نگه می‌دارد؛ گزارش ممیزی پایدار سمت سرور هنوز پیاده‌سازی نشده است.',
-          style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
-      ]);
+                trailing: Text(_formatPropertyTimestamp(item.occurredAt),
+                  textAlign: TextAlign.end,
+                  style: const TextStyle(color: HColors.muted, fontSize: 9, height: 1.6)),
+              )),
+          const Text('این تاریخچه فقط رویدادهای همین نمونه موقت را نگه می‌دارد؛ گزارش ممیزی پایدار سمت سرور هنوز پیاده‌سازی نشده است.',
+            style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
+        ],
+      ));
     },
   );
 }
@@ -1224,48 +1217,48 @@ class _PropertyValiditySection extends StatelessWidget {
     builder: (context, _) {
       final records = DemoRecords.instance;
       final property = records.properties.firstWhere((item) => item.id == propertyId);
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('اعتبار و بازبینی اطلاعات',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
-            const SizedBox(height: 10),
-            DropdownButtonFormField<String>(
-              key: const Key('property-verification-status'),
-              initialValue: property.verificationStatus,
-              decoration: const InputDecoration(labelText: 'وضعیت اعتبار اطلاعات'),
-              items: propertyVerificationStatuses.map((status) =>
-                DropdownMenuItem(value: status, child: Text(status))).toList(),
-              onChanged: (value) {
-                if (value != null) records.setVerificationStatus(propertyId, value);
-              },
+      return Card(child: ExpansionTile(
+        key: PageStorageKey('property-validity-$propertyId'),
+        initiallyExpanded: false,
+        title: const Text('اعتبار و بازبینی اطلاعات',
+          style: TextStyle(fontWeight: FontWeight.w800)),
+        subtitle: Text('وضعیت فعلی: ${property.verificationStatus}'),
+        childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+        children: [
+          DropdownButtonFormField<String>(
+            key: const Key('property-verification-status'),
+            initialValue: property.verificationStatus,
+            decoration: const InputDecoration(labelText: 'وضعیت اعتبار اطلاعات'),
+            items: propertyVerificationStatuses.map((status) =>
+              DropdownMenuItem(value: status, child: Text(status))).toList(),
+            onChanged: (value) {
+              if (value != null) records.setVerificationStatus(propertyId, value);
+            },
+          ),
+          const SizedBox(height: 10),
+          _validityDateRow('آخرین بازبینی', property.lastReviewedAt),
+          const SizedBox(height: 5),
+          _validityDateRow('آخرین بازدید', property.lastVisitedAt),
+          const SizedBox(height: 10),
+          Wrap(spacing: 8, runSpacing: 6, children: [
+            OutlinedButton.icon(
+              key: const Key('property-mark-reviewed'),
+              onPressed: () => records.reviewProperty(propertyId),
+              icon: const Icon(Icons.fact_check_outlined, size: 17),
+              label: const Text('ثبت بازبینی'),
             ),
-            const SizedBox(height: 10),
-            _validityDateRow('آخرین بازبینی', property.lastReviewedAt),
-            const SizedBox(height: 5),
-            _validityDateRow('آخرین بازدید', property.lastVisitedAt),
-            const SizedBox(height: 10),
-            Wrap(spacing: 8, runSpacing: 6, children: [
-              OutlinedButton.icon(
-                key: const Key('property-mark-reviewed'),
-                onPressed: () => records.reviewProperty(propertyId),
-                icon: const Icon(Icons.fact_check_outlined, size: 17),
-                label: const Text('ثبت بازبینی'),
-              ),
-              FilledButton.tonalIcon(
-                key: const Key('property-mark-visited'),
-                onPressed: () => records.markPropertyVisited(propertyId),
-                icon: const Icon(Icons.location_on_outlined, size: 17),
-                label: const Text('ثبت بازدید'),
-              ),
-            ]),
-            const SizedBox(height: 6),
-            const Text('وضعیت اعتبار، بازبینی اطلاعات و بازدید حضوری سه داده مستقل‌اند؛ سیستم هیچ‌کدام را از دیگری نتیجه نمی‌گیرد.',
-              style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
+            FilledButton.tonalIcon(
+              key: const Key('property-mark-visited'),
+              onPressed: () => records.markPropertyVisited(propertyId),
+              icon: const Icon(Icons.location_on_outlined, size: 17),
+              label: const Text('ثبت بازدید'),
+            ),
           ]),
-        ),
-      );
+          const SizedBox(height: 6),
+          const Text('وضعیت اعتبار، بازبینی اطلاعات و بازدید حضوری سه داده مستقل‌اند؛ سیستم هیچ‌کدام را از دیگری نتیجه نمی‌گیرد.',
+            style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
+        ],
+      ));
     },
   );
 
@@ -1276,7 +1269,6 @@ class _PropertyValiditySection extends StatelessWidget {
       style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
   ]);
 }
-
 
 class _PropertyRelatedWorkSection extends StatelessWidget {
   const _PropertyRelatedWorkSection({required this.propertyId});
@@ -1360,13 +1352,15 @@ class _PropertyRelatedWorkSection extends StatelessWidget {
 
 
 class _PropertyGalleryScreen extends StatefulWidget {
-  const _PropertyGalleryScreen({required this.photos});
+  const _PropertyGalleryScreen({required this.photos, this.initialIndex = 0});
   final List<PropertyMediaRecord> photos;
+  final int initialIndex;
   @override State<_PropertyGalleryScreen> createState() => _PropertyGalleryScreenState();
 }
 
 class _PropertyGalleryScreenState extends State<_PropertyGalleryScreen> {
-  late final PageController _controller = PageController();
+  late final PageController _controller = PageController(initialPage: widget.initialIndex);
+  @override void initState() { super.initState(); _index = widget.initialIndex; }
   int _index = 0;
   @override void dispose() { _controller.dispose(); super.dispose(); }
   @override Widget build(BuildContext context) => Scaffold(
@@ -1454,90 +1448,84 @@ class _PropertyMediaSectionState extends State<_PropertyMediaSection> {
       final records = DemoRecords.instance;
       final photos = records.mediaFor(widget.propertyId);
       final cover = records.coverFor(widget.propertyId);
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [
-              const Expanded(child: Text('عکس‌های ملک',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14))),
-              TextButton.icon(
-                key: const Key('property-add-photos'),
-                onPressed: _picking ? null : _addPhotos,
-                icon: _picking
-                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.add_photo_alternate_outlined, size: 18),
-                label: Text(_picking ? 'در حال انتخاب' : 'افزودن عکس'),
-              ),
-            ]),
-            if (photos.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 8),
-                child: Text('هنوز عکسی برای این پرونده انتخاب نشده است.',
-                  style: TextStyle(color: HColors.muted, fontSize: 12)),
-              )
-            else ...[
-              GridView.builder(
-                key: const Key('property-media-grid'),
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: photos.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3, crossAxisSpacing: 8, mainAxisSpacing: 8,
-                ),
-                itemBuilder: (context, index) {
-                  final photo = photos[index];
-                  final isCover = cover?.id == photo.id;
-                  return ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Stack(fit: StackFit.expand, children: [
-                      Image.file(File(photo.path), fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
-                          color: HColors.teal.withValues(alpha: .10),
-                          child: const Icon(Icons.broken_image_outlined, color: HColors.muted),
-                        )),
-                      if (isCover)
-                        const Positioned(right: 5, top: 5, child: DecoratedBox(
-                          decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.all(Radius.circular(8))),
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                            child: Text('کاور', style: TextStyle(color: Colors.white, fontSize: 9)),
-                          ),
-                        )),
-                      Positioned(left: 2, top: 2, child: IconButton(
-                        tooltip: 'حذف عکس',
-                        visualDensity: VisualDensity.compact,
-                        style: IconButton.styleFrom(
-                          backgroundColor: Colors.black54, foregroundColor: Colors.white,
-                          minimumSize: const Size(28, 28), maximumSize: const Size(28, 28),
-                        ),
-                        onPressed: () => records.removePropertyMedia(widget.propertyId, photo.id),
-                        icon: const Icon(Icons.close_rounded, size: 16),
-                      )),
-                      if (!isCover)
-                        Positioned(left: 3, bottom: 3, child: IconButton(
-                          tooltip: 'انتخاب به‌عنوان کاور',
-                          visualDensity: VisualDensity.compact,
-                          style: IconButton.styleFrom(
-                            backgroundColor: Colors.black54, foregroundColor: Colors.white,
-                            minimumSize: const Size(28, 28), maximumSize: const Size(28, 28),
-                          ),
-                          onPressed: () => records.setCoverMedia(widget.propertyId, photo.id),
-                          icon: const Icon(Icons.photo_outlined, size: 15),
-                        )),
-                    ]),
-                  );
-                },
-              ),
-              const SizedBox(height: 8),
-              const Text('عکس کاور در کارت فایل و تصویر اصلی جزئیات ملک نمایش داده می‌شود.',
-                style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
-            ],
-            const Text('این نسخه فقط عکس‌های انتخاب‌شده را در حافظه موقت نگه می‌دارد؛ بارگذاری سرور، ذخیره امن دائمی و ویدئو هنوز فعال نیست.',
-              style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
-          ]),
+      return Card(child: ExpansionTile(
+        key: PageStorageKey('property-media-section-${widget.propertyId}'),
+        initiallyExpanded: false,
+        title: const Text('گالری تصاویر ملک', style: TextStyle(fontWeight: FontWeight.w800)),
+        subtitle: Text('${photos.length} عکس · ${cover == null ? 'بدون کاور' : 'کاور انتخاب‌شده'}'),
+        trailing: IconButton(
+          key: const Key('property-add-photos'),
+          tooltip: 'افزودن عکس',
+          onPressed: _picking ? null : _addPhotos,
+          icon: _picking
+            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+            : const Icon(Icons.add_photo_alternate_outlined),
         ),
-      );
+        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+        children: [
+          if (photos.isEmpty)
+            const Padding(padding: EdgeInsets.symmetric(vertical: 10),
+              child: Text('هنوز عکسی برای این پرونده انتخاب نشده است.',
+                style: TextStyle(color: HColors.muted, fontSize: 12)))
+          else ...[
+            GridView.builder(
+              key: const Key('property-media-grid'),
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: photos.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3, crossAxisSpacing: 8, mainAxisSpacing: 8,
+              ),
+              itemBuilder: (context, index) {
+                final photo = photos[index];
+                final isCover = cover?.id == photo.id;
+                return ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Stack(fit: StackFit.expand, children: [
+                    Material(
+                      color: HColors.teal.withValues(alpha: .10),
+                      child: InkWell(
+                        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                          builder: (_) => _PropertyGalleryScreen(photos: photos, initialIndex: index))),
+                        child: Image.file(File(photo.path), fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: HColors.muted)),
+                      ),
+                    ),
+                    if (isCover)
+                      const Positioned(right: 5, top: 5, child: DecoratedBox(
+                        decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.all(Radius.circular(8))),
+                        child: Padding(padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                          child: Text('کاور', style: TextStyle(color: Colors.white, fontSize: 9))),
+                      )),
+                    Positioned(left: 2, top: 2, child: IconButton(
+                      tooltip: 'حذف عکس',
+                      visualDensity: VisualDensity.compact,
+                      style: IconButton.styleFrom(backgroundColor: Colors.black54, foregroundColor: Colors.white,
+                        minimumSize: const Size(28, 28), maximumSize: const Size(28, 28)),
+                      onPressed: () => records.removePropertyMedia(widget.propertyId, photo.id),
+                      icon: const Icon(Icons.close_rounded, size: 16),
+                    )),
+                    if (!isCover)
+                      Positioned(left: 3, bottom: 3, child: IconButton(
+                        tooltip: 'انتخاب به‌عنوان کاور',
+                        visualDensity: VisualDensity.compact,
+                        style: IconButton.styleFrom(backgroundColor: Colors.black54, foregroundColor: Colors.white,
+                          minimumSize: const Size(28, 28), maximumSize: const Size(28, 28)),
+                        onPressed: () => records.setCoverMedia(widget.propertyId, photo.id),
+                        icon: const Icon(Icons.photo_outlined, size: 15),
+                      )),
+                  ]),
+                );
+              },
+            ),
+            const SizedBox(height: 8),
+            const Text('برای مشاهده تمام‌صفحه هر عکس را لمس کن. عکس کاور در کارت فایل و تصویر اصلی جزئیات نمایش داده می‌شود.',
+              style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
+          ],
+          const Text('این نسخه فقط عکس‌های انتخاب‌شده را در حافظه موقت نگه می‌دارد؛ بارگذاری سرور، ذخیره امن دائمی و ویدئو هنوز فعال نیست.',
+            style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
+        ],
+      ));
     },
   );
 }
