@@ -59,7 +59,7 @@ void main() {
   testWidgets('five-position navigation opens the files screen', (tester) async {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
-    expect(find.text('مشتریان'), findsOneWidget);
+    expect(find.text('اشخاص'), findsOneWidget);
     expect(find.text('پیگیری‌ها'), findsOneWidget);
     await tester.tap(find.text('فایل‌ها'));
     await tester.pumpAndSettle();
@@ -195,7 +195,7 @@ void main() {
   testWidgets('customer screen supports multiple needs, stage and priority workflow', (tester) async {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('مشتریان'));
+    await tester.tap(find.text('اشخاص'));
     await tester.pumpAndSettle();
     expect(find.text('مالکین'), findsOneWidget);
     expect(find.text('نگهبان‌ها'), findsOneWidget);
