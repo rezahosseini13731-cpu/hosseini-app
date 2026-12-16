@@ -884,3 +884,63 @@ A dedicated «جزئیات کامل پیگیری» page is a **secondary** route
 No new state-changing controls, note editing, rescheduling, cancellation or completion action is added to this page. Existing task actions remain in the expanded inline task unless the owner separately approves otherwise. Whether full-page actions should exist, overflow-menu contents, history filtering/pagination, attachments/media and editing workflows remain OPEN.
 
 **Boundary:** Presentation/navigation specification only; no implementation, assets, Figma, tests, build, data/backend/API/database/migration, merge, release or deployment authorized.
+
+
+## Dedicated full-detail Follow-ups page — final visual specification (2026-12-16)
+
+**Design status: COMPLETE (visual composition only).** Secondary route from «مشاهده همه سوابق» inside the expanded inline task. This page presents the same authoritative task record; it is not a new task and is not the default task-opening path.
+
+### Final page structure (RTL, mobile-first)
+
+**1. Top app bar**
+- Compact back control and clear title «جزئیات کامل پیگیری».
+- No overflow menu in this version.
+- Back returns to the originating Follow-ups list with the same task expanded and its group/scroll context preserved.
+
+**2. Task summary surface**
+- One restrained, lightly elevated surface.
+- Actual task status as a small semantic label/chip; prominent task title; recorded description only when present; distinct due date/time row.
+- No task action buttons. Status and due date/time are separate facts.
+
+**3. Related canonical records**
+- Compact tappable rows for person, property and offer, when the authoritative relationship exists.
+- Each row has a restrained icon, explicit relationship label and canonical record title; opens that canonical record.
+- Omit absent links. Never infer a person/property/offer relationship.
+
+**4. Due-date history**
+- Quiet chronological log, oldest to newest.
+- Each entry shows previous → new due date/time and recorded change timestamp, when available.
+- Make the current due value visually identifiable without conflating it with the time of the change event.
+- Omit the entire section when no due-date changes are recorded.
+
+**5. Notes**
+- Separate readable note surfaces, newest first.
+- Note body is primary; author and timestamp are subdued metadata and shown only when stored.
+- No create, edit, pin or delete controls on this page.
+
+**6. Activity history**
+- Final section, newest first, grouped under quiet date dividers.
+- Each event: small timeline marker, concise event title, optional factual detail, actor and event timestamp only when recorded.
+- Event timestamp must remain distinct from due date/time.
+- Never synthesize page views, notification views, or inferred events.
+
+### Visual system
+- Single-column mobile-first RTL, consistent horizontal gutters, comfortable line length and generous separation between sections. Wider layouts keep the same reading order and use a comfortable max-width rather than stretching text.
+- Strong hierarchy: task title first, section titles second, metadata/relationship labels quiet. Follow established Persian typography, numeral and date conventions.
+- Approved light icy-blue/white palette and moderate Liquid Glass only. Blur/glass is restrained and selective; do not define dark-mode colors here.
+- Consistent rounded surfaces. Elevation reserved for task summary and selective grouping; whitespace and subtle dividers take precedence over nested cards.
+- Semantic restrained status colors only for actual task statuses. Historical entries and due-date changes remain neutral.
+- Clear touch targets and affordance for back/canonical links. No decorative motion; navigation motion, if present, is subtle and state-neutral.
+
+### Data and UI states
+- Omit missing description, actor, timestamp, relationship and history. No guessed values, placeholder facts, fabricated records or empty cards.
+- Omit empty due-date history, notes and activity sections. If all optional sections are absent, the task summary and valid canonical links are sufficient.
+- Long notes/history use normal vertical scrolling. No sticky action footer, filters, pagination or toolbar actions.
+- Loading state may use quiet skeleton placeholders matching final geometry; placeholders must never look like saved records.
+- Page-level load failure: show a clear, non-destructive message that details could not be loaded and preserve a safe route back. Retry/recovery interaction is not specified in this design.
+- Maintain readability at larger system font sizes and never rely on color alone to communicate status.
+
+### Out of scope / requires separate owner approval
+Task state-changing actions on this page; note creation/editing/deletion; rescheduling; cancellation/rejection/completion; overflow menu; attachments/media; filtering/search/pagination; event taxonomy changes; canonical relationship changes.
+
+**Boundary:** Final UX/UI design only. No implementation, assets, Figma, tests, build, data/backend/API/database/migration, merge, release or deployment authorized.
