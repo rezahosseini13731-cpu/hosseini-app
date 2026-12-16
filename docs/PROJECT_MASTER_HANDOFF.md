@@ -297,6 +297,10 @@ An earlier UX entry says an existing phone match should prevent creation of anot
 ### Person directory and sorting
 
 - One continuous compact list, not separate “new” and “active” sections.
+- The four role filters are Customers, Owners, Guards/Caretakers, and Other people; there is no All people filter.
+- Customers is the default selected view when the People screen opens; search remains above the list and applies within the selected view.
+- Other people is a general catch-all view; no predefined subcategories or nested role taxonomy are approved.
+- A person with multiple roles may appear in each relevant view, but every entry opens the same canonical person record.
 - Sort by most recent meaningful activity/update, descending.
 - Passive profile viewing must not reorder the list.
 - Exact event taxonomy for meaningful activity remains open.
@@ -656,3 +660,19 @@ The append-only session records follow.
 - **Resulting project status:** Quick-customer form presentation conflict is resolved in documentation. Dark theme is explicitly deferred pending owner palette. The next phase is systematic UX/UI gap and conflict resolution, not coding.
 - **Exact next step:** Review the remaining open UX/UI items against the latest documents, present only decisions that genuinely require owner input, and record each approved resolution before implementation planning.
 - **Handoff verification:** Pending post-write fetch verification of this Master Handoff entry.
+
+
+### 2026-12-16 — Simplify shared people directory filters
+
+- **Contributor/agent:** ChatGPT.
+- **Owner-authorized scope:** Record the owner's explicit decision on the shared People directory's role filters; documentation only.
+- **Starting state checked:** Fetched the complete Master Handoff, UX Decisions Log, Approved UI Design Spec, UI Architecture, Source Readiness, and README from `work/foundation-hardening`. Re-fetched PR #1 metadata and CI for head `cc0ca547f439fefe8727d40ef2cb54700c87180b`.
+- **Work performed:** Reconciled the shared people-directory filter specification in the UX log and UI design spec, and updated the Master Handoff summary and this session log.
+- **Decisions confirmed/changed:** The owner removed the **همه / All people** filter. The People screen opens with **مشتری‌ها** selected. The only filters are **مشتری‌ها، مالکین، نگهبان‌ها، سایر اشخاص**. **سایر اشخاص** remains a general catch-all; no predefined subcategories are to be invented. Search stays above the list. Canonical person identity and multi-role behavior remain unchanged.
+- **Files/artifacts changed:** `docs/UX_DECISIONS_LOG_2026-12-15.md`; `docs/APPROVED_UI_DESIGN_SPEC.md`; `docs/PROJECT_MASTER_HANDOFF.md`.
+- **Verification performed:** Documentation edits will be fetched again from GitHub after sequential updates and checked for the approved filters and session record. PR #1 is Open, Draft, not merged; head SHA `cc0ca547f439fefe8727d40ef2cb54700c87180b`; the associated Flutter CI run #243 completed successfully. Combined commit statuses returned an empty list. No code tests were run for this documentation-only session.
+- **Not done / limitations:** No application code, database, backend, API, migration, build, merge, or deployment action. The exact meaningful-activity event taxonomy and visual styling remain open.
+- **Risks, blockers, approvals needed:** None for this documentation-only update. Do not interpret this UX approval as implementation authorization.
+- **Resulting project status:** The people-directory filter decision is documented as owner-approved; the earlier All people filter proposal is superseded.
+- **Exact next step:** Continue to the next unresolved UX/UI topic in sequence; do not begin implementation until separately authorized.
+- **Handoff verification:** Pending final fetch verification of all three updated documents from GitHub.
