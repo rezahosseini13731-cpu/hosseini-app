@@ -229,3 +229,22 @@ The owner subsequently authorized implementation work to bring the **People dire
 **Security decision:** no security implementation or security-hardening work was performed in this phase, in accordance with the owner's explicit deferral. The original prohibition on real customer/property data remains fully in force. The app is still a development prototype and is not approved for real business records.
 
 **Repository state:** source head `aee728321493c447a5200aaa41f6e688390b50f4`; PR #1 remains Open / Draft / Unmerged. No merge, APK/IPA build, device test, release or deployment was performed.
+
+
+## Addendum — Property Experience implementation completed after the read-only audit
+
+**Date:** 2026-12-16  
+**Implemented source head:** `1ffec4fa2c65e4c8542d09736c5de333149f6b6a`.
+
+The earlier audit correctly described the property gallery gestures and accordion interactions as gaps at the time of that audit. They have since been implemented in the Flutter prototype:
+- Full-screen paged photo gallery, selected-thumbnail opening, hero swipe, zoom, close and downward dismissal.
+- Collapsed media, validity/review, ownership, offers, type-specific facts, notes and property-history sections.
+- Property status filtering, broader owner/fact/offer search, cover thumbnails in list mode and explicit latest-updated sorting.
+- Per-offer append-only prototype history and property recency timestamps.
+- Exact property-linked incoming/task summary with canonical person/offer context and no duplicate display for converted incoming records.
+
+**Verification:** Flutter CI run [#49846712158](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49846712158) passed static analysis and all 62 regression tests.
+
+**Still open:** in-memory-only records and history, non-durable local media paths, no video/server media, no portal intake or live matching, no dedicated offer-detail route, no map/3D/LiDAR/floor-plan, no device test or APK/IPA build.
+
+Security, persistence, backend/API/database/migration, authentication/authorization, audit, sync and conflict work were not performed. The owner's explicit security deferral and prohibition on real business data remain in force. PR #1 remains Open / Draft / Unmerged.
