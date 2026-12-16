@@ -399,9 +399,11 @@ Read these files in this order:
    Visual system and approved UI direction, including Home, navigation, person profile, and Create (+) design decisions.
 4. **`docs/UI_ARCHITECTURE.md`**  
    What the current Flutter UI prototype says it implements, its limitations, and incremental UI roadmap.
-5. **`docs/SOURCE_READINESS.md`**  
+5. **`docs/SECURITY_ARCHITECTURE_AND_THREAT_MODEL.md`**  
+   Independent security architecture, trust boundaries, threat register, required controls, release gates and owner decisions. Draft only; not implementation authorization.  
+6. **`docs/SOURCE_READINESS.md`**  
    Historical source/CI readiness checklist, recorded test runs, build gates, and explicit product blockers.
-6. **`README.md`**  
+7. **`README.md`**  
    Repository overview, implementation entry points, verification notes, and safety rules.
 
 ### How to resolve disagreements
@@ -1771,3 +1773,33 @@ The prior Library document `HOSSEINI_EXECUTION_PLAN_v1.3` (retrieved as the thir
 - The latest branch-head CI at this check is [#49865347048](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49865347048), for documentation commit `d10dc880c8734ac7728db475645adfeb18fbf089`. It remains **in progress** at dependency lockfile verification; static analysis and regression tests have not run yet.
 - Therefore the adjacent-property swipe test correction remains **UNVERIFIED**. Do not mark the property increment fully regression-verified until a non-cancelled run for the final branch head completes successfully.
 - PR #1 remains Open / Draft / Unmerged. No merge, release or deployment.
+
+
+---
+
+## 12. Append-only session record — 2026-12-16 — Security architecture draft
+
+**Request:** Owner asked to create an independent document titled **HOSSEINI REAL ESTATE — Security Architecture & Threat Model** as the baseline for future security decisions.
+
+**Repository state checked before the change:**
+- Working branch: `work/foundation-hardening`.
+- PR #1, “Foundation hardening and CI preparation”: Open, Draft, not merged. No merge/release/deployment performed.
+- Latest commit search result before this documentation change: `187b58d09bbbda4a75b9156be49aa824c0397745` (`fix(people): accept standard phone formatting characters`).
+- Existing execution-plan note `docs/HOSSEINI_EXECUTION_PLAN_v1.3.md` was fetched and preserved. It remains the third execution-plan note and retains its own staged gates; this security document does not supersede or waive them.
+- Property implementation report and current Master Handoff were read. Repository state remains an early Flutter prototype; production authentication, authorization, encrypted local storage, backend/API, sync, durable audit, secure customer sharing and production AI are not established as implemented.
+
+**Documentation change:**
+- Created `docs/SECURITY_ARCHITECTURE_AND_THREAT_MODEL.md`, version 0.1, Draft for owner review.
+- The document covers product scope, information classification, system context/trust boundaries, actors and assumptions, a 24-item threat register with STRIDE coverage, authentication/MFA/recovery, authorization, mobile/local data, API/backend, offline sync/conflicts, audit/logging, backup/recovery, customer links, HOSSEINI AI, secure development/supply chain, data lifecycle, release gates, incident response and open owner decisions.
+- The document explicitly states NOT IMPLEMENTED / NOT SECURITY-VERIFIED and does not authorize code changes, infrastructure changes, migrations, deployment or real-data onboarding.
+- It aligns with `docs/HOSSEINI_EXECUTION_PLAN_v1.3.md`; it does not reorder or bypass its environment isolation, schema, migration, auth/audit, idempotency/concurrency or migration-rehearsal gates.
+
+**Commit:** `62c9750edad7bcee98fcfa2e84b9c09c02dda1a7` — `docs(security): add security architecture and threat model draft`.
+
+**Validation:** The file-creation operation returned the commit SHA. A post-write fetch/hash verification and any CI run triggered by this documentation commit are still pending; do not claim them complete until checked.
+
+**Owner decisions still required:** Review and approve/revise the draft; decide the open questions in Section 12 of the security document (hosting/data region, customer-link verification/scope, session and recovery policy, mobile key/backup model, RPO/RTO, AI-provider data boundary, retention, alerting and incident responsibilities).
+
+**Safety boundary remains active:** No real customer/property data in the prototype. No security implementation, DB changes, migration, APK/IPA build, merge, release or deployment was performed or authorized by this documentation task.
+
+**Next step:** Fetch the new security document and Master Handoff again to verify persisted content; check the resulting CI status and PR #1 state; then ask the owner to review the draft before any implementation plan is opened.
