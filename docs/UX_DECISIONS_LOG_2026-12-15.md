@@ -1162,3 +1162,15 @@ The owner also indicated that the current level of definition for the apartment 
 **Owner decision: APPROVED.** The owner considers the customer information design completed to the current agreed scope and does not want to revisit or expand it during the current design work. Treat the customer-role information section as FROZEN for now. Do not proactively reopen its groups, fields or details. Revisit only if the owner explicitly asks, or if a concrete blocking inconsistency is discovered that makes the current approved design unsafe or internally contradictory; in that case explain the issue before changing anything.
 
 This freeze does not imply that every possible field or edge case has been exhaustively specified, and it does not authorize implementation. Existing approved decisions and constraints remain in force, including staff-entered optional fields, unknown-vs-not-important distinction, property-type-specific relevance, and strict matching semantics.
+
+
+## 2026-12-16 — Follow-ups: single expanded task at a time
+
+**Owner decision: APPROVED.** Within the Follow-ups list, at most one task row may be expanded at a time.
+- Tapping a collapsed task row expands that task inline.
+- Tapping the same expanded row again collapses it.
+- Tapping a different task row collapses the previously expanded task and expands the newly selected task.
+- Preserve the user's list context, including the surrounding group and the user's position in the list; do not navigate away as part of this interaction.
+- Task actions remain visible only inside the expanded task state.
+
+This resolves the previously open question about simultaneous task expansion. It does not settle exact row/card anatomy, expansion height, animation, scroll positioning, action placement, or the secondary full-detail page. UX approval only; no implementation, tests, build, data/backend/API/database/migration, merge, release or deployment is authorized.
