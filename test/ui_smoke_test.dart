@@ -154,6 +154,7 @@ void main() {
     await tester.tap(find.byTooltip('ویرایش مشخصات ملک'));
     await tester.pumpAndSettle();
     for (var i = 0; i < 5; i++) {
+      await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
       await tester.tap(find.byKey(const Key('property-wizard-next')));
       await tester.pumpAndSettle();
     }
@@ -305,9 +306,11 @@ void main() {
     await tester.pumpAndSettle();
 
     for (var i = 0; i < 5; i++) {
+      await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
       await tester.tap(find.byKey(const Key('property-wizard-next')));
       await tester.pumpAndSettle();
     }
+    await scrollFormTo(tester, find.byKey(const Key('property-save')));
     await tester.tap(find.byKey(const Key('property-save')));
     await tester.pumpAndSettle();
     expect(find.text('عنوان پرونده را وارد کنید.'), findsOneWidget);
@@ -338,6 +341,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('property-add-new-photos')), findsOneWidget);
     expect(find.byKey(const Key('property-add-new-videos')), findsOneWidget);
+    await scrollFormTo(tester, find.byKey(const Key('property-save')));
     await tester.tap(find.byKey(const Key('property-save')));
     await tester.pumpAndSettle();
 
@@ -397,6 +401,7 @@ void main() {
 
     await tester.enterText(find.byKey(const Key('quick-customer-name')), '۱۲۳۴۵');
     await tester.enterText(find.byKey(const Key('quick-customer-phone')), '09121112222');
+    await scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
     await tester.tap(find.byKey(const Key('quick-customer-save')));
     await tester.pumpAndSettle();
     expect(find.text('نام باید شامل حروف باشد.'), findsOneWidget);
@@ -406,10 +411,12 @@ void main() {
     await tester.enterText(find.byKey(const Key('quick-customer-max-area')), '۱۰۰');
     await tester.enterText(find.byKey(const Key('quick-customer-locations')), 'ونک');
     await scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
+    await scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
     await tester.tap(find.byKey(const Key('quick-customer-save')));
     await tester.pumpAndSettle();
     expect(find.text('حداقل متراژ نمی‌تواند از حداکثر متراژ بیشتر باشد.'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('quick-customer-max-area')), '۲۰۰');
+    await scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
     await scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
     await tester.tap(find.byKey(const Key('quick-customer-save')));
     await tester.pumpAndSettle();
@@ -441,6 +448,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('quick-customer-name')), 'نام متفاوت');
     await tester.enterText(find.byKey(const Key('quick-customer-phone')), '۰۹۱۲۹۹۹۸۸۷۷');
+    await scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
     await tester.tap(find.byKey(const Key('quick-customer-save')));
     await tester.pumpAndSettle();
 
