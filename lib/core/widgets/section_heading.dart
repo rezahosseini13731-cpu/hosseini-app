@@ -11,7 +11,7 @@ class SectionHeading extends StatelessWidget {
         Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
         if (subtitle != null) ...[const SizedBox(height: 4), Text(subtitle!, style: const TextStyle(color: HColors.muted, fontSize: 11))],
       ])),
-      Container(width: 24, height: 3, decoration: BoxDecoration(color: HColors.gold, borderRadius: BorderRadius.circular(5))),
+      Container(width: 24, height: 3, decoration: BoxDecoration(color: HColors.primary, borderRadius: BorderRadius.circular(5))),
     ]),
   );
 }
