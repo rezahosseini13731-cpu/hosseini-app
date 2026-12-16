@@ -1001,3 +1001,10 @@ Exact placement and size of header actions; exact role-summary synopsis; timelin
 - All other proposed Person Profile structure and behavior in the 2026-12-16 detailed refinement is approved: identity header and genuine role chips; conditional communication shortcuts; real linked upcoming actions only; independent role accordions collapsed by default; person-level communication history; distinct internal notes; separate profile activity/audit history; canonical links and no duplicate tasks/events.
 
 **Approval boundary:** This approval covers the Person Profile structure and behavior described above, not exact visual tokens, dimensions, typography, final component states, or implementation. The Follow-ups detailed proposal remains open pending its own explicit review. No coding or implementation authorization is granted.
+
+
+## 2026-12-16 — Follow-ups incoming-work separation approved
+
+**Owner decision: APPROVED.** The owner explicitly approved keeping «ورودی‌های جدید» as a distinct section at the top of the Follow-ups screen, separate from ordinary day-to-day open work. New requests and items awaiting review/owner decision must not be mixed into overdue/today/upcoming work before they have been reviewed and explicitly triaged. This preserves the previously proposed ordering: incoming items first; then ordinary open work grouped as overdue, today and upcoming; completed and rejected/cancelled outcomes remain distinct; calendar stays within Follow-ups and does not create duplicate tasks.
+
+This approval confirms the conceptual separation and hierarchy only. Exact card anatomy, header/action placement, dimensions, typography, semantic colors, calendar details, empty/loading/error states, and remaining interaction edge cases stay OPEN pending further owner review. No coding or implementation authorization is granted.
