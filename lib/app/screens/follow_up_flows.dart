@@ -280,7 +280,25 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
       Row(children:[const Expanded(child:SectionHeading(title:'ورودی‌های جدید',subtitle:'مواردی که نیازمند بررسی و تصمیم مالک‌اند')),IconButton(tooltip:'ثبت ورودی دریافتی',onPressed:_newIncoming,icon:const Icon(Icons.add_circle_outline_rounded))]),
       if(FollowUpRecords.instance.incoming.isEmpty) const _Empty('در حال حاضر ورودی جدیدی ثبت نشده است.')
       else for(final item in FollowUpRecords.instance.incoming) _IncomingCard(item:item,onConvert:()=>_incomingAction(item,visit:false),onVisit:()=>_incomingAction(item,visit:true),onDefer:()=>_defer(item),onDismiss:()=>_dismissIncoming(item)),
-      if(FollowUpRecords.instance.resolvedIncoming.isNotEmpty) ExpansionTile(title:Row(children:[const Expanded(child:Text('ورودی‌های بررسی‌شده',style:TextStyle(fontWeight:FontWeight.w700))),Text(_fa(FollowUpRecords.instance.resolvedIncoming.length.toString()),style:const TextStyle(color:HColors.muted))]),children:[for(final item in FollowUpRecords.instance.resolvedIncoming)ListTile(dense:true,title:Text(item.title),subtitle:Text('${item.type} · ${item.status} · ${formatFollowUpDateTime(item.receivedAt)}'),trailing:item.convertedTaskId==null?null:const Icon(Icons.open_in_new_rounded),onTap:item.convertedTaskId==null?null:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>FollowUpFullDetailScreen(taskId:item.convertedTaskId!))))]),
+      if(FollowUpRecords.instance.resolvedIncoming.isNotEmpty) ExpansionTile(
+        title:Row(children:[const Expanded(child:Text('ورودی‌های بررسی‌شده',style:TextStyle(fontWeight:FontWeight.w700))),Text(_fa(FollowUpRecords.instance.resolvedIncoming.length.toString()),style:const TextStyle(color:HColors.muted))]),
+        children:[for(final item in FollowUpRecords.instance.resolvedIncoming)ExpansionTile(
+          key:PageStorageKey('resolved-incoming-${item.id}'),
+          title:Text(item.title,style:const TextStyle(fontSize:12,fontWeight:FontWeight.w700)),
+          subtitle:Text('${item.type} · ${item.status} · ${formatFollowUpDateTime(item.receivedAt)}',style:const TextStyle(fontSize:10,color:HColors.muted)),
+          childrenPadding:const EdgeInsets.fromLTRB(16,0,16,12),
+          children:[
+            if(item.detail.isNotEmpty)Align(alignment:Alignment.centerRight,child:Text(item.detail)),
+            if(item.activity.isNotEmpty)...[
+              const _Subheading('سوابق بررسی'),
+              for(final event in item.activity)ListTile(dense:true,contentPadding:EdgeInsets.zero,title:Text(event.title),subtitle:Text('${event.detail} · ${formatFollowUpDateTime(event.occurredAt)}')),
+            ],
+            if(item.convertedTaskId!=null)Align(alignment:Alignment.centerRight,child:TextButton.icon(
+              onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>FollowUpFullDetailScreen(taskId:item.convertedTaskId!))),
+              icon:const Icon(Icons.open_in_new_rounded,size:15),label:const Text('مشاهده پیگیری ایجادشده'))),
+          ],
+        )],
+      ),
       const SizedBox(height:10),
       for(final group in groups) _TaskGroup(title:group,tasks:open.where((t)=>_bucket(t,now)==group).toList(),initiallyExpanded:true,expandedId:expandedId,onExpanded:(id)=>setState(()=>expandedId=id),onComplete:(t)=>FollowUpRecords.instance.updateStatus(t.id,'انجام‌شده'),onReschedule:_reschedule,onCancel:_cancel),
       _TaskGroup(title:'کارهای انجام‌شده',tasks:done,initiallyExpanded:false,expandedId:expandedId,onExpanded:(id)=>setState(()=>expandedId=id),onComplete:(_){},onReschedule:(_ )async{},onCancel:(_ )async{}),
