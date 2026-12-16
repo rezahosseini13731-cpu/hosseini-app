@@ -16,6 +16,7 @@ void main() {
     expect(ContactActions.normalizePhone('+۹۸ (۹۱۲) ۱۲۳۴۵۶۷'), '+989121234567');
     expect(ContactActions.canUsePhone('۰۹۱۲۱۲۳۴۵۶۷'), isTrue);
     expect(ContactActions.canUsePhone('شماره نامشخص'), isFalse);
+    expect(ContactActions.canUsePhone('abc09121234567'), isFalse);
   });
 
   test('call and SMS actions hand off only tel and sms URIs to the native host', () async {
