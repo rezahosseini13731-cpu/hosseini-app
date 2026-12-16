@@ -74,4 +74,59 @@ void main() {
     expect(find.text('یادداشت‌های داخلی'), findsOneWidget);
     expect(find.text('سوابق فعالیت پرونده شخص'), findsOneWidget);
   });
+  test('internal notes are append-only and appear in profile history', () {
+    final store = DemoRecords.instance;
+    store.addPerson(PersonRecord(id: 0, name: 'یادداشت تست', phone: '09127777777',
+      roles: const {'مشتری'}, areas: '', notes: ''));
+    final person = store.people.first;
+    store.addPersonNote(person.id, 'تماس واقعی انجام شد؛ منتظر پاسخ');
+    store.addPersonNote(person.id, 'پیگیری مجدد هفته آینده');
+    expect(store.notesFor(person.id), hasLength(2));
+    expect(store.notesFor(person.id).first.body, 'پیگیری مجدد هفته آینده');
+    expect(store.personActivityFor(person.id).first.title, 'یادداشت داخلی ثبت شد');
+    expect(() => store.addPersonNote(person.id, '  '), throwsArgumentError);
+  });
+
+  test('person store rejects missing identity, empty roles and invalid phone formats', () {
+    final store = DemoRecords.instance;
+    expect(() => store.addPerson(PersonRecord(id: 0, name: ' ', phone: '09120000000',
+      roles: const {'مشتری'}, areas: '')), throwsArgumentError);
+    expect(() => store.addPerson(PersonRecord(id: 0, name: 'شخص نامعتبر', phone: '09120000000',
+      roles: const {}, areas: '')), throwsArgumentError);
+    expect(() => store.addPerson(PersonRecord(id: 0, name: 'شماره نامعتبر', phone: 'abc',
+      roles: const {'مشتری'}, areas: '')), throwsArgumentError);
+  });
+
+  test('guard assignment cannot silently overwrite a different current role', () {
+    final store = DemoRecords.instance;
+    store.addPerson(PersonRecord(id: 0, name: 'نگهبان تغییر نقش', phone: '09128888888',
+      roles: const {'نگهبان/سرایدار'}, areas: ''));
+    final person = store.people.first;
+    store.addGuardAssignment(person.id, 1, roleLabel: 'نگهبان');
+    expect(() => store.addGuardAssignment(person.id, 1, roleLabel: 'سرایدار'), throwsStateError);
+    expect(store.guardAssignmentsFor(person.id).single.roleLabel, 'نگهبان');
+  });
+
+  testWidgets('people directory supports the four approved role filters', (tester) async {
+    final store = DemoRecords.instance;
+    store.addPerson(PersonRecord(id: 0, name: 'مالک فیلتر تست', phone: '09129999991',
+      roles: const {'مالک'}, areas: 'ونک'));
+    store.addPerson(PersonRecord(id: 0, name: 'نگهبان فیلتر تست', phone: '09129999992',
+      roles: const {'نگهبان/سرایدار'}, areas: 'جردن'));
+    store.addPerson(PersonRecord(id: 0, name: 'سایر فیلتر تست', phone: '09129999993',
+      roles: const {'سایر اشخاص'}, areas: 'محمودیه'));
+    await tester.pumpWidget(MaterialApp(home: PeopleDirectoryScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('مالکین'));
+    await tester.pumpAndSettle();
+    expect(find.text('مالک فیلتر تست'), findsOneWidget);
+    expect(find.text('نگهبان فیلتر تست'), findsNothing);
+    await tester.tap(find.text('نگهبان‌ها'));
+    await tester.pumpAndSettle();
+    expect(find.text('نگهبان فیلتر تست'), findsOneWidget);
+    await tester.tap(find.text('سایر اشخاص'));
+    await tester.pumpAndSettle();
+    expect(find.text('سایر فیلتر تست'), findsOneWidget);
+  });
+
 }
