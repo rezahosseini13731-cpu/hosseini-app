@@ -235,6 +235,15 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
     final due=await pickFollowUpDateTime(context,initial:item.remindAt);
     if(due!=null&&mounted) FollowUpRecords.instance.deferIncoming(item.id,due);
   }
+  Future<void> _dismissIncoming(IncomingWorkItem item) async {
+    final accepted=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(
+      title:const Text('بستن این ورودی؟'),
+      content:const Text('این ورودی ردشده ثبت می‌شود و از فهرست موارد باز خارج خواهد شد.'),
+      actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('بازگشت')),
+        FilledButton.tonal(onPressed:()=>Navigator.pop(c,true),child:const Text('رد / بستن'))],
+    ));
+    if(accepted==true&&mounted)FollowUpRecords.instance.dismissIncoming(item.id);
+  }
   @override Widget build(BuildContext context)=>AnimatedBuilder(animation:FollowUpRecords.instance,builder:(context,_) {
     final now=tehranBusinessDateTime(), open=FollowUpRecords.instance.tasks.where((t)=>followUpOpenStatuses.contains(t.status)).toList();
     final groups=['عقب‌افتاده','امروز','آینده'];
@@ -250,7 +259,7 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
       ],
       Row(children:[const Expanded(child:SectionHeading(title:'ورودی‌های جدید',subtitle:'مواردی که نیازمند بررسی و تصمیم مالک‌اند')),IconButton(tooltip:'ثبت ورودی دریافتی',onPressed:_newIncoming,icon:const Icon(Icons.add_circle_outline_rounded))]),
       if(FollowUpRecords.instance.incoming.isEmpty) const _Empty('در حال حاضر ورودی جدیدی ثبت نشده است.')
-      else for(final item in FollowUpRecords.instance.incoming) _IncomingCard(item:item,onConvert:()=>_incomingAction(item,visit:false),onVisit:()=>_incomingAction(item,visit:true),onDefer:()=>_defer(item),onDismiss:()=>FollowUpRecords.instance.dismissIncoming(item.id)),
+      else for(final item in FollowUpRecords.instance.incoming) _IncomingCard(item:item,onConvert:()=>_incomingAction(item,visit:false),onVisit:()=>_incomingAction(item,visit:true),onDefer:()=>_defer(item),onDismiss:()=>_dismissIncoming(item)),
       if(FollowUpRecords.instance.resolvedIncoming.isNotEmpty) ExpansionTile(title:Row(children:[const Expanded(child:Text('ورودی‌های بررسی‌شده',style:TextStyle(fontWeight:FontWeight.w700))),Text(_fa(FollowUpRecords.instance.resolvedIncoming.length.toString()),style:const TextStyle(color:HColors.muted))]),children:[for(final item in FollowUpRecords.instance.resolvedIncoming)ListTile(dense:true,title:Text(item.title),subtitle:Text('${item.type} · ${item.status} · ${formatFollowUpDateTime(item.receivedAt)}'),trailing:item.convertedTaskId==null?null:const Icon(Icons.open_in_new_rounded),onTap:item.convertedTaskId==null?null:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>FollowUpFullDetailScreen(taskId:item.convertedTaskId!))))]),
       const SizedBox(height:10),
       for(final group in groups) _TaskGroup(title:group,tasks:open.where((t)=>_bucket(t,now)==group).toList(),initiallyExpanded:true,expandedId:expandedId,onExpanded:(id)=>setState(()=>expandedId=id),onComplete:(t)=>FollowUpRecords.instance.updateStatus(t.id,'انجام‌شده'),onReschedule:_reschedule,onCancel:_cancel),
@@ -286,6 +295,18 @@ class _TaskRow extends StatelessWidget {
 class _TaskExpanded extends StatelessWidget {
   const _TaskExpanded({required this.task,required this.onComplete,required this.onReschedule,required this.onCancel});
   final FollowUpTask task; final VoidCallback onComplete; final Future<void> Function() onReschedule,onCancel;
+  Future<void> _addNote(BuildContext context) async {
+    final controller=TextEditingController();
+    final saved=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(
+      title:const Text('یادداشت پیگیری جدید'),
+      content:TextField(controller:controller,autofocus:true,minLines:3,maxLines:6,
+        decoration:const InputDecoration(labelText:'متن یادداشت *',alignLabelWithHint:true)),
+      actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('انصراف')),
+        FilledButton(onPressed:()=>Navigator.pop(c,controller.text.trim().isNotEmpty),child:const Text('ثبت یادداشت'))],
+    ));
+    if(saved==true)FollowUpRecords.instance.addNote(task.id,controller.text);
+    controller.dispose();
+  }
   @override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.fromLTRB(8,8,8,12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
     if(task.description.isNotEmpty) Text(task.description,style:const TextStyle(height:1.7)),
     _Links(personId:task.personId,propertyId:task.propertyId,offerId:task.offerId),
@@ -301,6 +322,7 @@ class _TaskExpanded extends StatelessWidget {
       OutlinedButton.icon(onPressed:onReschedule,icon:const Icon(Icons.schedule),label:const Text('تغییر موعد')),
       TextButton.icon(onPressed:onCancel,icon:const Icon(Icons.close),label:const Text('لغو / رد')),
       OutlinedButton(onPressed:()async{final due=await pickFollowUpDateTime(context,initial:task.dueAt);if(due!=null)FollowUpRecords.instance.deferTask(task.id,due);},child:const Text('تعویق با یادآوری')),
+      TextButton.icon(onPressed:()=>_addNote(context),icon:const Icon(Icons.note_add_outlined),label:const Text('یادداشت')),
       TextButton(onPressed:()=>FollowUpRecords.instance.updateStatus(task.id,task.status=='منتظر پاسخ'?'در حال پیگیری':'منتظر پاسخ'),child:Text(task.status=='منتظر پاسخ'?'ادامه پیگیری':'منتظر پاسخ')),
     ]),
   ]));
