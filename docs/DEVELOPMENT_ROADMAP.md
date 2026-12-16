@@ -33,3 +33,17 @@ This roadmap is the working order for implementation on the feature branch `work
 
 ## Current safety boundary
 The current Flutter UI is a mock, process-memory-only prototype. It is not encrypted, persistent, or synchronized. Do not enter real owner, client, or property information. Do not modify the approved reference database or merge this branch without explicit approval.
+
+
+## 2026-12-16 — Property Experience prototype increment
+
+The first property-management experience increment is implemented and CI-verified:
+- Property directory status filters, owner-aware search, cover thumbnails and explicit recency sorting.
+- Preserved property hero with swipeable images and full-screen paged gallery.
+- Collapsed media, validity, ownership, offer, specifications, notes and history sections.
+- Independent offer histories, property updated timestamps and exact property-linked incoming/tasks.
+- Flutter CI passed static analysis and 62 regression tests.
+
+Still open for later increments: numeric area/price range search refinement, dedicated offer-detail navigation, customer portal intake/live matching, durable media and storage, video, maps, floor plans, LiDAR, 3D tours, and real-device validation.
+
+Security and backend persistence remain deferred by explicit owner instruction. No real business data, APK/IPA release, merge or deployment is allowed at this stage.
