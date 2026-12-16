@@ -611,3 +611,11 @@ This decision defines the verification principle and owner authority only. It do
 - Keep customer stage, follow-up urgency, property status, match result, and visit-confirmation state as distinct concepts; never collapse them into one status.
 - Exact status vocabulary and transitions, notification controls/deduplication, match explanation content, and handling of repeated customer requests remain open for later specification.
 - This is a UX/workflow approval only. It does not authorize implementation, automatic customer messaging, matching-algorithm changes, notification-service integration, API/database changes, or deployment.
+
+
+### Owner-approved clarification — device push notification for customer viewing requests (2026-12-16)
+- When a customer opens a property through their shared customer link and explicitly submits **درخواست بازدید**, the owner must receive a real **device-level push notification** on their registered/authorized phone (Android and iOS), not merely an in-app notification or an item visible only after opening HOSSEINI.
+- The push notification must be delivered even when the HOSSEINI app is in the background or not currently open, subject to OS notification permission, device connectivity, and platform delivery behavior. Do not promise delivery when the owner has disabled notifications or the device is offline.
+- Tapping the notification should open HOSSEINI and navigate to the exact viewing-request record in Follow-ups / **ورودی‌های جدید**, with the request still in **در انتظار هماهنگی** until the owner coordinates and confirms it.
+- The server must persist the customer request and initiate push delivery; the push is an alert, not the source of truth. The request remains available in Follow-ups if a push is delayed, missed, or dismissed.
+- This approval establishes the required user experience and delivery target only. It does not select a push provider or authorize implementation, credentials, API/backend/database changes, or deployment. OS permission UX, notification content/privacy on lock screen, delivery retries/deduplication, multiple-device behavior, and provider choice remain open.
