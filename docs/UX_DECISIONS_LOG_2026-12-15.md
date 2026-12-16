@@ -1026,3 +1026,15 @@ For an expanded incoming item, show as applicable: canonical person profile; exa
 This reduces accidental or premature actions on unreviewed incoming work. It does not change item-specific authorization, evidence requirements, or the underlying state transitions.
 
 **Approval boundary:** This approves the placement/visibility rule for actions. Exact control labels, layout, ordering, confirmation dialogs and item-specific edge cases remain open. No coding or implementation authorization is granted.
+
+
+## 2026-12-16 — Expanded incoming-item detail hierarchy approved
+
+**Owner decision: APPROVED.** The owner explicitly approved the following order inside an expanded «ورودی‌های جدید» card:
+1. **Original request:** What the customer actually sent or asked for.
+2. **Information and evidence:** What is known, what is unknown/missing, and what needs verification.
+3. **Owner actions:** The decisions/actions currently available for this item.
+
+The sequence is intentional: the owner first understands the incoming request, then inspects its evidence and gaps, and only then sees the available actions. Do not present an action before its supporting context in the expanded detail hierarchy.
+
+**Approval boundary:** This approves the three-part content hierarchy and order, not exact typography, dimensions, visual treatment, action labels, confirmation behavior, or every item-specific field. Those remain open. No coding or implementation authorization is granted.
