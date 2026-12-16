@@ -34,7 +34,7 @@ abstract final class HosseiniTheme {
       onPrimary: HColors.ink,
       secondary: HColors.secondary,
       onSecondary: HColors.ink,
-      surface: HColors.canvas,
+      surface: HColors.surface,
       onSurface: HColors.ink,
       outline: HColors.outline,
     );
