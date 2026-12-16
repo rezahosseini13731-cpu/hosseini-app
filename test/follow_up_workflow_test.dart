@@ -111,6 +111,30 @@ void main() {
       requestedVisitAt: DateTime.now().toUtc().add(const Duration(days: 1))), throwsArgumentError);
   });
 
+  testWidgets('incoming decisions stay hidden until expansion and resolved evidence is retained', (tester) async {
+    final store = FollowUpRecords.instance;
+    final item = store.addIncoming(type: 'درخواست بازدید', title: 'درخواست بازدید ویژه تست',
+      detail: 'مشتری عصر را ترجیح می‌دهد.');
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: FollowUpsScreen())));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ثبت بازدید هماهنگ‌شده'), findsNothing);
+    await tester.tap(find.text('درخواست بازدید ویژه تست').first);
+    await tester.pumpAndSettle();
+    expect(find.text('اصل درخواست مشتری'), findsOneWidget);
+    expect(find.text('شخص مرتبط: مشخص نشده است.'), findsOneWidget);
+    expect(find.text('ثبت بازدید هماهنگ‌شده'), findsOneWidget);
+
+    store.dismissIncoming(item.id);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ورودی‌های بررسی‌شده'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('درخواست بازدید ویژه تست'));
+    await tester.pumpAndSettle();
+    expect(find.text('ورودی رد / بسته شد'), findsOneWidget);
+    expect(find.text('مشتری عصر را ترجیح می‌دهد.'), findsOneWidget);
+  });
+
   test('task links reject mismatched offer and property records', () {
     final store = FollowUpRecords.instance;
     final offer = DemoRecords.instance.offers.first;
