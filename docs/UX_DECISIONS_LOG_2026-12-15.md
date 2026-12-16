@@ -1174,3 +1174,12 @@ This freeze does not imply that every possible field or edge case has been exhau
 - Task actions remain visible only inside the expanded task state.
 
 This resolves the previously open question about simultaneous task expansion. It does not settle exact row/card anatomy, expansion height, animation, scroll positioning, action placement, or the secondary full-detail page. UX approval only; no implementation, tests, build, data/backend/API/database/migration, merge, release or deployment is authorized.
+
+
+## 2026-12-16 — Follow-ups collapsed-row decision
+
+The owner approved showing the task title, status, due date/time, and existing canonical links to the related person and property in the collapsed task row. Person and property appear in a separate quiet line below the title with restrained icons. Show each relationship only when the corresponding canonical link exists; never infer or fabricate it. Keep all task actions hidden until the row is expanded. This is a UX-only decision and does not authorize implementation.
+
+**Verification context at decision capture:** branch `work/foundation-hardening`, commit `5e299b78fc1767df8143397c3fdb6801bfa56b61`; PR #1 Open/Draft/unmerged; Flutter CI push run #49801328915 completed successfully for this exact commit.
+
+**Still open:** remaining exact visual anatomy, dimensions, typography, spacing, colors, icon treatment, animation, scroll positioning, action placement, confirmation dialogs, edge cases, and secondary full-detail page content/layout.
