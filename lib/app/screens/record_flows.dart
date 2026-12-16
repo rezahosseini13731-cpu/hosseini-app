@@ -1931,9 +1931,10 @@ class _InfoCard extends StatelessWidget {
 }
 
 class PropertyFormScreen extends StatefulWidget {
-  const PropertyFormScreen({super.key, this.existing, this.draft});
+  const PropertyFormScreen({super.key, this.existing, this.draft, this.saveDraftOnClose = false});
   final PropertyRecord? existing;
   final PropertyDraftRecord? draft;
+  final bool saveDraftOnClose;
   @override State<PropertyFormScreen> createState() => _PropertyFormScreenState();
 }
 class _PropertyFormScreenState extends State<PropertyFormScreen> {
@@ -2367,7 +2368,20 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   Widget build(BuildContext context) {
     const labels = ['دسته‌بندی', 'موقعیت', 'مشخصات', 'مالی', 'مالک و بازدید', 'رسانه و بازبینی'];
     return Scaffold(
-      appBar: AppBar(title: Text(widget.existing == null ? 'ثبت ملک جدید' : 'ویرایش پرونده ملک')),
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'بازگشت',
+          onPressed: () {
+            if (widget.saveDraftOnClose && widget.existing == null) {
+              saveDraft();
+            } else {
+              Navigator.pop(context);
+            }
+          },
+          icon: const Icon(Icons.arrow_back_rounded),
+        ),
+        title: Text(widget.existing == null ? 'ثبت ملک جدید' : 'ویرایش پرونده ملک'),
+      ),
       body: Form(
         key: formKey,
         child: ListView(

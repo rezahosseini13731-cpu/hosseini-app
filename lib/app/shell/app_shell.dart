@@ -5,7 +5,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/hosseini_theme.dart';
 import '../../core/widgets/hosseini_orb.dart';
-import '../screens/record_flows.dart' show PersonFormScreen, PropertyFormScreen;
+import '../screens/record_flows.dart' show PropertyFormScreen;
+import '../screens/customer_flows.dart' show QuickCustomerFormSheet;
 import '../screens/screens.dart';
 
 class AppShell extends StatefulWidget {
@@ -24,107 +25,141 @@ class _AppShellState extends State<AppShell> {
     ));
   }
 
-  void _openPropertyForm() {
-    setState(() => index = 1);
-    Navigator.of(context).push(CupertinoPageRoute<void>(
-      builder: (_) => const PropertyFormScreen(),
-    ));
-  }
-
-  void _openCustomerForm() {
-    setState(() => index = 2);
-    Navigator.of(context).push(CupertinoPageRoute<void>(
-      builder: (_) => const PersonFormScreen(initialRoles: {'مشتری'}),
-    ));
-  }
-
-  void _openFollowUpComposer(String type) {
-    setState(() => index = 3);
-    showFollowUpTaskComposer(context, initialType: type);
-  }
-
   void _showNotReady(String action) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$action در مرحله بعدی فعال می‌شود.')),
+      SnackBar(content: Text('$action هنوز گردش‌کار تأییدشده و کامل ندارد.')),
     );
   }
 
-  void _openCreateSheet() {
-    showModalBottomSheet<void>(
+  Future<void> _openCreateSheet() async {
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: .26),
+      barrierColor: Colors.black.withValues(alpha: .28),
       isScrollControlled: true,
       builder: (sheetContext) => ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
           child: Container(
+            height: MediaQuery.of(sheetContext).size.height * .36,
             decoration: BoxDecoration(
-              color: HColors.surface.withValues(alpha: .92),
+              color: HColors.surface.withValues(alpha: .94),
               border: Border.all(color: Colors.white.withValues(alpha: .88)),
             ),
             child: SafeArea(
               top: false,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(sheetContext).size.height * .85,
-                ),
-                child: SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 34,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: HColors.muted.withValues(alpha: .45),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    const Align(
-                      alignment: Alignment.centerRight,
-                      child: Text('ثبت سریع', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                    ),
-                    const SizedBox(height: 12),
-                    _CreateAction(
-                      icon: Icons.apartment_rounded,
-                      title: 'ثبت ملک',
-                      onTap: () { Navigator.pop(sheetContext); _openPropertyForm(); },
-                    ),
-                    _CreateAction(
-                      icon: Icons.person_add_alt_1_rounded,
-                      title: 'ثبت مشتری',
-                      onTap: () { Navigator.pop(sheetContext); _openCustomerForm(); },
-                    ),
-                    _CreateAction(
-                      icon: Icons.visibility_outlined,
-                      title: 'ثبت بازدید',
-                      onTap: () { Navigator.pop(sheetContext); _openFollowUpComposer('بازدید'); },
-                    ),
-                    _CreateAction(
-                      icon: Icons.notifications_active_outlined,
-                      title: 'ثبت پیگیری',
-                      onTap: () { Navigator.pop(sheetContext); _openFollowUpComposer('یادآوری'); },
-                    ),
-                    _CreateAction(
-                      icon: Icons.edit_note_rounded,
-                      title: 'یادداشت سریع',
-                      onTap: () { Navigator.pop(sheetContext); _showNotReady('یادداشت سریع'); },
-                    ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
+                child: Column(children: [
+                  Container(width: 34, height: 4,
+                    decoration: BoxDecoration(color: HColors.muted.withValues(alpha: .45),
+                      borderRadius: BorderRadius.circular(4))),
+                  const SizedBox(height: 12),
+                  const Align(alignment: Alignment.centerRight,
+                    child: Text('ثبت سریع', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: GridView.count(
+                      crossAxisCount: 3,
+                      mainAxisSpacing: 8,
+                      crossAxisSpacing: 8,
+                      childAspectRatio: 1.28,
+                      physics: const NeverScrollableScrollPhysics(),
+                      children: [
+                        _CreateGridAction(icon: Icons.apartment_rounded, title: 'ثبت ملک',
+                          onTap: () => _selectCreateAction(sheetContext, 'property')),
+                        _CreateGridAction(icon: Icons.person_add_alt_1_rounded, title: 'ثبت مشتری',
+                          onTap: () => _selectCreateAction(sheetContext, 'customer')),
+                        _CreateGridAction(icon: Icons.visibility_outlined, title: 'ثبت بازدید',
+                          onTap: () => _selectCreateAction(sheetContext, 'visit')),
+                        _CreateGridAction(icon: Icons.notifications_active_outlined, title: 'ثبت پیگیری',
+                          onTap: () => _selectCreateAction(sheetContext, 'followup')),
+                        _CreateGridAction(icon: Icons.edit_note_rounded, title: 'یادداشت سریع',
+                          onTap: () => _selectCreateAction(sheetContext, 'note')),
                       ],
                     ),
                   ),
-                ),
+                ]),
               ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  void _selectCreateAction(BuildContext sheetContext, String action) {
+    Navigator.pop(sheetContext);
+    Future<void>.delayed(const Duration(milliseconds: 220), () {
+      if (mounted) _openSelectedAction(action);
+    });
+  }
+
+  Future<void> _openSelectedAction(String action) async {
+    if (!mounted) return;
+    if (action == 'property') {
+      setState(() => index = 1);
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        enableDrag: false,
+        isDismissible: false,
+        backgroundColor: Colors.transparent,
+        builder: (sheetContext) => SizedBox(
+          height: MediaQuery.of(sheetContext).size.height * .78,
+          child: ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+            child: const PropertyFormScreen(saveDraftOnClose: true),
+          ),
+        ),
+      );
+      if (mounted) _openCreateSheet();
+      return;
+    }
+    if (action == 'customer') {
+      setState(() => index = 2);
+      var saved = false;
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        enableDrag: false,
+        isDismissible: false,
+        backgroundColor: Colors.transparent,
+        builder: (sheetContext) => SizedBox(
+          height: MediaQuery.of(sheetContext).size.height * .72,
+          child: ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+            child: QuickCustomerFormSheet(
+              onSaved: (personId, completeProfile) {
+                saved = true;
+                if (completeProfile) {
+                  Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => PersonProfileScreen(id: personId),
+                  ));
+                } else {
+                  setState(() => index = 0);
+                }
+              },
+            ),
+          ),
+        ),
+      );
+      if (mounted && !saved) _openCreateSheet();
+      return;
+    }
+    if (action == 'visit' || action == 'followup') {
+      setState(() => index = 3);
+      await showFollowUpTaskComposer(
+        context,
+        initialType: action == 'visit' ? 'بازدید' : 'یادآوری',
+      );
+      if (mounted) _openCreateSheet();
+      return;
+    }
+    _showNotReady('یادداشت سریع');
+    _openCreateSheet();
   }
 
   @override
@@ -305,24 +340,32 @@ class _NavItem extends StatelessWidget {
   }
 }
 
-class _CreateAction extends StatelessWidget {
-  const _CreateAction({required this.icon, required this.title, required this.onTap});
+class _CreateGridAction extends StatelessWidget {
+  const _CreateGridAction({required this.icon, required this.title, required this.onTap});
   final IconData icon;
   final String title;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Material(
-        type: MaterialType.transparency,
-        child: ListTile(
-        contentPadding: EdgeInsets.zero,
-        leading: CircleAvatar(
-          backgroundColor: HColors.primary.withValues(alpha: .22),
-          child: Icon(icon, color: HColors.ink),
+    color: Colors.transparent,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(17),
+      child: Container(
+        decoration: BoxDecoration(
+          color: HColors.canvas.withValues(alpha: .72),
+          borderRadius: BorderRadius.circular(17),
+          border: Border.all(color: HColors.outline),
         ),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-        trailing: const Icon(Icons.chevron_left_rounded, color: HColors.muted),
-        onTap: onTap,
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(icon, size: 25, color: HColors.ink),
+          const SizedBox(height: 5),
+          Text(title, textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+        ]),
       ),
-      );
+    ),
+  );
 }
