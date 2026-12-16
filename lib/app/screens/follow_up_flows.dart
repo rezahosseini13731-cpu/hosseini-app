@@ -329,7 +329,7 @@ class _TaskRow extends StatelessWidget {
         const SizedBox(height:6),Text(task.title,style:const TextStyle(fontSize:14,fontWeight:FontWeight.w800)),
         if(person!=null||property!=null) Padding(padding:const EdgeInsets.only(top:5),child:Wrap(spacing:12,children:[if(person!=null)_Relation(icon:Icons.person_outline,label:person.name),if(property!=null)_Relation(icon:Icons.apartment_outlined,label:property.title)])),
       ]))),
-      AnimatedCrossFade(firstChild:const SizedBox(width:double.infinity),secondChild:_TaskExpanded(task:task,readOnly:followUpClosedStatuses.contains(task.status),onComplete:onComplete,onReschedule:onReschedule,onCancel:onCancel),crossFadeState:expanded?CrossFadeState.showSecond:CrossFadeState.showFirst,duration:const Duration(milliseconds:180)),
+      AnimatedSize(alignment:Alignment.topCenter,curve:Curves.easeInOut,duration:const Duration(milliseconds:180),child:expanded?_TaskExpanded(task:task,readOnly:followUpClosedStatuses.contains(task.status),onComplete:onComplete,onReschedule:onReschedule,onCancel:onCancel):const SizedBox(width:double.infinity,height:0)),
       const Divider(height:1),
     ]));
   }
