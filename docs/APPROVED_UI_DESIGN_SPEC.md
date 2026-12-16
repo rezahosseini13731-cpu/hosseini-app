@@ -394,3 +394,12 @@ This addendum captures the current visual direction from the reviewed full Home-
 - Tapping the push opens HOSSEINI directly at the exact incoming viewing-request record under Follow-ups → **ورودی‌های جدید**. The record remains **در انتظار هماهنگی** until the owner coordinates and confirms the visit.
 - Persist the request server-side as the durable source of truth and use push only as an alert. Dismissing/missing a notification must not dismiss, delete, or complete the request; it remains available in Follow-ups.
 - Provider selection, notification permission onboarding/settings, lock-screen privacy/content, retry/deduplication, and multi-device behavior remain open. This is a UX requirement, not implementation authorization.
+
+
+## Follow-ups — distinct terminal outcomes (owner-approved, 2026-12-16)
+
+- Keep **انجام‌شده** and **ردشده / لغوشده** as separate terminal outcomes.
+- **انجام‌شده** records that the intended action was completed; **ردشده / لغوشده** records that the item was stopped and will not proceed.
+- Preserve the distinction in item history and any future reporting. Do not map both to one undifferentiated closed/done state.
+- Only this terminal-outcome distinction is approved. The complete status vocabulary, transitions, reopening behavior, and interaction with incoming items/visits remain open.
+- Design approval only; no implementation or technical changes are authorized.
