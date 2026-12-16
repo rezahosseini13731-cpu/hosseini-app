@@ -282,7 +282,7 @@ void main() {
     expect(find.text('یادداشت سریع'), findsOneWidget);
   });
 
-  testWidgets('property form validates and adds an in-memory record', (tester) async {
+  testWidgets('property wizard validates and adds an in-memory record', (tester) async {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('ثبت مورد جدید'));
@@ -290,51 +290,84 @@ void main() {
     await tester.tap(find.text('ثبت ملک'));
     await tester.pumpAndSettle();
 
-    await scrollFormTo(tester, find.byKey(const Key('property-save')));
+    for (var i = 0; i < 5; i++) {
+      await tester.tap(find.byKey(const Key('property-wizard-next')));
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.byKey(const Key('property-save')));
     await tester.pumpAndSettle();
-    await scrollFormTo(tester, find.byKey(const Key('property-title')));
-    expect(find.text('این فیلد الزامی است.'), findsAtLeastNWidgets(1));
+    expect(find.text('عنوان پرونده را وارد کنید.'), findsOneWidget);
+    expect(find.byKey(const Key('property-title')), findsOneWidget);
+
     await tester.enterText(find.byKey(const Key('property-title')), 'دفتر تست UI');
-    await scrollFormTo(tester, find.byKey(const Key('property-neighborhood')));
-    await tester.enterText(find.byKey(const Key('property-neighborhood')), 'ونک');
-    await scrollFormTo(tester, find.byKey(const Key('property-size')));
-    await tester.enterText(find.byKey(const Key('property-size')), '۱۲۰');
-    await scrollFormTo(tester, find.byKey(const Key('property-price')));
-    await tester.enterText(find.byKey(const Key('property-price')), 'قیمت توافقی');
-    await scrollFormTo(tester, find.byKey(const Key('property-type')));
     await tester.tap(find.byKey(const Key('property-type')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('اداری').last);
     await tester.pumpAndSettle();
-    await scrollFormTo(tester, find.byKey(const Key('property-deal')));
     await tester.tap(find.byKey(const Key('property-deal')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('فروش').last);
     await tester.pumpAndSettle();
-    await scrollFormTo(tester, find.byKey(const Key('property-save')));
+    await tester.tap(find.byKey(const Key('property-wizard-next')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('property-neighborhood')), 'ونک');
+    await tester.enterText(find.byKey(const Key('property-size')), '۱۲۰');
+    await tester.tap(find.byKey(const Key('property-wizard-next')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('property-wizard-next')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('property-price')), 'قیمت توافقی');
+    await tester.tap(find.byKey(const Key('property-wizard-next')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('property-wizard-next')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('property-save')));
     await tester.pumpAndSettle();
-    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, -900));
+
+    await tester.pageBack();
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('دفتر تست UI'));
     expect(find.text('دفتر تست UI'), findsOneWidget);
   });
 
   testWidgets('person form supports both owner and customer roles', (tester) async {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('ثبت مورد جدید'));
+    await tester.tap(find.text('اشخاص'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('ثبت مشتری'));
+    await tester.tap(find.byTooltip('ثبت شخص جدید'));
     await tester.pumpAndSettle();
     expect(find.text('ثبت شخص جدید'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('person-name')), 'شخص تست UI');
     await tester.enterText(find.byKey(const Key('person-phone')), '09120000004');
     await tester.tap(find.text('مالک'));
-    // The quick-create flow preselects the Customer role; keep it selected.
+    await tester.tap(find.text('مشتری'));
     await tester.tap(find.byKey(const Key('person-save')));
     await tester.pumpAndSettle();
     expect(find.text('شخص تست UI'), findsOneWidget);
+  });
+
+  testWidgets('quick customer sheet saves optional details and opens canonical profile', (tester) async {
+    await tester.pumpWidget(const HosseiniApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('ثبت مورد جدید'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ثبت مشتری'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('quick-customer-name')), 'مشتری سریع تست');
+    await tester.enterText(find.byKey(const Key('quick-customer-phone')), '09121112222');
+    await tester.enterText(find.byKey(const Key('quick-customer-budget')), '۵۰ میلیارد');
+    await tester.enterText(find.byKey(const Key('quick-customer-locations')), 'ونک');
+    await tester.tap(find.byKey(const Key('quick-customer-save')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ذخیره و تکمیل پروفایل'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مشتری سریع تست'), findsOneWidget);
+    expect(find.text('۵۰ میلیارد'), findsOneWidget);
+    expect(find.text('ونک'), findsWidgets);
   });
 
   testWidgets('assistant orb opens the assistant screen', (tester) async {

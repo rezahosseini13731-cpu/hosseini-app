@@ -252,7 +252,7 @@ class _ImportantFollowUps extends StatelessWidget {
               dense: true,
               leading: Icon(
                 task.dueAt.isBefore(nowUtc) ? Icons.warning_amber_rounded : Icons.event_available_outlined,
-                color: task.dueAt.isBefore(nowUtc) ? HColors.coral : HColors.teal,
+                color: task.dueAt.isBefore(nowUtc) ? Colors.orange : HColors.teal,
               ),
               title: Text(task.title, maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontWeight: FontWeight.w700)),
