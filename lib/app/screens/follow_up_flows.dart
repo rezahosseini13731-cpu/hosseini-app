@@ -452,11 +452,144 @@ class _Empty extends StatelessWidget {
   @override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.symmetric(vertical:18,horizontal:14),child:Text(message,textAlign:TextAlign.center,style:const TextStyle(color:HColors.muted,fontSize:12)));
 }
 Future<void> showFollowUpTaskComposer(BuildContext context, {String initialType = 'یادآوری'}) async {
-  final draft = await showDialog<_TaskDraft>(context: context, builder: (_) => _TaskDialog(initialType: initialType));
+  final draft = await showModalBottomSheet<_TaskDraft>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (sheetContext) => SizedBox(
+      height: MediaQuery.of(sheetContext).size.height * .72,
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+        child: _TaskComposerSheet(initialType: initialType),
+      ),
+    ),
+  );
   if (draft != null && context.mounted) {
-    FollowUpRecords.instance.addTask(title: draft.title, type: draft.type, dueAt: draft.dueAt,
-      description: draft.description, personId: draft.personId, propertyId: draft.propertyId, offerId: draft.offerId);
+    try {
+      FollowUpRecords.instance.addTask(title: draft.title, type: draft.type, dueAt: draft.dueAt,
+        description: draft.description, personId: draft.personId, propertyId: draft.propertyId, offerId: draft.offerId);
+    } catch (error) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('ثبت پیگیری انجام نشد: $error')));
+    }
   }
+}
+
+class _TaskComposerSheet extends StatefulWidget {
+  const _TaskComposerSheet({required this.initialType});
+  final String initialType;
+  @override State<_TaskComposerSheet> createState() => _TaskComposerSheetState();
+}
+class _TaskComposerSheetState extends State<_TaskComposerSheet> {
+  final title = TextEditingController();
+  final description = TextEditingController();
+  late String type = widget.initialType;
+  DateTime? dueAt;
+  int? personId, propertyId, offerId;
+
+  @override
+  void dispose() {
+    title.dispose();
+    description.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    if (title.text.trim().isEmpty || dueAt == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('عنوان و موعد دقیق الزامی است.')),
+      );
+      return;
+    }
+    Navigator.pop(context, _TaskDraft(
+      title.text.trim(), type, dueAt!, description.text.trim(), personId, propertyId, offerId,
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      leading: IconButton(tooltip: 'بستن', onPressed: () => Navigator.pop(context),
+        icon: const Icon(Icons.close_rounded)),
+      title: Text(type == 'بازدید' ? 'ثبت بازدید' : 'ثبت پیگیری'),
+    ),
+    body: ListView(
+      padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
+      children: [
+        TextField(
+          key: const Key('quick-followup-title'),
+          controller: title,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'عنوان کار *'),
+        ),
+        DropdownButtonFormField<String>(
+          key: const Key('quick-followup-type'),
+          initialValue: type,
+          decoration: const InputDecoration(labelText: 'نوع کار'),
+          items: followUpTypes.map((value) =>
+            DropdownMenuItem(value: value, child: Text(value))).toList(),
+          onChanged: (value) => setState(() => type = value ?? type),
+        ),
+        TextField(
+          key: const Key('quick-followup-description'),
+          controller: description,
+          minLines: 2,
+          maxLines: 4,
+          decoration: const InputDecoration(labelText: 'توضیحات (اختیاری)'),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          key: const Key('quick-followup-due'),
+          onPressed: () async {
+            final picked = await pickFollowUpDateTime(context, initial: dueAt);
+            if (picked != null && mounted) setState(() => dueAt = picked);
+          },
+          icon: const Icon(Icons.schedule_rounded),
+          label: Text(dueAt == null ? 'انتخاب تاریخ و ساعت *' : formatFollowUpDateTime(dueAt!)),
+        ),
+        DropdownButtonFormField<int?>(
+          key: const Key('quick-followup-person'),
+          value: personId,
+          decoration: const InputDecoration(labelText: 'شخص مرتبط (اختیاری)'),
+          items: [
+            const DropdownMenuItem<int?>(value: null, child: Text('بدون ارتباط')),
+            ...DemoRecords.instance.people.map((person) =>
+              DropdownMenuItem<int?>(value: person.id, child: Text(person.name))),
+          ],
+          onChanged: (value) => setState(() => personId = value),
+        ),
+        DropdownButtonFormField<int?>(
+          key: const Key('quick-followup-property'),
+          value: propertyId,
+          decoration: const InputDecoration(labelText: 'ملک مرتبط (اختیاری)'),
+          items: [
+            const DropdownMenuItem<int?>(value: null, child: Text('بدون ارتباط')),
+            ...DemoRecords.instance.properties.map((property) =>
+              DropdownMenuItem<int?>(value: property.id, child: Text(property.title))),
+          ],
+          onChanged: (value) => setState(() { propertyId = value; offerId = null; }),
+        ),
+        if (propertyId != null)
+          DropdownButtonFormField<int?>(
+            key: const Key('quick-followup-offer'),
+            value: offerId,
+            decoration: const InputDecoration(labelText: 'پیشنهاد مرتبط (اختیاری)'),
+            items: [
+              const DropdownMenuItem<int?>(value: null, child: Text('بدون پیشنهاد')),
+              ...DemoRecords.instance.offers.where((offer) => offer.propertyId == propertyId).map((offer) =>
+                DropdownMenuItem<int?>(value: offer.id, child: Text('${offer.deal} · ${offer.price}'))),
+            ],
+            onChanged: (value) => setState(() => offerId = value),
+          ),
+        const SizedBox(height: 18),
+        FilledButton.icon(
+          key: const Key('quick-followup-save'),
+          onPressed: _save,
+          icon: const Icon(Icons.check_rounded),
+          label: const Text('ثبت'),
+        ),
+      ],
+    ),
+  );
 }
 
 class _TaskDraft { const _TaskDraft(this.title,this.type,this.dueAt,this.description,this.personId,this.propertyId,this.offerId); final String title,type,description; final DateTime dueAt; final int? personId,propertyId,offerId; }
