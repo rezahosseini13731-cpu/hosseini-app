@@ -272,11 +272,6 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
     final dayTasks=FollowUpRecords.instance.forDay(selectedDay).where((t)=>!followUpClosedStatuses.contains(t.status)).toList();
     return ListView(key:const Key('follow-ups-screen'),padding:const EdgeInsets.fromLTRB(18,10,18,112),children:[
       Row(children:[const Expanded(child:SectionHeading(title:'پیگیری‌ها',subtitle:'ورودی‌ها، کارهای روزمره و تقویم')),IconButton(tooltip:'ثبت پیگیری جدید',onPressed:_newTask,icon:const Icon(Icons.add_task_rounded,color:HColors.teal))]),
-      Card(child:ListTile(leading:const Icon(Icons.calendar_month_rounded,color:HColors.teal),title:Text('${persianWeekday(selectedDay)}، ${JalaliDate.fromGregorian(selectedDay).formatted}'),subtitle:Text(calendarOpen?'تقویم را ببندید':'تقویم و برنامه روزانه'),trailing:Icon(calendarOpen?Icons.expand_less:Icons.expand_more),onTap:()=>setState(()=>calendarOpen=!calendarOpen))),
-      if(calendarOpen)...[
-        OutlinedButton.icon(onPressed:()async{final n=tehranBusinessDateTime();final d=await showDatePicker(context:context,initialDate:DateTime(selectedDay.year,selectedDay.month,selectedDay.day),firstDate:DateTime(n.year-1),lastDate:DateTime(n.year+5),helpText:'انتخاب روز');if(d!=null)setState(()=>selectedDay=d);},icon:const Icon(Icons.event),label:const Text('انتخاب تاریخ')),
-        if(dayTasks.isEmpty) const _Empty('برای این روز پیگیری ثبت نشده است.') else for(final t in dayTasks) _TaskRow(task:t,expanded:expandedId==t.id,onToggle:()=>setState(()=>expandedId=expandedId==t.id?null:t.id),onComplete:()=>FollowUpRecords.instance.updateStatus(t.id,'انجام‌شده'),onReschedule:()=>_reschedule(t),onCancel:()=>_cancel(t)),
-      ],
       Row(children:[const Expanded(child:SectionHeading(title:'ورودی‌های جدید',subtitle:'مواردی که نیازمند بررسی و تصمیم مالک‌اند')),IconButton(tooltip:'ثبت ورودی دریافتی',onPressed:_newIncoming,icon:const Icon(Icons.add_circle_outline_rounded))]),
       if(FollowUpRecords.instance.incoming.isEmpty) const _Empty('در حال حاضر ورودی جدیدی ثبت نشده است.')
       else for(final item in FollowUpRecords.instance.incoming) _IncomingCard(item:item,onConvert:()=>_incomingAction(item,visit:false),onVisit:()=>_incomingAction(item,visit:true),onDefer:()=>_defer(item),onDismiss:()=>_dismissIncoming(item)),
@@ -299,6 +294,11 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
           ],
         )],
       ),
+      Card(child:ListTile(leading:const Icon(Icons.calendar_month_rounded,color:HColors.teal),title:Text('${persianWeekday(selectedDay)}، ${JalaliDate.fromGregorian(selectedDay).formatted}'),subtitle:Text(calendarOpen?'تقویم را ببندید':'تقویم و برنامه روزانه'),trailing:Icon(calendarOpen?Icons.expand_less:Icons.expand_more),onTap:()=>setState(()=>calendarOpen=!calendarOpen))),
+      if(calendarOpen)...[
+        OutlinedButton.icon(onPressed:()async{final n=tehranBusinessDateTime();final d=await showDatePicker(context:context,initialDate:DateTime(selectedDay.year,selectedDay.month,selectedDay.day),firstDate:DateTime(n.year-1),lastDate:DateTime(n.year+5),helpText:'انتخاب روز');if(d!=null)setState(()=>selectedDay=d);},icon:const Icon(Icons.event),label:const Text('انتخاب تاریخ')),
+        if(dayTasks.isEmpty) const _Empty('برای این روز پیگیری ثبت نشده است.') else for(final t in dayTasks) _TaskRow(task:t,expanded:expandedId==t.id,onToggle:()=>setState(()=>expandedId=expandedId==t.id?null:t.id),onComplete:()=>FollowUpRecords.instance.updateStatus(t.id,'انجام‌شده'),onReschedule:()=>_reschedule(t),onCancel:()=>_cancel(t)),
+      ],
       const SizedBox(height:10),
       for(final group in groups) _TaskGroup(title:group,tasks:open.where((t)=>_bucket(t,now)==group).toList(),initiallyExpanded:true,expandedId:expandedId,onExpanded:(id)=>setState(()=>expandedId=id),onComplete:(t)=>FollowUpRecords.instance.updateStatus(t.id,'انجام‌شده'),onReschedule:_reschedule,onCancel:_cancel),
       _TaskGroup(title:'کارهای انجام‌شده',tasks:done,initiallyExpanded:false,expandedId:expandedId,onExpanded:(id)=>setState(()=>expandedId=id),onComplete:(_){},onReschedule:(_ )async{},onCancel:(_ )async{}),
