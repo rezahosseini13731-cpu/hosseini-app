@@ -1173,3 +1173,17 @@ The customer role section is conceptually grouped into five subject areas: (1) p
 - **Verification:** All three documents re-fetched after write; hashes and approval text checked.
 - **Open items:** Exact fields, labels, ordering, visual anatomy, edit/validation behavior and handling of multiple/changed needs.
 - **Next step:** Define the exact content and interaction behavior within each group; no implementation without separate owner authorization.
+
+
+### Person Profile — customer need group (owner-approved 2026-12-16)
+
+The first customer-role group, «نیاز خرید یا اجاره», has four approved core areas: (1) transaction type — purchase, rent/lease, or both; (2) need status — active or inactive/archived; (3) transaction purpose — residential use, investment, office use, commercial use, or other; and (4) timing — immediate, within one month, one to three months, more than three months, or unknown. Transaction type must remain distinct from property type/use (for example, purchase vs office). Unknown timing must remain explicit, never inferred. Exact controls, multi-value behavior, labels, validation, edit/history behavior, visual anatomy and edge cases remain OPEN. UX/content approval only; no implementation authorization.
+
+#### Decision record — 2026-12-16 — Customer need group core fields
+
+- **Owner decision:** Approved the four core information areas and their conceptual options.
+- **Scope:** UX/content only; no code/assets/Figma/tests/build/data/backend/API/database/migration/merge/release/deployment authorized.
+- **Work performed:** Documentation-only update to the UX decision log, UI specification and Master Handoff.
+- **Verification:** Post-write re-fetch of all three documents and content/hash check.
+- **Open items:** Exact controls, multi-value behavior, labels, validation, edit/history behavior, visual anatomy and edge cases.
+- **Next step:** Define the next group or refine open details of this group; implementation requires separate authorization.
