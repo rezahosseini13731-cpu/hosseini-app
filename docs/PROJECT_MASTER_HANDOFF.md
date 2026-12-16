@@ -1104,3 +1104,17 @@ A follow-on design proposal was prepared after the owner agreed to examine the c
 - **Not done:** No image assets, Figma file, application code, tests, build, data, backend, API, migration, merge, release or deployment were changed or performed.
 - **Next step:** Continue visual design detail review only as requested. Keep implementation blocked until separately authorized.
 - **Handoff verification:** Sequential post-write fetch and SHA/content verification of all three documents is required before declaring this documentation handoff complete.
+
+
+### 2026-12-16 — Owner approval: daily Follow-ups groups and task details
+
+- **Contributor/agent:** ChatGPT.
+- **Owner decision:** The owner approved three independent accordion groups for ordinary open work, ordered «عقب‌افتاده»، «امروز»، «آینده». Each group title shows its item count. The overdue group receives stronger emphasis only when it contains items; an empty group must not appear as an active warning.
+- **Expanded task details:** Opening a task reveals title/description, canonical linked person/property/offer where applicable, due date/time and due-date change history, notes, and follow-up activity history. Explicit actions may include completion, rescheduling, and cancellation/rejection as appropriate. Opening a task or receiving/dismissing a notification never completes it; completion requires explicit owner action. Completed and rejected/cancelled remain distinct.
+- **Continuity:** The separately approved «ورودی‌های جدید» section remains above and separate from these ordinary task groups. Incoming items awaiting review are not ordinary daily work until explicitly triaged.
+- **Approval boundary:** Structure, count placement, conditional overdue emphasis, and task-detail/action principles approved. Exact row/card anatomy, typography, spacing, colors, icons, motion, confirmation dialogs, and edge cases remain OPEN. This is design approval only; no implementation authorization.
+- **Starting state checked:** UX blob SHA `6ccf2004f61fdafe6cbed07c718aa71cc7d9222b`, UI blob SHA `cb1651a5a27569e70d4e621863c57f07bd521de6`, Master blob SHA `24c8f64a84144600c42e4dcd86f0e1d5af56d518`, all fetched from `work/foundation-hardening`. PR #1 was Open, Draft, unmerged at head `111d9dc7f2cd425634f51f133e5867de8e49478f`. Workflow run `49796331084` for that head was completed successfully; combined status returned no status entries. No merge was attempted.
+- **Work performed:** Documentation-only recording in the UX decision log, approved UI design specification, and Master Handoff.
+- **Not done:** No application code, data, assets, Figma file, tests, build, database, backend, API, migration, merge, release, or deployment.
+- **Next step:** Continue remaining Follow-ups design details. Keep implementation blocked until separately authorized.
+- **Handoff verification:** Sequential post-write fetch and SHA/content verification of all three documents, followed by PR/CI status recheck.
