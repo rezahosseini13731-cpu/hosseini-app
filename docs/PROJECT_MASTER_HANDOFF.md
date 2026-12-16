@@ -1272,3 +1272,15 @@ Show the person and property together in a separate, visually quiet line beneath
 **Pre-change checks:** Working branch `work/foundation-hardening` at `5e299b78fc1767df8143397c3fdb6801bfa56b61`; PR #1 is Open/Draft/unmerged. Flutter CI push run #49801328915 for this exact commit completed successfully. The three source documents were fetched from the working branch before editing.
 
 **Open items remain:** Exact row/card anatomy beyond the approved information hierarchy, dimensions, typography, spacing, colors, icon treatment, animation, scroll positioning, action placement, confirmation dialogs, edge cases, and secondary full-detail page content/layout.
+
+
+#### Post-write verification note — 2026-12-16 — collapsed Follow-ups row
+
+After recording the owner's collapsed-row decision, all three reference documents were fetched again from `work/foundation-hardening`. The approved decision text was confirmed in each file. Verified blob SHAs:
+- PROJECT_MASTER_HANDOFF.md: `331cd0b52714af5c1c8bb40b00af0ae2de862b8d`
+- UX_DECISIONS_LOG_2026-12-15.md: `b1949eea9a51a6e40ea6c60ecd9347b39f041ab3`
+- APPROVED_UI_DESIGN_SPEC.md: `217862327b8bdd7b709229ef7ec08543c2ceb1dc`
+
+At verification, branch head was `d1498173b0e09ae81b6fccf9990068b1d098e6e2`. PR #1 was Open/Draft/unmerged. No push-triggered CI run was returned for that latest documentation head at that time. The immediately preceding source commit `5e299b78fc1767df8143397c3fdb6801bfa56b61` did have successful Flutter CI push run #49801328915. This status supersedes the older note that no CI run had yet appeared for `5e299b7...`; it does not claim CI success for the new documentation commits.
+
+No application code, assets, tests, build, data, backend, API, database, migration, merge, release or deployment was performed or authorized.
