@@ -944,3 +944,77 @@ No new state-changing controls, note editing, rescheduling, cancellation or comp
 Task state-changing actions on this page; note creation/editing/deletion; rescheduling; cancellation/rejection/completion; overflow menu; attachments/media; filtering/search/pagination; event taxonomy changes; canonical relationship changes.
 
 **Boundary:** Final UX/UI design only. No implementation, assets, Figma, tests, build, data/backend/API/database/migration, merge, release or deployment authorized.
+
+
+## Person Profile — completed UX/UI specification (2026-12-16)
+
+**Design status: COMPLETE for the current approved scope.** The customer information section remains FROZEN exactly as previously approved; this specification does not expand it.
+
+### Final page order and structure
+1. Identity/contact header.
+2. Appointments and upcoming actions, only if real authoritative items exist.
+3. Role-specific information with independent accordions for genuine roles.
+4. Person-level communication/follow-up history and phone-number history.
+5. Internal notes.
+6. Profile activity/audit history.
+
+One canonical person record, one continuous Persian RTL vertical page. No role tabs, duplicate profiles or sticky action footer.
+
+### Identity and contact header
+- Preserve the approved single row: photo/default avatar, full name and genuine recorded role chips.
+- Primary phone below identity when available.
+- Separate call, SMS, WhatsApp and Telegram icon shortcuts; render only with valid supporting contact details.
+- Secondary operations remain in a restrained three-dot menu. This specification does not invent destructive or new account/identity actions; its action inventory remains limited to separately authorized existing capabilities.
+- Messenger verification is per exact contact/person association: not verified, owner-confirmed, or unknown/unverifiable. A phone number, app handoff or account lookup is not proof of ownership, sending, delivery or reading. Changed numbers do not inherit verification.
+
+### Appointments and upcoming actions
+- Compact preview of actual upcoming appointments/actions linked to the person.
+- Show recorded title/type, due/appointment time, actual status and canonical property/offer link when present.
+- Open the same authoritative task/appointment; never create a duplicate. Task status and scheduling remain governed by Follow-ups.
+- Sort nearest upcoming first. Show overdue only for genuinely open items with a real due time. Omit the section when there are no relevant items; do not fabricate reminders.
+
+### Role-specific accordions
+All applicable accordions start collapsed on first opening and can remain expanded simultaneously. Omit roles the person does not genuinely hold. Never infer roles from messages, inquiries, phone calls or unverified statements.
+
+**Customer — FROZEN:** preserve the five approved groups unchanged: purchase/rental need; desired property characteristics; budget/financial conditions; preferred areas/priorities; customer notes/constraints. Keep optional staff-entered values, explicit unknowns, property-type relevance and strict matching. Do not expand this scope.
+
+**Owner:** show only registered canonical property ownership relationships. Each property row may show thumbnail, title/location and recorded ownership share. Support multiple owners and properties; shares are optional, never inferred or auto-corrected. A total below 100% is incomplete; above 100% is invalid. Show primary property-contact designation only when recorded. Participation/development intent is separate and appears only when explicitly recorded. Property rows open the canonical property file. If no actual registered ownership relationship exists, omit the owner accordion entirely.
+
+**Guard/caretaker:** show only recorded property assignments, explicit role label, current/previous assignment state when stored, canonical property links and available contact details. Never infer employment, authority, ownership, residence or assignment. If the role is genuine but no property association is recorded, show a short factual «ملک مرتبط ثبت نشده» line, not an invented property. Phone history remains in the shared contact section.
+
+**Other people:** retain «سایر اشخاص» as one general catch-all; no nested taxonomy. Show only explicitly recorded relationship labels and canonical links to relevant property/project/person records. Builder/developer, representative, colleague or service-provider associations appear only when explicitly recorded. Do not duplicate property/project details; if no structured relationship exists, keep the section minimal and factual.
+
+### Communication and phone history
+- Person-level history is distinct from property/offer negotiations and task activity. Show only recorded interactions, newest first; channel/type, direction, summary, time and actor only when stored.
+- A shortcut, messenger handoff, notification or page view is not proof of a conversation/message. Never label sent/delivered/read without reliable evidence for that exact state.
+- Dedicated «شماره‌های تماس» subsection: current numbers first, one explicit primary designation, then previous numbers in quieter collapsed history. Preserve number/status/change dates when stored. Number replacement appends history; it never silently erases prior values or transfers messenger verification.
+- Link a communication to a property/offer only when the canonical relationship is recorded. Do not copy full negotiation history into the person profile.
+- If no communication is recorded, show a quiet one-line empty state, not a large blank card. This specification does not add a message-sending or call-logging workflow.
+
+### Internal notes
+- Separate internal notes from customer-facing messages and communication events.
+- Newest first, readable body, subdued author/time only when stored.
+- A note is not verified domain data and does not establish a canonical relationship. Do not duplicate note content in audit history; an audit event may indicate note change only if actually stored.
+- Compact empty state when none exist. Note permissions/editor behavior are not expanded here.
+
+### Profile activity/audit history
+- Factual history of changes/actions on the canonical person record, newest first; concise event label, safely available changed-field context, event time and actor only when stored.
+- Communication events remain in communication history; task lifecycle remains on its authoritative Follow-ups item; property/offer negotiations remain in property/offer history. Use canonical links rather than duplicating histories.
+- Passive profile viewing does not reorder the People directory or create meaningful activity by default.
+- Never fabricate actor, time, prior value, outcome or event. Use a compact empty state if no audit events exist.
+
+### Visual system and interactions
+- Mobile-first Persian RTL, single-column, consistent gutters, comfortable line length and ordinary vertical scroll.
+- Approved light icy-blue/white palette and restrained Liquid Glass. Avoid nested translucent cards; use whitespace and subtle dividers.
+- Compact identity header; quiet factual role chips; restrained consistent icons; clear hierarchy for name/title, section headings and metadata.
+- Role accordions use subtle affordance and short transition; multiple may remain open. No sticky footer. Wider layouts keep the same reading order within a comfortable max-width.
+- Maintain readability at larger system font sizes; never rely on color alone.
+
+### Empty, loading and error states
+- Omit inapplicable roles, absent shortcuts, unknown contact fields and absent relationships; no fact-implying placeholders.
+- A genuine role with no expected relationship may show a short factual line, not an empty card.
+- Quiet geometry-matched skeletons may be used while loading; they must not resemble saved records.
+- Page-level load failure: clear non-destructive message, no fabricated/partial records presented as editable, safe back route. Retry mechanics are not specified.
+- Preserve profile scroll context when returning from canonical records where supported.
+
+**Scope boundary:** Customer information remains FROZEN. No new role taxonomy, identity merge, automatic ownership/participation inference, messenger verification automation, communication sending, task workflow, note permissions/editor, audit schema, backend/data/API changes or implementation authorization.
