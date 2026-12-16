@@ -403,3 +403,13 @@ This addendum captures the current visual direction from the reviewed full Home-
 - Preserve the distinction in item history and any future reporting. Do not map both to one undifferentiated closed/done state.
 - Only this terminal-outcome distinction is approved. The complete status vocabulary, transitions, reopening behavior, and interaction with incoming items/visits remain open.
 - Design approval only; no implementation or technical changes are authorized.
+
+
+## Follow-ups — review boundary, repeatable response cycle, and deferral reminder (owner-approved, 2026-12-16)
+
+- Reserve **در انتظار بررسی** for new items in **ورودی‌های جدید**; do not use it for ordinary follow-ups.
+- Ordinary follow-ups may move repeatedly between **در حال پیگیری** and **منتظر پاسخ**. Every transition is a distinct history/activity event; preserve the full sequence rather than overwriting prior states.
+- A follow-up cannot be saved as **به تعویق افتاده** unless both a reminder date and time are supplied.
+- At the reminder time, make the item due/eligible for the due queue and surface an appropriate reminder under the eventual notification rules. Do not automatically change its status to **در حال پیگیری**; the owner decides and records the next action.
+- Notification channels/delivery/deduplication, snooze behavior, time-zone edge cases, calendar presentation, and the exhaustive status/transition model remain open.
+- UX approval only; no implementation, scheduling/notification service, API, database, migration, build, or deployment is authorized.
