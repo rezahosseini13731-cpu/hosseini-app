@@ -1238,3 +1238,29 @@ Returning from the page should restore the originating Follow-ups group and list
 **OPEN owner decision:** Should this page be inspection/history-only, leaving all task actions in the expanded inline item, or should it also repeat the already-approved actions at the bottom? No action placement or behavior is approved here. Either eventual choice must preserve explicit owner action and the distinction between completion and cancellation/rejection.
 
 Other exact visual details and the threshold for offering the secondary route remain open. This is a design proposal only; no implementation, data changes, tests, build, merge, release or deployment is authorized.
+
+
+## 2026-12-16 — Follow-ups dedicated full-detail task page
+
+**Design specification — secondary route only.** A dedicated «جزئیات کامل پیگیری» page is the secondary destination from «مشاهده همه سوابق» inside the expanded inline task. It is intended for unusually extensive information/history, not as the default way to open a task and not as a second task record.
+
+### Page hierarchy (RTL)
+1. Compact top bar with an explicit back control and title.
+2. Task identity header: title, recorded description if present, current status and current due date/time. Keep due information distinct from event timestamps.
+3. Canonical relationship references to person, property and/or offer only where the authoritative relationship exists; each opens its canonical record. Omit missing links and never infer them.
+4. Due-date history showing recorded previous/new values and change time where stored. Omit the section when there are no recorded changes.
+5. Recorded task notes as a distinct section; show author/time metadata only when available. No note creation/editing is introduced.
+6. Complete factual activity timeline, newest first; show event time and actor only when recorded. Do not manufacture events from viewing the page, notifications or assumptions.
+
+### Presentation and navigation
+- Use a readable single-column RTL layout, generous section spacing, quiet labels, subtle separators and restrained icons.
+- Follow the approved light icy-blue/white palette and moderate Liquid Glass direction; do not invent the still-unapproved dark palette.
+- Long history uses ordinary vertical scrolling; no fixed/sticky action bar.
+- Omit empty sections, blank cards and placeholder values.
+- Back navigation returns to the originating Follow-ups list and preserves the same task's expanded state, group and scroll context.
+- Navigation must not create duplicate tasks, notes or activity events.
+
+### Behavior boundary and unresolved items
+This page is specified as a secondary detail/history view. Do not add state-changing controls, note editing, rescheduling, cancellation or completion actions to this page without separate owner approval. Existing actions remain as previously specified in the expanded inline task. Whether this page should expose actions, overflow-menu contents, history filtering/pagination, attachments/media and editing workflows remain OPEN.
+
+**Authorization:** UX/design only. No code, assets, Figma, tests, build, data/backend/API/database/migration, merge, release or deployment authorized.
