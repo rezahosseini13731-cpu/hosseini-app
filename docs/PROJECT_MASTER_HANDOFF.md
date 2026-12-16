@@ -158,7 +158,7 @@ Outgoing calls initiated through the app may be recorded as **call attempts/hand
 - Notifications alert the owner but do not replace or complete the underlying Follow-ups item.
 - **Device push requirement for customer viewing requests:** an explicit request submitted through a shared property link must trigger a real push notification on the owner's authorized Android/iOS phone, including when HOSSEINI is backgrounded/not open (subject to OS permission/connectivity). Tapping opens the exact request in Follow-ups → **ورودی‌های جدید**. The server-persisted request remains the source of truth and stays **در انتظار هماهنگی** until owner coordination; push delivery/dismissal never completes the work item. Provider, permission UX, lock-screen privacy, retries/deduplication, and multi-device behavior remain open; design approval is not implementation authorization.
  Reviewed incoming items may be explicitly converted into a normal follow-up/task, scheduled visit, sharing action, deferred, or dismissed.
-- Keep customer stage, follow-up urgency, property status, match outcome, and visit-confirmation state independent. Exact lifecycle/status transitions and notification rules remain open.
+- Keep customer stage, follow-up urgency, property status, match outcome, and visit-confirmation state independent. The owner has approved **انجام‌شده** and **ردشده / لغوشده** as distinct terminal outcomes for follow-ups; completed means the intended work was carried out, while rejected/cancelled means it will not proceed. Preserve this distinction in history/reporting. The rest of the status vocabulary, transitions, reopening rules, and status behavior for incoming items/visits remain open.
 - The Create (+) panel currently lists property, customer, visit, follow-up, and quick note as candidate actions. The five-action inventory is not final.
 - Detailed visit, follow-up, and note workflows are not fully designed or operational in the current UI.
 - Offers are separate from physical property records and have independent transaction terms/statuses.
@@ -427,7 +427,7 @@ These are known open items, not permission to decide them autonomously.
 3. **Minimum required fields and draft confirmation:** property drafts and draft-created people must not publish incomplete canonical people accidentally.
 4. **Property domain schemas:** exact category-specific fields and option dictionaries, especially separate مستغلات and ویلایی schemas.
 5. **Typed domain representations:** building-age bands, floor/basement values, area/price, location taxonomy, and transaction/offer statuses.
-6. **Follow-ups, visits, and notes:** detailed workflows, event taxonomy, reminders, calendar behavior, and lifecycle.
+6. **Follow-ups, visits, and notes:** detailed workflows, event taxonomy, reminders, calendar behavior, and lifecycle. The two terminal outcomes (completed vs rejected/cancelled) are approved as distinct; the full status model and transitions remain open.
 7. **Matching eligibility:** exact all-required/unknown/incomplete semantics and permitted match explanations; no unapproved score ranking or invented conversions.
 8. **Authentication/security architecture:** production owner login, TOTP/recovery, trusted devices, sessions, authorization, key management, and recovery.
 9. **Offline persistence and sync:** encrypted local storage, server contracts, conflict records, idempotency, retries, and owner-controlled conflict resolution.
@@ -768,3 +768,17 @@ The append-only session records follow.
 - **Risks/guardrails:** Do not promise delivery when the OS permission is denied or the device has no connectivity. A push is not the durable request record and must never be treated as confirmation of a visit.
 - **Exact next step:** Continue the Follow-ups UX specification, beginning with task/request lifecycle states and transitions; do not begin implementation without separate authorization.
 - **Handoff verification:** All three updated documents were fetched from GitHub after their writes and the device-push requirement was confirmed. PR #1 was refreshed and remained Open/Draft/unmerged. CI status after the final documentation commit was not established in this session.
+
+
+### 2026-12-16 — Approve distinct terminal outcomes for follow-ups
+
+- **Owner-authorized scope:** Record the owner's explicit approval that completed and rejected/cancelled follow-ups must remain separate terminal outcomes; documentation only.
+- **Starting state checked:** Read the current Master Handoff, UX Decisions Log, Approved UI Design Spec, UI Architecture, Source Readiness, and README from `work/foundation-hardening`. Fetched PR #1: Open, Draft, not merged, targeting `main`; head SHA `8f5f132b55d60993544a5217ddf31e4ab3f759a3`. Both push CI run #281 (`49751348278`) and pull_request CI run #282 (`49751351656`) completed successfully for that head.
+- **Work performed:** Added the approved terminal-outcome distinction to the detailed UX log and UI design spec; updated the Master Handoff summary/open-items and appended this session record.
+- **Decisions confirmed/changed:** **انجام‌شده** means the intended action was carried out. **ردشده / لغوشده** means the item will not proceed and is closed without completion. They must remain distinct in history/reporting. This approval does not approve the assistant's proposed complete status list, exact status labels beyond these outcomes, transitions, reopening rules, or incoming-item/visit lifecycle behavior; those remain OPEN.
+- **Files/artifacts changed:** `docs/UX_DECISIONS_LOG_2026-12-15.md`; `docs/APPROVED_UI_DESIGN_SPEC.md`; `docs/PROJECT_MASTER_HANDOFF.md`.
+- **Verification performed:** All three updated files were fetched again from GitHub after sequential writes and their content/blob SHAs checked. PR #1 remains Open, Draft, unmerged; no merge or changes to `main`. CI was checked on the starting PR head as recorded above. No code tests were run specifically for this documentation-only decision.
+- **Not done / limitations:** No application code, database, backend, API, migration, build, merge, release, or deployment action. The full lifecycle/status model, priorities, reminders, calendar, scheduling, and detailed transitions remain to be designed.
+- **Risks, blockers, approvals needed:** None for this documentation update. This design approval is not implementation authorization.
+- **Resulting project status:** The two terminal outcomes are owner-approved and recorded in all three authoritative project documents; the rest of the lifecycle remains open.
+- **Exact next step:** Continue the lifecycle design by resolving the remaining status model and transitions before moving to priorities, reminders, calendar, and scheduling.
