@@ -113,26 +113,17 @@ void main() {
     final property = store.properties.first;
     store.updateProperty(property.copyWith(status: 'فروخته‌شده'));
 
-    await tester.pumpWidget(const HosseiniApp());
+    await tester.pumpWidget(MaterialApp(
+      home: Directionality(textDirection: TextDirection.rtl, child: const PropertiesScreen()),
+    ));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('فایل‌ها'));
-    await tester.pumpAndSettle();
+    await scrollFormTo(tester, find.byKey(const Key('files-category-اداری')));
     await tester.tap(find.byKey(const Key('files-category-اداری')));
     await tester.pumpAndSettle();
-    final filesScroll = find.byKey(const Key('files-screen'));
-    await tester.dragUntilVisible(
-      find.byKey(const Key('files-archive-toggle')),
-      filesScroll,
-      const Offset(0, -280),
-    );
+    await scrollFormTo(tester, find.byKey(const Key('files-archive-toggle')));
     await tester.tap(find.byKey(const Key('files-archive-toggle')));
     await tester.pumpAndSettle();
-
-    await tester.dragUntilVisible(
-      find.text('پرونده بایگانی تست'),
-      filesScroll,
-      const Offset(0, -280),
-    );
+    await scrollFormTo(tester, find.text('پرونده بایگانی تست'));
     expect(find.text('پرونده بایگانی تست'), findsOneWidget);
     await tester.tap(find.byTooltip('بازگرداندن به فایل‌های فعال').first);
     await tester.pumpAndSettle();
@@ -141,19 +132,11 @@ void main() {
   });
 
   testWidgets('a property can add a separate offer without changing property status', (tester) async {
-    await tester.pumpWidget(const HosseiniApp());
+    await tester.pumpWidget(MaterialApp(
+      home: Directionality(textDirection: TextDirection.rtl, child: const PropertiesScreen()),
+    ));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('فایل‌ها'));
-    await tester.pumpAndSettle();
-
-    final filesScroll = find.byKey(const Key('files-screen'));
-    await tester.dragUntilVisible(
-      find.text('دفتر اداری نوساز'),
-      filesScroll,
-      const Offset(0, -280),
-    );
-    await tester.drag(filesScroll, const Offset(0, -180));
-    await tester.pumpAndSettle();
+    await scrollFormTo(tester, find.text('دفتر اداری نوساز'));
     await tester.tap(find.text('دفتر اداری نوساز'));
     await tester.pumpAndSettle();
 
