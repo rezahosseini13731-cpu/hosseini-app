@@ -81,10 +81,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('files-category-مسکونی')));
     await tester.pumpAndSettle();
-    final filesScroll = find.descendant(
-      of: find.byKey(const Key('files-screen')),
-      matching: find.byType(Scrollable),
-    ).first;
+    final filesScroll = find.byKey(const Key('files-screen'));
     await tester.dragUntilVisible(
       find.text('فایلی با این مشخصات پیدا نشد.'),
       filesScroll,
@@ -122,10 +119,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('files-category-اداری')));
     await tester.pumpAndSettle();
-    final filesScroll = find.descendant(
-      of: find.byKey(const Key('files-screen')),
-      matching: find.byType(Scrollable),
-    ).first;
+    final filesScroll = find.byKey(const Key('files-screen'));
     await tester.dragUntilVisible(
       find.byKey(const Key('files-archive-toggle')),
       filesScroll,
@@ -134,6 +128,11 @@ void main() {
     await tester.tap(find.byKey(const Key('files-archive-toggle')));
     await tester.pumpAndSettle();
 
+    await tester.dragUntilVisible(
+      find.text('پرونده بایگانی تست'),
+      filesScroll,
+      const Offset(0, -280),
+    );
     expect(find.text('پرونده بایگانی تست'), findsOneWidget);
     await tester.tap(find.byTooltip('بازگرداندن به فایل‌های فعال').first);
     await tester.pumpAndSettle();
@@ -147,10 +146,7 @@ void main() {
     await tester.tap(find.text('فایل‌ها'));
     await tester.pumpAndSettle();
 
-    final filesScroll = find.descendant(
-      of: find.byKey(const Key('files-screen')),
-      matching: find.byType(Scrollable),
-    ).first;
+    final filesScroll = find.byKey(const Key('files-screen'));
     await tester.dragUntilVisible(
       find.text('دفتر اداری نوساز'),
       filesScroll,
