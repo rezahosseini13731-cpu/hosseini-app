@@ -585,3 +585,29 @@ The owner approved a simplified role-filter structure for the shared people dire
 - Whether an unverified contact can still be opened as an explicitly unverified attempt, and the precise warning/confirmation shown before doing so.
 
 This decision defines the verification principle and owner authority only. It does not authorize implementation, integration with messenger APIs, or any code/backend/database changes.
+
+
+## Follow-ups — incoming opportunities and customer requests (owner-approved, 2026-12-16)
+
+### Follow-ups workspace structure
+- Add a distinct **ورودی‌های جدید** (New incoming items) section at the top of the Follow-ups screen, separate from the ordinary open-task queues (today, overdue, and upcoming) and completed/history items.
+- The purpose of this section is to surface new actionable events that arrive from system matching or customer activity, so they are not buried among manually created tasks.
+
+### System-generated property/customer match suggestions
+- When the matching system identifies a property file as meeting a customer's recorded requirements, create a reviewable incoming item in **ورودی‌های جدید**.
+- Show enough context to assess the suggestion, including the customer, property/file, and the supported match explanation. Do not invent a match score, rank, or certainty; incomplete/unknown data must remain explicit and the existing matching safeguards continue to apply.
+- The item proposes an owner action: review the match and decide whether to share/recommend the file to the customer.
+- Never automatically send a property link or recommendation solely because a match was found. The owner must explicitly choose to share it, dismiss/reject it, or defer it.
+- A match suggestion is an actionable opportunity, not proof that the customer is interested and not a completed communication.
+
+### Customer requests received through shared property links
+- When a customer explicitly submits a viewing request through a shared customer link, create a new incoming item in **ورودی‌های جدید** and raise an important notification for the owner.
+- Preserve the source link, customer, property, submission time, and any requested/preferred visit time or message actually supplied by the customer. Do not fabricate missing details.
+- Treat the request as **در انتظار هماهنگی** (awaiting coordination), not as a confirmed visit. The owner must review and coordinate/confirm the appointment; if no time was supplied, show that it was not specified.
+- The notification informs the owner; the actionable request also remains in Follow-ups until it is resolved or converted into the appropriate scheduled visit/follow-up. Notification delivery alone must not close or complete the item.
+
+### Shared lifecycle principles
+- New incoming items can be reviewed and then explicitly converted into an ordinary follow-up/task, scheduled visit, shared property action, deferred item, or dismissed/rejected item as appropriate.
+- Keep customer stage, follow-up urgency, property status, match result, and visit-confirmation state as distinct concepts; never collapse them into one status.
+- Exact status vocabulary and transitions, notification controls/deduplication, match explanation content, and handling of repeated customer requests remain open for later specification.
+- This is a UX/workflow approval only. It does not authorize implementation, automatic customer messaging, matching-algorithm changes, notification-service integration, API/database changes, or deployment.
