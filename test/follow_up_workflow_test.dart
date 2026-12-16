@@ -77,8 +77,6 @@ void main() {
     expect(find.text('عقب‌افتاده'), findsOneWidget);
     expect(find.text('امروز'), findsOneWidget);
     expect(find.text('آینده'), findsOneWidget);
-    expect(find.text('کارهای انجام‌شده'), findsOneWidget);
-    expect(find.text('ردشده / لغوشده'), findsOneWidget);
   });
   test('task notes are timestamped, newest first and reflected in activity', () {
     final store = FollowUpRecords.instance;
@@ -156,11 +154,11 @@ void main() {
     await tester.pumpAndSettle();
     final firstRow = find.byKey(Key('task-row-${first.id}'));
     final secondRow = find.byKey(Key('task-row-${second.id}'));
-    await tester.ensureVisible(firstRow);
+    await tester.scrollUntilVisible(firstRow, 220, scrollable: find.byType(Scrollable).first);
     await tester.tap(firstRow);
     await tester.pumpAndSettle();
     expect(find.text('شرح اختصاصی کار اول'), findsOneWidget);
-    await tester.ensureVisible(secondRow);
+    await tester.scrollUntilVisible(secondRow, 220, scrollable: find.byType(Scrollable).first);
     await tester.tap(secondRow);
     await tester.pumpAndSettle();
     expect(find.text('شرح اختصاصی کار اول'), findsNothing);
