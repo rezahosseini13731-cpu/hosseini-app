@@ -1219,3 +1219,22 @@ The owner also delegated minor visual/presentation choices for the remaining Fol
 **Still OPEN:** exact typography, dimensions, section spacing, animation/scroll positioning, threshold for offering the full-detail route, confirmation behavior, rescheduling interaction, cancellation/rejection details, and full-detail page composition.
 
 **Approval boundary:** This is a presentation specification made within the owner's limited delegation for minor Follow-ups visual details. It does not authorize implementation, assets, Figma work, tests, builds, data/backend/API/database/migrations, merge, release or deployment. Any material workflow or behavior change still requires explicit owner approval.
+
+
+## 2026-12-16 — Follow-ups dedicated full-detail page: initial proposal (OPEN)
+
+The dedicated full-detail page is a secondary route for unusually extensive task information/history. Inline expansion inside the Follow-ups list remains the default; ordinary row taps must not navigate to the full page.
+
+**Proposed content order:**
+1. Compact page header and back control.
+2. Task status, current due date/time, title and recorded description.
+3. Existing canonical links to person, property and/or offer, shown only when the authoritative relationship exists.
+4. Current due information and recorded due-date-change history.
+5. Recorded task notes, with author/time only when available.
+6. Complete factual activity history, newest first, with event timestamps clearly distinguished from due date/time.
+
+Returning from the page should restore the originating Follow-ups group and list position. The page should use a calm vertical layout, readable spacing, quiet section labels and subtle separators, consistent with the approved light icy-blue/white Liquid Glass direction. Omit empty sections and missing data. Do not infer relationships or add note editing/creation behavior.
+
+**OPEN owner decision:** Should this page be inspection/history-only, leaving all task actions in the expanded inline item, or should it also repeat the already-approved actions at the bottom? No action placement or behavior is approved here. Either eventual choice must preserve explicit owner action and the distinction between completion and cancellation/rejection.
+
+Other exact visual details and the threshold for offering the secondary route remain open. This is a design proposal only; no implementation, data changes, tests, build, merge, release or deployment is authorized.
