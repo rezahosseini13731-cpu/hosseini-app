@@ -517,3 +517,18 @@ These values are test fixtures only, not real records or recommended default val
 
 ### Open for owner review
 Exact component placement, card anatomy, typography/dimensions, event taxonomy, multiple-related-record density, repeated viewing-request presentation, and final copy remain OPEN. Existing approved decisions remain unchanged. No code, data, backend, API, database, migration, test, build, merge, or deployment is authorized by this proposal.
+
+
+## Owner-approved architecture boundary — connected three-screen workflow (2026-12-16)
+
+The owner explicitly accepted the overall responsibility model after reviewing the fictional one-customer/two-property scenario. The following architecture and behavior are **APPROVED** (not merely proposed):
+
+- Person profile is the canonical relationship hub for identity, roles, customer needs, person communications, and person-level history.
+- Property detail is the canonical asset/offer hub for one physical property, its facts/status/ownership, and independent sale/rent offers.
+- Follow-ups is the action and incoming-work hub for authoritative tasks, reminders, match suggestions awaiting review, and viewing requests.
+- Links open canonical person/property/offer records or the one authoritative task/request; no duplicate mini-records, tasks, or timeline events.
+- Mandatory matching criteria remain strict: a known failure such as a price above the customer's recorded ceiling excludes that property from eligible results. Show reasons/evidence and unknowns; do not use an opaque score to mask a failed criterion.
+- Sharing requires explicit owner action. A shared file is not automatically an expression of customer interest. A viewing request begins as «در انتظار هماهنگی», not a confirmed visit.
+- The person communication history and property/offer negotiation history remain properly scoped; linked references may expose the same event in context without duplicating it.
+
+**Not approved by this decision:** exact card/row placement and anatomy, dimensions/typography, detailed relationship labels, timeline taxonomy, multiple-record density, repeated viewing-request edge cases, and implementation. These remain OPEN. Existing approved visual and navigation decisions remain unchanged. This approval does not authorize code, data, backend, API, database, migration, test, build, merge, or deployment work.
