@@ -54,9 +54,7 @@ class _LaunchScreenState extends State<LaunchScreen> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Theme.of(context).brightness == Brightness.dark
-            ? HColors.darkCanvas
-            : HColors.canvas,
+        backgroundColor: HColors.canvas,
         body: Center(
           child: AnimatedBuilder(
             animation: _controller,
