@@ -532,3 +532,50 @@ The owner explicitly accepted the overall responsibility model after reviewing t
 - The person communication history and property/offer negotiation history remain properly scoped; linked references may expose the same event in context without duplicating it.
 
 **Not approved by this decision:** exact card/row placement and anatomy, dimensions/typography, detailed relationship labels, timeline taxonomy, multiple-record density, repeated viewing-request edge cases, and implementation. These remain OPEN. Existing approved visual and navigation decisions remain unchanged. This approval does not authorize code, data, backend, API, database, migration, test, build, merge, or deployment work.
+
+
+## سه صفحه متصل — مشخصات پیشنهادی بصری و تعامل (OPEN / نیازمند تأیید مالک، 2026-12-16)
+
+**مرز وضعیت:** این سند پیشنهاد طراحی را ثبت می‌کند؛ تنها معماری و اصول رفتاری مندرج در بخش «Owner-approved architecture boundary» تأیید شده‌اند. اجزای زیر هنوز Approved نیستند و مجوز پیاده‌سازی ندارند.
+
+### Design language مشترک
+- Light theme فقط: زمینه‌ی icy white/blue، کارت‌های شیشه‌ای با frosting متوسط، مرز بسیار ظریف، بازتاب و سایه‌ی نرم. حفظ خوانایی بر شفافیت مقدم است.
+- رنگ‌های مرجع مالک: #78C6FF، #9DD7FF، #BCE7FF، #D6F0FF، #EAF7FF، #F5FBFF. semantic colors و typography tokens هنوز نهایی نیستند.
+- شبکه‌ی spacing پیشنهادی 8pt؛ شعاع گوشه و ارتفاع کنترل‌ها در سه صفحه یکپارچه؛ آیکون‌های line سبک؛ عنوان‌ها کوتاه و متن متادیتا کم‌کنتراست اما خوانا.
+- حفظ floating Liquid Glass Dock و دستیار مستقل از bottom navigation. عدم طراحی dark palette تا دریافت ورودی مالک.
+
+### Person profile — proposed screen anatomy
+1. Compact identity header: portrait/avatar, full name, actual roles, primary phone, overflow actions.
+2. Four compact communication shortcuts (call, SMS, WhatsApp, Telegram) only where applicable; verification status is not inferred from phone number or app launch.
+3. Near-term appointments/actions section, shown only when actual linked records exist; each item deep-links to its canonical Follow-ups item.
+4. Independent role accordions, all collapsed on first open; render only actual roles. Customer requirements show source/validity and explicit unknowns.
+5. Person communication/follow-up history, internal notes, then profile activity/history, preserving approved section order.
+6. Property/offer negotiation details stay in the property/offer record; person timeline may show a factual reference but not a duplicated event.
+
+### Property detail — proposed screen anatomy
+1. Preserve approved photographic hero with restrained dark gradient, property title, location, status and relevant price/offer context.
+2. Compact key-specification strip/cards below hero; visually distinguish confirmed, owner-reported, unverified and unknown values.
+3. Preserve single-page expandable sections; no topic-tab redesign.
+4. Independent offer cards for sale/rent, each with its own terms, status, date and history; the property remains one canonical physical asset.
+5. Compact expandable «مشتریان مرتبط و درخواست‌ها» area with five separate states: match awaiting review; actually shared; explicit interest; viewing request awaiting coordination; confirmed visit. Do not merge these into one ambiguous total.
+6. Rows link to canonical person or exact authoritative Follow-ups item. Any ineligible match explanation states the actual mandatory mismatch; no misleading score.
+
+### Follow-ups — proposed screen anatomy
+1. Vertical sections in this order: «ورودی‌های جدید»; open work grouped as overdue/today/upcoming; «کارهای انجام‌شده»; «ردشده / لغوشده». Calendar remains within Follow-ups.
+2. Incoming item card shows item type/title, canonical person, exact property/offer, received timestamp, evidence/unknowns and review action.
+3. Match review exposes each mandatory criterion and its evidence/status. Sharing action remains gated by explicit owner review.
+4. Viewing request starts «در انتظار هماهنگی»; push opens the exact item and never changes its status.
+5. Ordinary task row shows title, due cue, state, related person/property/offer and next action. Completion and rejection/cancellation remain visually and semantically distinct.
+6. Standalone exact-time reminders and ordinary due-day follow-ups must retain their separately approved reminder timing.
+
+### Cross-screen and responsive behavior
+- Canonical deep links only; no duplicate task, request, person, property, offer, or timeline event.
+- Preserve list search/filter/scroll context on return where practical.
+- Use compact mobile-first RTL cards and progressive disclosure. Do not use desktop tables, default Kanban, excessive pipeline stages, decorative KPIs or duplicate summary cards.
+- Opening a file, notification, messenger, or link is not proof of interest, a confirmed visit, a successful call, or completed work.
+- Motion should be restrained, respect reduced-motion preferences and not obscure status changes. All controls need accessible labels and usable touch targets; verify contrast in both supported mobile platforms.
+
+### Open design decisions
+Exact spacing/dimensions, typography scale, semantic status colors, component states, event taxonomy, multiple-record density, repeated viewing-request grouping, calendar/filter anatomy, empty/loading/error states and final microcopy require owner review. No dark palette is proposed.
+
+**No implementation authorization:** No application code, data, backend, API, database, migration, tests, build, merge, release or deployment is authorized by this proposal.
