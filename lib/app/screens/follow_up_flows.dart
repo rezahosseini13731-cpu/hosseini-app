@@ -135,6 +135,10 @@ class FollowUpRecords extends ChangeNotifier {
     _incoming[i] = item.copyWith(status: 'تبدیل به پیگیری', convertedTaskId: task.id);
     notifyListeners(); return task;
   }
+  void deferTask(int id, DateTime reminderAt) {
+    reschedule(id, reminderAt);
+    updateStatus(id, 'به تعویق افتاده');
+  }
   void deferIncoming(int id, DateTime reminderAt) {
     final i = _incoming.indexWhere((e) => e.id == id && e.isOpen);
     if (i < 0) throw StateError('ورودی دیگر باز نیست.');
@@ -163,8 +167,11 @@ String _bucket(FollowUpTask task, DateTime now) {
 }
 Future<DateTime?> pickFollowUpDateTime(BuildContext context, {DateTime? initial}) async {
   final now = tehranBusinessDateTime(), start = initial == null ? now : tehranBusinessDateTime(initial);
-  final date = await showDatePicker(context: context, initialDate: DateTime(start.year,start.month,start.day),
-    firstDate: DateTime(now.year,now.month,now.day), lastDate: DateTime(now.year+5), helpText: 'انتخاب تاریخ موعد');
+  final first = DateTime(now.year, now.month, now.day);
+  final proposed = DateTime(start.year, start.month, start.day);
+  final initialDate = proposed.isBefore(first) ? first : proposed;
+  final date = await showDatePicker(context: context, initialDate: initialDate,
+    firstDate: first, lastDate: DateTime(now.year+5), helpText: 'انتخاب تاریخ موعد');
   if (date == null || !context.mounted) return null;
   final time = await showTimePicker(context: context, initialTime: TimeOfDay(hour:start.hour,minute:start.minute), helpText:'انتخاب ساعت دقیق');
   if (time == null) return null;
@@ -263,6 +270,7 @@ class _TaskExpanded extends StatelessWidget {
       FilledButton.icon(onPressed:onComplete,icon:const Icon(Icons.check_rounded),label:const Text('انجام‌شده')),
       OutlinedButton.icon(onPressed:onReschedule,icon:const Icon(Icons.schedule),label:const Text('تغییر موعد')),
       TextButton.icon(onPressed:onCancel,icon:const Icon(Icons.close),label:const Text('لغو / رد')),
+      OutlinedButton(onPressed:()async{final due=await pickFollowUpDateTime(context,initial:task.dueAt);if(due!=null)FollowUpRecords.instance.deferTask(task.id,due);},child:const Text('تعویق با یادآوری')),
       TextButton(onPressed:()=>FollowUpRecords.instance.updateStatus(task.id,task.status=='منتظر پاسخ'?'در حال پیگیری':'منتظر پاسخ'),child:Text(task.status=='منتظر پاسخ'?'ادامه پیگیری':'منتظر پاسخ')),
     ]),
   ]));
@@ -337,10 +345,18 @@ class _Empty extends StatelessWidget {
   const _Empty(this.message); final String message;
   @override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.symmetric(vertical:18,horizontal:14),child:Text(message,textAlign:TextAlign.center,style:const TextStyle(color:HColors.muted,fontSize:12)));
 }
+Future<void> showFollowUpTaskComposer(BuildContext context, {String initialType = 'یادآوری'}) async {
+  final draft = await showDialog<_TaskDraft>(context: context, builder: (_) => _TaskDialog(initialType: initialType));
+  if (draft != null && context.mounted) {
+    FollowUpRecords.instance.addTask(title: draft.title, type: draft.type, dueAt: draft.dueAt,
+      description: draft.description, personId: draft.personId, propertyId: draft.propertyId);
+  }
+}
+
 class _TaskDraft { const _TaskDraft(this.title,this.type,this.dueAt,this.description,this.personId,this.propertyId); final String title,type,description; final DateTime dueAt; final int? personId,propertyId; }
-class _TaskDialog extends StatefulWidget { const _TaskDialog(); @override State<_TaskDialog> createState()=>_TaskDialogState(); }
+class _TaskDialog extends StatefulWidget { const _TaskDialog({this.initialType = 'یادآوری'}); final String initialType; @override State<_TaskDialog> createState()=>_TaskDialogState(); }
 class _TaskDialogState extends State<_TaskDialog> {
-  final title=TextEditingController(),description=TextEditingController(); String type='یادآوری'; DateTime? dueAt; int? personId,propertyId;
+  final title=TextEditingController(),description=TextEditingController(); late String type=widget.initialType; DateTime? dueAt; int? personId,propertyId;
   @override void dispose(){title.dispose();description.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>AlertDialog(title:const Text('ثبت پیگیری جدید'),content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
     TextField(controller:title,autofocus:true,decoration:const InputDecoration(labelText:'عنوان کار *')),
