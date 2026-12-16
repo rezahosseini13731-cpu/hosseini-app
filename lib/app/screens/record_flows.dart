@@ -61,13 +61,14 @@ class OfferRecord {
 
 class PersonRecord {
   const PersonRecord({required this.id, required this.name, required this.phone,
-    required this.roles, required this.areas, this.notes = ''});
+    required this.roles, required this.areas, this.notes = '', this.relationshipLabel = ''});
   final int id;
-  final String name, phone, areas, notes;
+  final String name, phone, areas, notes, relationshipLabel;
   final Set<String> roles;
-  PersonRecord copyWith({String? name, String? phone, Set<String>? roles, String? areas, String? notes}) =>
+  PersonRecord copyWith({String? name, String? phone, Set<String>? roles, String? areas, String? notes, String? relationshipLabel}) =>
     PersonRecord(id: id, name: name ?? this.name, phone: phone ?? this.phone,
-      roles: roles ?? this.roles, areas: areas ?? this.areas, notes: notes ?? this.notes);
+      roles: roles ?? this.roles, areas: areas ?? this.areas, notes: notes ?? this.notes,
+      relationshipLabel: relationshipLabel ?? this.relationshipLabel);
 }
 
 class PersonPhoneHistoryRecord {
@@ -165,6 +166,7 @@ class DemoRecords extends ChangeNotifier {
     final person = people.where((p) => p.id == personId);
     if (person.isEmpty || !person.first.roles.contains('نگهبان/سرایدار')) throw ArgumentError('نقش نگهبان/سرایدار باید صریحاً ثبت شده باشد.');
     if (!properties.any((p) => p.id == propertyId)) throw ArgumentError('ملک انتخاب‌شده وجود ندارد.');
+    if (!['نگهبان', 'سرایدار'].contains(roleLabel)) throw ArgumentError.value(roleLabel, 'roleLabel', 'نقش ارتباط باید نگهبان یا سرایدار باشد.');
     final rows = _guardAssignments.putIfAbsent(personId, () => <GuardPropertyAssignment>[]);
     if (rows.any((a) => a.propertyId == propertyId && a.isCurrent)) return;
     rows.insert(0, GuardPropertyAssignment(personId: personId, propertyId: propertyId,
@@ -413,7 +415,7 @@ class DemoRecords extends ChangeNotifier {
   void addPerson(PersonRecord value) {
     final id = _nextPersonId++;
     people.insert(0, PersonRecord(id: id, name: value.name.trim(), phone: value.phone.trim(),
-      roles: Set.unmodifiable(value.roles), areas: value.areas.trim(), notes: value.notes.trim()));
+      roles: Set.unmodifiable(value.roles), areas: value.areas.trim(), notes: value.notes.trim(), relationshipLabel: value.relationshipLabel.trim()));
     _recordPersonActivity(id, 'پرونده شخص ثبت شد', 'هویت جدید در فهرست اشخاص ثبت شد');
     notifyListeners();
   }
@@ -438,8 +440,9 @@ class DemoRecords extends ChangeNotifier {
     if (old.areas != value.areas) changes.add('محدوده');
     if (old.roles.length != value.roles.length || !old.roles.containsAll(value.roles)) changes.add('نقش‌ها');
     if (old.notes != value.notes) changes.add('یادداشت');
+    if (old.relationshipLabel != value.relationshipLabel) changes.add('نوع ارتباط');
     people[i] = PersonRecord(id: value.id, name: value.name.trim(), phone: value.phone.trim(),
-      roles: Set.unmodifiable(value.roles), areas: value.areas.trim(), notes: value.notes.trim());
+      roles: Set.unmodifiable(value.roles), areas: value.areas.trim(), notes: value.notes.trim(), relationshipLabel: value.relationshipLabel.trim());
     if (changes.isNotEmpty) _recordPersonActivity(value.id, 'اطلاعات شخص ویرایش شد', changes.join('، '));
     notifyListeners();
   }
@@ -1691,8 +1694,9 @@ class _PersonFormScreenState extends State<PersonFormScreen> {
   late final phone = TextEditingController(text: widget.existing?.phone ?? '');
   late final areas = TextEditingController(text: widget.existing?.areas ?? '');
   late final notes = TextEditingController(text: widget.existing?.notes ?? '');
+  late final relationshipLabel = TextEditingController(text: widget.existing?.relationshipLabel ?? '');
   late Set<String> roles = {...(widget.existing?.roles ?? widget.initialRoles)};
-  @override void dispose() { name.dispose(); phone.dispose(); areas.dispose(); notes.dispose(); super.dispose(); }
+  @override void dispose() { name.dispose(); phone.dispose(); areas.dispose(); notes.dispose(); relationshipLabel.dispose(); super.dispose(); }
   String? requiredValue(String? v) => v == null || v.trim().isEmpty ? 'این فیلد الزامی است.' : null;
   String? validatePhone(String? v) {
     if (v == null || v.trim().isEmpty) return 'شماره تماس الزامی است.';
@@ -1704,7 +1708,7 @@ class _PersonFormScreenState extends State<PersonFormScreen> {
     if (roles.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('حداقل یک نقش انتخاب کنید.'))); return; }
     final old = widget.existing;
     final value = PersonRecord(id: old?.id ?? 0, name: name.text.trim(), phone: phone.text.trim(),
-      roles: Set.unmodifiable(roles), areas: areas.text.trim(), notes: notes.text.trim());
+      roles: Set.unmodifiable(roles), areas: areas.text.trim(), notes: notes.text.trim(), relationshipLabel: relationshipLabel.text.trim());
     if (old == null) DemoRecords.instance.addPerson(value); else DemoRecords.instance.updatePerson(value);
     Navigator.pop(context);
   }
@@ -1727,6 +1731,7 @@ class _PersonFormScreenState extends State<PersonFormScreen> {
       )).toList()),
       const SizedBox(height: 12),
       TextFormField(controller: areas, decoration: const InputDecoration(labelText: 'محله‌ها یا محدوده‌های موردنظر')),
+      if (roles.contains('سایر اشخاص')) TextFormField(controller: relationshipLabel, decoration: const InputDecoration(labelText: 'نوع ارتباط ثبت‌شده (اختیاری)')),
       const SizedBox(height: 12),
       TextFormField(controller: notes, minLines: 3, maxLines: 5,
         decoration: const InputDecoration(labelText: 'یادداشت (اختیاری)', alignLabelWithHint: true)),
