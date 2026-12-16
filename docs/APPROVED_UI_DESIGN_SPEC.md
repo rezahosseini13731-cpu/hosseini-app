@@ -446,3 +446,14 @@ This addendum captures the current visual direction from the reviewed full Home-
 - If an ordinary follow-up is not completed by its due date, keep it in the open list as overdue until explicitly completed or otherwise resolved. Do not auto-complete it and do not invent repeated daily alerts.
 - Detailed calendar/list visual presentation remains open for later refinement.
 - UX/UI approval only; no implementation, scheduling/notification service, API, database, migration, build, or deployment is authorized.
+
+
+## External real-estate CRM references — research only (2026-12-16)
+
+The following public references were reviewed to inform future visual/interaction exploration. They are **not approved designs or assets**, and do not authorize copying screens or implementing features:
+- EstBook mobile real-estate CRM portfolio case study: https://contra.com/p/Y3UYmXcP-est-book-real-estate-crm-mobile-app-for-i-os-and-android — mobile-first property/client/task workflows, list and Kanban views, task calendar, and extensive screen/state coverage claimed by the designer.
+- Full Broker product-design case study: https://www.numaux.com/en/projects/full-broker — clear operational hierarchy, readable lists/statuses, client next steps, and responsive mobile adaptations.
+- Dribbble real-estate CRM visual search: https://dribbble.com/tags/real-estate-crm — visual inspiration only; not evidence of working product behavior.
+- Persian RTL GitHub reference: https://github.com/Erfaani/real-estate-crm — useful for domain terminology and right-to-left examples, but repository adoption and quality are not established.
+
+Research caution: portfolio mockups and repository feature lists do not prove usability or production readiness. HOSSEINI's approved visual direction and owner decisions remain authoritative. No new UI pattern or feature is approved by this reference list.
