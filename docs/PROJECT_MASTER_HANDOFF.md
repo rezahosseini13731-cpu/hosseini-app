@@ -711,4 +711,4 @@ The append-only session records follow.
 - **Risks, blockers, approvals needed:** No blocker for this documentation-only update. This design decision is not implementation authorization.
 - **Resulting project status:** Default-collapsed role-specific sections are owner-approved and recorded in all three authoritative documents.
 - **Exact next step:** Continue to the next unresolved UX/UI topic in sequence; do not begin implementation until separately authorized.
-- **Handoff verification:** Pending final document fetch and PR/CI refresh.
+- **Handoff verification:** All three updated documents were fetched again from GitHub and their default-collapsed role-section decision was verified. PR #1 was refreshed after the documentation commits and remained Open, Draft, and unmerged, targeting `main`; the checked head was `b11a7ea65ebfe3705917e67c2492d2c8da2152c5`. Flutter CI push run #260 (ID `49748346591`) was in progress for that head at the time of this check. No code tests were run specifically for this documentation-only decision.
