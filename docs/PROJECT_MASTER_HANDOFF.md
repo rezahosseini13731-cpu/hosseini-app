@@ -866,3 +866,56 @@ The append-only session records follow.
 
 - **CI/PR checkpoint:** For verification commit `d32f8e1a7c256e26ab3bb6cd419eba78c4d81743`, GitHub returned Flutter CI push run #319 (`49756184624`) as **pending**; no pull_request run was returned for that SHA. PR #1 metadata could not be refreshed because the available GitHub connector actions in this session did not include a PR read operation. No merge was attempted.
 - **Post-write verification:** Fetched all three documents again from GitHub after the sequential writes. Verified UX blob `45f6047e88f54f0572ca4665a67f4615193fec6a` contains the benchmark shortlist and caveats; UI blob `83da95daf51d7cdd1b0ebc8d5aeead55d6f10c68` contains the visual-reference section; Master blob `164313b78717804010971c46dd00ccc85254b2bd` contains the research summary and this session record. Latest commit/CI must be checked after this verification-note commit; PR metadata could not be refreshed because no PR read action was available.
+
+
+## Connected workflow design review — person, property, and Follow-ups (proposal only, 2026-12-16)
+
+The three core screens were reviewed as one journey rather than isolated modules. The recommended responsibility split is: **Person profile = relationship hub; Property file = asset/offer hub; Follow-ups = action hub.** Canonical records remain singular; linked references should navigate to the canonical record. Person-level communication history remains with the person; property/offer negotiations and property-specific events remain in their property/offer context. One actionable task/request must have one authoritative record; Home daily-plan surfaces and notifications are views/alerts, not duplicate work items and never completion signals.
+
+Proposed end-to-end flow: open/create the canonical customer → review recorded requirements → inspect a reviewable property/customer match in Follow-ups, including evidence and unknowns → open the canonical property file and inspect its independent offer/status → create/update one follow-up to share the file or coordinate a visit → preserve the resulting interaction in the correct person/property contexts while the task remains open until explicitly resolved. The existing owner-approved rules remain authoritative: no automatic match sharing; a submitted viewing request starts **در انتظار هماهنگی**; a request is not a confirmed visit; customer identity, property status, offer terms, match outcome, follow-up state, and visit confirmation remain separate.
+
+Potential UI cues for later owner review (NOT approved): compact last-interaction/next-action summary in person profile; a compact related-customers/requests entry point in property detail; and Follow-ups items that show action, due/overdue cue, status, and linked person/property/offer context. Avoid duplicating full task lists, copying whole profiles into property records, complex Kanban/status pipelines, or multiple independent copies of one event.
+
+Still OPEN: meaningful-activity event taxonomy; whether and where to show last-interaction/next-action summaries; property presentation of multiple customers/offers/visits; Follow-ups row/card anatomy and calendar; priority model; repeated viewing requests; event references across timelines and audit presentation; complete relationship matrix. This review is a proposal only. No new owner approval or implementation authorization is implied.
+
+### External reference register — sources reviewed and patterns considered
+
+The sources below are the public materials used in the CRM benchmark and connected-screen review. "Pattern considered" means a design idea worth evaluating, not a claim that the source's implementation is proven or that HOSSEINI has adopted it.
+
+1. **EstBook — mobile real-estate CRM case study:** https://contra.com/p/Y3UYmXcP-est-book-real-estate-crm-mobile-app-for-i-os-and-android  
+   Pattern considered: mobile-first relationship between properties, clients, and tasks; list/calendar navigation and task context. The designer's 150+ screen/state and launch claims are portfolio claims, not independently validated usability evidence. The App Store and Google Play listings also describe property/client/task planning: https://apps.apple.com/us/app/estbook/id6794718893 and https://play.google.com/store/apps/details?id=com.estbook.app.
+2. **Full Broker — product-design case study:** https://www.numaux.com/en/projects/full-broker  
+   Pattern considered: clear information architecture across properties, clients, calendar, and follow-up; readable statuses, next steps, and responsive adaptations. It is a case study, not independent proof of production usage.
+3. **Realty CRM — GitHub project:** https://github.com/nurpeisovnurbolofficial/realty-crm  
+   Pattern considered: simple overdue/today/upcoming/done task buckets and a relationship between tasks, notes, and activity history. Repository feature descriptions and tests were not independently audited here; popularity/production quality are not established.
+4. **Melk-o-Memar CRM — Persian/RTL GitHub project:** https://github.com/Erfaani/real-estate-crm  
+   Pattern considered: Persian RTL terminology, property files with associated customers, contact reports, and quick/advanced search. Its small public repository footprint does not establish security, usability, or production quality.
+5. **InsulaCRM — GitHub project:** https://github.com/InsulaCRM/InsulaCRM  
+   Pattern considered only in isolation: activity timeline, calendar, global search, and quick contact actions. Its wholesaling focus, broad automation, and 14 lead statuses are explicitly not a model for HOSSEINI v1.
+6. **Follow Up Boss — commercial CRM:** https://www.followupboss.com/  
+   Pattern considered: lead-response and call-centric follow-up discipline. This is a commercial functional benchmark, not a source for copying UI or code.
+7. **Dribbble — real-estate CRM visual search:** https://dribbble.com/tags/real-estate-crm  
+   Pattern considered: visual exploration only. Screenshots do not prove workflow quality, accessibility, or real product behavior.
+8. **Accolade broker CRM — designer case study:** https://www.ananyadesign.me/case-studies/broker-crm-workflow/  
+   Pattern considered: design around the broker's decision and relationship context, not around an impressive AI score. The designer reports that an early predictive matching concept was rejected by 10 brokers because it bypassed broker judgment and preferences changed; matching was deferred in favor of giving brokers better context. This is a designer-reported case study, not independent research validation. It is a useful caution against over-automating HOSSEINI matching.
+9. **Google Tasks — simplicity analogy only:** https://tasks.google.com/  
+   Pattern considered: low-friction standalone task/reminder creation. This is not a real-estate CRM benchmark and does not imply copying its UI or full feature set; the owner's already-approved reminder rules remain the source of truth.
+
+### Evidence and limitations
+This was desk research of public portfolio pages, product listings, repository descriptions, and product pages. No code was cloned, executed, or audited; no product was directly usability-tested; no security audit or production validation was performed. Author claims are attributed as such. Existing approved HOSSEINI decisions override all external references. No new design is approved by this register.
+
+
+### 2026-12-16 — Review the connected person/property/Follow-ups journey and consolidate source register
+
+- **Contributor/agent:** ChatGPT.
+- **Owner-authorized scope:** Continue the previously suggested design review of the person profile, property file, and Follow-ups as one connected workflow; ensure the third/Master Handoff document explicitly records the external sources and the patterns considered. Documentation and desk research only.
+- **Starting state checked:** Fetched the Master Handoff, UX Decisions Log, and Approved UI Design Spec from `work/foundation-hardening`; reviewed the Master Handoff's mandatory Section 15 protocol and the existing owner-approved person-profile, property, and Follow-ups requirements. Starting blob SHAs: Master `ac93a76977327f614193b099e7b17cff78fbc46a`, UX `45f6047e88f54f0572ca4665a67f4615193fec6a`, UI `83da95daf51d7cdd1b0ebc8d5aeead55d6f10c68`.
+- **Work performed:** Added a non-binding connected-workflow review to the UX log and UI spec. Added a concise cross-screen synthesis and a source register with URLs and the specific patterns considered to this Master Handoff. Added Accolade as a supplementary cautionary case study for human-reviewed matching and recorded Google Tasks strictly as a simplicity analogy already present in the approved reminder context.
+- **Design synthesis (proposal, not owner approval):** Person profile is the relationship hub; property detail is the property/offer hub; Follow-ups is the action hub. Canonical linked records remain singular; person-level communication history and property/offer-specific history retain their appropriate contexts; each actionable task/request has one authoritative record. The example journey connects customer requirements, reviewable match, canonical property/offer inspection, and explicit follow-up/visit coordination without automatic sharing or duplicate task records.
+- **Decisions confirmed/changed:** No new owner-approved UX/UI decision. Existing approvals remain unchanged. Exact summary cues, timeline event taxonomy, linked-record card anatomy, priority/calendar presentation, and repeated viewing-request behavior remain OPEN.
+- **Files/artifacts changed:** `docs/UX_DECISIONS_LOG_2026-12-15.md`; `docs/APPROVED_UI_DESIGN_SPEC.md`; `docs/PROJECT_MASTER_HANDOFF.md`.
+- **Not done / limitations:** No code cloned/executed/audited; no direct usability testing; no security/production validation. No application code, data, API, backend, database, migration, tests, build, merge, or deployment was changed or run. No approval to implement.
+- **Risks/guardrails:** Do not mistake external examples for validated product requirements. Do not import complex Kanban/status/automation breadth. Preserve the existing no-auto-send matching rule, incoming viewing-request state, canonical person model, and distinction between person and property/offer history.
+- **Resulting project status:** Connected-screen review is documented as a proposal; the Master Handoff now records the full source register and the pattern considered for each reference.
+- **Exact next step:** Present the cross-screen recommendations for owner review; only after explicit approval should any specific open design item be promoted to APPROVED or implementation planning.
+- **Handoff verification:** Pending sequential post-write fetch/verification of all three updated documents and a workflow-run check for the resulting head. PR metadata read is not available among the discovered GitHub connector actions; no merge attempted.
