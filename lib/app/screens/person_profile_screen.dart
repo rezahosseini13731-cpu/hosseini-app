@@ -186,6 +186,10 @@ class _CustomerRoleSection extends StatelessWidget {
     return ExpansionTile(key:PageStorageKey('customer-role-$personId'),title:const Text('اطلاعات مشتری',style:TextStyle(fontWeight:FontWeight.w800)),children:[
       ListTile(dense:true,title:const Text('مرحله کاری'),trailing:Text(p.stage)),
       ListTile(dense:true,title:const Text('اولویت'),trailing:Text(p.priority)),
+      if(p.budget.isNotEmpty)ListTile(dense:true,title:const Text('بودجه'),subtitle:Text(p.budget)),
+      if(p.desiredAreaRange.isNotEmpty)ListTile(dense:true,title:const Text('محدوده متراژ'),subtitle:Text(p.desiredAreaRange)),
+      if(p.preferredLocations.isNotEmpty)ListTile(dense:true,title:const Text('محدوده‌های ترجیحی'),subtitle:Text(p.preferredLocations)),
+      if(p.occupation.isNotEmpty)ListTile(dense:true,title:const Text('شرکت یا شغل'),subtitle:Text(p.occupation)),
       const Divider(),
       if(p.needs.isEmpty)const Padding(padding:EdgeInsets.all(10),child:Text('نیازی ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11)))
       else for(final n in p.needs)ListTile(dense:true,leading:const Icon(Icons.search_rounded,color:HColors.teal),title:Text('${n.deal} · ${n.propertyType}'),subtitle:Text([n.areas,n.minSize.isEmpty&&n.maxSize.isEmpty?'':'${n.minSize} تا ${n.maxSize} متر',n.budget].where((s)=>s.trim().isNotEmpty).join(' · '))),
