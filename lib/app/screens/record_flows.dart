@@ -707,6 +707,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
         padding: const EdgeInsets.fromLTRB(18,8,18,112),
         children: [
           const SectionHeading(title: 'پرونده املاک', subtitle: 'جست‌وجو و مدیریت فایل‌ها'),
+          const _PropertyDraftList(),
           TextField(
             key: const Key('files-search'), onChanged: (v) => setState(() => query = v),
             decoration: InputDecoration(
@@ -815,6 +816,44 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
           const Text('این فهرست هنوز از داده‌های نمونه و موقت استفاده می‌کند. پیشنهادهای فروش و اجاره در مدل مستقل معامله در مراحل بعدی تکمیل می‌شوند.',
             textAlign: TextAlign.center, style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.7)),
         ],
+      );
+    },
+  );
+}
+
+class _PropertyDraftList extends StatelessWidget {
+  const _PropertyDraftList();
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: DemoRecords.instance,
+    builder: (context, _) {
+      final drafts = DemoRecords.instance.propertyDrafts;
+      if (drafts.isEmpty) return const SizedBox.shrink();
+      return Card(
+        margin: const EdgeInsets.only(bottom: 12),
+        child: ExpansionTile(
+          key: const Key('property-drafts-section'),
+          title: const Text('پیش‌نویس‌های ناتمام', style: TextStyle(fontWeight: FontWeight.w800)),
+          subtitle: Text('${drafts.length} پیش‌نویس در حافظه موقت'),
+          children: [
+            for (final draft in drafts)
+              ListTile(
+                dense: true,
+                leading: const Icon(Icons.edit_note_rounded, color: HColors.teal),
+                title: Text(draft.values['title']?.trim().isNotEmpty == true
+                  ? draft.values['title']! : 'پرونده بدون عنوان'),
+                subtitle: Text('${draft.values['type']?.isNotEmpty == true ? draft.values['type'] : 'نوع ثبت نشده'} · ${draft.values['neighborhood']?.isNotEmpty == true ? draft.values['neighborhood'] : 'محله ثبت نشده'}'),
+                trailing: IconButton(
+                  tooltip: 'حذف پیش‌نویس',
+                  onPressed: () => DemoRecords.instance.removePropertyDraft(draft.id),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                ),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => PropertyFormScreen(draft: draft),
+                )),
+              ),
+          ],
+        ),
       );
     },
   );
@@ -1864,6 +1903,13 @@ List<(String, String)> _propertyDetailItems(PropertyRecord p) {
   add('کاربری', d.usage); add('سرقفلی', d.goodwill);
   if (d.rentalIncome.isNotEmpty) add('درآمد اجاره‌ای', d.rentalIncome);
   if (p.type == 'کلنگی' && d.participationIntent != 'نامشخص') add('تمایل به مشارکت', d.participationIntent);
+  if (d.guardPersonId != null) {
+    final guard = DemoRecords.instance.people.where((person) => person.id == d.guardPersonId);
+    if (guard.isNotEmpty) add('${d.guardRole}', guard.first.phone.isEmpty
+      ? guard.first.name : '${guard.first.name} · ${guard.first.phone}');
+  }
+  add('زمان بازدید', d.viewingSchedule);
+  add('شرایط هماهنگی بازدید', d.viewingNotes);
   return items;
 }
 class _InfoCard extends StatelessWidget {
@@ -1882,47 +1928,71 @@ class _InfoCard extends StatelessWidget {
 }
 
 class PropertyFormScreen extends StatefulWidget {
-  const PropertyFormScreen({super.key, this.existing});
+  const PropertyFormScreen({super.key, this.existing, this.draft});
   final PropertyRecord? existing;
+  final PropertyDraftRecord? draft;
   @override State<PropertyFormScreen> createState() => _PropertyFormScreenState();
 }
 class _PropertyFormScreenState extends State<PropertyFormScreen> {
   final formKey = GlobalKey<FormState>();
-  late final title = TextEditingController(text: widget.existing?.title ?? '');
-  late final neighborhood = TextEditingController(text: widget.existing?.neighborhood ?? '');
-  late final size = TextEditingController(text: widget.existing?.size ?? '');
-  late final price = TextEditingController(
-    text: widget.existing == null
-        ? ''
-        : (DemoRecords.instance.primaryOfferFor(widget.existing!.id)?.price ?? ''),
-  );
-  late final notes = TextEditingController(text: widget.existing?.notes ?? '');
-  late final buildingAge = TextEditingController(text: widget.existing?.details.buildingAge ?? '');
-  late final floor = TextEditingController(text: widget.existing?.details.floor ?? '');
-  late final unitCount = TextEditingController(text: widget.existing?.details.unitCount ?? '');
-  late final bedrooms = TextEditingController(text: widget.existing?.details.bedrooms ?? '');
-  late final parking = TextEditingController(text: widget.existing?.details.parking ?? '');
-  late final elevator = TextEditingController(text: widget.existing?.details.elevator ?? '');
-  late final storage = TextEditingController(text: widget.existing?.details.storage ?? '');
-  late final ceilingHeight = TextEditingController(text: widget.existing?.details.ceilingHeight ?? '');
-  late final usableCeilingHeight = TextEditingController(text: widget.existing?.details.usableCeilingHeight ?? '');
-  late final landArea = TextEditingController(text: widget.existing?.details.landArea ?? '');
-  late final buildingArea = TextEditingController(text: widget.existing?.details.buildingArea ?? '');
-  late final frontage = TextEditingController(text: widget.existing?.details.frontage ?? '');
-  late final doorwayWidth = TextEditingController(text: widget.existing?.details.doorwayWidth ?? '');
-  late final landLength = TextEditingController(text: widget.existing?.details.landLength ?? '');
-  late final landWidth = TextEditingController(text: widget.existing?.details.landWidth ?? '');
-  late final floorCount = TextEditingController(text: widget.existing?.details.floorCount ?? '');
-  late final yardArea = TextEditingController(text: widget.existing?.details.yardArea ?? '');
-  late final usage = TextEditingController(text: widget.existing?.details.usage ?? '');
-  late final goodwill = TextEditingController(text: widget.existing?.details.goodwill ?? '');
-  late final rentalIncome = TextEditingController(text: widget.existing?.details.rentalIncome ?? '');
-  late String type = widget.existing == null ? '' : _normalizeType(widget.existing?.type);
-  late String deal = widget.existing == null
-      ? ''
-      : (DemoRecords.instance.primaryOfferFor(widget.existing!.id)?.deal ?? '');
-  late String status = widget.existing?.status ?? 'فعال';
-  late String participationIntent = widget.existing?.details.participationIntent ?? 'نامشخص';
+  int step = 0;
+  Set<int> ownerIds = {};
+  final Map<int, TextEditingController> ownerShares = {};
+
+  String _initial(String key, String fallback) => widget.draft?.values[key] ?? fallback;
+  late final title = TextEditingController(text: _initial('title', widget.existing?.title ?? ''));
+  late final neighborhood = TextEditingController(text: _initial('neighborhood', widget.existing?.neighborhood ?? ''));
+  late final size = TextEditingController(text: _initial('size', widget.existing?.size ?? ''));
+  late final price = TextEditingController(text: _initial('price',
+    widget.existing == null ? '' : (DemoRecords.instance.primaryOfferFor(widget.existing!.id)?.price ?? '')));
+  late final notes = TextEditingController(text: _initial('notes', widget.existing?.notes ?? ''));
+  late final buildingAge = TextEditingController(text: _initial('buildingAge', widget.existing?.details.buildingAge ?? ''));
+  late final floor = TextEditingController(text: _initial('floor', widget.existing?.details.floor ?? ''));
+  late final unitCount = TextEditingController(text: _initial('unitCount', widget.existing?.details.unitCount ?? ''));
+  late final bedrooms = TextEditingController(text: _initial('bedrooms', widget.existing?.details.bedrooms ?? ''));
+  late final parking = TextEditingController(text: _initial('parking', widget.existing?.details.parking ?? ''));
+  late final elevator = TextEditingController(text: _initial('elevator', widget.existing?.details.elevator ?? ''));
+  late final storage = TextEditingController(text: _initial('storage', widget.existing?.details.storage ?? ''));
+  late final ceilingHeight = TextEditingController(text: _initial('ceilingHeight', widget.existing?.details.ceilingHeight ?? ''));
+  late final usableCeilingHeight = TextEditingController(text: _initial('usableCeilingHeight', widget.existing?.details.usableCeilingHeight ?? ''));
+  late final landArea = TextEditingController(text: _initial('landArea', widget.existing?.details.landArea ?? ''));
+  late final buildingArea = TextEditingController(text: _initial('buildingArea', widget.existing?.details.buildingArea ?? ''));
+  late final frontage = TextEditingController(text: _initial('frontage', widget.existing?.details.frontage ?? ''));
+  late final doorwayWidth = TextEditingController(text: _initial('doorwayWidth', widget.existing?.details.doorwayWidth ?? ''));
+  late final landLength = TextEditingController(text: _initial('landLength', widget.existing?.details.landLength ?? ''));
+  late final landWidth = TextEditingController(text: _initial('landWidth', widget.existing?.details.landWidth ?? ''));
+  late final floorCount = TextEditingController(text: _initial('floorCount', widget.existing?.details.floorCount ?? ''));
+  late final yardArea = TextEditingController(text: _initial('yardArea', widget.existing?.details.yardArea ?? ''));
+  late final usage = TextEditingController(text: _initial('usage', widget.existing?.details.usage ?? ''));
+  late final goodwill = TextEditingController(text: _initial('goodwill', widget.existing?.details.goodwill ?? ''));
+  late final rentalIncome = TextEditingController(text: _initial('rentalIncome', widget.existing?.details.rentalIncome ?? ''));
+  late final viewingSchedule = TextEditingController(text: _initial('viewingSchedule', widget.existing?.details.viewingSchedule ?? ''));
+  late final viewingNotes = TextEditingController(text: _initial('viewingNotes', widget.existing?.details.viewingNotes ?? ''));
+  late String type = _initial('type', widget.existing == null ? '' : _normalizeType(widget.existing?.type));
+  late String deal = _initial('deal', widget.existing == null ? '' : (DemoRecords.instance.primaryOfferFor(widget.existing!.id)?.deal ?? ''));
+  late String status = _initial('status', widget.existing?.status ?? 'فعال');
+  late String participationIntent = _initial('participationIntent', widget.existing?.details.participationIntent ?? 'نامشخص');
+  late int? guardPersonId = int.tryParse(_initial('guardPersonId', widget.existing?.details.guardPersonId?.toString() ?? ''));
+  late String guardRole = _initial('guardRole', widget.existing?.details.guardRole ?? 'نگهبان');
+
+  @override
+  void initState() {
+    super.initState();
+    final savedOwners = widget.draft?.values['ownerIds'];
+    if (savedOwners != null) {
+      ownerIds = savedOwners.split(',').where((v) => v.isNotEmpty).map(int.parse).toSet();
+    } else if (widget.existing != null) {
+      ownerIds = DemoRecords.instance.ownersFor(widget.existing!.id).map((share) => share.personId).toSet();
+    }
+    for (final id in ownerIds) {
+      final current = DemoRecords.instance.ownersFor(widget.existing?.id ?? -1)
+          .where((share) => share.personId == id);
+      ownerShares[id] = TextEditingController(
+        text: widget.draft?.values['ownerShare_$id'] ??
+          (current.isEmpty ? '' : current.first.percent.toString()),
+      );
+    }
+  }
 
   static String _normalizeType(String? value) {
     if (value == 'آپارتمان مسکونی') return 'مسکونی';
@@ -1940,13 +2010,17 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   bool get isLand => type == 'زمین';
   bool get isOld => type == 'کلنگی';
 
-  @override void dispose() {
+  @override
+  void dispose() {
     for (final c in [title, neighborhood, size, price, notes, buildingAge, floor, unitCount,
       bedrooms, parking, elevator, storage, ceilingHeight, usableCeilingHeight, landArea,
       buildingArea, frontage, doorwayWidth, landLength, landWidth, floorCount, yardArea,
-      usage, goodwill, rentalIncome]) { c.dispose(); }
+      usage, goodwill, rentalIncome, viewingSchedule, viewingNotes, ...ownerShares.values]) {
+      c.dispose();
+    }
     super.dispose();
   }
+
   String? requiredValue(String? v) => v == null || v.trim().isEmpty ? 'این فیلد الزامی است.' : null;
   String _normalizeDigits(String value) => value.trim()
       .replaceAll('۰','0').replaceAll('۱','1').replaceAll('۲','2').replaceAll('۳','3')
@@ -2053,8 +2127,196 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     return fields;
   }
 
+
+  List<Widget> _ownerFields() {
+    final owners = DemoRecords.instance.people.where((person) => person.roles.contains('مالک')).toList();
+    return [
+      const SizedBox(height: 8),
+      const Text('مالکین پرونده', style: TextStyle(fontWeight: FontWeight.w800)),
+      const Text('هر مالک باید جداگانه انتخاب شود؛ مجموع سهم‌ها نباید از ۱۰۰٪ بیشتر شود.',
+        style: TextStyle(color: HColors.muted, fontSize: 11)),
+      if (owners.isEmpty)
+        const Padding(padding: EdgeInsets.only(top: 8), child: Text('برای افزودن مالک، ابتدا شخصی با نقش مالک در بخش اشخاص ثبت کنید.')),
+      Wrap(spacing: 7, runSpacing: 4, children: [
+        for (final person in owners)
+          FilterChip(
+            key: Key('property-owner-${person.id}'),
+            label: Text(person.name),
+            selected: ownerIds.contains(person.id),
+            onSelected: (selected) => setState(() {
+              if (selected) {
+                ownerIds.add(person.id);
+                ownerShares[person.id] = TextEditingController(text: ownerIds.length == 1 ? '100' : '');
+              } else {
+                ownerIds.remove(person.id);
+                ownerShares.remove(person.id)?.dispose();
+              }
+            }),
+          ),
+      ]),
+      for (final person in owners.where((person) => ownerIds.contains(person.id)))
+        _field(ownerShares[person.id]!, 'سهم ${person.name} (درصد)',
+          key: Key('property-owner-share-${person.id}'),
+          keyboardType: TextInputType.number,
+          validator: (value) {
+            if (value == null || value.trim().isEmpty) return 'درصد سهم را وارد کنید.';
+            final parsed = int.tryParse(_normalizeDigits(value));
+            if (parsed == null || parsed < 1 || parsed > 100) return 'سهم باید عدد صحیح بین ۱ تا ۱۰۰ باشد.';
+            return null;
+          }),
+    ];
+  }
+
+  List<Widget> _stepFields() {
+    switch (step) {
+      case 0:
+        return [
+          const Text('مرحله ۱ از ۶ · دسته‌بندی و نوع معامله', style: TextStyle(fontWeight: FontWeight.w800)),
+          TextFormField(key: const Key('property-title'), controller: title,
+            decoration: const InputDecoration(labelText: 'عنوان پرونده')),
+          _choice('دسته‌بندی نوع ملک', type, propertyTypes, (v) => setState(() => type = v ?? ''),
+            key: const Key('property-type')),
+          if (widget.existing == null)
+            _choice('نوع معامله', deal, ['فروش','اجاره'], (v) => setState(() => deal = v ?? ''),
+              key: const Key('property-deal')),
+        ];
+      case 1:
+        return [
+          const Text('مرحله ۲ از ۶ · موقعیت ملک', style: TextStyle(fontWeight: FontWeight.w800)),
+          _field(neighborhood, 'محله', key: const Key('property-neighborhood')),
+          _field(size, 'متراژ اصلی (مترمربع)', key: const Key('property-size'),
+            keyboardType: TextInputType.number),
+        ];
+      case 2:
+        return [
+          const Text('مرحله ۳ از ۶ · مشخصات اختصاصی دسته‌بندی', style: TextStyle(fontWeight: FontWeight.w800)),
+          ..._specificFields(),
+        ];
+      case 3:
+        return [
+          const Text('مرحله ۴ از ۶ · قیمت و شرایط مالی', style: TextStyle(fontWeight: FontWeight.w800)),
+          if (widget.existing == null)
+            _field(price, 'قیمت یا شرایط مالی (تومان)', key: const Key('property-price'))
+          else
+            const Padding(padding: EdgeInsets.only(top: 10), child: Text('پیشنهادهای فروش و اجاره در پرونده ملک، جداگانه و مستقل مدیریت می‌شوند.')),
+          _choice('وضعیت پرونده', status, ['فعال','متوقف','فروخته‌شده','اجاره‌رفته','ناموجود','بایگانی'],
+            (v) => setState(() => status = v ?? status)),
+        ];
+      case 4:
+        final guards = DemoRecords.instance.people.where((person) =>
+          person.roles.contains('نگهبان/سرایدار')).toList();
+        return [
+          const Text('مرحله ۵ از ۶ · مالکین، نگهبان و شرایط بازدید', style: TextStyle(fontWeight: FontWeight.w800)),
+          ..._ownerFields(),
+          const SizedBox(height: 18),
+          DropdownButtonFormField<int>(
+            key: const Key('property-guard-person'),
+            initialValue: guardPersonId ?? -1,
+            decoration: const InputDecoration(labelText: 'نگهبان یا سرایدار مرتبط'),
+            items: [
+              const DropdownMenuItem(value: -1, child: Text('ثبت نشده')),
+              ...guards.map((person) => DropdownMenuItem(value: person.id,
+                child: Text('${person.name} · ${person.phone}'))),
+            ],
+            onChanged: (value) => setState(() => guardPersonId = value == null || value == -1 ? null : value),
+          ),
+          DropdownButtonFormField<String>(
+            key: const Key('property-guard-role'),
+            initialValue: guardRole,
+            decoration: const InputDecoration(labelText: 'نوع ارتباط'),
+            items: const ['نگهبان','سرایدار'].map((value) =>
+              DropdownMenuItem(value: value, child: Text(value))).toList(),
+            onChanged: (value) => setState(() => guardRole = value ?? guardRole),
+          ),
+          _field(viewingSchedule, 'زمان یا برنامهٔ امکان بازدید', key: const Key('property-viewing-schedule')),
+          Padding(padding: const EdgeInsets.only(top: 12), child: TextFormField(
+            key: const Key('property-viewing-notes'),
+            controller: viewingNotes, minLines: 2, maxLines: 4,
+            decoration: const InputDecoration(labelText: 'شرایط هماهنگی و توضیحات بازدید'),
+          )),
+        ];
+      default:
+        return [
+          const Text('مرحله ۶ از ۶ · عکس‌ها، توضیحات و بازبینی نهایی', style: TextStyle(fontWeight: FontWeight.w800)),
+          TextFormField(controller: notes, minLines: 3, maxLines: 5,
+            decoration: const InputDecoration(labelText: 'توضیحات تکمیلی (اختیاری)', alignLabelWithHint: true)),
+          if (widget.existing != null) ...[
+            const SizedBox(height: 16),
+            _PropertyMediaSection(propertyId: widget.existing!.id),
+          ],
+          const SizedBox(height: 14),
+          _InfoCard(items: [
+            ('عنوان', title.text.trim().isEmpty ? 'ثبت نشده' : title.text.trim()),
+            ('دسته‌بندی', type.isEmpty ? 'ثبت نشده' : type),
+            ('محله', neighborhood.text.trim().isEmpty ? 'ثبت نشده' : neighborhood.text.trim()),
+            ('متراژ', size.text.trim().isEmpty ? 'ثبت نشده' : '${size.text.trim()} متر'),
+            ('معامله', widget.existing == null ? (deal.isEmpty ? 'ثبت نشده' : deal) : 'پیشنهادهای مستقل'),
+            if (widget.existing == null) ('شرایط مالی', price.text.trim().isEmpty ? 'ثبت نشده' : price.text.trim()),
+            ('مالکین', '${ownerIds.length} مالک انتخاب‌شده'),
+            ('شرایط بازدید', viewingSchedule.text.trim().isEmpty ? 'ثبت نشده' : viewingSchedule.text.trim()),
+          ]),
+        ];
+    }
+  }
+
+  Map<String, String> _draftValues() {
+    final values = <String, String>{
+      'title': title.text, 'neighborhood': neighborhood.text, 'size': size.text,
+      'price': price.text, 'notes': notes.text, 'type': type, 'deal': deal,
+      'status': status, 'participationIntent': participationIntent,
+      'buildingAge': buildingAge.text, 'floor': floor.text, 'unitCount': unitCount.text,
+      'bedrooms': bedrooms.text, 'parking': parking.text, 'elevator': elevator.text,
+      'storage': storage.text, 'ceilingHeight': ceilingHeight.text,
+      'usableCeilingHeight': usableCeilingHeight.text, 'landArea': landArea.text,
+      'buildingArea': buildingArea.text, 'frontage': frontage.text, 'doorwayWidth': doorwayWidth.text,
+      'landLength': landLength.text, 'landWidth': landWidth.text, 'floorCount': floorCount.text,
+      'yardArea': yardArea.text, 'usage': usage.text, 'goodwill': goodwill.text,
+      'rentalIncome': rentalIncome.text, 'viewingSchedule': viewingSchedule.text,
+      'viewingNotes': viewingNotes.text, 'guardPersonId': guardPersonId?.toString() ?? '',
+      'guardRole': guardRole, 'ownerIds': ownerIds.join(','),
+    };
+    for (final entry in ownerShares.entries) {
+      values['ownerShare_${entry.key}'] = entry.value.text;
+    }
+    return values;
+  }
+
+  void saveDraft() {
+    if (widget.existing != null) return;
+    DemoRecords.instance.savePropertyDraft(_draftValues(), draftId: widget.draft?.id);
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      content: Text('پیش‌نویس در حافظهٔ موقت این نشست ذخیره شد؛ پس از بستن برنامه باقی نمی‌ماند.'),
+    ));
+    Navigator.pop(context);
+  }
+
+  void _showStepError(String message, int targetStep) {
+    setState(() => step = targetStep);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
   void save() {
-    if (!formKey.currentState!.validate()) return;
+    if (title.text.trim().isEmpty) { _showStepError('عنوان پرونده را وارد کنید.', 0); return; }
+    if (type.isEmpty) { _showStepError('دسته‌بندی ملک را انتخاب کنید.', 0); return; }
+    if (neighborhood.text.trim().isEmpty || positiveNumber(size.text) != null || size.text.trim().isEmpty) {
+      _showStepError('محله و متراژ معتبر را وارد کنید.', 1); return;
+    }
+    if (widget.existing == null && (deal.isEmpty || price.text.trim().isEmpty)) {
+      _showStepError('نوع معامله و شرایط مالی را وارد کنید.', 3); return;
+    }
+    final shares = <OwnershipShare>[];
+    for (final id in ownerIds) {
+      final raw = ownerShares[id]?.text ?? '';
+      final percent = int.tryParse(_normalizeDigits(raw));
+      if (percent == null || percent < 1 || percent > 100) {
+        _showStepError('درصد سهم هر مالک باید عدد صحیح بین ۱ تا ۱۰۰ باشد.', 4); return;
+      }
+      shares.add(OwnershipShare(personId: id, percent: percent));
+    }
+    if (shares.fold<int>(0, (sum, share) => sum + share.percent) > 100) {
+      _showStepError('مجموع سهم مالکیت نمی‌تواند بیشتر از ۱۰۰٪ باشد.', 4); return;
+    }
+
     final old = widget.existing;
     final details = PropertyDetails(
       buildingAge: (isOffice || isResidential || isOld) ? buildingAge.text.trim() : '',
@@ -2078,6 +2340,8 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       goodwill: isCommercial ? goodwill.text.trim() : '',
       rentalIncome: isEstate ? rentalIncome.text.trim() : '',
       participationIntent: isOld ? participationIntent : 'نامشخص',
+      guardPersonId: guardPersonId, guardRole: guardRole,
+      viewingSchedule: viewingSchedule.text.trim(), viewingNotes: viewingNotes.text.trim(),
     );
     final value = PropertyRecord(id: old?.id ?? 0, title: title.text.trim(), type: type,
       neighborhood: neighborhood.text.trim(), size: size.text.trim(),
@@ -2089,50 +2353,68 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     } else {
       DemoRecords.instance.updateProperty(value);
     }
+    final savedId = old?.id ?? DemoRecords.instance.properties.first.id;
+    DemoRecords.instance.setOwnerShares(savedId, shares);
+    DemoRecords.instance.setPropertyGuard(savedId, guardPersonId, roleLabel: guardRole);
+    if (widget.draft != null) DemoRecords.instance.removePropertyDraft(widget.draft!.id);
     Navigator.pop(context);
   }
-  @override Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(widget.existing == null ? 'ثبت ملک جدید' : 'ویرایش پرونده ملک')),
-    body: Form(key: formKey, child: SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Text('مشخصات اصلی', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 14),
-      TextFormField(key: const Key('property-title'), controller: title, validator: requiredValue,
-        decoration: const InputDecoration(labelText: 'عنوان پرونده')),
-      const SizedBox(height: 12),
-      DropdownButtonFormField<String>(key: const Key('property-type'),
-        initialValue: type.isEmpty ? null : type,
-        validator: (v) => v == null ? 'این فیلد الزامی است.' : null,
-        decoration: const InputDecoration(labelText: 'دسته‌بندی نوع ملک', hintText: 'انتخاب کنید'),
-        items: propertyTypes.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-        onChanged: (v) => setState(() => type = v ?? '')),
-      if (widget.existing == null) ...[
-        _choice('نوع معامله', deal, ['فروش','اجاره'], (v) => setState(() => deal = v ?? deal),
-          key: const Key('property-deal'), required: true),
-      ],
-      _field(neighborhood, 'محله', key: const Key('property-neighborhood'), validator: requiredValue),
-      _field(size, 'متراژ اصلی (مترمربع)', key: const Key('property-size'), validator: requiredPositiveNumber, keyboardType: TextInputType.number),
-      if (widget.existing == null)
-        _field(price, 'قیمت یا شرایط مالی (تومان)', key: const Key('property-price'), validator: requiredValue),
-      ..._specificFields(),
-      const SizedBox(height: 16),
-      _choice('وضعیت پرونده', status, ['فعال','متوقف','فروخته‌شده','اجاره‌رفته','ناموجود','بایگانی'], (v) => setState(() => status = v ?? status)),
-      const SizedBox(height: 12),
-      TextFormField(controller: notes, minLines: 3, maxLines: 5, decoration: const InputDecoration(labelText: 'توضیحات (اختیاری)', alignLabelWithHint: true)),
-      if (widget.existing != null) ...[
-        const SizedBox(height: 16),
-        _PropertyMediaSection(propertyId: widget.existing!.id),
-      ],
-      const SizedBox(height: 20),
-      FilledButton.icon(key: const Key('property-save'), onPressed: save, icon: const Icon(Icons.check_rounded),
-        label: Text(widget.existing == null ? 'ثبت در نمونه موقت' : 'ذخیره تغییرات موقت')),
-      const SizedBox(height: 10),
-      const Text('اطلاعات فقط تا زمان بسته‌شدن برنامه در حافظه موقت می‌ماند؛ ذخیره دائمی انجام نمی‌شود.',
-        textAlign: TextAlign.center, style: TextStyle(color: HColors.muted, fontSize: 11)),
-      ]))),
-  );
+
+  @override
+  Widget build(BuildContext context) {
+    const labels = ['دسته‌بندی', 'موقعیت', 'مشخصات', 'مالی', 'مالک و بازدید', 'رسانه و بازبینی'];
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.existing == null ? 'ثبت ملک جدید' : 'ویرایش پرونده ملک')),
+      body: Form(
+        key: formKey,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
+          children: [
+            Text('مرحله ${step + 1} از ۶', style: const TextStyle(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 7),
+            LinearProgressIndicator(value: (step + 1) / 6, minHeight: 5),
+            const SizedBox(height: 8),
+            Text(labels[step], style: const TextStyle(color: HColors.muted, fontSize: 11)),
+            const SizedBox(height: 12),
+            ..._stepFields(),
+            const SizedBox(height: 22),
+            if (step < 5)
+              FilledButton.icon(
+                key: const Key('property-wizard-next'),
+                onPressed: () => setState(() => step++),
+                icon: const Icon(Icons.arrow_forward_rounded),
+                label: const Text('مرحله بعد'),
+              )
+            else
+              FilledButton.icon(
+                key: const Key('property-save'),
+                onPressed: save,
+                icon: const Icon(Icons.check_rounded),
+                label: Text(widget.existing == null ? 'ثبت پرونده و پیشنهاد' : 'ذخیره تغییرات'),
+              ),
+            if (step > 0)
+              OutlinedButton(
+                key: const Key('property-wizard-back'),
+                onPressed: () => setState(() => step--),
+                child: const Text('مرحله قبل'),
+              ),
+            if (widget.existing == null)
+              TextButton.icon(
+                key: const Key('property-save-draft'),
+                onPressed: saveDraft,
+                icon: const Icon(Icons.save_outlined),
+                label: const Text('ذخیره پیش‌نویس و خروج'),
+              ),
+            const SizedBox(height: 10),
+            const Text('پیش‌نویس‌ها فقط در حافظهٔ موقت این نشست نگه‌داری می‌شوند. ذخیرهٔ امن و بازیابی پس از بستن برنامه تا آماده‌شدن زیرساخت رمزگذاری‌شده فعال نیست.',
+              textAlign: TextAlign.center, style: TextStyle(color: HColors.muted, fontSize: 11)),
+          ],
+        ),
+      ),
+    );
+  }
 }
+
 class PersonFormScreen extends StatefulWidget {
   const PersonFormScreen({super.key, this.existing, this.initialRoles = const <String>{}});
   final PersonRecord? existing;
