@@ -1105,3 +1105,17 @@ Opening a task reveals its full details, including its title/description, canoni
 - Expanded content must remain readable in the normal vertical page flow.
 
 **Approval boundary:** This approves simultaneous-open behavior only. Exact accordion row anatomy, spacing, animation, scroll positioning, persistence of expanded state after navigation/re-entry, and detailed role content remain OPEN. UX approval only; no implementation, tests, build, merge, release or deployment is authorized.
+
+
+## 2026-12-16 — Person Profile customer-role information groups approved
+
+**Owner decision: APPROVED.** The owner accepted the proposed conceptual grouping of customer-role information into five independent subject areas:
+1. Purchase or rental need.
+2. Desired property characteristics.
+3. Budget and financial conditions.
+4. Preferred areas and priorities.
+5. Customer notes and constraints.
+
+This is a content-organization decision for the customer role section, intended to avoid one long, undifferentiated form. It does not establish exact field lists, field order within each group, data model, validation rules, editing behavior, or visual/card anatomy. Any information not supplied or verified must remain explicitly unknown/unverified rather than inferred.
+
+**Approval boundary:** Conceptual grouping only. Detailed content, exact labels, accordion behavior within the customer role, dimensions, typography, spacing, visual states and interaction details remain OPEN. No implementation, tests, build, data/backend/API/database/migration, merge, release or deployment is authorized.
