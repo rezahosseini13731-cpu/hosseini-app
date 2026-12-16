@@ -46,7 +46,7 @@ void main() {
     await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
     await tester.tap(find.byKey(const Key('property-wizard-next')));
     await tester.pumpAndSettle();
-    expect(find.text('این فیلد الزامی است.'), findsOneWidget);
+    expect(find.text('این فیلد الزامی است.'), findsNWidgets(3));
 
     await tester.enterText(find.byKey(const Key('property-title')), 'پرونده تست');
     await tester.tap(find.byKey(const Key('property-wizard-next')));
