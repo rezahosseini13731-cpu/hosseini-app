@@ -650,3 +650,14 @@ This decision defines the verification principle and owner authority only. It do
 ### Scope and status
 - These approvals specify the incoming-review boundary, repeatable ordinary status cycle, and required date/time for deferral. They do not approve a complete exhaustive status model or every transition.
 - This is UX/workflow approval only. It does not authorize implementation, scheduling services, push/local notification integration, API/database changes, migrations, tests, builds, or deployment.
+
+## Follow-ups — simple dated task reminders and calendar (owner-approved, 2026-12-16)
+
+- Provide a simple calendar/task-reminder experience inside **Follow-ups**, using Google Tasks as a reference for simplicity rather than copying its full feature set.
+- The owner can create a reminder by entering a task title and selecting a future date. The reminder does not need to be linked to a customer, owner, property, or any other record.
+- The purpose is to remember a future action (for example, making a call or doing a task) and receive a notification when it is due.
+- On its due date, the reminder must also appear in the Home screen's **برنامه روزانه** area.
+- Keep this distinct from a confirmed appointment/visit: a reminder to call someone is a planned task, not a scheduled meeting or visit.
+- Keep the interaction lightweight; no mandatory CRM relationship or elaborate workflow is required for a simple reminder.
+- Exact time-of-day support, notification channel/delivery, repeat behavior, overdue handling, completion/rescheduling controls, and calendar visual presentation remain open unless separately approved.
+- This is a UX/workflow decision only. It does not authorize implementation, local/push notification integration, scheduling services, API/database changes, migrations, builds, or deployment.
