@@ -32,7 +32,7 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
   }
   @override Widget build(BuildContext context)=>AnimatedBuilder(animation:DemoRecords.instance,builder:(context,_)=>
     AnimatedBuilder(animation:FollowUpRecords.instance,builder:(context,_){
-    final rows=DemoRecords.instance.people.where((p)=>_inFilter(p)&&'${p.name} ${p.phone} ${p.areas}'.toLowerCase().contains(query.toLowerCase())).toList()..sort((a,b)=>_last(b).compareTo(_last(a)));
+    final rows=DemoRecords.instance.people.where((p)=>_inFilter(p)&&'${p.name} ${p.phone} ${p.areas} ${p.relationshipLabel}'.toLowerCase().contains(query.toLowerCase())).toList()..sort((a,b)=>_last(b).compareTo(_last(a)));
     return ListView(padding:const EdgeInsets.fromLTRB(18,10,18,112),children:[
       Row(children:[const Expanded(child:Text('اشخاص',style:TextStyle(fontSize:20,fontWeight:FontWeight.w900))),IconButton(tooltip:'ثبت شخص جدید',onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const PersonFormScreen())),icon:const Icon(Icons.person_add_alt_1,color:HColors.teal))]),
       const Text('یک پرونده مشترک با نقش‌های مستقل و قابل ترکیب',style:TextStyle(color:HColors.muted,fontSize:11)),
