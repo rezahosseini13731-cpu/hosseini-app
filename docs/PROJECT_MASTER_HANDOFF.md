@@ -1642,3 +1642,43 @@ Design specification commit: `91fcc03875bde7b96bd2d39b0762b09ffaaf5949`. Flutter
 - After these documentation-only commits, GitHub compare reports `work/foundation-hardening` 398 commits ahead / 0 behind `main`. PR #1 remains Open/Draft/unmerged.
 - Flutter CI push run #49824458992 and pull_request run #49824473084 were pending/queued at this verification; no CI result is claimed for the documentation commits. The two successful CI runs cited in the audit belong to the audited source head `a561411...`.
 - No application source, tests, workflow, backend, database, migration, production data or secrets were changed.
+
+
+### Owner-authorized first-version remediation — People and Follow-ups (2026-12-16)
+
+**Authorization:** The owner explicitly asked that the People directory / Person Profile and Follow-ups be completed to a practical first-version level, with implementation and regression fixes continuing until the work reached an acceptable baseline. The owner explicitly deferred the broader security work to a later stage. This authorization covers these two product areas only; it does not authorize security work, real-data onboarding, backend/data migrations, APK/IPA release, merge or deployment.
+
+**Implementation source head:** `aee728321493c447a5200aaa41f6e688390b50f4`.
+
+**People directory / Person Profile delivered in the prototype:**
+- Unified directory in active AppShell with the four approved role filters (Customers default, Owners, Guards/Caretakers, Other People), search by name/phone/areas/explicit relationship label, and latest-activity ordering.
+- Canonical Person Profile with identity/roles, optional primary phone and validated call/SMS handoff, open task preview, frozen customer role section, registered ownership links, explicit guard assignments and their dates/history, explicit Other People relationship label, communication history, phone-number history, append-only internal notes, and person activity history.
+- Person phone is optional; supplied values are validated before call/SMS handoff. No person merge from shared phone numbers.
+- Owner section is omitted without a registered ownership relation. Property-level participation intent is not falsely attributed to every owner.
+- Guard assignment closure is confirmed and retained as historical assignment.
+- No WhatsApp/Telegram shortcut is shown without a verified per-number messenger association. No verification, delivery or read state is inferred.
+- Existing legacy person-note text is read-only during edits; new initial/profile notes append to note history.
+
+**Follow-ups delivered in the prototype:**
+- In-memory task and incoming-work records with canonical person/property/offer link validation. An offer requires its owning property and cannot be linked to another property.
+- Incoming review is placed before ordinary task groups. Collapsed cards show the approved summary; expanded cards separate original request, evidence/known/unknown relationships, owner actions and factual review history.
+- Deferred, dismissed and converted incoming items remain inspectable in resolved history. A viewing request is not a confirmed visit until the owner explicitly converts it to a scheduled visit task.
+- Ordinary work is grouped overdue/today/upcoming; completed and rejected/cancelled remain distinct. Only one task detail is expanded at a time; opening another switches the expanded item.
+- Task detail includes canonical links, due-date history newest-first, append-only notes, activity history and secondary full-detail page. Closed tasks are read-only; state-changing controls remain in the inline expanded row.
+- Calendar agenda uses the same task records; Friday selection warns without blocking. Official Iranian holiday integration is still open.
+- Incoming review decisions and task notes retain factual timestamps in the prototype.
+
+**Verification:** CI push run [#49839753791](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49839753791) for the implementation source head completed successfully: lockfile verification, generated Android/iOS CI scaffolding, static analysis and **60 passing regression tests**. This was not an APK/IPA build or device test.
+
+**Detailed implementation delta and remaining gaps:** [READ_ONLY_IMPLEMENTATION_GAP_AUDIT_2026-12-16.md](READ_ONLY_IMPLEMENTATION_GAP_AUDIT_2026-12-16.md), section 8, addendum “owner-authorized first-version implementation work”.
+
+**Remaining prototype limitations:**
+- All person/property/customer/task/incoming/notes/history data is still in memory and is lost when the process ends. No real records may be entered.
+- No production backend/API, encrypted local data/media storage, authentication, server authorization, immutable server audit, controlled sync/conflict resolution, secure customer link, push reminders or customer-portal intake is implemented.
+- No official holiday data; no dedicated Jalali date-picker component yet; offer links open the owning property record rather than a dedicated offer-detail route.
+- Property detail gallery/accordion gaps, broader frozen customer-workflow implementation gaps, dashboard data integration and assistant execution remain outside this pass.
+- No security work was performed, by explicit owner deferral. The real-data prohibition remains in force.
+
+**Repository/PR state:** PR #1 remains Open / Draft / Unmerged. Latest PR metadata at verification: 491 commits, 43 changed files, +11,259 / -560; do not merge without explicit owner approval. No APK/IPA build, device test, release, merge or deployment was performed.
+
+**Next planning gate:** before adding unrelated capabilities, agree on the next bounded implementation scope and order. The prior owner statement that extending the existing foundation can be timely is accepted only with this sequencing discipline. Security remains a separate future workstream; real business data remains prohibited until its blockers are resolved and verified.
