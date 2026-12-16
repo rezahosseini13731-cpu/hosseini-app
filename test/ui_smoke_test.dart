@@ -120,15 +120,17 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('files-category-اداری')));
+    final filesList = find.byKey(const Key('files-screen'));
+    await tester.drag(filesList, const Offset(0, -520));
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('files-category-اداری')), findsOneWidget);
     await tester.tap(find.byKey(const Key('files-category-اداری')));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('files-archive-toggle')));
+    await tester.drag(filesList, const Offset(0, -520));
     await tester.pumpAndSettle();
     await tester.tap(find.text('بایگانی این دسته'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('پرونده بایگانی تست'));
+    await tester.drag(filesList, const Offset(0, -520));
     await tester.pumpAndSettle();
     expect(find.text('پرونده بایگانی تست'), findsOneWidget);
     await tester.tap(find.byTooltip('بازگرداندن به فایل‌های فعال').first);
@@ -167,7 +169,7 @@ void main() {
     await tester.tap(find.byKey(Key('property-remove-video-${video.id}')));
     await tester.pumpAndSettle();
     expect(DemoRecords.instance.videosFor(1), isEmpty);
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('بازگشت'));
     await tester.pumpAndSettle();
 
     final detailScroll = find.descendant(
@@ -339,7 +341,7 @@ void main() {
     await tester.tap(find.byKey(const Key('property-save')));
     await tester.pumpAndSettle();
 
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('بستن پنل'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('دفتر تست UI'));
     expect(find.text('دفتر تست UI'), findsOneWidget);
@@ -356,7 +358,7 @@ void main() {
     await tester.tap(find.byKey(const Key('property-save-draft')));
     await tester.pumpAndSettle();
 
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('بستن پنل'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('پیش‌نویس‌های ناتمام'));
     await tester.pumpAndSettle();
@@ -449,7 +451,7 @@ void main() {
 
     expect(find.text(existingName), findsOneWidget);
     expect(store.people.length, countBefore);
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(tester.widget<TextFormField>(find.byKey(const Key('quick-customer-name'))).controller!.text, 'نام متفاوت');
     expect(tester.widget<TextFormField>(find.byKey(const Key('quick-customer-phone'))).controller!.text, '۰۹۱۲۹۹۹۸۸۷۷');
