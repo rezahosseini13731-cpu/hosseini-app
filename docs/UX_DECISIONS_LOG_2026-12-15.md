@@ -1155,3 +1155,10 @@ The owner also indicated that the current level of definition for the apartment 
 **Important boundary:** Optional data entry does not mean that a known mandatory customer requirement becomes optional in matching. When a criterion is actually collected and explicitly designated as mandatory, existing strict matching rules continue to apply. Missing/uncollected information must remain unknown, not be interpreted as «doesn't matter», «not required» or a match.
 
 **Approval boundary:** This clarifies data-entry optionality and pauses further field-list elaboration at the current scope. It does not finalize all property-type field catalogs, exact controls, validation or implementation. No implementation, tests, build, data/backend/API/database/migration, merge, release or deployment is authorized.
+
+
+## 2026-12-16 — Person Profile customer information scope frozen
+
+**Owner decision: APPROVED.** The owner considers the customer information design completed to the current agreed scope and does not want to revisit or expand it during the current design work. Treat the customer-role information section as FROZEN for now. Do not proactively reopen its groups, fields or details. Revisit only if the owner explicitly asks, or if a concrete blocking inconsistency is discovered that makes the current approved design unsafe or internally contradictory; in that case explain the issue before changing anything.
+
+This freeze does not imply that every possible field or edge case has been exhaustively specified, and it does not authorize implementation. Existing approved decisions and constraints remain in force, including staff-entered optional fields, unknown-vs-not-important distinction, property-type-specific relevance, and strict matching semantics.
