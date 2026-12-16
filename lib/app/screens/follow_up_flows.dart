@@ -190,11 +190,11 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
   bool calendarOpen = false;
   Future<void> _newTask() async {
     final draft = await showDialog<_TaskDraft>(context:context,builder:(_)=>const _TaskDialog());
-    if (draft != null && mounted) FollowUpRecords.instance.addTask(title:draft.title,type:draft.type,dueAt:draft.dueAt,description:draft.description,personId:draft.personId,propertyId:draft.propertyId);
+    if (draft != null && mounted) FollowUpRecords.instance.addTask(title:draft.title,type:draft.type,dueAt:draft.dueAt,description:draft.description,personId:draft.personId,propertyId:draft.propertyId,offerId:draft.offerId);
   }
   Future<void> _newIncoming() async {
     final draft = await showDialog<_IncomingDraft>(context:context,builder:(_)=>const _IncomingDialog());
-    if (draft != null && mounted) FollowUpRecords.instance.addIncoming(type:draft.type,title:draft.title,detail:draft.detail,personId:draft.personId,propertyId:draft.propertyId);
+    if (draft != null && mounted) FollowUpRecords.instance.addIncoming(type:draft.type,title:draft.title,detail:draft.detail,personId:draft.personId,propertyId:draft.propertyId,offerId:draft.offerId);
   }
   Future<void> _reschedule(FollowUpTask t) async { final d=await pickFollowUpDateTime(context,initial:t.dueAt); if(d!=null&&mounted) FollowUpRecords.instance.reschedule(t.id,d); }
   Future<void> _cancel(FollowUpTask t) async {
@@ -351,14 +351,14 @@ Future<void> showFollowUpTaskComposer(BuildContext context, {String initialType 
   final draft = await showDialog<_TaskDraft>(context: context, builder: (_) => _TaskDialog(initialType: initialType));
   if (draft != null && context.mounted) {
     FollowUpRecords.instance.addTask(title: draft.title, type: draft.type, dueAt: draft.dueAt,
-      description: draft.description, personId: draft.personId, propertyId: draft.propertyId);
+      description: draft.description, personId: draft.personId, propertyId: draft.propertyId, offerId: draft.offerId);
   }
 }
 
-class _TaskDraft { const _TaskDraft(this.title,this.type,this.dueAt,this.description,this.personId,this.propertyId); final String title,type,description; final DateTime dueAt; final int? personId,propertyId; }
+class _TaskDraft { const _TaskDraft(this.title,this.type,this.dueAt,this.description,this.personId,this.propertyId,this.offerId); final String title,type,description; final DateTime dueAt; final int? personId,propertyId,offerId; }
 class _TaskDialog extends StatefulWidget { const _TaskDialog({this.initialType = 'یادآوری'}); final String initialType; @override State<_TaskDialog> createState()=>_TaskDialogState(); }
 class _TaskDialogState extends State<_TaskDialog> {
-  final title=TextEditingController(),description=TextEditingController(); late String type=widget.initialType; DateTime? dueAt; int? personId,propertyId;
+  final title=TextEditingController(),description=TextEditingController(); late String type=widget.initialType; DateTime? dueAt; int? personId,propertyId,offerId;
   @override void dispose(){title.dispose();description.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>AlertDialog(title:const Text('ثبت پیگیری جدید'),content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
     TextField(controller:title,autofocus:true,decoration:const InputDecoration(labelText:'عنوان کار *')),
@@ -366,24 +366,26 @@ class _TaskDialogState extends State<_TaskDialog> {
     TextField(controller:description,minLines:2,maxLines:4,decoration:const InputDecoration(labelText:'توضیحات (اختیاری)')),
     OutlinedButton.icon(onPressed:()async{final d=await pickFollowUpDateTime(context,initial:dueAt);if(d!=null)setState(()=>dueAt=d);},icon:const Icon(Icons.schedule),label:Text(dueAt==null?'انتخاب تاریخ و ساعت *':formatFollowUpDateTime(dueAt!))),
     DropdownButtonFormField<int?>(value:personId,decoration:const InputDecoration(labelText:'شخص مرتبط (اختیاری)'),items:[const DropdownMenuItem<int?>(value:null,child:Text('بدون ارتباط')),...DemoRecords.instance.people.map((p)=>DropdownMenuItem<int?>(value:p.id,child:Text(p.name)))],onChanged:(v)=>setState(()=>personId=v)),
-    DropdownButtonFormField<int?>(value:propertyId,decoration:const InputDecoration(labelText:'ملک مرتبط (اختیاری)'),items:[const DropdownMenuItem<int?>(value:null,child:Text('بدون ارتباط')),...DemoRecords.instance.properties.map((p)=>DropdownMenuItem<int?>(value:p.id,child:Text(p.title)))],onChanged:(v)=>setState(()=>propertyId=v)),
+    DropdownButtonFormField<int?>(value:propertyId,decoration:const InputDecoration(labelText:'ملک مرتبط (اختیاری)'),items:[const DropdownMenuItem<int?>(value:null,child:Text('بدون ارتباط')),...DemoRecords.instance.properties.map((p)=>DropdownMenuItem<int?>(value:p.id,child:Text(p.title)))],onChanged:(v)=>setState(()=>{propertyId=v;offerId=null;})),
+    if(propertyId!=null)DropdownButtonFormField<int?>(value:offerId,decoration:const InputDecoration(labelText:'پیشنهاد مرتبط (اختیاری)'),items:[const DropdownMenuItem<int?>(value:null,child:Text('بدون پیشنهاد')),...DemoRecords.instance.offers.where((o)=>o.propertyId==propertyId).map((o)=>DropdownMenuItem<int?>(value:o.id,child:Text('${o.deal} · ${o.price}')))],onChanged:(v)=>setState(()=>offerId=v)),
   ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('انصراف')),FilledButton(onPressed:(){
     if(title.text.trim().isEmpty||dueAt==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('عنوان و موعد دقیق الزامی است.')));return;}
-    Navigator.pop(context,_TaskDraft(title.text,type,dueAt!,description.text,personId,propertyId));
+    Navigator.pop(context,_TaskDraft(title.text,type,dueAt!,description.text,personId,propertyId,offerId));
   },child:const Text('ثبت پیگیری'))]);
 }
-class _IncomingDraft { const _IncomingDraft(this.type,this.title,this.detail,this.personId,this.propertyId); final String type,title,detail; final int? personId,propertyId; }
+class _IncomingDraft { const _IncomingDraft(this.type,this.title,this.detail,this.personId,this.propertyId,this.offerId); final String type,title,detail; final int? personId,propertyId,offerId; }
 class _IncomingDialog extends StatefulWidget { const _IncomingDialog(); @override State<_IncomingDialog> createState()=>_IncomingDialogState(); }
 class _IncomingDialogState extends State<_IncomingDialog> {
-  final title=TextEditingController(),detail=TextEditingController(); String type='سایر ورودی‌ها'; int? personId,propertyId;
+  final title=TextEditingController(),detail=TextEditingController(); String type='سایر ورودی‌ها'; int? personId,propertyId,offerId;
   @override void dispose(){title.dispose();detail.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>AlertDialog(title:const Text('ثبت ورودی دریافتی'),content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
     DropdownButtonFormField<String>(value:type,decoration:const InputDecoration(labelText:'نوع ورودی'),items:['درخواست بازدید','پیشنهاد تطبیق','سایر ورودی‌ها'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>type=v??type)),
     TextField(controller:title,decoration:const InputDecoration(labelText:'خلاصه ورودی *')),
     TextField(controller:detail,minLines:2,maxLines:4,decoration:const InputDecoration(labelText:'متن/شواهد دریافت‌شده')),
     DropdownButtonFormField<int?>(value:personId,decoration:const InputDecoration(labelText:'شخص مشخص (اختیاری)'),items:[const DropdownMenuItem<int?>(value:null,child:Text('نامشخص')),...DemoRecords.instance.people.map((p)=>DropdownMenuItem<int?>(value:p.id,child:Text(p.name)))],onChanged:(v)=>setState(()=>personId=v)),
-    DropdownButtonFormField<int?>(value:propertyId,decoration:const InputDecoration(labelText:'ملک مشخص (اختیاری)'),items:[const DropdownMenuItem<int?>(value:null,child:Text('نامشخص')),...DemoRecords.instance.properties.map((p)=>DropdownMenuItem<int?>(value:p.id,child:Text(p.title)))],onChanged:(v)=>setState(()=>propertyId=v)),
-  ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('انصراف')),FilledButton(onPressed:(){if(title.text.trim().isNotEmpty)Navigator.pop(context,_IncomingDraft(type,title.text,detail.text,personId,propertyId));},child:const Text('ثبت ورودی'))]);
+    DropdownButtonFormField<int?>(value:propertyId,decoration:const InputDecoration(labelText:'ملک مشخص (اختیاری)'),items:[const DropdownMenuItem<int?>(value:null,child:Text('نامشخص')),...DemoRecords.instance.properties.map((p)=>DropdownMenuItem<int?>(value:p.id,child:Text(p.title)))],onChanged:(v)=>setState(()=>{propertyId=v;offerId=null;})),
+    if(propertyId!=null)DropdownButtonFormField<int?>(value:offerId,decoration:const InputDecoration(labelText:'پیشنهاد مرتبط (اختیاری)'),items:[const DropdownMenuItem<int?>(value:null,child:Text('بدون پیشنهاد')),...DemoRecords.instance.offers.where((o)=>o.propertyId==propertyId).map((o)=>DropdownMenuItem<int?>(value:o.id,child:Text('${o.deal} · ${o.price}')))],onChanged:(v)=>setState(()=>offerId=v)),
+  ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('انصراف')),FilledButton(onPressed:(){if(title.text.trim().isNotEmpty)Navigator.pop(context,_IncomingDraft(type,title.text,detail.text,personId,propertyId,offerId));},child:const Text('ثبت ورودی'))]);
 }
 PersonRecord? _person(int id){for(final p in DemoRecords.instance.people){if(p.id==id)return p;}return null;}
 PropertyRecord? _property(int id){for(final p in DemoRecords.instance.properties){if(p.id==id)return p;}return null;}
