@@ -1952,6 +1952,10 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   int step = 0;
   Set<int> ownerIds = {};
   final Map<int, TextEditingController> ownerShares = {};
+  final ImagePicker _propertyImagePicker = ImagePicker();
+  final List<String> pendingPhotoPaths = [];
+  int pendingCoverIndex = 0;
+  bool pickingPhotos = false;
 
   String _initial(String key, String fallback) => widget.draft?.values[key] ?? fallback;
   late final title = TextEditingController(text: _initial('title', widget.existing?.title ?? ''));
@@ -2030,7 +2034,111 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
           (current.isEmpty ? '' : current.first.percent.toString()),
       );
     }
+    final savedPhotos = widget.draft?.values['photoPaths'];
+    if (savedPhotos != null && savedPhotos.isNotEmpty) {
+      pendingPhotoPaths.addAll(savedPhotos.split('\n').where((path) => path.isNotEmpty));
+      pendingCoverIndex = int.tryParse(widget.draft?.values['pendingCoverIndex'] ?? '') ?? 0;
+      if (pendingCoverIndex >= pendingPhotoPaths.length) pendingCoverIndex = 0;
+    }
   }
+
+  Future<void> _pickNewPhotos() async {
+    if (pickingPhotos) return;
+    setState(() => pickingPhotos = true);
+    try {
+      final selected = await _propertyImagePicker.pickMultiImage(imageQuality: 88);
+      if (mounted && selected.isNotEmpty) {
+        setState(() {
+          for (final image in selected) {
+            if (!pendingPhotoPaths.contains(image.path)) pendingPhotoPaths.add(image.path);
+          }
+          if (pendingCoverIndex >= pendingPhotoPaths.length) pendingCoverIndex = 0;
+        });
+      }
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('انتخاب عکس انجام نشد: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => pickingPhotos = false);
+    }
+  }
+
+  void _removePendingPhoto(int index) {
+    setState(() {
+      pendingPhotoPaths.removeAt(index);
+      if (pendingPhotoPaths.isEmpty) {
+        pendingCoverIndex = 0;
+      } else if (pendingCoverIndex == index) {
+        pendingCoverIndex = 0;
+      } else if (pendingCoverIndex > index) {
+        pendingCoverIndex--;
+      }
+    });
+  }
+
+  Widget _newPropertyMediaFields() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const Text('تصاویر ملک', style: TextStyle(fontWeight: FontWeight.w800)),
+      const Text('عکس کاور در کارت فایل و تصویر اصلی پرونده نمایش داده می‌شود.',
+        style: TextStyle(color: HColors.muted, fontSize: 11)),
+      const SizedBox(height: 8),
+      OutlinedButton.icon(
+        key: const Key('property-add-new-photos'),
+        onPressed: pickingPhotos ? null : _pickNewPhotos,
+        icon: pickingPhotos
+          ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
+          : const Icon(Icons.add_photo_alternate_outlined),
+        label: const Text('افزودن عکس'),
+      ),
+      if (pendingPhotoPaths.isNotEmpty)
+        GridView.builder(
+          key: const Key('property-new-media-grid'),
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: pendingPhotoPaths.length,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3, crossAxisSpacing: 7, mainAxisSpacing: 7,
+          ),
+          itemBuilder: (context, index) => ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Stack(fit: StackFit.expand, children: [
+              Image.file(File(pendingPhotoPaths[index]), fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const ColoredBox(
+                  color: HColors.outline, child: Icon(Icons.image_not_supported_outlined),
+                )),
+              if (pendingCoverIndex == index)
+                const Positioned(right: 4, bottom: 4, child: DecoratedBox(
+                  decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.all(Radius.circular(7))),
+                  child: Padding(padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                    child: Text('کاور', style: TextStyle(color: Colors.white, fontSize: 9))),
+                )),
+              Positioned(left: 2, top: 2, child: IconButton(
+                tooltip: 'حذف عکس',
+                visualDensity: VisualDensity.compact,
+                style: IconButton.styleFrom(backgroundColor: Colors.black54, foregroundColor: Colors.white,
+                  minimumSize: const Size(28, 28), maximumSize: const Size(28, 28)),
+                onPressed: () => _removePendingPhoto(index),
+                icon: const Icon(Icons.close_rounded, size: 15),
+              )),
+              if (pendingCoverIndex != index)
+                Positioned(left: 2, bottom: 2, child: IconButton(
+                  tooltip: 'انتخاب به‌عنوان کاور',
+                  visualDensity: VisualDensity.compact,
+                  style: IconButton.styleFrom(backgroundColor: Colors.black54, foregroundColor: Colors.white,
+                    minimumSize: const Size(28, 28), maximumSize: const Size(28, 28)),
+                  onPressed: () => setState(() => pendingCoverIndex = index),
+                  icon: const Icon(Icons.photo_outlined, size: 15),
+                )),
+            ]),
+          ),
+        ),
+      const SizedBox(height: 6),
+      const Text('تصاویر تا زمان اتصال ذخیره‌سازی امن فقط در حافظه و مسیر موقت دستگاه نگه‌داری می‌شوند.',
+        style: TextStyle(color: HColors.muted, fontSize: 10)),
+    ],
+  );
 
   static String _normalizeType(String? value) {
     if (value == 'آپارتمان مسکونی') return 'مسکونی';
@@ -2281,6 +2389,9 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
           if (widget.existing != null) ...[
             const SizedBox(height: 16),
             _PropertyMediaSection(propertyId: widget.existing!.id),
+          ] else ...[
+            const SizedBox(height: 16),
+            _newPropertyMediaFields(),
           ],
           const SizedBox(height: 14),
           _InfoCard(items: [
@@ -2312,6 +2423,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       'rentalIncome': rentalIncome.text, 'viewingSchedule': viewingSchedule.text,
       'viewingNotes': viewingNotes.text, 'guardPersonId': guardPersonId?.toString() ?? '',
       'guardRole': guardRole, 'ownerIds': ownerIds.join(','),
+      'photoPaths': pendingPhotoPaths.join('\n'), 'pendingCoverIndex': pendingCoverIndex.toString(),
     };
     for (final entry in ownerShares.entries) {
       values['ownerShare_${entry.key}'] = entry.value.text;
@@ -2397,6 +2509,13 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       DemoRecords.instance.updateProperty(value);
     }
     final savedId = old?.id ?? DemoRecords.instance.properties.first.id;
+    if (old == null && pendingPhotoPaths.isNotEmpty) {
+      DemoRecords.instance.addPropertyMedia(savedId, pendingPhotoPaths);
+      final savedPhotos = DemoRecords.instance.mediaFor(savedId);
+      if (pendingCoverIndex >= 0 && pendingCoverIndex < savedPhotos.length) {
+        DemoRecords.instance.setCoverMedia(savedId, savedPhotos[pendingCoverIndex].id);
+      }
+    }
     DemoRecords.instance.setOwnerShares(savedId, shares);
     DemoRecords.instance.setPropertyGuard(savedId, guardPersonId, roleLabel: guardRole);
     if (widget.draft != null) DemoRecords.instance.removePropertyDraft(widget.draft!.id);
