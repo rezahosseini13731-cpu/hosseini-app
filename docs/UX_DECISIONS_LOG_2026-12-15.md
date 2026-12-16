@@ -988,3 +988,16 @@ Do not change its hero, photography, gallery gestures, information cards, accord
 Exact placement and size of header actions; exact role-summary synopsis; timeline event taxonomy and labels; whether completed/rejected history is a segmented view or expandable section; calendar month/agenda balance; card density for multiple linked people/properties/offers; repeated viewing-request grouping; empty/loading/error states; and all exact typography, spacing, semantic colors and motion remain OPEN.
 
 **Approval boundary:** Existing architecture and previously approved role accordions, section order, reminder timing, incoming-item separation, completion/rejection distinction and visit-request starting state remain approved. Every new layout and interaction detail in this section remains PROPOSAL / OPEN. No code, data, backend, API, database, migration, test, build, merge, release or deployment is authorized.
+
+
+## 2026-12-16 — Person Profile structure approved with owner-role visibility constraint
+
+**Owner decision: APPROVED.** The owner explicitly approved the proposed Person Profile structure and its described behavior, subject to the following clarification:
+
+- A person being a customer does not imply that the person is an owner. Customer status must never automatically assign or imply the Owner role.
+- Show the «اطلاعات مالک» role section only when the person has at least one actual ownership relationship to a property that is registered in HOSSEINI REAL ESTATE.
+- If no registered property ownership relationship exists, omit the Owner section entirely; do not show an empty, disabled, or placeholder Owner accordion.
+- Do not infer ownership from a customer relationship, a phone number, a property inquiry, a representative/contact relationship, or an unverified claim. The visibility condition is the recorded property-owner relationship in the system.
+- All other proposed Person Profile structure and behavior in the 2026-12-16 detailed refinement is approved: identity header and genuine role chips; conditional communication shortcuts; real linked upcoming actions only; independent role accordions collapsed by default; person-level communication history; distinct internal notes; separate profile activity/audit history; canonical links and no duplicate tasks/events.
+
+**Approval boundary:** This approval covers the Person Profile structure and behavior described above, not exact visual tokens, dimensions, typography, final component states, or implementation. The Follow-ups detailed proposal remains open pending its own explicit review. No coding or implementation authorization is granted.
