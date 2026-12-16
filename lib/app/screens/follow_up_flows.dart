@@ -79,6 +79,14 @@ class FollowUpRecords extends ChangeNotifier {
   int _taskId = 1, _incomingId = 1, _activityId = 1;
   final List<FollowUpTask> _tasks = [];
   final List<IncomingWorkItem> _incoming = [];
+  final Map<String, String> quickTaskDraft = {};
+
+  void saveQuickTaskDraft(Map<String, String> values) {
+    quickTaskDraft
+      ..clear()
+      ..addAll(values);
+  }
+  void clearQuickTaskDraft() => quickTaskDraft.clear();
   List<FollowUpTask> get tasks => List.unmodifiable(_tasks);
   List<IncomingWorkItem> get incoming => List.unmodifiable(_incoming.where((e) => e.isOpen));
   List<IncomingWorkItem> get resolvedIncoming => List.unmodifiable(_incoming.where((e) => !e.isOpen));
@@ -468,6 +476,7 @@ Future<void> showFollowUpTaskComposer(BuildContext context, {String initialType 
     try {
       FollowUpRecords.instance.addTask(title: draft.title, type: draft.type, dueAt: draft.dueAt,
         description: draft.description, personId: draft.personId, propertyId: draft.propertyId, offerId: draft.offerId);
+      FollowUpRecords.instance.clearQuickTaskDraft();
     } catch (error) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('ثبت پیگیری انجام نشد: $error')));
     }
@@ -482,9 +491,30 @@ class _TaskComposerSheet extends StatefulWidget {
 class _TaskComposerSheetState extends State<_TaskComposerSheet> {
   final title = TextEditingController();
   final description = TextEditingController();
-  late String type = widget.initialType;
+  late String type = FollowUpRecords.instance.quickTaskDraft['type'] ?? widget.initialType;
   DateTime? dueAt;
   int? personId, propertyId, offerId;
+
+  @override
+  void initState() {
+    super.initState();
+    final draft = FollowUpRecords.instance.quickTaskDraft;
+    title.text = draft['title'] ?? '';
+    description.text = draft['description'] ?? '';
+    dueAt = DateTime.tryParse(draft['dueAt'] ?? '');
+    personId = int.tryParse(draft['personId'] ?? '');
+    propertyId = int.tryParse(draft['propertyId'] ?? '');
+    offerId = int.tryParse(draft['offerId'] ?? '');
+  }
+
+  void _closeAndKeepDraft() {
+    FollowUpRecords.instance.saveQuickTaskDraft({
+      'title': title.text, 'description': description.text, 'type': type,
+      'dueAt': dueAt?.toIso8601String() ?? '', 'personId': personId?.toString() ?? '',
+      'propertyId': propertyId?.toString() ?? '', 'offerId': offerId?.toString() ?? '',
+    });
+    Navigator.pop(context);
+  }
 
   @override
   void dispose() {
@@ -508,8 +538,8 @@ class _TaskComposerSheetState extends State<_TaskComposerSheet> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      leading: IconButton(tooltip: 'بستن', onPressed: () => Navigator.pop(context),
-        icon: const Icon(Icons.close_rounded)),
+      leading: IconButton(tooltip: 'بازگشت و نگه‌داری پیش‌نویس', onPressed: _closeAndKeepDraft,
+        icon: const Icon(Icons.arrow_back_rounded)),
       title: Text(type == 'بازدید' ? 'ثبت بازدید' : 'ثبت پیگیری'),
     ),
     body: ListView(
