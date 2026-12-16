@@ -980,3 +980,14 @@ A follow-on design proposal was prepared after the owner agreed to examine the c
 - **Risks/guardrails:** Do not import external products' color systems, desktop tables, default Kanban, broad status taxonomies or opaque matching scores. Preserve strict mandatory matching, explicit owner approval before sharing, separate visit coordination, distinct task outcomes and canonical records.
 - **Next step:** Present the three proposed screen specifications to the owner for review. Revise any disputed details and mark only explicitly accepted items as APPROVED. Implementation remains prohibited until separately authorized.
 - **Handoff verification:** Pending sequential post-write fetch of all three documents and fresh PR/CI check.
+
+
+### 2026-12-16 — Owner approval of three-screen direction with property-visual preservation constraint
+
+- **Owner decision:** The owner accepted the overall proposed visual/interaction direction for Person Profile, Property Detail and Follow-ups. Explicit caveat: preserve the previously agreed visually rich Property Detail presentation and its beauty; do not simplify or replace it.
+- **Binding property visual decisions to preserve:** Large rounded high-quality photo hero; title/location/price-or-offer/status overlay on restrained dark gradient; bright separated information cards below; expandable sections rather than tabs; existing gallery and property-to-property swipe behavior; full-screen gallery gestures; luxury/minimal real-estate presentation with strong photography, generous spacing, clean Persian typography, restrained dark surfaces and controlled glass/blur. Aurex Living is inspiration only, not a template. Property asset and sale/rent offers remain distinct.
+- **Scope of approval:** This confirms the overall design direction and reaffirms previously approved property visual decisions. It does not approve exact new dimensions, final typography or semantic color tokens, all microinteractions, or implementation.
+- **Implementation boundary:** No code, assets, data, backend, API, database, migration, tests, build, merge, release or deployment authorized. The three-screen proposal remains documentation/design only pending detailed review of remaining open items.
+- **Next step:** Continue detailed review of Person Profile and Follow-ups while treating Property Detail's existing visual model as a protected baseline. Any proposed change to its hero, gallery, or visual character must be presented separately for explicit owner approval.
+- **Source documents fetched before this entry:** UX `adfe57e8abf5bfe4a65ce9a0fb48bcb15e1c6407`; UI `3760d3b8394d02a77c7a95d3216e79ad02862620`; Master `3eda7d38d921d9ceb1acd62d7f8957492a6f71f2`.
+- **Handoff verification:** Pending sequential post-write fetch.
