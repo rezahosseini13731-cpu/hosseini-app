@@ -441,7 +441,8 @@ This addendum captures the current visual direction from the reviewed full Home-
 - Preserve **ردشده / لغوشده** as a separate outcome, not as a completed task.
 
 ### Remaining open details
-- Recurrence/repeating reminder options.
-- Exact notification channel(s), delivery/deduplication, quiet hours, permission behavior, and delivery guarantees.
-- Visual grouping of overdue items and detailed calendar/list presentation.
+- Recurrence/repeating reminders are excluded from the initial scope; each item is one-time. Reconsider only after observing real usage and needs.
+- Exact notification channel(s), delivery/deduplication, quiet hours, OS permission behavior, and delivery guarantees remain open. The approved user-facing timing is exact scheduled date/time for standalone tasks and start-of-day for ordinary customer follow-ups.
+- If an ordinary follow-up is not completed by its due date, keep it in the open list as overdue until explicitly completed or otherwise resolved. Do not auto-complete it and do not invent repeated daily alerts.
+- Detailed calendar/list visual presentation remains open for later refinement.
 - UX/UI approval only; no implementation, scheduling/notification service, API, database, migration, build, or deployment is authorized.
