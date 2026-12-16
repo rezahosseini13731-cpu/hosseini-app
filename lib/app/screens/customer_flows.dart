@@ -86,6 +86,15 @@ class CustomerRecords extends ChangeNotifier {
   int _nextNeedId = 1, _nextActivityId = 1;
   final Map<int, CustomerProfile> _profiles = {};
   final Map<int, List<CustomerActivity>> _activities = {};
+  final Map<String, String> quickCustomerDraft = {};
+
+  void saveQuickCustomerDraft(Map<String, String> values) {
+    quickCustomerDraft
+      ..clear()
+      ..addAll(values);
+  }
+
+  void clearQuickCustomerDraft() => quickCustomerDraft.clear();
 
   CustomerProfile ensureProfile(int personId) {
     final person = DemoRecords.instance.people.where((item) => item.id == personId);
@@ -218,6 +227,26 @@ class _QuickCustomerFormSheetState extends State<QuickCustomerFormSheet> {
   bool saving = false;
 
   @override
+  void initState() {
+    super.initState();
+    final draft = CustomerRecords.instance.quickCustomerDraft;
+    name.text = draft['name'] ?? '';
+    phone.text = draft['phone'] ?? '';
+    budget.text = draft['budget'] ?? '';
+    areaRange.text = draft['areaRange'] ?? '';
+    locations.text = draft['locations'] ?? '';
+    occupation.text = draft['occupation'] ?? '';
+  }
+
+  void _closeAndKeepDraft() {
+    CustomerRecords.instance.saveQuickCustomerDraft({
+      'name': name.text, 'phone': phone.text, 'budget': budget.text,
+      'areaRange': areaRange.text, 'locations': locations.text, 'occupation': occupation.text,
+    });
+    Navigator.pop(context);
+  }
+
+  @override
   void dispose() {
     for (final controller in [name, phone, budget, areaRange, locations, occupation]) {
       controller.dispose();
@@ -284,6 +313,7 @@ class _QuickCustomerFormSheetState extends State<QuickCustomerFormSheet> {
         personId, budget: budget.text, desiredAreaRange: areaRange.text,
         preferredLocations: locations.text, occupation: occupation.text,
       );
+      CustomerRecords.instance.clearQuickCustomerDraft();
       final completeProfile = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
@@ -311,7 +341,14 @@ class _QuickCustomerFormSheetState extends State<QuickCustomerFormSheet> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('ثبت سریع مشتری')),
+    appBar: AppBar(
+      leading: IconButton(
+        tooltip: 'بازگشت و نگه‌داری پیش‌نویس',
+        onPressed: _closeAndKeepDraft,
+        icon: const Icon(Icons.arrow_back_rounded),
+      ),
+      title: const Text('ثبت سریع مشتری'),
+    ),
     body: Form(
       key: formKey,
       child: ListView(

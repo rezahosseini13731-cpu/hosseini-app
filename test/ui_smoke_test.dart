@@ -366,6 +366,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('مشتری سریع تست'), findsOneWidget);
+    await tester.tap(find.text('اطلاعات مشتری'));
+    await tester.pumpAndSettle();
     expect(find.text('۵۰ میلیارد'), findsOneWidget);
     expect(find.text('ونک'), findsWidgets);
   });
