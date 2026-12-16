@@ -473,3 +473,47 @@ This is a non-binding design exploration to keep the three core work surfaces co
 - The exact summary components, placement, row/card anatomy, badges, timeline visualization, and navigation transition remain OPEN pending owner review.
 
 No visual assets were copied. No implementation or production-readiness claim is made.
+
+
+## Detailed connected-screen scenario — proposed interaction specification (not approved, 2026-12-16)
+
+This is a concrete interaction proposal extending the earlier connected-screen review. All scenario data is fictional. It is not a final visual design, an owner approval, or implementation authorization.
+
+### Test scenario
+- Customer: مریم رضایی (fictional; one canonical customer profile).
+- Recorded need: buy an administrative office in Vanak or Jordan; 110–130 m²; maximum 75 billion Toman; at least two rooms; parking required.
+- Property A: 120 m², Vanak, two rooms, parking, active sale offer at 72 billion Toman. All required criteria are known and satisfied.
+- Property B: 125 m², Jordan, two rooms, parking, active sale offer at 76 billion Toman. It fails the known budget ceiling and is not an eligible match.
+These values are test fixtures only, not real records or recommended default values.
+
+### Person profile — proposed content and interaction
+- Keep the compact approved identity header and four communication actions.
+- Preserve the approved section order exactly: appointments/near-term actions; role-specific information; communication/follow-up history; internal notes; activity/history.
+- Role sections remain independently expandable and collapsed on first open. In «اطلاعات مشتری», show recorded requirements with source/validity and unknown indicators, then canonical links to properties and factual relationship states.
+- Put a compact next-action cue in the already approved appointments/near-term-actions section only when a real linked task/appointment exists. The cue opens the authoritative Follow-ups item.
+- Put last-interaction information in communication history, backed by an actual person-level event. Do not add a separate dashboard-like summary panel or duplicate the full task list.
+- Property-specific negotiation detail remains in the relevant property/offer; use a link/reference from the person timeline when needed.
+
+### Property file — proposed content and interaction
+- Preserve the approved photo hero and existing property-detail structure.
+- Keep property facts, validity/source, owners, and offers distinct. Each offer has its own terms/status/history.
+- Add a compact «مشتریان مرتبط و درخواست‌ها» entry point. Its expanded view separates: match suggestions awaiting review; actually shared files; explicitly recorded interest; viewing requests awaiting coordination; confirmed visits.
+- Each row identifies the canonical person and exact property/offer context, states the event/status and date when known, and opens the exact canonical record or Follow-ups item.
+- Do not show Property B as a positive match. If an exclusion explanation is shown, state the concrete budget mismatch; do not display a misleading score.
+- Do not duplicate full customer profiles or treat an offer as another physical property.
+
+### Follow-ups — proposed content and interaction
+- Keep «ورودی‌های جدید» separate and at the top, then ordinary open work (today/overdue/upcoming), then completed and rejected/cancelled history.
+- A match-suggestion row/card prioritizes action title, customer + property/offer context, explicit evidence, unknowns/freshness, and review actions. Owner review is required before sharing.
+- After an explicit share, any required next action is one authoritative follow-up linked to customer + property + exact offer. It remains open until explicit resolution.
+- A viewing request from a customer link is a separate incoming item initially «در انتظار هماهنگی». Push notification opens the exact item but never resolves it.
+- Completed and rejected/cancelled are visibly distinct. Notification delivery, link opening, record viewing, or an unanswered call attempt does not mean «انجام‌شده».
+
+### Navigation and visual constraints
+- Tapping linked customer/property/offer opens its canonical detail; tapping a task/request opens its one authoritative Follow-ups record.
+- Restore prior list search/filter/scroll state on return where practical.
+- Use compact mobile-first RTL cards/rows and the approved restrained glass/light visual language. No desktop tables, default Kanban, excessive pipeline stages, duplicated summary cards, or decorative KPIs.
+- The screen should always distinguish customer need, property fact, offer term, match result, task urgency, and visit-confirmation state.
+
+### Open for owner review
+Exact component placement, card anatomy, typography/dimensions, event taxonomy, multiple-related-record density, repeated viewing-request presentation, and final copy remain OPEN. Existing approved decisions remain unchanged. No code, data, backend, API, database, migration, test, build, merge, or deployment is authorized by this proposal.
