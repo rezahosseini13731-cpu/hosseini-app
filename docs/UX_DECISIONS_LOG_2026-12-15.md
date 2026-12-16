@@ -325,7 +325,7 @@ The sequence is a UX structure, not a requirement that every step be completed b
 - Show all people in one continuous, phonebook-style list. Do not split newly created people and active customers into separate sections.
 - Default ordering is by the person's most recent meaningful activity/update, newest first. A newly created person therefore appears near the top; when the user later updates that person's information or records a meaningful interaction such as arranging a property visit, that person moves up according to the new activity timestamp.
 - The list should remain simple and predictable. Show concise supporting context (such as role and latest activity) where useful, without turning each row into a large card.
-- Role filters (All people, Customers, Owners, Other people) and search remain available; filtering must not create duplicate person records.
+- Role filters are Customers, Owners, Guards/Caretakers, and Other people; there is no All people filter. Customers is the default selected view when the People screen opens. Search remains available across the currently selected role view; filtering must not create duplicate person records.
 - Do not use this list as the full follow-up or matching workspace. Dedicated Follow-ups and customer/property matching areas handle those workflows; the people list is primarily the unified directory and quick entry point to person profiles.
 - Define which events count as meaningful activity during implementation/design refinement. Do not let incidental background reads or passive screen opens reorder the list.
 
@@ -534,3 +534,16 @@ This explicit owner decision supersedes every earlier statement in this log that
 - Preserve entered values when moving back to the action panel unless the owner explicitly discards them. Respect safe areas and keyboard/focus behavior; keep the focused field and primary save action reachable.
 - After save, retain the approved choices **ذخیره و بازگشت** and **ذخیره و تکمیل پروفایل**, both connected to the same canonical person record.
 - This decision resolves only the presentation conflict. It does not finalize remaining field-validation details, the complete Create action inventory, visual polish, or implementation mechanics, and it does not authorize code/backend/database changes.
+
+
+## People directory filters — owner-approved decision (2026-12-16)
+
+The owner approved a simplified role-filter structure for the shared people directory:
+
+- Remove the **All people / همه** filter; it is unnecessary for the primary workflow.
+- Show exactly four role filters: **مشتری‌ها** (Customers), **مالکین** (Owners), **نگهبان‌ها** (Guards/Caretakers), and **سایر اشخاص** (Other people).
+- Open the People screen with **مشتری‌ها** selected by default.
+- Keep search at the top of the list.
+- **سایر اشخاص** is intentionally a general-purpose catch-all role view for people associated with real-estate work who do not belong in the other three views. Do not invent predefined subcategories or a nested role taxonomy for it at this stage.
+- Preserve the canonical shared-person model: a person with multiple roles may appear in each applicable filtered view, but every entry opens the same person profile; never create duplicate person records to populate role views.
+- This is a functional information-architecture decision, not a visual styling approval or implementation authorization. Detailed event taxonomy for meaningful-activity sorting remains open.
