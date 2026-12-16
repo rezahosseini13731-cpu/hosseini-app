@@ -1070,3 +1070,15 @@ The collapsed card remains compact and contains no decision buttons or direct ac
 Opening a task reveals its full details, including its title/description, canonical linked person/property/offer where applicable, due date/time and due-date change history, notes, and follow-up activity history. Available task actions may include explicit completion, rescheduling, and cancellation/rejection as appropriate. A task is never completed merely by opening it or receiving/dismissing a notification; completion requires an explicit owner action. Completed and rejected/cancelled outcomes remain distinct, and the existing incoming-work section stays separate above these ordinary task groups.
 
 **Approval boundary:** This approves the three-group accordion structure, count placement, conditional overdue emphasis, and the stated task-detail/action principles. Exact row/card anatomy, typography, spacing, colors, icons, interaction animations, confirmation dialogs, and remaining edge cases remain OPEN. No coding or implementation authorization is granted.
+
+
+## 2026-12-16 — Follow-ups task details open inline in the list approved
+
+**Owner decision: APPROVED.** The owner approved opening a task's details inline within the Follow-ups list when its row is tapped, rather than navigating immediately to a separate task-detail screen. Tapping the same row again collapses the details.
+
+- Keep the user in the current list context, preserving the surrounding overdue/today/upcoming group and position while inspecting a task.
+- Show task actions only in the expanded state, consistent with the previously approved rule that task completion or other state changes require an explicit owner action.
+- For unusually extensive information or activity history, provide a route from the expanded item to a dedicated full-detail page. This is a secondary deep-detail path, not the default interaction for routine review.
+- The inline expansion should remain readable and controlled; do not turn the list into a permanently expanded, dense form. Use restrained motion and preserve normal vertical scrolling.
+
+**Approval boundary:** This approves the default inline expand/collapse interaction and the optional secondary route for extensive details. Exact row/card anatomy, expansion height, animation, scroll behavior when expanding, simultaneous-open policy, exact action placement, and full-detail page contents remain OPEN. This is design approval only; no implementation authorization is granted.
