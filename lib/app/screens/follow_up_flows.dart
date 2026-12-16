@@ -238,7 +238,7 @@ class _TaskGroup extends StatelessWidget {
   final String title; final List<FollowUpTask> tasks; final bool initiallyExpanded; final int? expandedId;
   final ValueChanged<int?> onExpanded; final ValueChanged<FollowUpTask> onComplete;
   final Future<void> Function(FollowUpTask) onReschedule,onCancel;
-  @override Widget build(BuildContext context)=>Card(margin:const EdgeInsets.only(bottom:8),child:ExpansionTile(initiallyExpanded:initiallyExpanded,title:Row(children:[Expanded(child:Text(title,style:const TextStyle(fontWeight:FontWeight.w800))),Text(_fa(tasks.length.toString()),style:const TextStyle(color:HColors.muted))]),children:tasks.isEmpty?[const Padding(padding:EdgeInsets.all(14),child:Text('موردی در این بخش وجود ندارد.',style:TextStyle(color:HColors.muted,fontSize:12)))]:[for(final t in tasks)_TaskRow(task:t,expanded:expandedId==t.id,onToggle:()=>onExpanded(expandedId==t.id?null:t.id),onComplete:()=>onComplete(t),onReschedule:()=>onReschedule(t),onCancel:()=>onCancel(t))]));
+  @override Widget build(BuildContext context)=>Card(margin:const EdgeInsets.only(bottom:8),child:ExpansionTile(initiallyExpanded:initiallyExpanded,title:Row(children:[Expanded(child:Text(title,style:TextStyle(fontWeight:FontWeight.w800,color:title=='عقب‌افتاده'&&tasks.isNotEmpty?Theme.of(context).colorScheme.error:null))),Text(_fa(tasks.length.toString()),style:const TextStyle(color:HColors.muted))]),children:tasks.isEmpty?[const Padding(padding:EdgeInsets.all(14),child:Text('موردی در این بخش وجود ندارد.',style:TextStyle(color:HColors.muted,fontSize:12)))]:[for(final t in tasks)_TaskRow(task:t,expanded:expandedId==t.id,onToggle:()=>onExpanded(expandedId==t.id?null:t.id),onComplete:()=>onComplete(t),onReschedule:()=>onReschedule(t),onCancel:()=>onCancel(t))]));
 }
 class _TaskRow extends StatelessWidget {
   const _TaskRow({required this.task,required this.expanded,required this.onToggle,required this.onComplete,required this.onReschedule,required this.onCancel});
@@ -261,7 +261,7 @@ class _TaskExpanded extends StatelessWidget {
   final FollowUpTask task; final VoidCallback onComplete; final Future<void> Function() onReschedule,onCancel;
   @override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.fromLTRB(8,8,8,12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
     if(task.description.isNotEmpty) Text(task.description,style:const TextStyle(height:1.7)),
-    _Links(personId:task.personId,propertyId:task.propertyId),
+    _Links(personId:task.personId,propertyId:task.propertyId,offerId:task.offerId),
     if(task.dueChanges.isNotEmpty)...[const _Subheading('تاریخچه تغییر موعد'),for(final d in task.dueChanges)Text('${formatFollowUpDateTime(d.previousDueAt)} ← ${formatFollowUpDateTime(d.newDueAt)} · ${formatFollowUpDateTime(d.changedAt)}',style:const TextStyle(fontSize:10,color:HColors.muted))],
     if(task.notes.isNotEmpty)...[const _Subheading('یادداشت‌ها'),for(final n in task.notes)Text(n.body)],
     const _Subheading('سوابق فعالیت'),
@@ -281,13 +281,14 @@ class _IncomingCard extends StatelessWidget {
   const _IncomingCard({required this.item,required this.onConvert,required this.onVisit,required this.onDefer,required this.onDismiss});
   final IncomingWorkItem item; final VoidCallback onConvert,onVisit,onDefer,onDismiss;
   @override Widget build(BuildContext context){
-    final person=item.personId==null?null:_person(item.personId!), property=item.propertyId==null?null:_property(item.propertyId!);
-    return Card(margin:const EdgeInsets.only(bottom:8),child:ExpansionTile(key:PageStorageKey('incoming-${item.id}'),title:Text(item.type,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:13)),subtitle:Text('${item.status} · دریافت: ${formatFollowUpDateTime(item.receivedAt)}',style:const TextStyle(fontSize:10,color:HColors.muted)),childrenPadding:const EdgeInsets.fromLTRB(16,0,16,16),children:[
+    final person=item.personId==null?null:_person(item.personId!), property=item.propertyId==null?null:_property(item.propertyId!), offer=item.offerId==null?null:_offer(item.offerId!);
+    return Card(margin:const EdgeInsets.only(bottom:8),child:ExpansionTile(key:PageStorageKey('incoming-${item.id}'),title:Row(children:[Expanded(child:Text(item.type,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:13))),Text(item.status,style:const TextStyle(fontSize:10,color:HColors.teal))]),subtitle:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[if(person!=null)Text('${person.name} · ${person.roles.join('، ')}',style:const TextStyle(fontSize:10,color:HColors.muted)),Text(item.title,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:11)),Text('دریافت: ${formatFollowUpDateTime(item.receivedAt)}',style:const TextStyle(fontSize:10,color:HColors.muted))]),childrenPadding:const EdgeInsets.fromLTRB(16,0,16,16),children:[
       Align(alignment:Alignment.centerRight,child:Text(item.title,style:const TextStyle(fontWeight:FontWeight.w800))),
       if(item.detail.isNotEmpty)Padding(padding:const EdgeInsets.only(top:6),child:Text(item.detail)),
       Text('منبع: ${item.source}',style:const TextStyle(fontSize:10,color:HColors.muted)),
       if(person!=null)_Link(label:'شخص',value:person.name,onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>PersonProfileScreen(id:person.id)))),
       if(property!=null)_Link(label:'ملک',value:property.title,onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>PropertyDetailScreen(id:property.id)))),
+      if(offer!=null)_Link(label:'پیشنهاد',value:'${offer.deal} · ${offer.price}',onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>PropertyDetailScreen(id:offer.propertyId)))),
       if(item.type=='درخواست بازدید')Text(item.requestedVisitAt==null?'زمان پیشنهادی مشتری مشخص نشده است.':'زمان پیشنهادی مشتری: ${formatFollowUpDateTime(item.requestedVisitAt!)}'),
       if(item.remindAt!=null)Text('یادآوری بررسی: ${formatFollowUpDateTime(item.remindAt!)}'),
       const SizedBox(height:10),
@@ -314,7 +315,7 @@ class FollowUpFullDetailScreen extends StatelessWidget {
         if(task.description.isNotEmpty)Padding(padding:const EdgeInsets.only(top:8),child:Text(task.description)),
         const SizedBox(height:10),Text('موعد فعلی: ${formatFollowUpDateTime(task.dueAt)}'),
       ]))),
-      _Links(personId:task.personId,propertyId:task.propertyId),
+      _Links(personId:task.personId,propertyId:task.propertyId,offerId:task.offerId),
       if(task.dueChanges.isNotEmpty)...[const _Subheading('تاریخچه تغییر موعد'),for(final d in task.dueChanges)ListTile(dense:true,title:Text('${formatFollowUpDateTime(d.previousDueAt)} ← ${formatFollowUpDateTime(d.newDueAt)}'),subtitle:Text('زمان ثبت تغییر: ${formatFollowUpDateTime(d.changedAt)}'))],
       if(task.notes.isNotEmpty)...[const _Subheading('یادداشت‌ها'),for(final n in task.notes)Card(child:Padding(padding:const EdgeInsets.all(14),child:Text(n.body)))],
       if(task.activity.isNotEmpty)...[const _Subheading('سوابق فعالیت'),for(final a in task.activity)ListTile(dense:true,leading:const Icon(Icons.circle,size:8,color:HColors.teal),title:Text(a.title),subtitle:Text('${a.detail} · ${formatFollowUpDateTime(a.occurredAt)}'))],
@@ -322,12 +323,13 @@ class FollowUpFullDetailScreen extends StatelessWidget {
   });
 }
 class _Links extends StatelessWidget {
-  const _Links({this.personId,this.propertyId}); final int? personId,propertyId;
+  const _Links({this.personId,this.propertyId,this.offerId}); final int? personId,propertyId,offerId;
   @override Widget build(BuildContext context){
-    final p=personId==null?null:_person(personId!), f=propertyId==null?null:_property(propertyId!);
+    final p=personId==null?null:_person(personId!), f=propertyId==null?null:_property(propertyId!), o=offerId==null?null:_offer(offerId!);
     return Column(children:[
       if(p!=null)_Link(label:'شخص مرتبط',value:p.name,onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>PersonProfileScreen(id:p.id)))),
       if(f!=null)_Link(label:'ملک مرتبط',value:f.title,onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>PropertyDetailScreen(id:f.id)))),
+      if(o!=null)_Link(label:'پیشنهاد مرتبط',value:'${o.deal} · ${o.price}',onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>PropertyDetailScreen(id:o.propertyId)))),
     ]);
   }
 }
@@ -389,3 +391,4 @@ class _IncomingDialogState extends State<_IncomingDialog> {
 }
 PersonRecord? _person(int id){for(final p in DemoRecords.instance.people){if(p.id==id)return p;}return null;}
 PropertyRecord? _property(int id){for(final p in DemoRecords.instance.properties){if(p.id==id)return p;}return null;}
+OfferRecord? _offer(int id){for(final o in DemoRecords.instance.offers){if(o.id==id)return o;}return null;}
