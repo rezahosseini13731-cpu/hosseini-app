@@ -155,10 +155,14 @@ void main() {
     final firstRow = find.byKey(Key('task-row-${first.id}'));
     final secondRow = find.byKey(Key('task-row-${second.id}'));
     await tester.scrollUntilVisible(firstRow, 220, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(firstRow);
+    await tester.pumpAndSettle();
     await tester.tap(firstRow);
     await tester.pumpAndSettle();
     expect(find.text('شرح اختصاصی کار اول'), findsOneWidget);
     await tester.scrollUntilVisible(secondRow, 220, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(secondRow);
+    await tester.pumpAndSettle();
     await tester.tap(secondRow);
     await tester.pumpAndSettle();
     expect(find.text('شرح اختصاصی کار اول'), findsNothing);
