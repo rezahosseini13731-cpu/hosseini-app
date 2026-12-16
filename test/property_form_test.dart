@@ -16,28 +16,47 @@ Future<void> openPropertyForm(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> chooseCategoryAndReachSpecificDetails(
+  WidgetTester tester, String category,
+) async {
+  await tester.enterText(find.byKey(const Key('property-title')), 'پرونده آزمایشی');
+  await tester.tap(find.byKey(const Key('property-type')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(category).last);
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('property-deal')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('فروش').last);
+  await tester.pumpAndSettle();
+
+  await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
+  await tester.tap(find.byKey(const Key('property-wizard-next')));
+  await tester.pumpAndSettle();
+
+  await tester.enterText(find.byKey(const Key('property-neighborhood')), 'ونک');
+  await tester.enterText(find.byKey(const Key('property-size')), '۱۲۰');
+  await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
+  await tester.tap(find.byKey(const Key('property-wizard-next')));
+  await tester.pumpAndSettle();
+}
+
 void main() {
-  testWidgets('property category and transaction must be explicitly selected', (tester) async {
+  testWidgets('property category and transaction are required in the first wizard step', (tester) async {
     await openPropertyForm(tester);
-    await scrollFormTo(tester, find.byKey(const Key('property-save')));
-    await tester.tap(find.byKey(const Key('property-save')));
+    await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
+    await tester.tap(find.byKey(const Key('property-wizard-next')));
     await tester.pumpAndSettle();
+    expect(find.text('این فیلد الزامی است.'), findsOneWidget);
 
-    await scrollFormTo(tester, find.byKey(const Key('property-type')));
-    expect(find.text('دسته‌بندی نوع ملک'), findsOneWidget);
-    expect(find.text('این فیلد الزامی است.'), findsAtLeastNWidgets(1));
-
-    await scrollFormTo(tester, find.byKey(const Key('property-deal')));
-    expect(find.text('نوع معامله'), findsOneWidget);
-    expect(find.text('این فیلد الزامی است.'), findsAtLeastNWidgets(2));
+    await tester.enterText(find.byKey(const Key('property-title')), 'پرونده تست');
+    await tester.tap(find.byKey(const Key('property-wizard-next')));
+    await tester.pumpAndSettle();
+    expect(find.text('این فیلد الزامی است.'), findsNWidgets(2));
   });
 
   testWidgets('old-property form keeps participation intent explicitly unknown', (tester) async {
     await openPropertyForm(tester);
-    await tester.tap(find.byKey(const Key('property-type')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('کلنگی').last);
-    await tester.pumpAndSettle();
+    await chooseCategoryAndReachSpecificDetails(tester, 'کلنگی');
 
     for (final label in [
       'مساحت زمین (مترمربع)',
@@ -55,10 +74,7 @@ void main() {
 
   testWidgets('commercial form exposes commercial-only dimensions, not residential fields', (tester) async {
     await openPropertyForm(tester);
-    await tester.tap(find.byKey(const Key('property-type')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('تجاری').last);
-    await tester.pumpAndSettle();
+    await chooseCategoryAndReachSpecificDetails(tester, 'تجاری');
 
     for (final label in [
       'ارتفاع سقف اصلی (متر)',
