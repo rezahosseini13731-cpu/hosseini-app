@@ -142,6 +142,19 @@ void main() {
     expect(find.text('سایر فیلتر تست'), findsOneWidget);
   });
 
+  testWidgets('new-person form permits missing phone and appends its initial note', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: PersonFormScreen(initialRoles: {'مشتری'})));
+    await tester.enterText(find.byKey(const Key('person-name')), 'مشتری بدون شماره');
+    await tester.enterText(find.byType(TextFormField).last, 'یادداشت زمان ایجاد پرونده');
+    await tester.tap(find.byKey(const Key('person-save')));
+    await tester.pumpAndSettle();
+
+    final person = DemoRecords.instance.people.firstWhere((p) => p.name == 'مشتری بدون شماره');
+    expect(person.phone, isEmpty);
+    expect(person.notes, isEmpty);
+    expect(DemoRecords.instance.notesFor(person.id).single.body, 'یادداشت زمان ایجاد پرونده');
+  });
+
   testWidgets('person profile can append an internal note', (tester) async {
     final store = DemoRecords.instance;
     store.addPerson(PersonRecord(id: 0, name: 'یادداشت رابط تست', phone: '09120000009',
