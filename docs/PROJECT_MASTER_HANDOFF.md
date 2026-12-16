@@ -1601,3 +1601,13 @@ Each genuine role has its own independent accordion. All applicable role accordi
 This completes the current Person Profile UX/UI design specification, except the customer information section which remains frozen at its previously approved scope. It does not authorize implementation. No new role taxonomy, identity merge, automatic ownership inference, participation inference, messenger verification automation, communication sending, task workflow, note editing permissions, audit schema, database/API/backend change, or security behavior is introduced. Any material change to those domains requires separate explicit owner approval.
 
 **Authorization boundary:** UX/UI design and documentation only. No code, assets, Figma, tests, build, data/backend/API/database/migration, merge, release or deployment authorized.
+
+
+#### Post-write verification — Person Profile design completion (2026-12-16)
+
+All three reference documents were fetched again from `work/foundation-hardening`; the Person Profile completion specification and frozen customer-scope boundary were confirmed present. Verified blob SHAs:
+- PROJECT_MASTER_HANDOFF.md: `36146ad295a4ac152308169451dbb854b973e5cb`
+- UX_DECISIONS_LOG_2026-12-15.md: `a59dc1c77dc7cf5bfb944ea11c2b5d426b2a2199`
+- APPROVED_UI_DESIGN_SPEC.md: `0a4746cf98646f9e5e79ccb0f9a25592e7f842ae`
+
+Design specification commit: `91fcc03875bde7b96bd2d39b0762b09ffaaf5949`. Flutter CI push run #49822866202 and pull_request run #49822872733 were both in progress at verification; no CI success is claimed. PR #1 remains Open/Draft/unmerged. No implementation or data changes were made.
