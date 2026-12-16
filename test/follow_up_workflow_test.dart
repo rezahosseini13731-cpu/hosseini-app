@@ -67,7 +67,7 @@ void main() {
     expect(store.incoming.any((row) => row.id == dismissed.id), isFalse);
   });
 
-  test('Follow-ups screen exposes the approved work groups and incoming section', () async {
+  testWidgets('Follow-ups screen exposes the approved work groups and incoming section', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: FollowUpsScreen()));
     await tester.pumpAndSettle();
     expect(find.text('ورودی‌های جدید'), findsOneWidget);
