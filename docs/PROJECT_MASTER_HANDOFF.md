@@ -1371,3 +1371,32 @@ Omit empty sections and missing data; do not show blank cards or guessed placeho
 - **Work performed:** Prepared and recorded an initial full-detail page hierarchy and navigation/presentation proposal. The question of whether task actions also appear on the dedicated page remains OPEN for owner decision.
 - **Not performed:** No application code, data, database, backend, API, migration, assets, Figma work, tests, build, merge, release or deployment.
 - **Next step:** Resolve whether the dedicated page is read-only or also exposes the existing task actions; then refine and finalize the page specification. Do not implement without separate explicit authorization.
+
+
+### Follow-ups — dedicated full task detail page (design specification, 2026-12-16)
+
+**Design scope:** The dedicated page is a secondary, read-oriented destination reached from «مشاهده همه سوابق» in the already-approved inline expanded task. Inline expansion remains the default. The page provides comfortable space for the complete recorded task context and history; it does not replace the Follow-ups list or introduce a new task workflow.
+
+**Page composition (top to bottom):**
+1. A compact app bar with a clear back control and the page title «جزئیات پیگیری». Avoid extra top-level action buttons or an overflow menu at this stage.
+2. A task summary area containing the recorded status, current due date/time, task title and description when present. Keep status and due information visually distinct from the task title; do not confuse due time with event timestamps.
+3. A «ارتباط‌های مرتبط» section for canonical person, property and/or offer references. Render only real, stored canonical relationships, clearly label each reference, and open the authoritative record when selected. Omit absent links; never infer relationships from task text or nearby context.
+4. A «موعد و تغییرات» section showing the current due value and the complete recorded due-date-change history. For each change, show previous/new values and change time/actor only where those values are recorded.
+5. A «یادداشت‌ها» section showing all recorded task notes, with author/time metadata only when available. This is display-only and does not add note creation or editing.
+6. A «سوابق فعالیت» section showing the full available factual task activity history, newest first. Keep each event timestamp separate from the task due date/time; show actor/details only when recorded. Opening a task or viewing/dismissing a notification is not a completion event.
+
+**Layout and visual treatment:** Use one normal vertical scroll flow, with a compact summary surface followed by clearly separated sections. Prefer quiet section headings, readable spacing, subtle dividers, restrained icons and minimal repetition rather than a stack of oversized cards. Follow the approved light icy-blue/white palette and moderate Liquid Glass treatment. Do not invent the unapproved dark palette. Keep RTL alignment and readable Persian text/numerals. Omit empty sections and unavailable values; do not show blank cards, guessed placeholders or synthetic history.
+
+**Navigation and action boundary:** This page is secondary and read-oriented. Provide a clear back route to the originating Follow-ups list and preserve the originating task/list context where the app navigation supports it. Do not add a new fixed/sticky action bar or duplicate task-action set here; the already-approved task actions remain in the inline expanded task area. No new edit, note-entry, filtering, bulk-action, attachment or status-transition behavior is introduced by this page design.
+
+**Still OPEN:** exact typography, dimensions, section spacing, responsive details, treatment for very large histories, and any additional controls or behaviors not specified above. Any material workflow or action change requires explicit owner approval.
+
+**Authorization boundary:** UX/page-design specification only. No application code, assets, Figma work, tests, build, data, backend, API, database, migration, merge, release or deployment is authorized.
+
+#### Decision record — 2026-12-16 — dedicated full task detail page
+
+- **Owner instruction:** Continue designing the dedicated full-detail page while preserving all prior decisions; no coding or data changes.
+- **Pre-change checks:** Fetched the Master Handoff, UX decision log and approved UI specification from `work/foundation-hardening`. Confirmed PR #1 remains Open/Draft/unmerged. Latest branch commit observed before documentation update: `7983ffbbec249b673e115099fd6a7975ef0daf73`. No push- or pull_request-triggered CI run was returned for that commit at the time of this check.
+- **Work performed:** Documentation-only definition of the full-detail page hierarchy, canonical relationship presentation, due-change history, notes, full activity timeline, visual direction, navigation and action boundaries.
+- **Not performed:** No application code, assets, Figma work, tests, build, data/backend/API/database/migration, merge, release or deployment.
+- **Next step:** Continue with any remaining Follow-ups details only when useful; do not implement without separate explicit authorization.
