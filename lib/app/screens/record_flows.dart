@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../core/theme/hosseini_theme.dart';
 import '../../core/utils/jalali_date.dart';
+import '../../core/utils/contact_actions.dart';
 import '../../core/widgets/section_heading.dart';
 
 class PropertyDetails {
@@ -448,7 +449,7 @@ class DemoRecords extends ChangeNotifier {
     if (value.roles.isEmpty || !value.roles.every((role) => ['مالک','مشتری','نگهبان/سرایدار','سایر اشخاص'].contains(role))) {
       throw ArgumentError('حداقل یک نقش معتبر برای شخص انتخاب کنید.');
     }
-    if (value.phone.trim().isNotEmpty && !RegExp(r'^[0-9۰-۹+() -]{7,22}$').hasMatch(value.phone.trim())) {
+    if (value.phone.trim().isNotEmpty && !ContactActions.canUsePhone(value.phone)) {
       throw ArgumentError('قالب شماره تماس معتبر نیست.');
     }
   }
@@ -1733,8 +1734,8 @@ class _PersonFormScreenState extends State<PersonFormScreen> {
   @override void dispose() { name.dispose(); phone.dispose(); areas.dispose(); notes.dispose(); relationshipLabel.dispose(); super.dispose(); }
   String? requiredValue(String? v) => v == null || v.trim().isEmpty ? 'این فیلد الزامی است.' : null;
   String? validatePhone(String? v) {
-    if (v == null || v.trim().isEmpty) return 'شماره تماس الزامی است.';
-    if (!RegExp(r'^[0-9۰-۹+() -]{7,22}$').hasMatch(v.trim())) return 'قالب شماره تماس را بررسی کنید.';
+    if (v == null || v.trim().isEmpty) return null;
+    if (!ContactActions.canUsePhone(v)) return 'قالب شماره تماس را بررسی کنید.';
     return null;
   }
   void save() {
