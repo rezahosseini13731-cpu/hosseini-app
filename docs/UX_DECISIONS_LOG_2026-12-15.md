@@ -1094,3 +1094,14 @@ Opening a task reveals its full details, including its title/description, canoni
 - Each shortcut is rendered only when supported by valid available contact details. Messenger availability or ownership must not be inferred from a phone number; preserve the separately approved messenger-verification rules.
 
 **Approval boundary:** This approves the header information hierarchy and independent communication-shortcut arrangement only. Exact dimensions, avatar size, typography, spacing, icon treatment, overflow-menu contents, responsive behavior and all visual states remain OPEN. It does not approve the rest of the Person Profile visual design and does not authorize image/asset creation, Figma work, code, tests, build, merge, release or deployment.
+
+
+## 2026-12-16 — Person Profile role accordions may remain open simultaneously
+
+**Owner decision: APPROVED.** The owner approved independent role accordions that can remain expanded simultaneously. Opening one role section must not automatically collapse another. This supports reviewing a person's multiple genuine roles (for example, customer and owner) side by side/in the same scroll context.
+
+- Preserve the existing approved role-section rules: render only roles the person actually has; each role section starts collapsed when the profile is first opened; sections are independently expandable; do not create duplicate person profiles.
+- The ownership section remains conditional on an actual ownership relationship to a property registered in the system. Customer status, inquiry, phone number, representative/contact relationship or an unverified claim must never imply ownership.
+- Expanded content must remain readable in the normal vertical page flow.
+
+**Approval boundary:** This approves simultaneous-open behavior only. Exact accordion row anatomy, spacing, animation, scroll positioning, persistence of expanded state after navigation/re-entry, and detailed role content remain OPEN. UX approval only; no implementation, tests, build, merge, release or deployment is authorized.
