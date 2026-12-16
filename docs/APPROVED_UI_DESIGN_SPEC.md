@@ -653,3 +653,12 @@ This approval does not finalize exact dimensions, typography, semantic color tok
 The owner explicitly approved the «ورودی‌های جدید» section as a distinct top-level section at the top of Follow-ups, separate from ordinary open work. Items awaiting review or an owner decision must not be mixed into overdue/today/upcoming work until explicitly reviewed and triaged. Preserve the existing conceptual order: incoming items first; ordinary open work grouped by overdue/today/upcoming; completed and rejected/cancelled kept distinct; calendar remains within Follow-ups and operates on the same authoritative items.
 
 This approval is limited to the information hierarchy and separation rule. Exact visual anatomy, card density, header controls, typography, dimensions, colors, calendar details and remaining states/interactions remain OPEN. No implementation is authorized.
+
+
+## 2026-12-16 — Follow-ups incoming-card progressive disclosure approved
+
+The owner explicitly approved compact summary cards for «ورودی‌های جدید» in their default collapsed state. Opening a card reveals the full relevant details, evidence, unknown/missing information and owner decision actions. The collapsed card should remain scannable and must not become a dense miniature form.
+
+Expanded details may include the canonical person profile, exact property/offer record, original customer request/message, customer-proposed visit time when supplied, received timestamp, missing/unknown information and relevant coordination/review history. Actions remain item-specific and must preserve approved domain rules; for example, opening/reviewing a viewing request does not confirm the visit.
+
+This approval covers progressive disclosure and the information categories, not exact dimensions, typography, colors, icons, animation, precise field order or all edge cases. Those remain OPEN. No implementation is authorized.
