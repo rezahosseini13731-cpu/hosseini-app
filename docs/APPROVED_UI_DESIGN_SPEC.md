@@ -373,3 +373,16 @@ This addendum captures the current visual direction from the reviewed full Home-
 - Messenger contact and verification data must remain distinct from the person's ordinary phone-number history.
 - Exact identifier format, visual placement, confirmation/audit interaction, unverified-launch behavior, and fallback when the target app cannot be opened remain open. If the destination cannot be inspected reliably, keep it unverified/unknown.
 - This is a UX/UI decision only; it does not authorize code, backend, database, messenger API integration, or deployment work.
+
+
+## Follow-ups — incoming items and actionable workflow (owner-approved, 2026-12-16)
+
+- Place a distinct **ورودی‌های جدید** section at the top of the Follow-ups screen. Keep it separate from ordinary open follow-ups (today, overdue, upcoming) and completed/history records.
+- Use this section for actionable events originating outside the owner's manual task entry, including system-generated property/customer match suggestions and customer-submitted requests from shared property links.
+- **Match suggestion:** when the matching system finds a property file that meets a customer's recorded requirements, surface a review item showing the customer, property, and evidence/explanation supported by the actual matching data. Do not fabricate a score/rank or overstate certainty; preserve unknown/incomplete states. The owner decides whether to share/recommend the property, defer, or dismiss. No automatic property-link sending is allowed from a match alone.
+- **Customer viewing request:** when a customer explicitly submits a viewing request through a shared link, create an incoming item and an important owner notification. Preserve the customer, property, originating link, submission time, and only the visit preference/message actually supplied. Its initial state is **در انتظار هماهنگی**, not a confirmed visit. Missing requested time must remain visibly unspecified. Owner review and coordination are required before the visit is confirmed/scheduled.
+- Notifications are alerts, not the work record: a notification must not close the incoming item. The request remains actionable in Follow-ups until explicitly resolved or converted into a scheduled visit/ordinary follow-up.
+- After review, an incoming item can be explicitly converted to an ordinary follow-up/task, scheduled visit, property-sharing action, deferred item, or dismissed/rejected as appropriate.
+- Keep customer stage, follow-up urgency, property status, match outcome, and visit-confirmation state independent.
+- Exact status transitions, notification delivery/deduplication/preferences, match explanation details, and repeated-request handling remain open.
+- This is a UX/workflow approval only. It does not authorize implementation, automatic customer messaging, matching-algorithm changes, notification-service integration, API/database changes, or deployment.
