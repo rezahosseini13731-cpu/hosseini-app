@@ -141,7 +141,7 @@ class PersonProfileScreen extends StatelessWidget {
           if(p.roles.contains('نگهبان/سرایدار'))_GuardRoleSection(personId:id,assignments:guard,onAssign:()=>_assignGuard(context)),
           if(p.roles.contains('سایر اشخاص'))_OtherRoleSection(person:p),
           const SizedBox(height:8),
-          ExpansionTile(title:const Text('ارتباطات و شماره‌های تماس',style:TextStyle(fontWeight:FontWeight.w800)),children:[
+          ExpansionTile(key:PageStorageKey('person-communications-$id'),title:const Text('ارتباطات و شماره‌های تماس',style:TextStyle(fontWeight:FontWeight.w800)),children:[
             if(p.phone.isNotEmpty)ListTile(dense:true,leading:const Icon(Icons.star_rounded,color:HColors.teal),title:Text(p.phone),subtitle:const Text('شماره اصلی فعلی')),
             if(oldPhones.isNotEmpty)...[
               const Align(alignment:Alignment.centerRight,child:Padding(padding:EdgeInsets.fromLTRB(16,8,16,2),child:Text('شماره‌های قبلی',style:TextStyle(color:HColors.muted,fontSize:11)))),
@@ -151,13 +151,13 @@ class PersonProfileScreen extends StatelessWidget {
             else for(final e in comm)ListTile(dense:true,leading:const Icon(Icons.forum_outlined,color:HColors.teal),title:Text('${e.direction} · ${e.channel}'),subtitle:Text('${e.summary}\n${JalaliDate.fromGregorian(tehranBusinessDateTime(e.occurredAt)).formatted}'),isThreeLine:true),
             Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>_recordCommunication(context),icon:const Icon(Icons.add_comment_outlined),label:const Text('ثبت تعامل انجام‌شده'))),
           ]),
-          ExpansionTile(title:const Text('یادداشت‌های داخلی',style:TextStyle(fontWeight:FontWeight.w800)),children:[
+          ExpansionTile(key:PageStorageKey('person-notes-$id'),title:const Text('یادداشت‌های داخلی',style:TextStyle(fontWeight:FontWeight.w800)),children:[
             if(notes.isNotEmpty)ListTile(dense:true,title:const Text('یادداشت موجود'),subtitle:Text(notes)),
             for(final note in noteHistory)ListTile(dense:true,leading:const Icon(Icons.sticky_note_2_outlined,color:HColors.muted),title:Text(note.body),subtitle:Text('${JalaliDate.fromGregorian(tehranBusinessDateTime(note.createdAt)).formatted}${note.author==null?'':' · ${note.author}'}')),
             if(notes.isEmpty&&noteHistory.isEmpty)const Padding(padding:EdgeInsets.all(12),child:Text('یادداشت داخلی ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11))),
             Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>_addInternalNote(context),icon:const Icon(Icons.note_add_outlined),label:const Text('افزودن یادداشت'))),
           ]),
-          ExpansionTile(title:const Text('سوابق فعالیت پرونده شخص',style:TextStyle(fontWeight:FontWeight.w800)),children:[
+          ExpansionTile(key:PageStorageKey('person-activity-$id'),title:const Text('سوابق فعالیت پرونده شخص',style:TextStyle(fontWeight:FontWeight.w800)),children:[
             if(activity.isEmpty)const Padding(padding:EdgeInsets.all(12),child:Text('سابقه‌ای ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11)))
             else for(final e in activity)ListTile(dense:true,leading:const Icon(Icons.circle,size:8,color:HColors.teal),title:Text(e.title),subtitle:Text('${e.detail}\n${JalaliDate.fromGregorian(tehranBusinessDateTime(e.occurredAt)).formatted}'),isThreeLine:true),
           ]),
@@ -173,7 +173,7 @@ class _CustomerRoleSection extends StatelessWidget {
   const _CustomerRoleSection({required this.personId}); final int personId;
   @override Widget build(BuildContext context){
     final p=CustomerRecords.instance.profileFor(personId);
-    return ExpansionTile(title:const Text('اطلاعات مشتری',style:TextStyle(fontWeight:FontWeight.w800)),children:[
+    return ExpansionTile(key:PageStorageKey('customer-role-$personId'),title:const Text('اطلاعات مشتری',style:TextStyle(fontWeight:FontWeight.w800)),children:[
       ListTile(dense:true,title:const Text('مرحله کاری'),trailing:Text(p.stage)),
       ListTile(dense:true,title:const Text('اولویت'),trailing:Text(p.priority)),
       const Divider(),
@@ -185,7 +185,7 @@ class _CustomerRoleSection extends StatelessWidget {
 }
 class _OwnerRoleSection extends StatelessWidget {
   const _OwnerRoleSection({required this.personId,required this.properties}); final int personId; final List<PropertyRecord> properties;
-  @override Widget build(BuildContext context)=>ExpansionTile(title:const Text('اطلاعات مالک',style:TextStyle(fontWeight:FontWeight.w800)),children:[
+  @override Widget build(BuildContext context)=>ExpansionTile(key:PageStorageKey('owner-role-$personId'),title:const Text('اطلاعات مالک',style:TextStyle(fontWeight:FontWeight.w800)),children:[
     for(final f in properties)Builder(builder:(context){
       final shares=DemoRecords.instance.ownersFor(f.id), total=shares.fold<int>(0,(sum,s)=>sum+s.percent);
       final mine=shares.where((s)=>s.personId==personId);
@@ -198,7 +198,7 @@ class _OwnerRoleSection extends StatelessWidget {
 class _GuardRoleSection extends StatelessWidget {
   const _GuardRoleSection({required this.personId,required this.assignments,required this.onAssign});
   final int personId; final List<GuardPropertyAssignment> assignments; final VoidCallback onAssign;
-  @override Widget build(BuildContext context)=>ExpansionTile(title:const Text('اطلاعات نگهبان / سرایدار',style:TextStyle(fontWeight:FontWeight.w800)),children:[
+  @override Widget build(BuildContext context)=>ExpansionTile(key:PageStorageKey('guard-role-$personId'),title:const Text('اطلاعات نگهبان / سرایدار',style:TextStyle(fontWeight:FontWeight.w800)),children:[
     if(assignments.isEmpty)const Padding(padding:EdgeInsets.all(12),child:Text('ملک مرتبط ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11)))
     else for(final a in assignments)Builder(builder:(context){
       PropertyRecord? property;for(final f in DemoRecords.instance.properties){if(f.id==a.propertyId){property=f;break;}}
@@ -211,7 +211,7 @@ class _GuardRoleSection extends StatelessWidget {
 }
 class _OtherRoleSection extends StatelessWidget {
   const _OtherRoleSection({required this.person}); final PersonRecord person;
-  @override Widget build(BuildContext context)=>ExpansionTile(title:const Text('سایر اطلاعات',style:TextStyle(fontWeight:FontWeight.w800)),children:[
+  @override Widget build(BuildContext context)=>ExpansionTile(key:PageStorageKey('other-role-${person.id}'),title:const Text('سایر اطلاعات',style:TextStyle(fontWeight:FontWeight.w800)),children:[
     if(person.relationshipLabel.isNotEmpty)ListTile(dense:true,title:const Text('نوع ارتباط ثبت‌شده'),subtitle:Text(person.relationshipLabel)),
     if(person.notes.isNotEmpty)ListTile(dense:true,title:const Text('توضیح ثبت‌شده'),subtitle:Text(person.notes)),
     if(person.relationshipLabel.isEmpty&&person.notes.isEmpty)const Padding(padding:EdgeInsets.all(12),child:Text('جزئیات ارتباط دیگری ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11))),
