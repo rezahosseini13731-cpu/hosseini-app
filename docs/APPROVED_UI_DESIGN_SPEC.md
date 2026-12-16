@@ -669,3 +669,15 @@ This approval covers progressive disclosure and the information categories, not 
 Collapsed «ورودی‌های جدید» cards display only the compact summary and status. They contain no decision buttons or direct action controls. All review, decision and action controls are exposed only after the owner opens the card and can inspect its details and evidence.
 
 This interaction rule reduces accidental/premature actions. It does not alter item-specific authorization, evidence requirements or domain state transitions. Exact labels, control layout/order, confirmation dialogs and edge cases remain OPEN. No implementation is authorized.
+
+
+## 2026-12-16 — Expanded incoming-item detail hierarchy approved
+
+Inside an expanded «ورودی‌های جدید» card, present information in this order:
+1. **Original request:** what the customer actually sent or asked.
+2. **Information and evidence:** known facts, unknown/missing information, and what needs verification.
+3. **Owner actions:** decisions/actions currently available for this item.
+
+This order makes the owner understand the request and inspect its evidence before acting. Do not surface actions ahead of their supporting context in the expanded detail hierarchy.
+
+This approves the content hierarchy/order only. Exact typography, dimensions, visual treatment, action labels, confirmation behavior and item-specific fields remain OPEN. No implementation is authorized.
