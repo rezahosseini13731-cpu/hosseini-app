@@ -1255,3 +1255,20 @@ The three updated documents were fetched again from work/foundation-hardening af
 - APPROVED_UI_DESIGN_SPEC.md: 8795dcd147eabe94ca9bec3c605110a8ab72e405
 
 The owner-approved single-expanded-task behavior is present in all three documents. PR #1 remains Open/Draft/unmerged. The last successful CI run checked was run #49800738804 for parent source commit 3b790b5e503ba37d04d5f871c7c7f1e61e15d8c6; no CI run was returned for the subsequent documentation-only head commit at the time of this check.
+
+
+## 2026-12-16 — Follow-ups: collapsed task row shows linked person and property
+
+**Owner decision: APPROVED.** In the collapsed state of an ordinary Follow-ups task row, show:
+- The task title as the primary text.
+- The task status and due date/time.
+- The linked person, when a canonical person link exists.
+- The linked property, when a canonical property link exists.
+
+Show the person and property together in a separate, visually quiet line beneath the title, using restrained icons. Do not infer or fabricate either relationship; omit a missing link rather than showing a placeholder or guessed identity. Keep task actions hidden while collapsed; actions remain available only in the expanded state, consistent with the previously approved interaction. This decision adds content to the collapsed row only; it does not change task grouping, expansion behavior, canonical-link rules, or status semantics.
+
+**Scope and authorization:** UX/design only. No application code, assets, Figma work, tests, build, data, database, backend, API, migration, merge, release or deployment authorized.
+
+**Pre-change checks:** Working branch `work/foundation-hardening` at `5e299b78fc1767df8143397c3fdb6801bfa56b61`; PR #1 is Open/Draft/unmerged. Flutter CI push run #49801328915 for this exact commit completed successfully. The three source documents were fetched from the working branch before editing.
+
+**Open items remain:** Exact row/card anatomy beyond the approved information hierarchy, dimensions, typography, spacing, colors, icon treatment, animation, scroll positioning, action placement, confirmation dialogs, edge cases, and secondary full-detail page content/layout.
