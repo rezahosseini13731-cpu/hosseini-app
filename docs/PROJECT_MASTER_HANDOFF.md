@@ -951,3 +951,17 @@ A follow-on design proposal was prepared after the owner agreed to examine the c
 - **Risks/guardrails:** Do not treat the sample properties as real inventory. Do not relax the all-mandatory-criteria matching rule or invent scores. Do not equate link sent/opened with interest. Do not equate viewing request with confirmed visit. Do not duplicate tasks or timeline events. Do not implement without separate authorization.
 - **Next step:** Present the three-screen scenario to the owner for critique; revise only the requested parts, then ask for explicit approval of specific decisions before implementation planning.
 - **Handoff verification:** Pending sequential post-write fetch/verification of all three documents. No PR merge attempted.
+
+
+### 2026-12-16 — Owner approval of connected person/property/Follow-ups architecture
+
+- **Contributor/agent:** ChatGPT.
+- **Owner decision:** The owner reviewed the detailed fictional one-customer/two-property scenario and replied «اوکیه» to the three-screen responsibility model and end-to-end journey. This is recorded as explicit approval of the conceptual architecture and cross-screen behavior, not of every visual detail.
+- **Approved scope:** Person profile as the canonical relationship hub; property file as the canonical physical-property/independent-offer hub; Follow-ups as the authoritative action and incoming-work hub. Canonical linked-record navigation; no duplicate tasks or activity events; person communications versus property/offer negotiations remain properly scoped; customer requirements, property facts, offer terms, match eligibility, task urgency, and visit-confirmation state remain distinct. All mandatory matching criteria remain strict; known mandatory failure excludes a property from eligible matches. Suggestions require owner review before sharing; sent file does not imply customer interest; viewing request starts «در انتظار هماهنگی», not confirmed.
+- **Illustrative scenario:** The fictional customer/property values remain test fixtures only. The sample 72b property satisfies the 75b ceiling; the 76b property does not. This does not create real records or inventory.
+- **Approval exclusions / still OPEN:** exact card/row placement and anatomy, dimensions/typography, detailed relationship labels, event/timeline taxonomy, multiple-record density, repeated viewing-request edge cases, and final visual polish. These need separate owner decisions. Existing approved screen order, accordion defaults, property hero, navigation, and reminder timing remain unchanged.
+- **Files updated:** UX Decisions Log and Approved UI Design Spec now explicitly distinguish the owner-approved architecture from open visual details. This Master Handoff records the owner decision and approval boundary.
+- **Implementation authorization:** None. No application code, data, backend, API, database, migration, tests, build, merge, release, or deployment was changed or authorized.
+- **Repository state before this documentation update:** PR #1 Open/Draft/unmerged, branch work/foundation-hardening. The preceding scenario commit's push and pull_request Actions runs completed successfully. No merge attempted.
+- **Next step:** Continue with detailed visual/component design for the still-open parts only after presenting each specific proposal for owner review. Do not start implementation without separate explicit authorization.
+- **Handoff verification:** Pending post-write fetch/verification of all three documents and latest CI/PR state.
