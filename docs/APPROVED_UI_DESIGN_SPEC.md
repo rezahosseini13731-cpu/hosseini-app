@@ -730,3 +730,16 @@ Exact facial poses, animation timing/curves, transition behavior, expression int
 - Keep the expanded content readable rather than turning the list into a dense form. Motion should be restrained, and ordinary vertical scrolling must remain predictable.
 
 **Still open:** Exact row/card anatomy, expansion height, animation, scroll positioning, whether multiple rows may remain expanded, action placement, and the contents/layout of the secondary full-detail page. This is a UX approval only; no implementation is authorized.
+
+
+## 2026-12-16 — Person Profile header and contact-action layout approved
+
+### Approved composition
+- A single compact identity row contains the person's photo/default avatar, full name and genuine recorded role chips.
+- Show the primary phone number clearly below identity information when available.
+- Place secondary/profile operations in a restrained three-dot overflow menu.
+- Place call, SMS, WhatsApp and Telegram as independent icon actions in a separate communication-shortcut row, rather than hiding them behind one generic communication button.
+- Render each action only when supported by valid contact details. A phone number alone does not establish WhatsApp/Telegram ownership or verification; retain the separately approved verification rules.
+
+### Still open
+Exact dimensions, avatar size, typography, spacing, icon treatment, overflow-menu contents, responsive behavior and visual states remain OPEN. This approval covers only the header hierarchy and independent communication-shortcut arrangement, not the full Person Profile design. No asset generation, Figma work, implementation, tests, build, merge, release or deployment is authorized.
