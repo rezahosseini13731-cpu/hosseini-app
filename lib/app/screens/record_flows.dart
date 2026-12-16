@@ -162,7 +162,7 @@ class DemoRecords extends ChangeNotifier {
     notifyListeners();
   }
 
-  void addGuardAssignment(int personId, int propertyId, {String roleLabel = 'نگهبان/سرایدار'}) {
+  void addGuardAssignment(int personId, int propertyId, {required String roleLabel}) {
     final person = people.where((p) => p.id == personId);
     if (person.isEmpty || !person.first.roles.contains('نگهبان/سرایدار')) throw ArgumentError('نقش نگهبان/سرایدار باید صریحاً ثبت شده باشد.');
     if (!properties.any((p) => p.id == propertyId)) throw ArgumentError('ملک انتخاب‌شده وجود ندارد.');
