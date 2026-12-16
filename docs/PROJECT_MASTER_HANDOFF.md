@@ -1118,3 +1118,17 @@ A follow-on design proposal was prepared after the owner agreed to examine the c
 - **Not done:** No application code, data, assets, Figma file, tests, build, database, backend, API, migration, merge, release, or deployment.
 - **Next step:** Continue remaining Follow-ups design details. Keep implementation blocked until separately authorized.
 - **Handoff verification:** Sequential post-write fetch and SHA/content verification of all three documents, followed by PR/CI status recheck.
+
+
+### 2026-12-16 — Owner approval: inline expansion for Follow-ups tasks
+
+- **Contributor/agent:** ChatGPT.
+- **Owner decision:** The owner explicitly approved inline expansion as the default response to tapping a task row in Follow-ups. The task details open within the existing list; tapping the same row again collapses them. Do not navigate to a dedicated detail screen for routine task inspection.
+- **Approved interaction principles:** Preserve the current list/group context and position while inspecting the task. Keep task actions inside the expanded state. If an item contains unusually extensive information or activity history, provide a secondary route from the expanded item to a dedicated full-detail page. Keep expanded content readable rather than turning the list into a dense form; preserve predictable vertical scrolling and use restrained motion.
+- **Still OPEN:** Exact row/card anatomy, expansion height, animation, scroll positioning, whether multiple items can remain expanded simultaneously, action placement, and the contents/layout of the secondary full-detail page.
+- **Approval boundary:** UX/UI interaction approval only. No application code, assets, Figma work, tests, build, data, database, backend, API, migration, merge, release or deployment is authorized.
+- **Starting state checked:** Branch `work/foundation-hardening`; prior head `d90fc56154277f2bcec2b83a0e7e24a91ce37260`. Before the Master Handoff update, the UX log blob SHA was `4f812534a5435b5bd4081be11ea4c5db9d9ac422`, UI specification blob SHA `25bc6b834e6c2def42b291c86e390c25d402493f`, and Master Handoff blob SHA `f8d00705bb45a6b82520271a47bb706bcdc0e01a`. PR #1 was last confirmed Open/Draft/unmerged at the preceding project checkpoint; its current PR metadata was not independently available through the connected GitHub actions during this update. For commit `f6879837b04d8f59b69bea662da33be842507c4c`, no pull_request workflow runs were returned and the combined status response contained no status entries; therefore CI is **not verified** (neither pass nor fail).
+- **Work performed:** Documentation-only update to the UX decision log, approved UI design specification, and this Master Handoff.
+- **Not done:** No application code, assets, Figma file, tests, build, data, database, backend, API, migration, merge, release or deployment.
+- **Next step:** Continue remaining Follow-ups design details. Do not implement until the owner separately authorizes implementation.
+- **Handoff verification:** Pending sequential post-write fetch and SHA/content verification of all three documents, followed by another workflow/PR-state check where supported.
