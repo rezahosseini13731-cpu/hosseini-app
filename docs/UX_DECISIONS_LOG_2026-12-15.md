@@ -1052,3 +1052,12 @@ The sequence is intentional: the owner first understands the incoming request, t
 The collapsed card remains compact and contains no decision buttons or direct action controls. Details/evidence and all owner actions remain available only after opening the card, in the previously approved order: original request; information/evidence and unknowns; owner actions.
 
 **Approval boundary:** This approves the five content fields and compact summary intent, not exact typography, dimensions, icons, semantic colors, date formatting, truncation behavior, or every empty/unknown-data edge case. Do not invent missing values; omit or clearly mark unavailable fields without implying facts. No coding or implementation authorization is granted.
+
+### 2026-12-16 — Owner approval: HOSSEINI AI head-avatar visual direction
+
+- **Owner decision:** The owner explicitly approved retaining the existing HOSSEINI smiling 3D head as the single AI-agent identity, with a restrained Liquid Glass treatment.
+- **Identity constraints:** Keep the head only (no neck or shoulders); preserve the recognizable face shape, brown hair and smile. Do not replace the identity with a generic orb, robot, unrelated face, or multiple alternate avatars.
+- **Material treatment:** Use subtle glass-like edge highlights, controlled reflections and refined depth. Do not make the entire face transparent or glass-like; facial readability and recognizability take priority.
+- **Behavioral states:** One consistent character may express five states: idle/ready, listening, thinking, speaking and success. Use restrained, natural facial reactions through eyes, blinking, eyebrows and mouth while preserving the same identity across states.
+- **Inspiration boundary:** OpenAI Dots, Meta agent reactions and Grok's expressive conversational character were discussed as broad inspiration only; do not copy their specific designs or interactions.
+- **Approval boundary:** This approves the visual direction and five-state character concept, not exact animation curves, timings, facial poses, component dimensions, asset production, or placement. Those details remain to be designed. No image asset, Figma work, code, tests, build, merge, release or deployment is authorized by this decision.
