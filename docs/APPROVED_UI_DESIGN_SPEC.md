@@ -717,3 +717,16 @@ Exact facial poses, animation timing/curves, transition behavior, expression int
 **Expanded task content:** Opening a task reveals its title and description, canonical linked person/property/offer as applicable, due date/time and due-date change history, notes, and follow-up activity history. Provide explicit task actions as appropriate, including completion, rescheduling, and cancellation/rejection. Opening a task or receiving/dismissing a notification never completes it; completion requires an explicit owner action. Completed and rejected/cancelled remain distinct outcomes.
 
 **Visual/interaction boundary:** This approval does not finalize exact card/row anatomy, dimensions, typography, spacing, colors, icons, animation, confirmation dialogs, or all edge cases. Keep «ورودی‌های جدید» separate and above these daily-work groups. No implementation is authorized.
+
+
+## 2026-12-16 — Follow-ups task details: inline expansion approved
+
+**Default interaction:** Tapping a task row expands its details inline within the current Follow-ups list. Tapping that row again collapses it. Do not navigate to a separate detail screen as the routine/default response to a row tap.
+
+**Interaction intent:**
+- Preserve the user's current list context, including the surrounding group and position.
+- Keep task actions inside the expanded state; the collapsed row remains a scan-friendly list item.
+- If a task has unusually extensive information or activity history, expose a secondary route from the expanded item to a dedicated full-detail page.
+- Keep the expanded content readable rather than turning the list into a dense form. Motion should be restrained, and ordinary vertical scrolling must remain predictable.
+
+**Still open:** Exact row/card anatomy, expansion height, animation, scroll positioning, whether multiple rows may remain expanded, action placement, and the contents/layout of the secondary full-detail page. This is a UX approval only; no implementation is authorized.
