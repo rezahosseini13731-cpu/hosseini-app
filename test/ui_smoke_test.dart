@@ -439,6 +439,10 @@ void main() {
 
     expect(find.text(existingName), findsOneWidget);
     expect(store.people.length, countBefore);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextFormField>(find.byKey(const Key('quick-customer-name'))).controller!.text, 'نام متفاوت');
+    expect(tester.widget<TextFormField>(find.byKey(const Key('quick-customer-phone'))).controller!.text, '۰۹۱۲۹۹۹۸۸۷۷');
     expect(store.people.firstWhere((person) => person.id == existingId).roles, contains('مالک'));
   });
 

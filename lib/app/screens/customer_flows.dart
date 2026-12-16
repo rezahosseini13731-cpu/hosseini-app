@@ -326,7 +326,8 @@ class _QuickCustomerFormSheetState extends State<QuickCustomerFormSheet> {
       ),
     );
     if (!mounted || selectedId == null) return;
-    Navigator.pop(context);
+    // Keep the quick form route mounted beneath the existing profile so the user
+    // can return and correct the phone without losing the entered values.
     widget.onOpenExisting(selectedId);
   }
 
