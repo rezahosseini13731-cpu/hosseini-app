@@ -936,3 +936,55 @@ The existing property-detail visual model remains authoritative:
 - Property identity/details remain distinct from sale/rent offer records. The new three-screen proposal may improve relationships and information hierarchy around this visual model but must not flatten, replace or weaken its hero/gallery presentation.
 
 The owner approval applies to the overall three-screen direction and to preservation of this previously approved property visual model. It does not approve unreviewed exact dimensions, final typography/color tokens, new component states or any implementation. No coding, backend, database, API, migration, tests, build, merge, release or deployment is authorized.
+
+
+## 2026-12-16 — Detailed profile and Follow-ups design refinement (PROPOSAL / OPEN)
+
+**Scope:** Apply the previously researched real-estate CRM patterns to the Person Profile and Follow-ups screens. The approved property-detail visual model is protected; only its information links are refined below. This is a proposal for owner review, not approval or implementation authorization.
+
+### Person Profile — proposed mobile layout and behavior
+
+Preserve the already approved section order: appointments/actions; role-specific information; communication/follow-up history; internal notes; activity history.
+
+1. **Identity header:** one compact header with avatar, full name, actual role chips, primary phone and an overflow menu for edit/other profile actions. Show only roles that are genuinely assigned. Do not duplicate identity blocks for multiple roles.
+2. **Communication shortcuts:** compact Call, SMS, WhatsApp and Telegram actions. Show an action only when the corresponding contact detail exists. Keep WhatsApp/Telegram verification visibly separate from the ability to launch the app: states remain «تأییدنشده»، «تأییدشده توسط مالک»، or «نامشخص / قابل احراز نیست». A changed number/contact never inherits prior verification.
+3. **Appointments and next actions:** show only real linked appointments or open Follow-ups, ordered by nearest due time. Each row shows a concise title, due cue, and relevant linked person/property/offer context. Tap opens the exact authoritative Follow-ups item. Do not reproduce a second editable task list in the profile. If there is no real upcoming item, omit the section rather than showing a decorative empty card.
+4. **Role information:** each applicable role remains an independent accordion, all collapsed on first open. The collapsed header may show a short factual synopsis (for example, customer transaction intent and area) only when those values exist. The expanded Customer section groups requirements into a compact, scannable summary; each value retains its source/validity and unknown state. Internal owner notes must not be mixed into customer-stated requirements. Other role sections show only fields relevant to that role.
+5. **Communication history:** use a chronological, compact timeline for person-level calls, messages and other direct interactions. Each row distinguishes direction and factual outcome (for example, تماس برقرار شد versus تماس بی‌پاسخ); an attempted action must not be presented as a successful conversation. Property/offer negotiation details stay in the relevant property/offer history; a factual cross-reference may open that context without duplicating the event.
+6. **Internal notes:** visually separate private office notes from customer requirements and communication events. Keep note creation/editing explicit; do not make a note look like a confirmed customer statement.
+7. **Profile activity:** a separate, quieter audit-style list for identity/role/contact/requirement changes and other profile edits. Do not repeat every communication event here unless it is a distinct audit event with a clear reason.
+
+**Proposed interaction details:** retain scroll position when returning from a linked record; role accordions expand independently; tapping a communication shortcut performs only the relevant handoff/action and does not create a success event until its outcome is known; edit actions remain explicit. Empty states should be short, neutral and contextual, with one relevant action only where useful.
+
+### Follow-ups — proposed mobile layout and behavior
+
+Keep the approved conceptual separation and order: «ورودی‌های جدید» first; open work grouped as overdue/today/upcoming; completed work separate from rejected/cancelled history. Calendar remains inside this destination.
+
+1. **Top bar:** title «پیگیری‌ها», a compact calendar/list-view control, search/filter entry and a clear «یادآور جدید» action. Avoid decorative KPI tiles and a large Kanban board.
+2. **Incoming items:** show «ورودی‌های جدید» as a distinct section at the top, with a count only when nonzero. Each compact card identifies its type, action needed, canonical person, exact property/offer where relevant, and received time. Opening the card reveals evidence, unknowns, supplied customer message/time, and the available review actions. Do not mix incoming items into ordinary due work before owner review.
+3. **Match-review card:** state the actual customer requirement and property/offer being evaluated. Show each mandatory criterion as matched, failed or unknown, with its supporting value/source where available. A known mandatory mismatch means the item is not eligible for sharing. Keep «ارسال فایل» unavailable until the owner has reviewed the evidence and explicitly chooses to share. Other explicit actions may include defer or dismiss; no automatic sending.
+4. **Viewing-request card:** label the initial state «در انتظار هماهنگی». Show only the customer's supplied preference/message and submission time. Actions may open coordination or create a linked follow-up, but must not silently confirm a visit. A confirmed visit requires an explicit owner action and actual agreed details. Push notification opens this exact item; it does not change its state.
+5. **Ordinary open work:** group into «عقب‌افتاده»، «امروز» and «آینده». Each row shows title, due cue, current follow-up state, and compact linked person/property/offer chips where applicable. Keep standalone reminders visually distinct from customer follow-ups; the former notify at the selected exact date/time, while ordinary customer follow-ups surface at the start of their due day. An overdue item remains open until explicit resolution.
+6. **Task actions:** use a clear explicit «انجام شد» action for completion, separate from a secondary menu for «به تعویق افتاده»، «رد کردن» or «لغو کردن» as appropriate. Never treat opening, notification delivery or messenger handoff as completion. Preserve the repeatable «در حال پیگیری» / «منتظر پاسخ» cycle and its history.
+7. **Completed and rejected/cancelled history:** keep separate destinations/sections or clearly separated expandable groups. Completed means the intended action occurred; rejected/cancelled means it will not proceed. Do not collapse both into one closed state.
+8. **Calendar:** provide a lightweight month/date picker within Follow-ups, with restrained markers for dates containing tasks and a simple agenda list for the selected date. Selecting a date filters the same authoritative items; it does not create calendar-only copies. A task reminder is not visually represented as a confirmed meeting or property visit.
+9. **Create reminder:** use a short bottom sheet with task title, date and exact time; optional links to a person/property are secondary and never required. Initial scope remains one-time reminders. Do not add recurrence or a mandatory CRM form.
+10. **Filtering and search:** keep filters limited to useful dimensions such as incoming/open/completed/rejected, due window, and item type. Preserve the current filter, selected date and scroll position when opening and returning from a record.
+
+### Property Detail — relationship-only addition
+
+Do not change its hero, photography, gallery gestures, information cards, accordion structure or luxury visual character. Retain the compact «مشتریان مرتبط و درخواست‌ها» entry point and the five factual relationship states already proposed. Its rows link to canonical person profiles or exact Follow-ups items; no new summary card should compete with the property hero.
+
+### Visual application of the researched patterns
+
+- Use EstBook/Full Broker's mobile continuity between person, property and task as an information-architecture reference, not as a screen copy.
+- Use Realty CRM's overdue/today/upcoming/done clarity for the Follow-ups list, while retaining HOSSEINI's separately approved rejected/cancelled outcome.
+- Use Follow Up Boss's action-oriented next-step clarity without importing its lead pipeline or automation breadth.
+- Use Melk-o-Memar's Persian/RTL context as a localization reference, not as evidence that its implementation quality is production-proven.
+- Preserve the HOSSEINI light icy/glass direction, readable Persian hierarchy, restrained surfaces and touch-friendly spacing. The proposal does not finalize exact colors, dimensions, type scale or motion tokens.
+
+### Open for owner review
+
+Exact placement and size of header actions; exact role-summary synopsis; timeline event taxonomy and labels; whether completed/rejected history is a segmented view or expandable section; calendar month/agenda balance; card density for multiple linked people/properties/offers; repeated viewing-request grouping; empty/loading/error states; and all exact typography, spacing, semantic colors and motion remain OPEN.
+
+**Approval boundary:** Existing architecture and previously approved role accordions, section order, reminder timing, incoming-item separation, completion/rejection distinction and visit-request starting state remain approved. Every new layout and interaction detail in this section remains PROPOSAL / OPEN. No code, data, backend, API, database, migration, test, build, merge, release or deployment is authorized.
