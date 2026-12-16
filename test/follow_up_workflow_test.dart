@@ -37,6 +37,8 @@ void main() {
     expect(store.taskById(done.id)!.status, 'انجام‌شده');
     expect(store.taskById(cancelled.id)!.status, 'ردشده / لغوشده');
     expect(() => store.reschedule(done.id, due.add(const Duration(days: 1))), throwsStateError);
+    expect(() => store.updateStatus(done.id, 'در حال پیگیری'), throwsStateError);
+    expect(() => store.updateStatus(cancelled.id, 'منتظر پاسخ'), throwsStateError);
   });
 
   test('viewing request starts awaiting coordination and converts only after owner action', () {
