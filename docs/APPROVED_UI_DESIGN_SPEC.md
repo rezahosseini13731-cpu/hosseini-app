@@ -858,3 +858,29 @@ Use quiet section labels, readable spacing, subtle separators and restrained ico
 **Still open:** exact typography/dimensions/spacing, animation and scroll positioning, threshold for the full-detail route, confirmation-dialog behavior, rescheduling interaction, cancellation/rejection details, and the full-detail page composition.
 
 **Boundary:** Presentation specification only, recorded under the owner's bounded delegation for minor Follow-ups visual details. No implementation, assets, Figma work, tests, builds, data/backend/API/database/migration, merge, release or deployment is authorized.
+
+
+## Follow-ups — dedicated full-detail task page (2026-12-16)
+
+A dedicated «جزئیات کامل پیگیری» page is a **secondary** route reached from «مشاهده همه سوابق» in the expanded inline task, for unusually extensive task information/history. It is not the default task-opening path and must display the same authoritative task record, not create a duplicate.
+
+### RTL page composition
+1. Compact top bar: explicit back control and page title.
+2. Task identity: title, recorded description when present, current status and current due date/time.
+3. Canonical relationships: clearly labelled person/property/offer links only when the corresponding authoritative relationship exists; each opens its canonical record.
+4. Due-date history: recorded prior/new values and change timestamps when available; omit when no changes exist.
+5. Notes: recorded notes, with author/time metadata only when stored; no note creation/editing is introduced.
+6. Full factual activity timeline, newest first, with event time and actor only when recorded. Event timestamps remain distinct from due date/time.
+
+### Visual treatment and navigation
+- Single-column, readable RTL layout with generous section spacing, quiet labels, subtle separators and restrained icons.
+- Use approved light icy-blue/white and moderate Liquid Glass direction; do not define the unapproved dark palette.
+- Normal vertical scrolling for long history; no fixed/sticky action bar.
+- Omit empty sections, blank cards, guessed values and fabricated history.
+- Back returns to the originating Follow-ups list with the same task expanded and the user's group/scroll context preserved.
+- Opening or navigating this page creates no duplicate task, note or event.
+
+### Explicitly not included / still open
+No new state-changing controls, note editing, rescheduling, cancellation or completion action is added to this page. Existing task actions remain in the expanded inline task unless the owner separately approves otherwise. Whether full-page actions should exist, overflow-menu contents, history filtering/pagination, attachments/media and editing workflows remain OPEN.
+
+**Boundary:** Presentation/navigation specification only; no implementation, assets, Figma, tests, build, data/backend/API/database/migration, merge, release or deployment authorized.
