@@ -1018,3 +1018,20 @@ All applicable accordions start collapsed on first opening and can remain expand
 - Preserve profile scroll context when returning from canonical records where supported.
 
 **Scope boundary:** Customer information remains FROZEN. No new role taxonomy, identity merge, automatic ownership/participation inference, messenger verification automation, communication sending, task workflow, note permissions/editor, audit schema, backend/data/API changes or implementation authorization.
+
+
+## 2026-12-16 — Property Experience implementation status (implementation note, not a new design approval)
+
+The owner authorized implementation of the first usable property-management increment. The previously approved property hero/gallery visual baseline remains unchanged in character.
+
+Implemented in the Flutter prototype:
+- Existing large rounded property hero, restrained dark-gradient overlay and information hierarchy retained; factual property status added as a quiet hero label.
+- Horizontal photo paging inside the hero; tap opens full-screen gallery with horizontal paging, visible count, close control, pinch zoom and downward dismissal.
+- Media thumbnails open the gallery at the selected image. Media section is collapsed by default and supports adding photos, selecting a cover and removing photos.
+- Owner, validity/review, offer, type-specific facts, notes and property-history sections are collapsed by default.
+- Offer cards retain independent sale/rent records and expose each offer's own factual activity history.
+- A compact linked-work section displays only exact incoming/task relationships and canonical person/offer context.
+
+This note records implementation status only. It does not change the protected hero/gallery design decisions or approve a new interaction outside the existing property workflow.
+
+Known gaps remain: durable media/storage, video, customer portal intake, live matching, dedicated offer detail route, map/3D/LiDAR/floor-plan features, device validation and production backend/security.
