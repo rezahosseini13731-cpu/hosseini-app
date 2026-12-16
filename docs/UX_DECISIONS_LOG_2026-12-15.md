@@ -754,3 +754,103 @@ A customer is added or opened in the canonical person profile → the owner revi
 
 ### Scope guardrail
 No owner-approved design was changed by this review. No code, data model, API, backend, database, migration, test, build, merge, or deployment work was performed or authorized.
+
+
+## Three-screen connected workflow — detailed scenario proposal (proposal only, 2026-12-16)
+
+This section expands the earlier connected-screen review into a concrete, testable example. All names, requirements, properties, prices, and dates below are fictional placeholders; they are not real customer/property data and do not establish product defaults. This is a design proposal, not owner approval or implementation authorization.
+
+### Scenario data used to test the flow
+
+**Customer (fictional):** مریم رضایی — one canonical person record, role: مشتری.
+
+**Recorded customer requirements (example only):**
+- Transaction: خرید.
+- Property category: اداری.
+- Location: ونک یا جردن.
+- Area: ۱۱۰ تا ۱۳۰ متر.
+- Budget ceiling: ۷۵ میلیارد تومان.
+- Minimum rooms: ۲.
+- Parking: required.
+- These criteria are assumed explicitly recorded by the owner/customer; no value is inferred from browsing, link opens, or old behavior.
+
+**Property A (fictional):** دفتر اداری ۱۲۰ متری در ونک؛ دو اتاق؛ پارکینگ دارد؛ پیشنهاد فروش ۷۲ میلیارد تومان؛ فایل و پیشنهاد فعال؛ همه فیلدهای الزامی فوق معلوم و منطبق‌اند. Result: eligible for a reviewable full match.
+
+**Property B (fictional):** دفتر اداری ۱۲۵ متری در جردن؛ دو اتاق؛ پارکینگ دارد؛ پیشنهاد فروش ۷۶ میلیارد تومان؛ فایل و پیشنهاد فعال. Result: not eligible because the known asking price exceeds the recorded budget. Do not soften this failure with a percentage, average score, or inferred negotiation margin.
+
+### Screen 1 — canonical person profile
+
+Preserve the approved compact identity header, communication shortcuts, one-page scroll, approved section order, and independently collapsed role accordions.
+
+1. **Header:** نام و هویت مریم، برچسب «مشتری»، راه‌های تماس معتبر، ویرایش. No duplicate mini-profile.
+2. **Appointments and near-term actions:** show the next real open action/appointment only when one exists. If the owner has decided to send Property A, show a compact linked action such as «ارسال فایل دفتر ونک» with due cue and current task state. Tapping the action opens the one authoritative item in Follow-ups.
+3. **Role-specific information → اطلاعات مشتری (collapsed on first open):** when expanded, show the recorded requirements in a concise structured block; show their source/validity where available and distinguish unknown fields. Below that, show linked property relationships grouped by meaningful state, for example «ارسال‌شده»، «علاقه‌مندی ثبت‌شده»، «درخواست بازدید»، «بازدید هماهنگ‌شده». Only show a state when its actual event exists. A sent link is not proof of interest.
+4. **Communication and follow-up history:** show person-level calls/messages/communications and a concise last-interaction cue only when supported by a real event. Property-specific negotiation details stay in the property/offer context; a referenced event may link there without being counted twice.
+5. **Internal notes:** retain owner notes, separate from customer-stated requirements.
+6. **Activity/history:** preserve auditable changes to identity, roles, phone history, requirement edits, and other relevant profile events.
+
+**Do not:** duplicate the customer profile under each property; show a full task queue here; turn customer requirements into a customer-stage pipeline; assume a property link was read or liked; expand role accordions by default.
+
+### Screen 2 — canonical property file
+
+Preserve the already approved property hero, core property information, ownership context, expandable sections, and independent offer records.
+
+1. **Hero and identity:** property photo/cover, title, neighborhood, key area/price information as already approved. Clearly identify the physical property, not an offer as if it were a second property.
+2. **Property facts and validity:** show category, location, area, rooms, parking, and validity/source indicators. Unknown remains unknown; owner-reported is not silently promoted to verified.
+3. **Offers:** separate cards/rows for each active or historical sale/rent offer. Each offer has its own transaction type, price/terms, status, and history. The example uses one sale offer; adding a rent offer later must not create another physical property record.
+4. **Owners and contacts:** link to canonical person profiles. Ownership shares and representative authority remain explicit; do not infer them.
+5. **Related customers and requests:** provide a compact entry point with distinct factual groupings: match suggestions awaiting owner review; customers to whom this property was actually shared; explicitly recorded interest; viewing requests awaiting coordination; confirmed visits. Show customer name plus the relevant state/date and open the canonical person or exact Follow-ups item. Do not make a single undifferentiated «مشتریان مرتبط» count imply all these states are equivalent.
+6. **Property/offer history:** retain negotiations, offer changes, status changes, visits and property-specific events in their proper context. Link to person-level communication where relevant without creating duplicate events.
+
+For the example, Property A may show مریم under «پیشنهاد تطبیق در انتظار بررسی» until the owner reviews it; after an explicit share action it may move to «فایل ارسال‌شده». Property B must not appear as a successful match: its budget failure may be explained in the review context if useful, but must not be presented as eligible.
+
+### Screen 3 — Follow-ups as the action and incoming-work hub
+
+Keep the already approved top-level separation:
+- **ورودی‌های جدید** at the top.
+- Ordinary open work, including due today, overdue, and upcoming.
+- Separate completed history and rejected/cancelled outcomes.
+- Calendar remains inside Follow-ups.
+
+**Incoming match suggestion card (Property A):**
+- Primary text: «بررسی تطبیق ملک با نیاز مریم رضایی».
+- Linked customer and linked property/offer are both visible and open their canonical records.
+- Evidence is explicit: اداری؛ ونک؛ ۱۲۰ متر داخل بازه؛ خرید؛ ۷۲ میلیارد زیر سقف ۷۵ میلیارد؛ دو اتاق؛ پارکینگ دارد.
+- State the basis and freshness of the underlying property facts when available; expose unknowns rather than filling gaps.
+- Owner actions: inspect property/offer; share only after explicit owner action; defer; dismiss. No automatic sending.
+- Property B is excluded from positive match results because ۷۶ میلیارد exceeds the ۷۵ میلیارد ceiling. No fuzzy score or assumed discount.
+
+**After owner chooses to share Property A:**
+- Create/retain one authoritative, linked follow-up only if an actual next action is needed (for example, «پیگیری نظر مریم درباره فایل ونک»). Link the customer, property, and exact offer.
+- Show due date/time according to the already approved reminder rule for the relevant task type. A customer follow-up surfaces at the start of its due day; a standalone scheduled reminder alerts at its exact selected date/time.
+- The item remains open until explicit completion or rejection/cancellation. Opening the customer/property, sending a notification, or opening the link never completes it.
+- A real communication event is logged in the person context; property/offer-specific negotiation is logged in the property/offer context. Use references between views rather than duplicate event records.
+
+**If the customer submits a viewing request through the shared link:**
+- Create a distinct incoming viewing-request item with the submitted details and timestamp.
+- Initial state is «در انتظار هماهنگی», never a confirmed appointment.
+- The required device push is an alert only; tapping it opens this exact item. The item remains open until the owner coordinates and confirms, converts, defers, or dismisses it under the approved workflow.
+- Do not merge this request with an ordinary «پیگیری نظر مشتری» task or with a confirmed visit.
+
+### Cross-screen navigation and interaction rules
+
+- Every customer/property/offer reference opens its canonical record; every task/request reference opens its authoritative Follow-ups item.
+- Back navigation should restore the prior list's search, filters, and scroll position where practical.
+- Use one shared visual language, concise rows/cards, and clear RTL hierarchy. Avoid desktop-density tables, Kanban as the default, excessive stage badges, duplicate summaries, and decorative KPIs.
+- Summary cues are derived from linked authoritative records; never create a second task or activity merely to populate a summary.
+- The customer, physical property, offer, task/follow-up, viewing request, and activity event remain distinct concepts. This section specifies screen behavior only; it does not prescribe a database schema.
+
+### Review checklist for the owner
+
+The example should be considered coherent only if a reviewer can answer without ambiguity:
+1. Where do I see what the customer needs?
+2. Why does Property A qualify, and why does Property B fail?
+3. Where do I inspect the exact offer I might share?
+4. Where do I see whether a property was merely suggested, actually shared, explicitly liked, or requested for viewing?
+5. Where is the one authoritative next action, and what keeps it open?
+6. Which timeline owns a communication event versus a property negotiation?
+7. Can I move between the customer, property, offer, and task without losing my list context?
+
+### Still open — no implicit approval
+
+Exact component placement, row/card dimensions, visual states, labels for every relationship type, multi-offer/multi-customer density handling, timeline event taxonomy, and edge cases such as repeated viewing requests remain open. The proposal does not supersede any existing owner-approved screen order, accordion default, property hero, navigation, reminder timing, or incoming-request state.
