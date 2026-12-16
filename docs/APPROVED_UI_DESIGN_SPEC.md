@@ -386,3 +386,11 @@ This addendum captures the current visual direction from the reviewed full Home-
 - Keep customer stage, follow-up urgency, property status, match outcome, and visit-confirmation state independent.
 - Exact status transitions, notification delivery/deduplication/preferences, match explanation details, and repeated-request handling remain open.
 - This is a UX/workflow approval only. It does not authorize implementation, automatic customer messaging, matching-algorithm changes, notification-service integration, API/database changes, or deployment.
+
+
+## Customer viewing request — device-level push notification (owner-approved, 2026-12-16)
+- An explicit **درخواست بازدید** submitted by a customer through a shared property link must trigger a real device-level push notification to the owner's authorized phone on Android and iOS. An in-app badge/feed item alone does not satisfy this requirement.
+- The notification should arrive while HOSSEINI is backgrounded or not currently open, subject to OS notification permission, device connectivity, and platform delivery constraints. Do not imply guaranteed delivery when permissions are disabled or the device is offline.
+- Tapping the push opens HOSSEINI directly at the exact incoming viewing-request record under Follow-ups → **ورودی‌های جدید**. The record remains **در انتظار هماهنگی** until the owner coordinates and confirms the visit.
+- Persist the request server-side as the durable source of truth and use push only as an alert. Dismissing/missing a notification must not dismiss, delete, or complete the request; it remains available in Follow-ups.
+- Provider selection, notification permission onboarding/settings, lock-screen privacy/content, retry/deduplication, and multi-device behavior remain open. This is a UX requirement, not implementation authorization.
