@@ -823,3 +823,10 @@ This resolves the simultaneous-expansion question. Exact row/card anatomy, expan
 For an ordinary task row in its collapsed state, show the task title, status, due date/time, and linked person/property when those canonical relationships exist. Place the person and property in a separate quiet line below the title with restrained icons. Omit absent relationships; never guess or infer them. Keep task actions hidden until expansion. This decision does not change the already-approved one-expanded-task interaction or task grouping/status rules. UX approval only; no implementation is authorized.
 
 Exact dimensions, typography, spacing, colors, icon treatment, animation, scroll positioning, action placement, confirmation dialogs, edge cases, and the secondary full-detail page remain open.
+
+
+## 2026-12-16 — Follow-ups collapsed-row status/date hierarchy approved
+
+Place task status and due date/time together on one line above the task title in the collapsed ordinary-task row. In RTL, status occupies the leading/start side and due date/time the opposite end. Keep the title as the main text beneath; retain the quiet canonical person/property line below the title and keep actions hidden until expansion.
+
+**Design delegation:** The owner delegated minor visual/presentation decisions for the remaining Follow-ups row design to the assistant's judgment without per-detail approval. This covers low-impact choices such as spacing, alignment, subtle icon treatment and restrained visual hierarchy only. It cannot alter approved workflows, data semantics, matching, canonical relationships, permissions, security, destructive actions, or material interactions/behavior; those require explicit owner approval. Record delegated decisions. No implementation is authorized.
