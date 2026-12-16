@@ -74,14 +74,18 @@ class PersonProfileScreen extends StatelessWidget {
   Future<void> _assignGuard(BuildContext context) async {
     final properties=DemoRecords.instance.properties;
     if(properties.isEmpty)return;
-    final selected=await showDialog<int>(context:context,builder:(c)=>AlertDialog(
+    int selectedProperty=properties.first.id;
+    String selectedRole='نگهبان';
+    final selection=await showDialog<(int,String)>(context:context,builder:(c)=>StatefulBuilder(builder:(c,setDialog)=>AlertDialog(
       title:const Text('اتصال نگهبان به ملک'),
-      content:DropdownButtonFormField<int>(value:properties.first.id,items:properties.map((p)=>DropdownMenuItem(value:p.id,child:Text('${p.title} · ${p.neighborhood}'))).toList(),onChanged:(v)=>Navigator.pop(c,v)),
-      actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('انصراف'))],
-    ));
-    if(selected!=null)DemoRecords.instance.addGuardAssignment(id,selected);
+      content:Column(mainAxisSize:MainAxisSize.min,children:[
+        DropdownButtonFormField<int>(value:selectedProperty,decoration:const InputDecoration(labelText:'ملک'),items:properties.map((p)=>DropdownMenuItem(value:p.id,child:Text('${p.title} · ${p.neighborhood}'))).toList(),onChanged:(v){if(v!=null)setDialog(()=>selectedProperty=v);}),
+        DropdownButtonFormField<String>(value:selectedRole,decoration:const InputDecoration(labelText:'نقش در این ملک'),items:['نگهبان','سرایدار'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)setDialog(()=>selectedRole=v);}),
+      ]),
+      actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('انصراف')),FilledButton(onPressed:()=>Navigator.pop(c,(selectedProperty,selectedRole)),child:const Text('ثبت ارتباط'))],
+    )));
+    if(selection!=null)DemoRecords.instance.addGuardAssignment(id,selection.$1,roleLabel:selection.$2);
   }
-
   @override Widget build(BuildContext context)=>AnimatedBuilder(animation:DemoRecords.instance,builder:(context,_)=>
     AnimatedBuilder(animation:CustomerRecords.instance,builder:(context,_)=>
       AnimatedBuilder(animation:FollowUpRecords.instance,builder:(context,_){
@@ -186,8 +190,9 @@ class _GuardRoleSection extends StatelessWidget {
 class _OtherRoleSection extends StatelessWidget {
   const _OtherRoleSection({required this.person}); final PersonRecord person;
   @override Widget build(BuildContext context)=>ExpansionTile(title:const Text('سایر اطلاعات',style:TextStyle(fontWeight:FontWeight.w800)),children:[
+    if(person.relationshipLabel.isNotEmpty)ListTile(dense:true,title:const Text('نوع ارتباط ثبت‌شده'),subtitle:Text(person.relationshipLabel)),
     if(person.notes.isNotEmpty)ListTile(dense:true,title:const Text('توضیح ثبت‌شده'),subtitle:Text(person.notes)),
-    if(person.notes.isEmpty)const Padding(padding:EdgeInsets.all(12),child:Text('جزئیات ارتباط دیگری ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11))),
+    if(person.relationshipLabel.isEmpty&&person.notes.isEmpty)const Padding(padding:EdgeInsets.all(12),child:Text('جزئیات ارتباط دیگری ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11))),
   ]);
 }
 class _ProfileHeading extends StatelessWidget {
