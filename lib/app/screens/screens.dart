@@ -7,9 +7,12 @@ import '../../core/theme/hosseini_theme.dart';
 import '../../core/utils/jalali_date.dart';
 import '../../core/widgets/hosseini_orb.dart';
 import '../../core/widgets/section_heading.dart';
+import 'follow_up_flows.dart' show FollowUpRecords, FollowUpTask;
 
-export 'record_flows.dart' show PeopleScreen, PropertiesScreen;
+export 'record_flows.dart' show PropertiesScreen;
 export 'customer_flows.dart' show CustomersScreen, CustomerDetailScreen, CustomerRecords;
+export 'person_profile_screen.dart' show PeopleDirectoryScreen, PersonProfileScreen;
+export 'follow_up_flows.dart' show FollowUpsScreen, FollowUpFullDetailScreen, FollowUpRecords;
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key, this.onOpenFollowUps});
@@ -181,7 +184,29 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         ),
         const SizedBox(height: 22),
         const SectionHeading(title: 'برنامه امروز'),
-        _DailyPlanEmpty(onTap: widget.onOpenFollowUps),
+        AnimatedBuilder(
+          animation: FollowUpRecords.instance,
+          builder: (context, _) {
+            final tasks = FollowUpRecords.instance.forDay(tehranNow)
+                .where((task) => !['انجام‌شده', 'ردشده / لغوشده'].contains(task.status))
+                .toList();
+            if (tasks.isEmpty) return _DailyPlanEmpty(onTap: widget.onOpenFollowUps);
+            return Column(children: [
+              for (final task in tasks)
+                Card(
+                  margin: const EdgeInsets.only(bottom: 7),
+                  child: ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.event_note_outlined, color: HColors.teal),
+                    title: Text(task.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Text(task.status),
+                    trailing: const Icon(Icons.chevron_left_rounded),
+                    onTap: widget.onOpenFollowUps,
+                  ),
+                ),
+            ]);
+          },
+        ),
         const SizedBox(height: 24),
         const SectionHeading(title: 'پیگیری‌های مهم'),
         const _CompactEmpty(icon: Icons.notifications_none_rounded,
@@ -258,80 +283,6 @@ class _CompactEmpty extends StatelessWidget {
           ],
         ),
       );
-}
-
-class FollowUpsScreen extends StatelessWidget {
-  const FollowUpsScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final now = tehranBusinessDateTime();
-    final date = JalaliDate.fromGregorian(now);
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 100),
-      children: [
-        const SectionHeading(title: 'برنامه و تقویم'),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Row(
-              children: [
-                const Icon(Icons.calendar_month_rounded, color: HColors.teal, size: 26),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('${persianWeekday(now)}، ${date.formatted}',
-                        style: const TextStyle(fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 4),
-                      const Text('تقویم شمسی و برنامه کاری',
-                        style: TextStyle(fontSize: 11, color: HColors.muted)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 22),
-        const SectionHeading(title: 'پیگیری‌ها'),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: const [
-            _FollowUpType(icon: Icons.call_outlined, label: 'تماس‌ها'),
-            _FollowUpType(icon: Icons.notifications_active_outlined, label: 'یادآوری‌ها'),
-            _FollowUpType(icon: Icons.visibility_outlined, label: 'بازدیدها'),
-            _FollowUpType(icon: Icons.handshake_outlined, label: 'مذاکرات'),
-          ],
-        ),
-        const SizedBox(height: 18),
-        const _CompactEmpty(icon: Icons.event_available_outlined,
-          message: 'هنوز پیگیری یا قراری ثبت نشده است.'),
-      ],
-    );
-  }
-}
-
-class _FollowUpType extends StatelessWidget {
-  const _FollowUpType({required this.icon, required this.label});
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Chip(
-        avatar: Icon(icon, size: 17, color: HColors.teal),
-        label: Text(label, style: const TextStyle(fontSize: 11)),
-        side: BorderSide.none,
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        padding: const EdgeInsets.symmetric(horizontal: 5),
-      );
-}
-
-/// Source-compatible alias for older navigation references.
-class CalendarScreen extends FollowUpsScreen {
-  const CalendarScreen({super.key});
 }
 
 class AssistantScreen extends StatelessWidget {
