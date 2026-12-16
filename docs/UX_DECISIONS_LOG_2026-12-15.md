@@ -1038,3 +1038,17 @@ This reduces accidental or premature actions on unreviewed incoming work. It doe
 The sequence is intentional: the owner first understands the incoming request, then inspects its evidence and gaps, and only then sees the available actions. Do not present an action before its supporting context in the expanded detail hierarchy.
 
 **Approval boundary:** This approves the three-part content hierarchy and order, not exact typography, dimensions, visual treatment, action labels, confirmation behavior, or every item-specific field. Those remain open. No coding or implementation authorization is granted.
+
+
+## 2026-12-16 — Collapsed incoming-card summary fields approved
+
+**Owner decision: APPROVED.** The owner explicitly approved the five-field content set for a collapsed «ورودی‌های جدید» card:
+1. Incoming item type.
+2. Review/status state.
+3. Person name and role (only when known/available; do not infer a role).
+4. One-line request summary.
+5. Received date/time.
+
+The collapsed card remains compact and contains no decision buttons or direct action controls. Details/evidence and all owner actions remain available only after opening the card, in the previously approved order: original request; information/evidence and unknowns; owner actions.
+
+**Approval boundary:** This approves the five content fields and compact summary intent, not exact typography, dimensions, icons, semantic colors, date formatting, truncation behavior, or every empty/unknown-data edge case. Do not invent missing values; omit or clearly mark unavailable fields without implying facts. No coding or implementation authorization is granted.
