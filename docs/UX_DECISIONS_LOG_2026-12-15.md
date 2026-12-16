@@ -715,3 +715,42 @@ This review was requested as research to inform future owner decisions. It is **
 
 ### Scope and limitations
 This was desk research based on public portfolio pages, repository READMEs, and a third-party product comparison. No source code was cloned, executed, audited, or imported. No product was usability-tested directly. Claims made by project authors/review sites are attributed as such, not independently certified. No app code, data, backend, API, database, migration, tests, build, merge, or deployment was changed or run.
+
+
+## Connected workflow review — person profile, property file, and Follow-ups (proposal only, 2026-12-16)
+
+This review treats the three screens as one operational journey. It is a design recommendation informed by the public references listed above, not an owner-approved UX decision and not implementation authorization.
+
+### Recommended responsibility boundaries
+- **Person profile = relationship hub.** Keep one canonical person identity and role-based details. For a customer, this is where the recorded needs/preferences, communication context, and person-level history are understood. The already approved profile section order and role-specific accordion behavior remain unchanged.
+- **Property file = asset/opportunity hub.** Keep the physical property, its independent offers, ownership, availability/status, property-specific history, and property-related customer interest in the property context. Do not copy the full customer profile into the property file.
+- **Follow-ups = action hub.** Keep incoming items, ordinary open work, reminders, visits requiring coordination, and completed/rejected history here. A work item may reference a person, a property, an offer, or more than one where relevant; it must remain understandable and actionable from this screen.
+
+### Cross-screen continuity rules to consider
+1. A linked person or property should open its canonical record, not a duplicate mini-record.
+2. A follow-up should show enough context to identify who/what it concerns, why action is needed, and when it is due; opening it should provide direct access to the relevant person/property/offer.
+3. Person-level communication events belong to the person history. Property/offer negotiations and property-specific events belong to the relevant property/offer context. A single real-world event may be referenced from more than one relevant timeline, but must not be independently re-entered or counted as multiple events.
+4. Keep one authoritative follow-up/task record. Home daily-plan surfaces and notifications are views/alerts of that record, not separate tasks and never evidence of completion.
+5. Keep customer requirements, property facts, offer terms, match outcome, follow-up urgency, and visit-confirmation state separate. Do not let a change in one silently rewrite another.
+6. Match suggestions remain reviewable incoming items with visible evidence and unknown/incomplete fields; no auto-send. A customer viewing request remains **در انتظار هماهنگی** until the owner actually coordinates and confirms it.
+7. Preserve the existing separation between the shared canonical person identity and property/transaction-specific context. A customer interested in several properties should not receive duplicate person records; each property relationship can have its own negotiation/visit context.
+
+### Example end-to-end journey
+A customer is added or opened in the canonical person profile → the owner reviews the customer's recorded requirements → a suitable property is surfaced as a reviewable match suggestion in Follow-ups, with the supporting facts and unknowns → the owner opens the property file to inspect its current status and offer → the owner creates or updates the relevant follow-up to send the file or coordinate a visit → the resulting communication/visit activity is preserved in the appropriate person and property contexts, while the actionable work remains one item in Follow-ups until explicitly resolved.
+
+### Proposed information cues (not final UI)
+- In the person profile, consider a concise "آخرین تعامل" and "اقدام بعدی" summary only if the underlying linked records support it. Avoid duplicating the full Follow-ups list in the profile.
+- In the property file, consider a compact "مشتریان مرتبط / درخواست‌های فعال" entry point, with clear distinction between an enquiry, a match suggestion, a requested viewing, and a confirmed visit.
+- In Follow-ups, show relationship context (person + property/offer where applicable), due/overdue state, current status, and a clear next action. Do not add a large Kanban pipeline or many priority/status dimensions.
+- Search and navigation should preserve the user's current list/filter context when returning from a linked record, where technically practical.
+
+### Questions still open — no assumptions made
+- Which exact person/property events count as meaningful activity for sorting and timeline display.
+- Whether "آخرین تعامل" and "اقدام بعدی" appear as compact summaries, and their precise placement/content.
+- How to display multiple related customers/offers/visits on a property without making the page dense.
+- Exact Follow-ups row/card anatomy, calendar presentation, priority/urgency model, and repeated viewing-request handling.
+- Whether a single activity can be surfaced in multiple timelines through references and how the audit trail is presented.
+- The complete relationship matrix for standalone tasks, customer follow-ups, visits, offers, and incoming match suggestions.
+
+### Scope guardrail
+No owner-approved design was changed by this review. No code, data model, API, backend, database, migration, test, build, merge, or deployment work was performed or authorized.
