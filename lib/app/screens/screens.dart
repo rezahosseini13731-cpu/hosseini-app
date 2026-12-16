@@ -8,6 +8,9 @@ import '../../core/utils/jalali_date.dart';
 import '../../core/widgets/hosseini_orb.dart';
 import '../../core/widgets/section_heading.dart';
 import 'follow_up_flows.dart' show FollowUpRecords;
+import 'record_flows.dart' show DemoRecords, PropertyDetailScreen;
+import 'customer_flows.dart' show CustomerRecords;
+import 'person_profile_screen.dart' show PersonProfileScreen;
 
 export 'record_flows.dart' show PropertiesScreen;
 export 'customer_flows.dart' show CustomersScreen, CustomerDetailScreen, CustomerRecords;
@@ -209,19 +212,159 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         ),
         const SizedBox(height: 24),
         const SectionHeading(title: 'پیگیری‌های مهم'),
-        const _CompactEmpty(icon: Icons.notifications_none_rounded,
-          message: 'پیگیری فوری یا سررسیدشده‌ای ثبت نشده است.'),
+        _ImportantFollowUps(now: tehranNow, onOpen: widget.onOpenFollowUps),
         const SizedBox(height: 24),
         const SectionHeading(title: 'فایل‌های اخیر'),
-        const _CompactEmpty(icon: Icons.apartment_outlined,
-          message: 'فایلی برای نمایش وجود ندارد.'),
+        _RecentPropertyFiles(),
         const SizedBox(height: 24),
         const SectionHeading(title: 'مشتریان نیازمند توجه'),
-        const _CompactEmpty(icon: Icons.people_outline_rounded,
-          message: 'مشتری نیازمند پیگیری ثبت نشده است.'),
+        _CustomersNeedingAttention(now: tehranNow),
       ],
     );
   }
+}
+
+class _ImportantFollowUps extends StatelessWidget {
+  const _ImportantFollowUps({required this.now, this.onOpen});
+  final DateTime now;
+  final VoidCallback? onOpen;
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: FollowUpRecords.instance,
+    builder: (context, _) {
+      final nowUtc = now.toUtc();
+      final rows = FollowUpRecords.instance.tasks.where((task) =>
+        !['انجام‌شده', 'ردشده / لغوشده'].contains(task.status) &&
+        !task.dueAt.isAfter(nowUtc.add(const Duration(hours: 24)))).toList()
+        ..sort((a, b) => a.dueAt.compareTo(b.dueAt));
+      if (rows.isEmpty) {
+        return const _CompactEmpty(
+          icon: Icons.notifications_none_rounded,
+          message: 'پیگیری سررسیدشده یا موعددارِ ۲۴ ساعت آینده وجود ندارد.',
+        );
+      }
+      return Column(children: [
+        for (final task in rows.take(3))
+          Card(
+            margin: const EdgeInsets.only(bottom: 7),
+            child: ListTile(
+              dense: true,
+              leading: Icon(
+                task.dueAt.isBefore(nowUtc) ? Icons.warning_amber_rounded : Icons.event_available_outlined,
+                color: task.dueAt.isBefore(nowUtc) ? HColors.coral : HColors.teal,
+              ),
+              title: Text(task.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text(
+                '${task.dueAt.isBefore(nowUtc) ? 'سررسید گذشته' : 'موعد نزدیک'} · ${JalaliDate.fromGregorian(tehranBusinessDateTime(task.dueAt)).formatted}',
+                style: const TextStyle(fontSize: 11, color: HColors.muted),
+              ),
+              trailing: const Icon(Icons.chevron_left_rounded),
+              onTap: onOpen,
+            ),
+          ),
+      ]);
+    },
+  );
+}
+
+class _RecentPropertyFiles extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: DemoRecords.instance,
+    builder: (context, _) {
+      final rows = [...DemoRecords.instance.properties]
+        ..sort((a, b) => (b.updatedAt ?? b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(b.id))
+          .compareTo(a.updatedAt ?? a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(a.id)));
+      if (rows.isEmpty) {
+        return const _CompactEmpty(icon: Icons.apartment_outlined,
+          message: 'فایلی برای نمایش وجود ندارد.');
+      }
+      return Column(children: [
+        for (final property in rows.take(3))
+          Card(
+            margin: const EdgeInsets.only(bottom: 7),
+            child: ListTile(
+              dense: true,
+              leading: const CircleAvatar(
+                backgroundColor: Color(0x1F78C6FF),
+                child: Icon(Icons.apartment_outlined, color: HColors.teal),
+              ),
+              title: Text(property.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text('${property.type} · ${property.neighborhood} · ${property.size} متر',
+                style: const TextStyle(fontSize: 11, color: HColors.muted)),
+              trailing: const Icon(Icons.chevron_left_rounded),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => PropertyDetailScreen(id: property.id),
+              )),
+            ),
+          ),
+      ]);
+    },
+  );
+}
+
+class _CustomersNeedingAttention extends StatelessWidget {
+  const _CustomersNeedingAttention({required this.now});
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: DemoRecords.instance,
+    builder: (context, _) => AnimatedBuilder(
+      animation: CustomerRecords.instance,
+      builder: (context, _) => AnimatedBuilder(
+        animation: FollowUpRecords.instance,
+        builder: (context, _) {
+          final horizon = now.toUtc().add(const Duration(hours: 48));
+          final people = DemoRecords.instance.people.where((person) {
+            if (!person.roles.contains('مشتری')) return false;
+            final profile = CustomerRecords.instance.profileFor(person.id);
+            final hasNearTask = FollowUpRecords.instance.tasks.any((task) =>
+              task.personId == person.id &&
+              !['انجام‌شده', 'ردشده / لغوشده'].contains(task.status) &&
+              !task.dueAt.isAfter(horizon));
+            return profile.priority != 'عادی' || hasNearTask;
+          }).toList()
+            ..sort((a, b) {
+              final pa = CustomerRecords.instance.profileFor(a.id).priority;
+              final pb = CustomerRecords.instance.profileFor(b.id).priority;
+              final rank = {'فوری': 0, 'مهم': 1, 'عادی': 2};
+              return (rank[pa] ?? 2).compareTo(rank[pb] ?? 2);
+            });
+          if (people.isEmpty) {
+            return const _CompactEmpty(icon: Icons.people_outline_rounded,
+              message: 'مشتری با اولویت مهم/فوری یا پیگیری نزدیک ثبت نشده است.');
+          }
+          return Column(children: [
+            for (final person in people.take(3))
+              Card(
+                margin: const EdgeInsets.only(bottom: 7),
+                child: ListTile(
+                  dense: true,
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0x1F78C6FF),
+                    child: Icon(Icons.person_outline_rounded, color: HColors.teal),
+                  ),
+                  title: Text(person.name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: Text(
+                    '${CustomerRecords.instance.profileFor(person.id).priority} · ${CustomerRecords.instance.profileFor(person.id).stage}',
+                    style: const TextStyle(fontSize: 11, color: HColors.muted),
+                  ),
+                  trailing: const Icon(Icons.chevron_left_rounded),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => PersonProfileScreen(id: person.id),
+                  )),
+                ),
+              ),
+          ]);
+        },
+      ),
+    ),
+  );
 }
 
 class _DailyPlanEmpty extends StatelessWidget {
