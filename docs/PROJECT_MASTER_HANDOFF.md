@@ -130,7 +130,7 @@ There must be one canonical record per real-world person across the app. A perso
 
 ### Person profile
 
-The initial approved direction is a compact identity header with optional photo/default avatar, name, roles, secondary detail, edit action, and quick communication actions (call, SMS, WhatsApp, Telegram) where valid contact details exist.
+The approved initial direction is a compact identity header with optional photo/default avatar, name, roles, secondary detail, edit action, and quick communication actions (call, SMS, WhatsApp, Telegram) where valid contact details exist.
 
 Below the header, use one vertically scrollable page with compact expandable sections, in this order:
 
@@ -140,7 +140,11 @@ Below the header, use one vertically scrollable page with compact expandable sec
 4. Internal notes.
 5. Important profile activity/history.
 
+**Owner-approved role-section behavior (2026-12-16):** Within the role-specific information area, show a separate, independently expandable/collapsible section for each role the person actually has (for example, «اطلاعات مشتری» and «اطلاعات مالک» when both apply). Do not create duplicate profiles or show empty sections for roles the person does not have. Keep the overall section order above unchanged.
+
 For customer roles, relevant content includes sent property links, visits, requests/interests, negotiations, and follow-up history. For owner roles, include owned properties, completed transactions (factual summaries only), relevant negotiations/offers, and upcoming appointments.
+
+Exact role-specific fields, empty states, initial expansion state, and detailed content for roles beyond customer and owner remain open. This is a design decision only; it does not authorize implementation.
 
 Outgoing calls initiated through the app may be recorded as **call attempts/handoffs** with time and destination number. Opening the native dialer is not proof that the call connected or was answered. Do not promise duration or answer detection without confirmed, permitted platform support. Do not automatically log calls made outside the app.
 
@@ -676,3 +680,19 @@ The append-only session records follow.
 - **Resulting project status:** The people-directory filter decision is documented as owner-approved; the earlier All people filter proposal is superseded.
 - **Exact next step:** Continue to the next unresolved UX/UI topic in sequence; do not begin implementation until separately authorized.
 - **Handoff verification:** The three updated documents were fetched from GitHub and inspected; this Master Handoff session entry was then corrected to record the actual post-update verification and CI state. A final fetch of this corrected Master Handoff is the remaining verification step.
+
+
+### 2026-12-16 — Approve independently expandable role sections in the person profile
+
+- **Contributor/agent:** ChatGPT.
+- **Owner-authorized scope:** Record the owner's explicit approval that role-specific information in one canonical person profile is presented in separate expandable/collapsible sections; documentation only.
+- **Starting state checked:** Read the complete Master Handoff, UX Decisions Log, Approved UI Design Spec, UI Architecture, Source Readiness, and README from `work/foundation-hardening`. Rechecked PR #1: Open, Draft, not merged; base `main`; head `b077d1aca19d64e53b705529e32a945a0bf94b8f`. Inspected the latest head commit and current PR CI run #249, which completed successfully. No change to `main` was made.
+- **Work performed:** Clarified the person-profile section behavior in the Master Handoff and added the owner-approved decision to the detailed UX log and UI design spec.
+- **Decisions confirmed/changed:** One person keeps one canonical profile. Within the role-specific information area, each applicable role has its own independently expandable/collapsible section (for example, customer information and owner information for a multi-role person). Do not create duplicate profiles or display role sections for roles the person does not have. Preserve the existing overall profile order.
+- **Files/artifacts changed:** `docs/UX_DECISIONS_LOG_2026-12-15.md`; `docs/APPROVED_UI_DESIGN_SPEC.md`; `docs/PROJECT_MASTER_HANDOFF.md`.
+- **Verification performed:** Each of the three changed documents was fetched again from GitHub after its update and checked for the approved role-section decision. PR #1 was confirmed Open, Draft, and unmerged before the documentation updates. CI run #249 for the starting PR head completed successfully; no tests were run specifically for this documentation-only decision. Final post-update branch/PR/CI state is recorded below after refresh.
+- **Not done / limitations:** No application code, database, backend, API, migration, build, merge, release, or deployment action. Exact role-specific fields, empty states, default expansion state, and detailed content for roles beyond customer/owner remain open.
+- **Risks, blockers, approvals needed:** No blocker for this documentation-only update. This design approval is not implementation authorization.
+- **Resulting project status:** The expandable per-role-section behavior is owner-approved and documented in all three authoritative project documents.
+- **Exact next step:** Continue to the next unresolved UX/UI topic in sequence; do not begin implementation until separately authorized.
+- **Handoff verification:** Pending final fetch verification of all three updated documents and refresh of PR #1 / CI after the documentation commits.
