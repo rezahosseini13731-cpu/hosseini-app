@@ -637,3 +637,12 @@ The existing high-quality rounded photo hero, restrained dark-gradient overlay, 
 
 Header/action placement; exact role synopsis; timeline event taxonomy; card density and multiple-link behavior; completed/rejected history navigation; calendar details; repeated viewing-request handling; empty/loading/error states; exact type scale, spacing, semantic colors and motion. All remain OPEN.
 
+
+
+## 2026-12-16 — Person Profile structure approval and owner-section condition
+
+**Approved by owner:** The proposed Person Profile structure and behavior are approved, with this explicit rule: a customer is not automatically an owner. The «اطلاعات مالک» accordion is rendered only when the person has at least one actual ownership relationship to a property registered in the system. Otherwise, omit the entire section rather than showing an empty placeholder. Do not infer ownership from customer status, inquiries, contact/representative relationships, or unverified statements.
+
+The remainder of the proposed Person Profile structure is approved: one identity header with genuine roles; contact actions only when supported by contact data; real linked upcoming actions only; independent role accordions collapsed by default; person-level communication timeline; distinct internal notes; separate profile activity/audit history; canonical links without duplicated tasks or events.
+
+This approval does not finalize exact dimensions, typography, semantic color tokens, all visual states, or implementation. The Follow-ups proposal remains open for owner review. No implementation is authorized.
