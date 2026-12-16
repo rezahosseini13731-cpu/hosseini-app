@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'follow_up_flows.dart' as followups;
 import '../../core/theme/hosseini_theme.dart';
 import '../../core/utils/jalali_date.dart';
 import '../../core/utils/contact_actions.dart';
@@ -940,6 +941,8 @@ class PropertyDetailScreen extends StatelessWidget {
               ],
             )),
           ],
+          const SizedBox(height: 12),
+          _PropertyRelatedWorkSection(propertyId: p.id),
           if (_propertyDetailItems(p).isNotEmpty) ...[
             const SizedBox(height: 12),
             Card(child: ExpansionTile(
@@ -1247,6 +1250,88 @@ class _PropertyValiditySection extends StatelessWidget {
       style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
   ]);
 }
+
+
+class _PropertyRelatedWorkSection extends StatelessWidget {
+  const _PropertyRelatedWorkSection({required this.propertyId});
+  final int propertyId;
+
+  String _personName(int? id) {
+    if (id == null) return 'شخص ثبت نشده';
+    final rows = DemoRecords.instance.people.where((person) => person.id == id);
+    return rows.isEmpty ? 'شخص در دسترس نیست' : rows.first.name;
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: followups.FollowUpRecords.instance,
+    builder: (context, _) {
+      final store = followups.FollowUpRecords.instance;
+      final incoming = [...store.incoming, ...store.resolvedIncoming]
+          .where((item) => item.propertyId == propertyId).toList()
+        ..sort((a, b) => b.receivedAt.compareTo(a.receivedAt));
+      final tasks = store.tasks.where((task) => task.propertyId == propertyId).toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return Card(
+        child: ExpansionTile(
+          key: PageStorageKey('property-related-work-$propertyId'),
+          initiallyExpanded: false,
+          title: const Text('مشتریان مرتبط و درخواست‌ها',
+            style: TextStyle(fontWeight: FontWeight.w800)),
+          subtitle: Text('${incoming.length} ورودی · ${tasks.length} پیگیری'),
+          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          children: [
+            if (incoming.isEmpty && tasks.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Text('هنوز درخواست یا پیگیری ثبت‌شده‌ای برای این ملک وجود ندارد.',
+                  style: TextStyle(color: HColors.muted, fontSize: 12)),
+              ),
+            if (incoming.isNotEmpty) ...[
+              const Align(alignment: Alignment.centerRight,
+                child: Padding(padding: EdgeInsets.only(top: 6, bottom: 4),
+                  child: Text('ورودی‌ها و درخواست‌ها',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)))),
+              for (final item in incoming)
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.inbox_outlined, color: HColors.teal),
+                  title: Text(item.title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                  subtitle: Text('${item.type} · ${_personName(item.personId)} · ${item.status}',
+                    style: const TextStyle(fontSize: 10, height: 1.6)),
+                ),
+            ],
+            if (tasks.isNotEmpty) ...[
+              const Align(alignment: Alignment.centerRight,
+                child: Padding(padding: EdgeInsets.only(top: 8, bottom: 4),
+                  child: Text('کارها و پیگیری‌ها',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)))),
+              for (final task in tasks)
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.task_alt_rounded, color: HColors.teal),
+                  title: Text(task.title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                  subtitle: Text('${task.type} · ${_personName(task.personId)} · ${task.status}',
+                    style: const TextStyle(fontSize: 10, height: 1.6)),
+                  trailing: const Icon(Icons.chevron_left_rounded, size: 18),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => followups.FollowUpFullDetailScreen(taskId: task.id))),
+                ),
+            ],
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text('فقط ورودی‌ها و پیگیری‌هایی نمایش داده می‌شوند که به همین پرونده ملک متصل شده‌اند؛ بازشدن یا ارسال فایل به‌تنهایی نشانه علاقه‌مندی مشتری نیست.',
+                style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
 
 class _PropertyGalleryScreen extends StatefulWidget {
   const _PropertyGalleryScreen({required this.photos});
