@@ -789,3 +789,12 @@ In the customer-role «مشخصات ملک موردنظر» group, display only 
 A characteristic not applicable to a property type must not become a requirement for that type. For example, room count is not mandatory by default for an office property; it should be included only when relevant and supported by the customer's actual stated need.
 
 This approves conditional visibility/applicability only. Exact per-type field lists, mandatory/preferred/optional classification, validation, ranges/multiple values, matching weights and detailed UI remain OPEN. No implementation is authorized.
+
+
+## 2026-12-16 — Property requirement fields: optional staff entry; stop expanding current list
+
+The proposed property requirement fields are entered by HOSSEINI staff from information obtained from the customer. They are **not mandatory form fields**: staff may leave values uncollected/blank, and the profile must not be blocked by incomplete property details. The owner considers the current apartment-field proposal sufficient for now; do not expand the field list further unless asked.
+
+**Matching distinction:** Optional data entry does not weaken strict matching. A criterion explicitly collected and marked mandatory remains mandatory for matching. A missing value is unknown; it must not be treated as «doesn't matter», «not required», or a match.
+
+This clarifies data-entry behavior only. It does not complete all property-type catalogs or authorize implementation, tests, build, data/backend/API/database/migration, merge, release or deployment.
