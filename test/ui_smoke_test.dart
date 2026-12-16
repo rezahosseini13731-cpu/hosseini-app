@@ -122,6 +122,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('files-category-اداری')));
     await tester.pumpAndSettle();
+    final filesScroll = find.descendant(
+      of: find.byKey(const Key('files-screen')),
+      matching: find.byType(Scrollable),
+    ).first;
+    await tester.dragUntilVisible(
+      find.byKey(const Key('files-archive-toggle')),
+      filesScroll,
+      const Offset(0, -280),
+    );
     await tester.tap(find.byKey(const Key('files-archive-toggle')));
     await tester.pumpAndSettle();
 
@@ -147,6 +156,8 @@ void main() {
       filesScroll,
       const Offset(0, -280),
     );
+    await tester.ensureVisible(find.text('دفتر اداری نوساز'), alignment: 0.15);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('دفتر اداری نوساز'));
     await tester.pumpAndSettle();
 
