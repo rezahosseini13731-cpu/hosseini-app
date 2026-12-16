@@ -1264,3 +1264,36 @@ Other exact visual details and the threshold for offering the secondary route re
 This page is specified as a secondary detail/history view. Do not add state-changing controls, note editing, rescheduling, cancellation or completion actions to this page without separate owner approval. Existing actions remain as previously specified in the expanded inline task. Whether this page should expose actions, overflow-menu contents, history filtering/pagination, attachments/media and editing workflows remain OPEN.
 
 **Authorization:** UX/design only. No code, assets, Figma, tests, build, data/backend/API/database/migration, merge, release or deployment authorized.
+
+
+## 2026-12-16 — Final visual design: dedicated full-detail Follow-ups page
+
+**Status: visual design complete.** The owner asked to complete the page using design judgment while preserving prior decisions and without code or data changes. The following visual choices close the design task; they do not approve new task behavior.
+
+### Final mobile-first RTL anatomy
+1. **Top app bar:** compact back control and title «جزئیات کامل پیگیری». No overflow menu in this version. Back returns to the originating Follow-ups list with the same task expanded and group/scroll position preserved.
+2. **Task summary:** restrained elevated surface with actual status, prominent title, optional recorded description and a separate due date/time row. No action buttons. Status and due date are separate facts.
+3. **Related records:** compact tappable rows for canonical person/property/offer links, each with a quiet icon, explicit relationship label and canonical title. Show only authoritative existing links; omit missing relationships.
+4. **Due-date history:** oldest-to-newest change log showing previous → new due value and the recorded change timestamp. Keep change time distinct from due time. Omit if no recorded changes exist.
+5. **Notes:** separate readable note surfaces, newest first; body text plus subdued author/time metadata only when recorded. No create/edit/pin/delete controls.
+6. **Activity history:** newest first, grouped under quiet date dividers. Each event has a small timeline marker, concise title, optional factual detail, and actor/time metadata only when recorded. Never invent page-view, notification-view or inferred events.
+
+### Visual and responsive rules
+- Single-column, mobile-first RTL with consistent page gutters and comfortable text measure; retain the same reading order and a comfortable max-width on wider screens.
+- Task title is strongest; section titles medium; metadata and relationship labels quiet. Use the approved Persian typography and established Persian numeral/date conventions.
+- Use approved light icy-blue/white palette and moderate Liquid Glass. Blur/glass is restrained, not applied to every row. Dark-mode tokens are not defined here.
+- Consistent rounded surfaces; reserve elevation for the task summary and selective grouping. Prefer whitespace and subtle dividers over nested cards.
+- Semantic restrained colors only for real task statuses. Due-date history/activity remain neutral; no warning treatment for ordinary historical entries.
+- Clear touch targets and canonical-link affordance. No decorative animation; any navigation motion is subtle and state-neutral.
+- Normal vertical scrolling for long notes/history; no sticky action footer, filters, pagination or toolbar actions.
+
+### Data/display and state rules
+- Omit absent description, actor, timestamp, relationship and history; never guess or fabricate. Omit empty sections/cards.
+- If optional sections are all absent, the task summary and valid canonical links remain; do not show empty-state cards for absent optional data.
+- Loading may use quiet skeletons matching final geometry; skeletons are not records. On page-level load failure, show a clear non-destructive failure message and preserve a safe route back; retry/recovery interaction is not specified.
+- Preserve readability at larger system font sizes; never rely on color alone to convey meaning.
+
+### Explicitly excluded / not approved
+No task state-changing actions on this page, note editing/creation/deletion, rescheduling, cancellation/rejection/completion, overflow menu, attachments/media, filtering/search/pagination, event taxonomy changes or canonical relationship changes. Any such behavior requires separate explicit owner approval.
+
+**Authorization:** UX/UI design only. No code, assets, Figma, tests, build, data/backend/API/database/migration, merge, release or deployment authorized.
