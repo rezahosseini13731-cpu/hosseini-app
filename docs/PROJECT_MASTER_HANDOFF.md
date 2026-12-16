@@ -1307,3 +1307,36 @@ All three reference documents were fetched again after the updates. The new owne
 Branch head at verification: `9acea858fb0f134f953b4cfeda8afee1f55fccc4`. PR #1 remains Open/Draft/unmerged. The immediately preceding source commit `a108c4868eb896989d6315fe170eca7abaa42d49` had successful Flutter CI push run #49802903405. No CI result for the new documentation head is claimed here.
 
 No application implementation, tests, build, data, backend, API, database, migration, merge, release or deployment was performed or authorized.
+
+
+### Follow-ups — expanded ordinary-task detail presentation (design specification, 2026-12-16)
+
+Under the owner's limited delegation for minor Follow-ups visual/presentation decisions, the expanded ordinary-task row is specified as an inline, readable detail panel within the existing list. It must preserve the surrounding group and scroll context and must not become a dense form.
+
+**Expanded content order:**
+1. Task title and recorded description (omit an absent description).
+2. Existing canonical links to person, property and/or offer, clearly labelled and shown only when the corresponding authoritative relationship exists. Each opens its canonical record; never infer a relationship.
+3. Current due information and a compact due-date-change history only when changes are recorded. Show previous/new values and change time only when available.
+4. Recorded task notes in a separate section; show author/time metadata only when recorded.
+5. Compact factual activity timeline, newest first. Keep event time distinct from due time. Opening the row or viewing/dismissing a notification is never completion.
+
+Omit empty sections and missing data; do not show blank cards or guessed placeholders. This specification does not introduce note creation/editing.
+
+**Actions:** Place actions after the information/history sections. «انجام‌شده» is primary, «تغییر موعد» secondary, and «لغو / رد» visually restrained and distinct from completion. Actions are visible only in expanded state and require explicit owner action. Confirmation behavior, scheduling-sheet mechanics and cancellation/rejection details remain OPEN.
+
+**Secondary full detail:** For unusually extensive information/history, expose «مشاهده همه سوابق» as a secondary route to the dedicated full-detail page. Inline expansion remains the default. Keep content in normal vertical flow; no fixed/sticky action bar.
+
+**Visual treatment:** readable spacing, quiet section labels, subtle separators and restrained icons, consistent with the approved light icy-blue/white Liquid Glass direction. Do not invent the still-unapproved dark palette. Preserve the approved single-expanded-task behavior and list context.
+
+**Still OPEN:** exact typography/dimensions/spacing, animation/scroll positioning, threshold for full-detail routing, confirmation behavior, rescheduling interaction, cancellation/rejection details and full-detail page composition.
+
+**Authorization boundary:** This is a UX presentation specification only, recorded under the owner's bounded delegation. No code, assets, Figma work, tests, build, data, backend, API, database, migration, merge, release or deployment is authorized. Material workflow/behavior changes still require explicit owner approval.
+
+#### Decision record — 2026-12-16 — expanded Follow-ups task presentation
+
+- **Owner response:** «اوکی انجام بدیم» accepted continuing the proposed expanded-task design work. The detailed low-impact visual choices below were resolved under the previously granted bounded delegation; this is not implementation approval.
+- **Pre-change checks:** fetched the Master Handoff, UX decision log and approved UI specification from `work/foundation-hardening`; confirmed PR #1 Open/Draft/unmerged. The latest known source commit is `b20c53c41538692c0d80cb38b937577520ba6b66`; Flutter CI push run #49803607939 is now completed successfully for that commit.
+- **Work performed:** documentation-only specification of expanded task content order, canonical-link display, due-date history, notes, activity timeline, action hierarchy and secondary full-detail route.
+- **Not performed:** no application code, assets, Figma work, tests, build, data/backend/API/database/migration, merge, release or deployment.
+- **Remaining open:** exact typography/dimensions/spacing, animation/scroll positioning, full-detail routing threshold, confirmation behavior, rescheduling interaction, cancellation/rejection details and full-detail page composition.
+- **Next step:** continue with the secondary full-detail page design only after the inline expansion specification is reviewed; do not implement without separate explicit authorization.
