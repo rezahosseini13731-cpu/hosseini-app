@@ -134,7 +134,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: HColors.teal.withValues(alpha: .12)),
+            border: Border.all(color: HColors.primary.withValues(alpha: .22)),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: .025),
@@ -148,7 +148,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
             children: [
               Row(
                 children: [
-                  Icon(Icons.bolt_rounded, size: 17, color: HColors.teal.withValues(alpha: .85)),
+                  Icon(Icons.bolt_rounded, size: 17, color: HColors.primary),
                   const SizedBox(width: 6),
                   const Text('تلنگر امروز',
                     style: TextStyle(fontSize: 10, color: HColors.muted, fontWeight: FontWeight.w700)),
@@ -237,7 +237,7 @@ class _DailyPlanEmpty extends StatelessWidget {
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: HColors.teal.withValues(alpha: .10)),
+            border: Border.all(color: HColors.primary.withValues(alpha: .18)),
           ),
           child: Row(
             children: [
