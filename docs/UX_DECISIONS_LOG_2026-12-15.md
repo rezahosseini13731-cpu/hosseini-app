@@ -557,3 +557,11 @@ The owner approved a simplified role-filter structure for the shared people dire
 - Show only the role-specific information relevant to the person's assigned roles. Do not display empty sections for roles the person does not have.
 - Keep the already approved overall profile section order unchanged: appointments/actions; role-specific information; communication/follow-ups; notes; activity history.
 - The exact fields, empty states, initial open/closed state, and detailed content of roles beyond customer and owner remain open. This approval defines the information architecture and accordion behavior only; it does not authorize implementation or changes to code, data, backend, or APIs.
+
+
+## 11. Default state of role-specific person-profile sections — owner-approved (2026-12-16)
+
+- Each role-specific accordion (for example, **اطلاعات مشتری** and **اطلاعات مالک**) is **collapsed by default** when the person profile is first opened.
+- The user can expand or collapse each applicable role section independently.
+- This default applies specifically to the role-specific information sections. It does not decide the initial state of the other profile sections (appointments/actions, communication/follow-ups, notes, or activity history).
+- Keep one canonical person profile and show only sections for roles the person actually has.
