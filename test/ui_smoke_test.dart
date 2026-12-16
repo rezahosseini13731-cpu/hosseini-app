@@ -126,7 +126,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('files-archive-toggle')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('files-archive-toggle')));
+    await tester.tap(find.text('بایگانی این دسته'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('پرونده بایگانی تست'));
     await tester.pumpAndSettle();
@@ -333,6 +333,29 @@ void main() {
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('دفتر تست UI'));
     expect(find.text('دفتر تست UI'), findsOneWidget);
+  });
+
+  testWidgets('property draft can be resumed within the current session', (tester) async {
+    await tester.pumpWidget(const HosseiniApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('ثبت مورد جدید'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ثبت ملک'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('property-title')), 'دفتر تست پیش‌نویس');
+    await tester.tap(find.byKey(const Key('property-save-draft')));
+    await tester.pumpAndSettle();
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('پیش‌نویس‌های ناتمام'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('دفتر تست پیش‌نویس'));
+    await tester.pumpAndSettle();
+
+    final titleField = tester.widget<TextFormField>(find.byKey(const Key('property-title')));
+    expect(titleField.controller!.text, 'دفتر تست پیش‌نویس');
+    expect(find.text('مرحله ۱ از ۶'), findsOneWidget);
   });
 
   testWidgets('person form supports both owner and customer roles', (tester) async {
