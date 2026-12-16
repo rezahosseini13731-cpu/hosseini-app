@@ -1889,3 +1889,60 @@ The prior Library document `HOSSEINI_EXECUTION_PLAN_v1.3` (retrieved as the thir
 **Limits / safety:** No database, backend, API, authentication, authorization, encryption, sync, migration, production setting, real data, release or deployment was changed. PR #1 remains Open / Draft / Unmerged. The existing security and persistence gates remain active.
 
 **Next step:** Review the updated light theme visually on target Android/iOS devices. A fresh APK build requires a separate explicit owner approval; no build was started in this increment.
+
+
+
+## 15. Append-only audit record — 2026-12-17 — Approved UX decisions vs current Flutter implementation
+
+**Request:** Owner asked for a review of previously approved product/UI decisions that are not yet implemented, specifically the Property Detail photo/album experience. This was a read-only audit. No application source, tests, data, backend, database, or configuration were changed.
+
+**Repository state:**
+- Branch: `work/foundation-hardening`.
+- PR #1: Open / Draft / Unmerged; no merge, release or deployment.
+- PR head checked: `c9cf2ece48ce4e84377311b454489abe51b654a4`.
+- Latest docs read before audit: Master Handoff blob `2100b04573da0390787bd1356ea9d4fca0b3560c`; UI Architecture blob `48fe2707762218356347df58a05b52fc51da3e1d`; UX Decisions Log blob `84279291ca5909b786b9ec43818bc4ab3986d37e`; Approved UI Design Spec blob `cfe9e8951afdf9e36cd2ae6ed0db9b5f1ce838c3`.
+- Current source files inspected: `record_flows.dart` blob `b3d23fc00affaa0ea4d749e5b9f01283b24fedc3`; `person_profile_screen.dart` blob `f9cae62d25de819c2a7bb6b0310678a7b819ee8d`; `follow_up_flows.dart` blob `274932df932f2c6f8976437d720a65c68ad1f49d`; `customer_flows.dart` blob `ac35e834346ea522711162c5a9ce83529d5b1158`; `app_shell.dart` blob `0bac8f867f733bc2fdc155dc75e05965b57baef6`; `screens.dart` blob `f821ac397cfa5f5f6319da05223acc6d5123fe90`.
+- Latest branch-head CI associated with the PR head was checked: run [#49909944325](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49909944325), conclusion success. This is not a visual-device test.
+
+### A. Property Detail photo/album — PARTIALLY IMPLEMENTED; confirmed UX mismatch
+The owner-approved UX in `UX_DECISIONS_LOG_2026-12-15.md` sections 2 (lines 95–133) and the 2026-12-16 preservation addendum requires: horizontal swipes **inside the hero** change the current property's photos; tapping the hero opens the full album; horizontal swipes outside the hero change adjacent properties; vertical movement scrolls normally. The full-screen viewer supports horizontal paging, downward dismissal and a visible close/back control.
+
+Current source evidence:
+- `record_flows.dart` lines 911–935: the hero has a horizontal `PageView`; its tap opens `_PropertyGalleryScreen`.
+- Lines 1402–1433: the full-screen viewer already has horizontal paging, photo count, close control, zoom and downward dismissal.
+- Lines 984–991 and 1462–1576: a second, separate `_PropertyMediaSection` remains below the hero, titled «گالری تصاویر ملک», with its own photo grid, add/remove/cover controls. A helper line below the hero separately says to tap the photo to open the full gallery.
+
+**Finding:** the two main gestures are already present, but the user-facing experience is split across a hero and a separate lower gallery-management section. This is the mismatch the owner noticed. The approved intent is one coherent photo experience: a single prominent hero/photo area, horizontal paging within that area, and tap to open the full album. The separate lower «گالری تصاویر ملک» browsing surface should not remain as a second album entry point. Photo-management actions (add/remove/select cover) must not be lost; their final placement inside the album or a clearly subordinate management control needs a small design/implementation decision before changing code.
+
+### B. Other approved gaps / partial implementations found
+
+1. **Property registration wizard — NOT IMPLEMENTED as approved.** UX log sections 3 (lines 137–153) approve a guided six-stage structure (category/transaction, location, specifications, financial terms, owners/contacts/guard/viewing conditions, photos/description/review/save) and draft behavior. Current `PropertyFormScreen` is one long scrollable form, not a six-step wizard. Safe draft recovery after leaving/restarting is absent; all data is process-memory-only.
+
+2. **Create (+) interaction — NOT IMPLEMENTED as approved.** UX log lines 459–495 approves a compact approximately one-third-height two-row/three-column icon panel, followed by a selected-action form sheet around 70% height; closing the form returns to the action panel. Current `app_shell.dart` renders a tall vertical text/list action sheet (up to 85% of viewport); property/customer actions dismiss it and push full-page routes, while follow-up/visit uses a dialog. Quick-note action explicitly reports not ready. The approved sheet-to-sheet flow and return behavior are not present.
+
+3. **Quick customer creation — PARTIAL / entry-flow mismatch.** The current Create action opens generic `PersonFormScreen` via a full-page route. The approved quick-customer flow is a single-page customer intake within the selected form sheet, with the approved post-save choices «ذخیره و بازگشت» and «ذخیره و تکمیل پروفایل». Those choices and the approved Create-sheet presentation are not evidenced in the current flow.
+
+4. **Files category archive — PARTIAL.** The approved Files UX (UX log lines 27–80) calls for each category to have distinct active-files and archive areas, with sold, rented and paused files preserved in their category archive. Current `PropertiesScreen` has a status filter including «بایگانی», but no distinct active/archive areas per category were found in the inspected implementation.
+
+5. **Files property-card presentation — VISUAL MISMATCH.** Approved category-result cards use a large rounded photo with a separate icy information plaque overlapping its lower edge, with the remaining property details below. Current card view uses a relatively short photo block followed by ordinary details; the approved overlapping plaque treatment is not implemented in the inspected widget.
+
+6. **Home operational sections — PARTIAL.** The approved Home core includes daily agenda, important follow-ups, recent/selected files, and customers needing attention. Current daily-plan area is connected to in-memory tasks, but «پیگیری‌های مهم», «فایل‌های اخیر» and «مشتریان نیازمند توجه» are static empty widgets rather than live filtered lists from the current records.
+
+7. **Person Profile contact capabilities — PARTIAL.** The approved final profile design is substantially represented by the single identity header, role-specific accordions, real linked upcoming tasks, phone history, communication timeline, internal notes and profile activity. However, the current profile only exposes call and SMS shortcuts; WhatsApp/Telegram shortcuts and the explicitly owner-confirmed messenger-verification states/workflow are absent. The header uses a generic avatar; optional person-photo support is not evidenced. The owner section is correctly gated by actual registered ownership (`owned.isNotEmpty`), not merely the person role.
+
+8. **Property guard/caretaker phone field — NOT FOUND in inspected property model/form.** The approved property-detail UX explicitly calls for the building guard/caretaker phone number in property information. Current code supports linking a guard/caretaker person to a property, but no dedicated guard/caretaker phone field on the property record/form was found. Reuse of a canonical linked person's contact should be considered before introducing duplicate phone storage.
+
+9. **Follow-ups, incoming items and calendar — UI PROTOTYPE PARTIAL; real event/notification integration NOT IMPLEMENTED.** The current screen has in-memory tasks, incoming-item cards, collapsed/expanded review, date/time pickers, due groups and a date selector. Incoming items are currently added through a manual dialog. No live system-generated match intake, customer-link request intake, push-notification implementation or scheduled reminder-delivery integration was found. The approved device-level push for an explicitly submitted customer viewing request therefore remains unimplemented. Current task/incoming records remain process-memory-only.
+
+10. **HOSSEINI AI — NOT CONNECTED.** The floating orb and Assistant screen exist, but the screen itself states that assistant connection, voice input and action execution are not active. The central AI, listening/processing/speaking states and owner-approval execution flow remain unimplemented.
+
+### C. Product-wide blockers — intentionally deferred, not forgotten UI tasks
+The prototype still has no production backend/API, owner authentication/TOTP/recovery, server authorization, encrypted local persistence/media storage, durable audit, controlled synchronization/conflict resolution, secure expiring/revocable customer links, or connected AI provider. These are explicitly blocked by the security architecture and execution-plan gates. No real customer/property data may be entered. This audit does not authorize or start those phases.
+
+### D. Audit exclusions / interpretation
+- Proposal-only items and design questions explicitly marked OPEN in the UX log were not counted as approved implementation gaps.
+- Items already present as an in-memory prototype were labelled PARTIAL rather than “not implemented”.
+- This audit does not change owner-approved scope or decide the unresolved placement of photo-management controls.
+- No application code was changed. The next code increment requires a separately scoped owner authorization; this audit itself is not implementation permission.
+
+**Suggested priority order for a later implementation plan:** (1) unify the property hero/album experience without losing media-management controls; (2) implement the approved Create (+) panel and form-sheet transitions; (3) implement the six-step property-registration wizard and safe draft UX; (4) close the Home/Files and Person Profile presentation gaps; (5) complete Follow-ups integration and notification delivery only after backend/security gates; (6) connect HOSSEINI AI only after its data/security/approval boundaries are implemented.
