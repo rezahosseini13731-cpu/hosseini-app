@@ -143,6 +143,10 @@ void main() {
   });
 
   testWidgets('only one ordinary task detail remains expanded at a time', (tester) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final store = FollowUpRecords.instance;
     final first = store.addTask(title: 'کار اول برای بازشدن', type: 'تماس',
       dueAt: DateTime.now().toUtc().add(const Duration(days: 2)),
@@ -154,15 +158,9 @@ void main() {
     await tester.pumpAndSettle();
     final firstRow = find.byKey(Key('task-row-${first.id}'));
     final secondRow = find.byKey(Key('task-row-${second.id}'));
-    await tester.scrollUntilVisible(firstRow, 220, scrollable: find.byType(Scrollable).first);
-    await tester.ensureVisible(firstRow);
-    await tester.pumpAndSettle();
     await tester.tap(firstRow);
     await tester.pumpAndSettle();
     expect(find.text('شرح اختصاصی کار اول'), findsOneWidget);
-    await tester.scrollUntilVisible(secondRow, 220, scrollable: find.byType(Scrollable).first);
-    await tester.ensureVisible(secondRow);
-    await tester.pumpAndSettle();
     await tester.tap(secondRow);
     await tester.pumpAndSettle();
     expect(find.text('شرح اختصاصی کار اول'), findsNothing);
