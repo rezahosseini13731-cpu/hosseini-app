@@ -360,3 +360,16 @@ This addendum captures the current visual direction from the reviewed full Home-
 - Each role section can be expanded or collapsed independently by the user.
 - This default-state decision applies only to role-specific sections. It does not establish default expansion states for the other profile sections.
 - Preserve one canonical profile and render only the role sections corresponding to roles the person actually has.
+
+
+## WhatsApp and Telegram contact verification — owner-approved (2026-12-16)
+
+- Never infer that a WhatsApp or Telegram account belongs to a person merely because the person's phone number is recorded in the app.
+- The app may hand off to/open the relevant messenger so the owner can inspect the intended contact. That handoff or an account lookup is not verification by itself.
+- The owner may manually mark the exact messenger contact as verified only after personally confirming that it belongs to the correct person. Label this honestly as **تأییدشده توسط مالک**; do not imply that the messenger or platform performed an automated verification.
+- Automatic verification may be used only when a reliable, technically supported, and permitted method is genuinely available. Never infer verification from a phone match, app launch, profile lookup, or message handoff.
+- Keep distinct UI states for **تأییدنشده**, **تأییدشده توسط مالک**, and **نامشخص / قابل احراز نیست**. An unavailable or unknown result must never appear verified.
+- Verification applies only to the exact messenger contact detail checked for that person. A changed phone number does not inherit the previous number's messenger verification; the new detail requires a separate check.
+- Messenger contact and verification data must remain distinct from the person's ordinary phone-number history.
+- Exact identifier format, visual placement, confirmation/audit interaction, unverified-launch behavior, and fallback when the target app cannot be opened remain open. If the destination cannot be inspected reliably, keep it unverified/unknown.
+- This is a UX/UI decision only; it does not authorize code, backend, database, messenger API integration, or deployment work.
