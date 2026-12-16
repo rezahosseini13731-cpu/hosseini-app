@@ -1763,3 +1763,11 @@ The prior Library document `HOSSEINI_EXECUTION_PLAN_v1.3` (retrieved as the thir
 - All prototype data remains in-memory and real customer/property data remains prohibited until the separate security and persistence blockers are resolved and verified.
 
 **Exact next step:** Wait for CI run #49865188932. If it passes, record the exact evidence and refresh the docs/PR state. If it fails, inspect the failing test logs and make only a narrowly scoped correction; do not mark this increment complete prematurely.
+
+
+#### CI supersession update — 2026-12-16
+
+- Follow-up run #49865188932 (for test-only commit `a3467a6...`) was cancelled when the two append-only documentation commits were pushed; its regression-test step was skipped. It is not a pass or a failure of the adjusted test.
+- The latest branch-head CI at this check is [#49865347048](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49865347048), for documentation commit `d10dc880c8734ac7728db475645adfeb18fbf089`. It remains **in progress** at dependency lockfile verification; static analysis and regression tests have not run yet.
+- Therefore the adjacent-property swipe test correction remains **UNVERIFIED**. Do not mark the property increment fully regression-verified until a non-cancelled run for the final branch head completes successfully.
+- PR #1 remains Open / Draft / Unmerged. No merge, release or deployment.
