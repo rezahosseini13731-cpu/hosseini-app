@@ -44,7 +44,7 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
       for(final p in rows)Card(margin:const EdgeInsets.only(bottom:7),child:ListTile(
         leading:CircleAvatar(backgroundColor:HColors.teal.withValues(alpha:.12),child:const Icon(Icons.person_outline,color:HColors.teal)),
         title:Text(p.name,style:const TextStyle(fontWeight:FontWeight.w800)),
-        subtitle:Text('${p.roles.join(' · ')}${p.phone.isEmpty?'':'\\n${p.phone}'}',style:const TextStyle(fontSize:11,height:1.6)),
+        subtitle:Text('${p.roles.join(' · ')}${p.phone.isEmpty?'':'\n${p.phone}'}',style:const TextStyle(fontSize:11,height:1.6)),
         trailing:const Icon(Icons.chevron_left_rounded),
         onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>PersonProfileScreen(id:p.id))),
       )),
@@ -137,7 +137,7 @@ class PersonProfileScreen extends StatelessWidget {
               for(final old in oldPhones)ListTile(dense:true,leading:const Icon(Icons.history_rounded,color:HColors.muted),title:Text(old.number),subtitle:Text('تغییر شماره: ${JalaliDate.fromGregorian(tehranBusinessDateTime(old.changedAt)).formatted}')),
             ],
             if(comm.isEmpty)const Padding(padding:EdgeInsets.all(12),child:Text('هنوز تعاملی ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11)))
-            else for(final e in comm)ListTile(dense:true,leading:const Icon(Icons.forum_outlined,color:HColors.teal),title:Text('${e.direction} · ${e.channel}'),subtitle:Text('${e.summary}\\n${JalaliDate.fromGregorian(tehranBusinessDateTime(e.occurredAt)).formatted}'),isThreeLine:true),
+            else for(final e in comm)ListTile(dense:true,leading:const Icon(Icons.forum_outlined,color:HColors.teal),title:Text('${e.direction} · ${e.channel}'),subtitle:Text('${e.summary}\n${JalaliDate.fromGregorian(tehranBusinessDateTime(e.occurredAt)).formatted}'),isThreeLine:true),
             Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>_recordCommunication(context),icon:const Icon(Icons.add_comment_outlined),label:const Text('ثبت تعامل انجام‌شده'))),
           ]),
           ExpansionTile(title:const Text('یادداشت‌های داخلی',style:TextStyle(fontWeight:FontWeight.w800)),children:[
@@ -146,7 +146,7 @@ class PersonProfileScreen extends StatelessWidget {
           ]),
           ExpansionTile(title:const Text('سوابق فعالیت پرونده شخص',style:TextStyle(fontWeight:FontWeight.w800)),children:[
             if(activity.isEmpty)const Padding(padding:EdgeInsets.all(12),child:Text('سابقه‌ای ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11)))
-            else for(final e in activity)ListTile(dense:true,leading:const Icon(Icons.circle,size:8,color:HColors.teal),title:Text(e.title),subtitle:Text('${e.detail}\\n${JalaliDate.fromGregorian(tehranBusinessDateTime(e.occurredAt)).formatted}'),isThreeLine:true),
+            else for(final e in activity)ListTile(dense:true,leading:const Icon(Icons.circle,size:8,color:HColors.teal),title:Text(e.title),subtitle:Text('${e.detail}\n${JalaliDate.fromGregorian(tehranBusinessDateTime(e.occurredAt)).formatted}'),isThreeLine:true),
           ]),
           const SizedBox(height:12),
           const Text('نسخه نمونه؛ اطلاعات هنوز به سرور یا ذخیره‌سازی امن متصل نیست.',textAlign:TextAlign.center,style:TextStyle(color:HColors.muted,fontSize:10)),
