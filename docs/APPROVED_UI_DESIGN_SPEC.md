@@ -662,3 +662,10 @@ The owner explicitly approved compact summary cards for «ورودی‌های ج
 Expanded details may include the canonical person profile, exact property/offer record, original customer request/message, customer-proposed visit time when supplied, received timestamp, missing/unknown information and relevant coordination/review history. Actions remain item-specific and must preserve approved domain rules; for example, opening/reviewing a viewing request does not confirm the visit.
 
 This approval covers progressive disclosure and the information categories, not exact dimensions, typography, colors, icons, animation, precise field order or all edge cases. Those remain OPEN. No implementation is authorized.
+
+
+## 2026-12-16 — Incoming-card actions restricted to expanded state
+
+Collapsed «ورودی‌های جدید» cards display only the compact summary and status. They contain no decision buttons or direct action controls. All review, decision and action controls are exposed only after the owner opens the card and can inspect its details and evidence.
+
+This interaction rule reduces accidental/premature actions. It does not alter item-specific authorization, evidence requirements or domain state transitions. Exact labels, control layout/order, confirmation dialogs and edge cases remain OPEN. No implementation is authorized.
