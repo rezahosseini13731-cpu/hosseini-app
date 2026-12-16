@@ -763,7 +763,6 @@ class _PropertyFileTile extends StatelessWidget {
           PropertyDetailScreen(id: p.id, propertyIds: propertyIds))),
         child: cardView ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Hero(
-            key: heroKey,
             tag: 'property-image-${p.id}',
             child: Container(
               height: 100,
