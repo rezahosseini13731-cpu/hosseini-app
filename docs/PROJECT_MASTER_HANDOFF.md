@@ -1734,3 +1734,32 @@ The prior Library document `HOSSEINI_EXECUTION_PLAN_v1.3` (retrieved as the thir
 - No merge to `main`, production data entry, build, release or deployment.
 - Real customer/property data remains prohibited until the separate security and persistence work is completed.
 - Detailed implementation evidence: `docs/PROPERTY_EXPERIENCE_IMPLEMENTATION_2026-12-16.md`.
+
+
+### Property Experience — regression follow-up and gesture-test correction (2026-12-16)
+
+**Owner authorization:** Continues the owner's explicit authorization to complete the Property File / property-management experience. This increment is limited to the failed adjacent-property swipe regression test and its verification. No security phase, persistence/backend work, real-data onboarding, release, merge or deployment is authorized by this entry.
+
+**Starting source / CI evidence:**
+- Starting source head: `3130b91b6a1b3fea7d0e4dd5eb7bc984ce444d26`.
+- CI run [#49862914395](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49862914395) completed with static analysis successful and regression tests failed: **62 passed, 1 failed**.
+- The only failing case was `horizontal swipe outside the hero navigates within the current property list`. Its assertion could not find the second property's title after the gesture. This is a real failed test; the earlier property report's 62-pass claim is historical evidence from an earlier source head and must not be used as evidence for `3130b91...`.
+
+**Diagnosis and scoped change:**
+- Source inspection confirmed the adjacent-property swipe recognizer is attached to the property-detail body outside the nested photo hero/gallery.
+- The failing test used the center of the whole keyed ListView as its gesture origin, which did not explicitly prove that the gesture began below/outside the hero.
+- Updated the test to start both forward and reverse swipes at a fixed lower-body coordinate (`Offset(240, 520)), below the 218px hero, so the regression test targets the intended non-hero interaction area. No production widget code was changed in this test-only correction.
+- Test correction commit: `a3467a6709ed45ab4483c93bd61e6da07379a0c5`.
+
+**Verification at the time of this entry:**
+- CI run [#49865188932](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49865188932) was in progress; no pass is claimed yet.
+- The run had completed setup and Flutter installation; dependency lockfile verification was still in progress. Static analysis and regression tests had not yet run.
+- Latest checked PR #1 remains Open / Draft / Unmerged. No merge to `main`.
+
+**Boundaries and remaining blockers:**
+- The version 1.3 execution-plan note remains preserved at `docs/HOSSEINI_EXECUTION_PLAN_v1.3.md`; it was fetched and verified at blob SHA `236f9be86d8c93f0603009c02bed6cacbd69b341`. It remains a future-phase plan, not permission to start its security/backend gates.
+- UX Decisions Log and Approved UI Design Spec were fetched from the working branch and verified at blob SHAs `84279291ca5909b786b9ec43818bc4ab3986d37e` and `cfe9e8951afdf9e36cd2ae6ed0db9b5f1ce838c3`.
+- No authentication, authorization, encryption, backend, API, database, migration, sync, security review, real-data entry, APK/IPA build, device validation, release, merge or deployment was performed.
+- All prototype data remains in-memory and real customer/property data remains prohibited until the separate security and persistence blockers are resolved and verified.
+
+**Exact next step:** Wait for CI run #49865188932. If it passes, record the exact evidence and refresh the docs/PR state. If it fails, inspect the failing test logs and make only a narrowly scoped correction; do not mark this increment complete prematurely.
