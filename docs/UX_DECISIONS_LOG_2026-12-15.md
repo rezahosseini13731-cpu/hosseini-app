@@ -1082,3 +1082,15 @@ Opening a task reveals its full details, including its title/description, canoni
 - The inline expansion should remain readable and controlled; do not turn the list into a permanently expanded, dense form. Use restrained motion and preserve normal vertical scrolling.
 
 **Approval boundary:** This approves the default inline expand/collapse interaction and the optional secondary route for extensive details. Exact row/card anatomy, expansion height, animation, scroll behavior when expanding, simultaneous-open policy, exact action placement, and full-detail page contents remain OPEN. This is design approval only; no implementation authorization is granted.
+
+
+## 2026-12-16 — Person Profile header and contact-action layout approved
+
+**Owner decision: APPROVED.** The owner approved the proposed compact Person Profile header composition:
+- One identity row contains the person's photo/default avatar, full name, and only genuine recorded role chips.
+- The primary phone number is displayed clearly beneath the identity information when available.
+- Secondary/profile operations are placed in a restrained overflow (three-dot) menu.
+- Communication shortcuts are displayed as a separate row of independent icon actions (call, SMS, WhatsApp, Telegram), rather than being hidden behind a single generic communication button.
+- Each shortcut is rendered only when supported by valid available contact details. Messenger availability or ownership must not be inferred from a phone number; preserve the separately approved messenger-verification rules.
+
+**Approval boundary:** This approves the header information hierarchy and independent communication-shortcut arrangement only. Exact dimensions, avatar size, typography, spacing, icon treatment, overflow-menu contents, responsive behavior and all visual states remain OPEN. It does not approve the rest of the Person Profile visual design and does not authorize image/asset creation, Figma work, code, tests, build, merge, release or deployment.
