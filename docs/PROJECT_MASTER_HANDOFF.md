@@ -1201,3 +1201,17 @@ Within «مشخصات ملک موردنظر», show only fields relevant to the 
 - **Verification:** All three documents re-fetched after write and checked for the approved rule.
 - **Open items:** Exact fields per property type, mandatory/preferred/optional classification, validation, ranges/multiple values, matching weights and detailed UI.
 - **Next step:** Define the field set for each property type and distinguish mandatory criteria from preferences; implementation requires separate authorization.
+
+
+### Person Profile — optional staff entry for property requirements (owner-approved 2026-12-16)
+
+The proposed customer property-requirement fields are entered by HOSSEINI staff based on customer-provided information. They are not mandatory form fields; missing/uncollected values are allowed and must not block saving or completion of the customer profile. The owner considers the current apartment-field proposal sufficient for now; do not elaborate that list further unless requested. This must not be confused with matching semantics: a criterion explicitly collected and designated mandatory remains mandatory under strict matching, while missing information remains unknown and is never interpreted as «doesn't matter», «not required» or a match. This clarification does not authorize implementation.
+
+#### Decision record — 2026-12-16 — Optional staff-entered property requirement fields
+
+- **Owner decision:** Confirmed the property requirement fields are staff-entered and not mandatory to complete; current apartment-field detail is sufficient for now.
+- **Scope:** UX/data-entry clarification only; no code/assets/Figma/tests/build/data/backend/API/database/migration/merge/release/deployment authorized.
+- **Work performed:** Documentation-only update to the UX log, UI specification and Master Handoff.
+- **Verification:** Post-write fetch and content verification of all three documents.
+- **Open items:** Broader property-type field catalogs and detailed controls remain undefined; do not expand until requested.
+- **Next step:** Pause further elaboration of this group and continue only when the owner asks to resume or move to another topic.
