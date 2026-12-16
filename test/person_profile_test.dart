@@ -115,7 +115,7 @@ void main() {
       roles: const {'نگهبان/سرایدار'}, areas: 'جردن'));
     store.addPerson(PersonRecord(id: 0, name: 'سایر فیلتر تست', phone: '09129999993',
       roles: const {'سایر اشخاص'}, areas: 'محمودیه'));
-    await tester.pumpWidget(MaterialApp(home: PeopleDirectoryScreen()));
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: PeopleDirectoryScreen())));
     await tester.pumpAndSettle();
     await tester.tap(find.text('مالکین'));
     await tester.pumpAndSettle();
