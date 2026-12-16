@@ -121,36 +121,25 @@ class _AppShellState extends State<AppShell> {
     if (action == 'customer') {
       setState(() => index = 2);
       var saved = false;
-      await showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        enableDrag: false,
-        isDismissible: false,
-        backgroundColor: Colors.transparent,
-        builder: (sheetContext) => SizedBox(
-          height: MediaQuery.of(sheetContext).size.height * .72,
-          child: ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-            child: QuickCustomerFormSheet(
-              onOpenExisting: (personId) {
-                Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => PersonProfileScreen(id: personId),
-                ));
-              },
-              onSaved: (personId, completeProfile) {
-                saved = true;
-                if (completeProfile) {
-                  Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => PersonProfileScreen(id: personId),
-                  ));
-                } else {
-                  setState(() => index = 0);
-                }
-              },
-            ),
-          ),
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => QuickCustomerFormScreen(
+          onOpenExisting: (personId) {
+            Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => PersonProfileScreen(id: personId),
+            ));
+          },
+          onSaved: (personId, completeProfile) {
+            saved = true;
+            if (completeProfile) {
+              Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => PersonProfileScreen(id: personId),
+              ));
+            } else {
+              setState(() => index = 0);
+            }
+          },
         ),
-      );
+      ));
       if (mounted && !saved) _openCreateSheet();
       return;
     }

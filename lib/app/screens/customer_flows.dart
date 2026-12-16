@@ -211,14 +211,14 @@ class CustomerRecords extends ChangeNotifier {
   }
 }
 
-class QuickCustomerFormSheet extends StatefulWidget {
-  const QuickCustomerFormSheet({super.key, required this.onSaved, required this.onOpenExisting});
+class QuickCustomerFormScreen extends StatefulWidget {
+  const QuickCustomerFormScreen({super.key, required this.onSaved, required this.onOpenExisting});
   final void Function(int personId, bool completeProfile) onSaved;
   final void Function(int personId) onOpenExisting;
-  @override State<QuickCustomerFormSheet> createState() => _QuickCustomerFormSheetState();
+  @override State<QuickCustomerFormScreen> createState() => _QuickCustomerFormScreenState();
 }
 
-class _QuickCustomerFormSheetState extends State<QuickCustomerFormSheet> {
+class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
   final formKey = GlobalKey<FormState>();
   final name = TextEditingController();
   final phone = TextEditingController();
