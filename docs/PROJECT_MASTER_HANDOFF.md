@@ -1187,3 +1187,17 @@ The first customer-role group, «نیاز خرید یا اجاره», has four a
 - **Verification:** Post-write re-fetch of all three documents and content/hash check.
 - **Open items:** Exact controls, multi-value behavior, labels, validation, edit/history behavior, visual anatomy and edge cases.
 - **Next step:** Define the next group or refine open details of this group; implementation requires separate authorization.
+
+
+### Person Profile — property-type-specific customer requirement fields (owner-approved 2026-12-16)
+
+Within «مشخصات ملک موردنظر», show only fields relevant to the selected property type. Irrelevant fields must not appear as blank or disabled controls; do not impose one universal field set across property types. Non-applicable characteristics cannot become requirements for that type. Example: room count is not mandatory by default for an office property and should be included only when relevant to the actual customer need. This approves conditional visibility/applicability only; exact per-type field sets, mandatory/preferred/optional rules, validation, range/multi-value behavior, matching weights and detailed UI remain OPEN. UX approval only; no implementation authorization.
+
+#### Decision record — 2026-12-16 — Property-type-specific customer requirement fields
+
+- **Owner decision:** Approved displaying only the customer requirement fields relevant to the selected property type.
+- **Scope:** UX field visibility/applicability only; no code/assets/Figma/tests/build/data/backend/API/database/migration/merge/release/deployment authorized.
+- **Work performed:** Documentation-only update to the UX log, UI specification and Master Handoff.
+- **Verification:** All three documents re-fetched after write and checked for the approved rule.
+- **Open items:** Exact fields per property type, mandatory/preferred/optional classification, validation, ranges/multiple values, matching weights and detailed UI.
+- **Next step:** Define the field set for each property type and distinguish mandatory criteria from preferences; implementation requires separate authorization.
