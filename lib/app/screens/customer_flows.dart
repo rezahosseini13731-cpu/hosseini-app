@@ -40,23 +40,24 @@ class CustomerProfile {
     this.stage = 'مشتری جدید',
     this.priority = 'عادی',
     this.needs = const <CustomerNeed>[],
-    this.budget = '', this.desiredAreaRange = '', this.preferredLocations = '', this.occupation = '',
+    this.budget = '', this.minArea = '', this.maxArea = '', this.preferredLocations = '', this.occupation = '',
   });
 
   final int personId;
   final String stage, priority;
   final List<CustomerNeed> needs;
-  final String budget, desiredAreaRange, preferredLocations, occupation;
+  final String budget, minArea, maxArea, preferredLocations, occupation;
 
   CustomerProfile copyWith({String? stage, String? priority, List<CustomerNeed>? needs,
-    String? budget, String? desiredAreaRange, String? preferredLocations, String? occupation}) =>
+    String? budget, String? minArea, String? maxArea, String? preferredLocations, String? occupation}) =>
       CustomerProfile(
         personId: personId,
         stage: stage ?? this.stage,
         priority: priority ?? this.priority,
         needs: needs ?? this.needs,
         budget: budget ?? this.budget,
-        desiredAreaRange: desiredAreaRange ?? this.desiredAreaRange,
+        minArea: minArea ?? this.minArea,
+        maxArea: maxArea ?? this.maxArea,
         preferredLocations: preferredLocations ?? this.preferredLocations,
         occupation: occupation ?? this.occupation,
       );
@@ -121,11 +122,11 @@ class CustomerRecords extends ChangeNotifier {
     ));
   }
 
-  void updateQuickDetails(int personId, {String budget = '', String desiredAreaRange = '',
+  void updateQuickDetails(int personId, {String budget = '', String minArea = '', String maxArea = '',
     String preferredLocations = '', String occupation = ''}) {
     final old = ensureProfile(personId);
     _profiles[personId] = old.copyWith(
-      budget: budget.trim(), desiredAreaRange: desiredAreaRange.trim(),
+      budget: budget.trim(), minArea: minArea.trim(), maxArea: maxArea.trim(),
       preferredLocations: preferredLocations.trim(), occupation: occupation.trim(),
     );
     _record(personId, 'اطلاعات اولیه مشتری ثبت شد', 'اطلاعات اختیاری ثبت/به‌روزرسانی شد');
@@ -211,8 +212,9 @@ class CustomerRecords extends ChangeNotifier {
 }
 
 class QuickCustomerFormSheet extends StatefulWidget {
-  const QuickCustomerFormSheet({super.key, required this.onSaved});
+  const QuickCustomerFormSheet({super.key, required this.onSaved, required this.onOpenExisting});
   final void Function(int personId, bool completeProfile) onSaved;
+  final void Function(int personId) onOpenExisting;
   @override State<QuickCustomerFormSheet> createState() => _QuickCustomerFormSheetState();
 }
 
@@ -221,7 +223,8 @@ class _QuickCustomerFormSheetState extends State<QuickCustomerFormSheet> {
   final name = TextEditingController();
   final phone = TextEditingController();
   final budget = TextEditingController();
-  final areaRange = TextEditingController();
+  final minArea = TextEditingController();
+  final maxArea = TextEditingController();
   final locations = TextEditingController();
   final occupation = TextEditingController();
   bool saving = false;
@@ -233,85 +236,133 @@ class _QuickCustomerFormSheetState extends State<QuickCustomerFormSheet> {
     name.text = draft['name'] ?? '';
     phone.text = draft['phone'] ?? '';
     budget.text = draft['budget'] ?? '';
-    areaRange.text = draft['areaRange'] ?? '';
+    minArea.text = draft['minArea'] ?? '';
+    maxArea.text = draft['maxArea'] ?? '';
     locations.text = draft['locations'] ?? '';
     occupation.text = draft['occupation'] ?? '';
   }
 
-  void _closeAndKeepDraft() {
-    CustomerRecords.instance.saveQuickCustomerDraft({
-      'name': name.text, 'phone': phone.text, 'budget': budget.text,
-      'areaRange': areaRange.text, 'locations': locations.text, 'occupation': occupation.text,
-    });
-    Navigator.pop(context);
-  }
-
   @override
   void dispose() {
-    for (final controller in [name, phone, budget, areaRange, locations, occupation]) {
+    for (final controller in [name, phone, budget, minArea, maxArea, locations, occupation]) {
       controller.dispose();
     }
     super.dispose();
   }
 
-  Future<int?> _resolvePerson() async {
-    final cleanName = name.text.trim();
-    final cleanPhone = phone.text.trim();
-    final matches = DemoRecords.instance.people.where((person) =>
-      person.phone.trim() == cleanPhone ||
-      person.name.trim().toLowerCase() == cleanName.toLowerCase()).toList();
-    if (matches.isEmpty) {
-      return DemoRecords.instance.addPerson(PersonRecord(
-        id: 0, name: cleanName, phone: cleanPhone, roles: const {'مشتری'},
-        areas: locations.text.trim(),
-      ));
+  String _normalizeName(String value) => value.trim().replaceAll(RegExp(r'\s+'), ' ');
+  String _normalizeDigits(String value) => ContactActions.normalizePhone(value);
+
+  String? _validateName(String? value) {
+    final normalized = _normalizeName(value ?? '');
+    if (normalized.isEmpty) return 'نام مشتری الزامی است.';
+    if (RegExp(r'^[0-9۰-۹٠-٩]+$').hasMatch(normalized)) return 'نام باید شامل حروف باشد.';
+    return null;
+  }
+
+  String? _validateMobile(String? value) {
+    final normalized = _normalizeDigits(value ?? '');
+    if (normalized.isEmpty) return 'شماره موبایل الزامی است.';
+    if (!RegExp(r'^09[0-9]{9}$').hasMatch(normalized)) {
+      return 'شماره باید موبایل ایرانی و با قالب 09xxxxxxxxx باشد.';
     }
-    final choice = await showDialog<int>(
+    return null;
+  }
+
+  String? _validateArea(String? value) {
+    if (value == null || value.trim().isEmpty) return null;
+    final parsed = int.tryParse(_normalizeDigits(value));
+    if (parsed == null || parsed <= 0) return 'متراژ باید عددی بزرگ‌تر از صفر باشد.';
+    return null;
+  }
+
+  List<PersonRecord> _sameNameMatches() {
+    final normalized = _normalizeName(name.text).toLowerCase();
+    if (normalized.isEmpty) return [];
+    return DemoRecords.instance.people.where((person) =>
+      _normalizeName(person.name).toLowerCase() == normalized).toList();
+  }
+
+  List<PersonRecord> _phoneMatches(String normalizedPhone) {
+    return DemoRecords.instance.people.where((person) {
+      final current = ContactActions.normalizePhone(person.phone);
+      final previous = DemoRecords.instance.phoneHistoryFor(person.id).any(
+        (history) => ContactActions.normalizePhone(history.number) == normalizedPhone,
+      );
+      return current == normalizedPhone || previous;
+    }).toList();
+  }
+
+  void _closeAndKeepDraft() {
+    CustomerRecords.instance.saveQuickCustomerDraft({
+      'name': name.text, 'phone': phone.text, 'budget': budget.text,
+      'minArea': minArea.text, 'maxArea': maxArea.text,
+      'locations': locations.text, 'occupation': occupation.text,
+    });
+    Navigator.pop(context);
+  }
+
+  Future<void> _openPhoneMatch(List<PersonRecord> matches) async {
+    final selectedId = await showDialog<int>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('رکورد مشابه پیدا شد'),
+        title: const Text('این شماره قبلاً ثبت شده است'),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text('برای جلوگیری از ادغام ناخواسته، خودت مشخص کن این شخص همان هویت قبلی است یا باید پرونده جدا ساخته شود.'),
+          const Text('برای جلوگیری از ساخت هویت تکراری، ثبت مشتری جدید متوقف شد. می‌توانی پرونده موجود را ببینی یا به فرم برگردی و شماره را اصلاح کنی.'),
           const SizedBox(height: 8),
           for (final person in matches)
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(person.name),
               subtitle: Text(person.phone),
+              trailing: const Icon(Icons.chevron_left_rounded),
               onTap: () => Navigator.pop(dialogContext, person.id),
             ),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, -1),
-            child: const Text('ساخت پرونده جدا')),
           TextButton(onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('بازگشت')),
+            child: const Text('بازگشت به فرم')),
         ],
       ),
     );
-    if (choice == null) return null;
-    if (choice == -1) {
-      return DemoRecords.instance.addPerson(PersonRecord(
-        id: 0, name: cleanName, phone: cleanPhone, roles: const {'مشتری'},
-        areas: locations.text.trim(),
-      ));
-    }
-    final existing = DemoRecords.instance.people.firstWhere((person) => person.id == choice);
-    if (!existing.roles.contains('مشتری')) {
-      DemoRecords.instance.updatePerson(existing.copyWith(roles: {...existing.roles, 'مشتری'}));
-    }
-    return choice;
+    if (!mounted || selectedId == null) return;
+    Navigator.pop(context);
+    widget.onOpenExisting(selectedId);
   }
 
   Future<void> _save() async {
     if (saving || !formKey.currentState!.validate()) return;
+    final min = minArea.text.trim().isEmpty ? null : int.tryParse(_normalizeDigits(minArea.text));
+    final max = maxArea.text.trim().isEmpty ? null : int.tryParse(_normalizeDigits(maxArea.text));
+    if (min != null && max != null && min > max) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('حداقل متراژ نمی‌تواند از حداکثر متراژ بیشتر باشد.')),
+      );
+      return;
+    }
     setState(() => saving = true);
     try {
-      final personId = await _resolvePerson();
-      if (!mounted || personId == null) return;
+      final normalizedPhone = _normalizeDigits(phone.text);
+      final phoneMatches = _phoneMatches(normalizedPhone);
+      if (phoneMatches.isNotEmpty) {
+        await _openPhoneMatch(phoneMatches);
+        return;
+      }
+
+      final personId = DemoRecords.instance.addPerson(PersonRecord(
+        id: 0,
+        name: _normalizeName(name.text),
+        phone: normalizedPhone,
+        roles: const {'مشتری'},
+        areas: locations.text.trim(),
+      ));
       CustomerRecords.instance.updateQuickDetails(
-        personId, budget: budget.text, desiredAreaRange: areaRange.text,
-        preferredLocations: locations.text, occupation: occupation.text,
+        personId,
+        budget: budget.text,
+        minArea: minArea.text,
+        maxArea: maxArea.text,
+        preferredLocations: locations.text,
+        occupation: occupation.text,
       );
       CustomerRecords.instance.clearQuickCustomerDraft();
       final completeProfile = await showDialog<bool>(
@@ -340,63 +391,82 @@ class _QuickCustomerFormSheetState extends State<QuickCustomerFormSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      leading: IconButton(
-        tooltip: 'بازگشت و نگه‌داری پیش‌نویس',
-        onPressed: _closeAndKeepDraft,
-        icon: const Icon(Icons.arrow_back_rounded),
+  Widget build(BuildContext context) {
+    final nameMatches = _sameNameMatches();
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'بازگشت و نگه‌داری پیش‌نویس',
+          onPressed: _closeAndKeepDraft,
+          icon: const Icon(Icons.arrow_back_rounded),
+        ),
+        title: const Text('ثبت سریع مشتری'),
       ),
-      title: const Text('ثبت سریع مشتری'),
-    ),
-    body: Form(
-      key: formKey,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
-        children: [
-          const Text('اطلاعات هویتی', style: TextStyle(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
-          TextFormField(
-            key: const Key('quick-customer-name'), controller: name,
-            validator: (value) => value == null || value.trim().isEmpty ? 'نام مشتری الزامی است.' : null,
-            decoration: const InputDecoration(labelText: 'نام و نام خانوادگی *'),
-          ),
-          const SizedBox(height: 10),
-          TextFormField(
-            key: const Key('quick-customer-phone'), controller: phone,
-            keyboardType: TextInputType.phone,
-            validator: (value) {
-              if (value == null || value.trim().isEmpty) return 'شماره موبایل الزامی است.';
-              if (!ContactActions.canUsePhone(value)) return 'قالب شماره موبایل معتبر نیست.';
-              return null;
-            },
-            decoration: const InputDecoration(labelText: 'شماره موبایل *'),
-          ),
-          const SizedBox(height: 18),
-          const Text('اطلاعات تکمیلی اختیاری', style: TextStyle(fontWeight: FontWeight.w800)),
-          TextFormField(key: const Key('quick-customer-budget'), controller: budget,
-            decoration: const InputDecoration(labelText: 'بودجه یا توان مالی')),
-          TextFormField(key: const Key('quick-customer-area-range'), controller: areaRange,
-            decoration: const InputDecoration(labelText: 'محدوده متراژ موردنظر')),
-          TextFormField(key: const Key('quick-customer-locations'), controller: locations,
-            decoration: const InputDecoration(labelText: 'محدوده یا محله‌های ترجیحی')),
-          TextFormField(key: const Key('quick-customer-occupation'), controller: occupation,
-            decoration: const InputDecoration(labelText: 'شرکت یا شغل')),
-          const SizedBox(height: 18),
-          FilledButton.icon(
-            key: const Key('quick-customer-save'),
-            onPressed: saving ? null : _save,
-            icon: saving ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.check_rounded),
-            label: const Text('ثبت مشتری'),
-          ),
-          const SizedBox(height: 8),
-          const Text('شماره یا نام مشابه فقط برای هشدار استفاده می‌شود؛ هیچ هویتی بدون انتخاب صریح ادغام نمی‌شود.',
-            textAlign: TextAlign.center, style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
-        ],
+      body: Form(
+        key: formKey,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
+          children: [
+            const Text('اطلاعات هویتی', style: TextStyle(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+            TextFormField(
+              key: const Key('quick-customer-name'), controller: name,
+              onChanged: (_) => setState(() {}),
+              validator: _validateName,
+              decoration: const InputDecoration(labelText: 'نام و نام خانوادگی *'),
+            ),
+            if (nameMatches.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 5),
+                child: Text(
+                  'نام یکسان در پرونده اشخاص: ${nameMatches.map((person) => person.name).join('، ')}. این شباهت فقط اطلاع‌رسانی است و مانع ثبت فرد متفاوت نمی‌شود.',
+                  style: const TextStyle(color: HColors.muted, fontSize: 10, height: 1.5),
+                ),
+              ),
+            const SizedBox(height: 10),
+            TextFormField(
+              key: const Key('quick-customer-phone'), controller: phone,
+              keyboardType: TextInputType.phone,
+              validator: _validateMobile,
+              decoration: const InputDecoration(labelText: 'شماره موبایل ایرانی *'),
+            ),
+            const SizedBox(height: 18),
+            const Text('اطلاعات تکمیلی اختیاری', style: TextStyle(fontWeight: FontWeight.w800)),
+            TextFormField(key: const Key('quick-customer-budget'), controller: budget,
+              decoration: const InputDecoration(labelText: 'بودجه یا توان مالی')),
+            Row(children: [
+              Expanded(child: TextFormField(
+                key: const Key('quick-customer-min-area'), controller: minArea,
+                keyboardType: TextInputType.number, validator: _validateArea,
+                decoration: const InputDecoration(labelText: 'حداقل متراژ'),
+              )),
+              const SizedBox(width: 8),
+              Expanded(child: TextFormField(
+                key: const Key('quick-customer-max-area'), controller: maxArea,
+                keyboardType: TextInputType.number, validator: _validateArea,
+                decoration: const InputDecoration(labelText: 'حداکثر متراژ'),
+              )),
+            ]),
+            TextFormField(key: const Key('quick-customer-locations'), controller: locations,
+              decoration: const InputDecoration(labelText: 'محدوده یا محله‌های ترجیحی')),
+            TextFormField(key: const Key('quick-customer-occupation'), controller: occupation,
+              decoration: const InputDecoration(labelText: 'شرکت یا شغل')),
+            const SizedBox(height: 18),
+            FilledButton.icon(
+              key: const Key('quick-customer-save'),
+              onPressed: saving ? null : _save,
+              icon: saving ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.check_rounded),
+              label: const Text('ثبت مشتری'),
+            ),
+            const SizedBox(height: 8),
+            const Text('شماره موبایل تکراری مانع ایجاد هویت جدید می‌شود؛ نام مشابه فقط پیشنهاد بررسی است و ادغام خودکار انجام نمی‌شود.',
+              textAlign: TextAlign.center, style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class CustomersScreen extends StatefulWidget {
@@ -572,10 +642,10 @@ class CustomerDetailScreen extends StatelessWidget {
               Text(person.phone, textAlign: TextAlign.center,
                 style: const TextStyle(color: HColors.muted)),
               const SizedBox(height: 18),
-              if ([profile.budget, profile.desiredAreaRange, profile.preferredLocations, profile.occupation].any((value) => value.trim().isNotEmpty)) ...[
+              if ([profile.budget, profile.minArea.isNotEmpty || profile.maxArea.isNotEmpty, profile.preferredLocations, profile.occupation].any((value) => value.trim().isNotEmpty)) ...[
                 const SectionHeading(title: 'اطلاعات اولیه ثبت‌شده'),
                 if (profile.budget.isNotEmpty) ListTile(dense: true, title: const Text('بودجه'), subtitle: Text(profile.budget)),
-                if (profile.desiredAreaRange.isNotEmpty) ListTile(dense: true, title: const Text('محدوده متراژ'), subtitle: Text(profile.desiredAreaRange)),
+                if (profile.minArea.isNotEmpty || profile.maxArea.isNotEmpty) ListTile(dense: true, title: const Text('محدوده متراژ'), subtitle: Text('${profile.minArea.isEmpty ? 'بدون حداقل' : profile.minArea} تا ${profile.maxArea.isEmpty ? 'بدون حداکثر' : profile.maxArea} متر')),
                 if (profile.preferredLocations.isNotEmpty) ListTile(dense: true, title: const Text('محدوده‌های ترجیحی'), subtitle: Text(profile.preferredLocations)),
                 if (profile.occupation.isNotEmpty) ListTile(dense: true, title: const Text('شرکت یا شغل'), subtitle: Text(profile.occupation)),
               ],

@@ -132,6 +132,12 @@ class _AppShellState extends State<AppShell> {
           child: ClipRRect(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
             child: QuickCustomerFormSheet(
+              onOpenExisting: (personId) {
+                saved = true;
+                Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => PersonProfileScreen(id: personId),
+                ));
+              },
               onSaved: (personId, completeProfile) {
                 saved = true;
                 if (completeProfile) {

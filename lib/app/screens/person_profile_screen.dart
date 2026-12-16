@@ -206,7 +206,7 @@ class _CustomerRoleSection extends StatelessWidget {
       ListTile(dense:true,title:const Text('مرحله کاری'),trailing:Text(p.stage)),
       ListTile(dense:true,title:const Text('اولویت'),trailing:Text(p.priority)),
       if(p.budget.isNotEmpty)ListTile(dense:true,title:const Text('بودجه'),subtitle:Text(p.budget)),
-      if(p.desiredAreaRange.isNotEmpty)ListTile(dense:true,title:const Text('محدوده متراژ'),subtitle:Text(p.desiredAreaRange)),
+      if(p.minArea.isNotEmpty || p.maxArea.isNotEmpty)ListTile(dense:true,title:const Text('محدوده متراژ'),subtitle:Text('${p.minArea.isEmpty?'بدون حداقل':p.minArea} تا ${p.maxArea.isEmpty?'بدون حداکثر':p.maxArea} متر')),
       if(p.preferredLocations.isNotEmpty)ListTile(dense:true,title:const Text('محدوده‌های ترجیحی'),subtitle:Text(p.preferredLocations)),
       if(p.occupation.isNotEmpty)ListTile(dense:true,title:const Text('شرکت یا شغل'),subtitle:Text(p.occupation)),
       const Divider(),
