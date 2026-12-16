@@ -237,6 +237,7 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
   int? expandedId;
   DateTime selectedDay = tehranBusinessDateTime();
   bool calendarOpen = false;
+  void _toggleTask(int id) => setState(() => expandedId = expandedId == id ? null : id);
   Future<void> _newTask() async {
     final draft = await showDialog<_TaskDraft>(context:context,builder:(_)=>const _TaskDialog());
     if (draft != null && mounted) FollowUpRecords.instance.addTask(title:draft.title,type:draft.type,dueAt:draft.dueAt,description:draft.description,personId:draft.personId,propertyId:draft.propertyId,offerId:draft.offerId);
@@ -300,22 +301,22 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
       Card(child:ListTile(leading:const Icon(Icons.calendar_month_rounded,color:HColors.teal),title:Text('${persianWeekday(selectedDay)}، ${JalaliDate.fromGregorian(selectedDay).formatted}'),subtitle:Text(calendarOpen?'تقویم را ببندید':'تقویم و برنامه روزانه'),trailing:Icon(calendarOpen?Icons.expand_less:Icons.expand_more),onTap:()=>setState(()=>calendarOpen=!calendarOpen))),
       if(calendarOpen)...[
         OutlinedButton.icon(onPressed:()async{final n=tehranBusinessDateTime();final d=await showDatePicker(context:context,initialDate:DateTime(selectedDay.year,selectedDay.month,selectedDay.day),firstDate:DateTime(n.year-1),lastDate:DateTime(n.year+5),helpText:'انتخاب روز');if(d!=null){setState(()=>selectedDay=d);if(d.weekday==DateTime.friday)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('توجه: روز انتخاب‌شده جمعه است.')));}},icon:const Icon(Icons.event),label:const Text('انتخاب تاریخ')),
-        if(dayTasks.isEmpty) const _Empty('برای این روز پیگیری ثبت نشده است.') else for(final t in dayTasks) _TaskRow(task:t,expanded:expandedId==t.id,onToggle:()=>setState(()=>expandedId=expandedId==t.id?null:t.id),onComplete:()=>FollowUpRecords.instance.updateStatus(t.id,'انجام‌شده'),onReschedule:()=>_reschedule(t),onCancel:()=>_cancel(t)),
+        if(dayTasks.isEmpty) const _Empty('برای این روز پیگیری ثبت نشده است.') else for(final t in dayTasks) _TaskRow(task:t,expanded:expandedId==t.id,onToggle:()=>_toggleTask(t.id),onComplete:()=>FollowUpRecords.instance.updateStatus(t.id,'انجام‌شده'),onReschedule:()=>_reschedule(t),onCancel:()=>_cancel(t)),
       ],
       const SizedBox(height:10),
-      for(final group in groups) _TaskGroup(title:group,tasks:open.where((t)=>_bucket(t,now)==group).toList(),initiallyExpanded:true,expandedId:expandedId,onExpanded:(id)=>setState(()=>expandedId=id),onComplete:(t)=>FollowUpRecords.instance.updateStatus(t.id,'انجام‌شده'),onReschedule:_reschedule,onCancel:_cancel),
-      _TaskGroup(title:'کارهای انجام‌شده',tasks:done,initiallyExpanded:false,expandedId:expandedId,onExpanded:(id)=>setState(()=>expandedId=id),onComplete:(_){},onReschedule:(_ )async{},onCancel:(_ )async{}),
-      _TaskGroup(title:'ردشده / لغوشده',tasks:cancelled,initiallyExpanded:false,expandedId:expandedId,onExpanded:(id)=>setState(()=>expandedId=id),onComplete:(_){},onReschedule:(_ )async{},onCancel:(_ )async{}),
+      for(final group in groups) _TaskGroup(title:group,tasks:open.where((t)=>_bucket(t,now)==group).toList(),initiallyExpanded:true,expandedId:expandedId,onToggleTask:_toggleTask,onComplete:(t)=>FollowUpRecords.instance.updateStatus(t.id,'انجام‌شده'),onReschedule:_reschedule,onCancel:_cancel),
+      _TaskGroup(title:'کارهای انجام‌شده',tasks:done,initiallyExpanded:false,expandedId:expandedId,onToggleTask:_toggleTask,onComplete:(_){},onReschedule:(_ )async{},onCancel:(_ )async{}),
+      _TaskGroup(title:'ردشده / لغوشده',tasks:cancelled,initiallyExpanded:false,expandedId:expandedId,onToggleTask:_toggleTask,onComplete:(_){},onReschedule:(_ )async{},onCancel:(_ )async{}),
     ]);
   });
 }
 
 class _TaskGroup extends StatelessWidget {
-  const _TaskGroup({required this.title,required this.tasks,required this.initiallyExpanded,required this.expandedId,required this.onExpanded,required this.onComplete,required this.onReschedule,required this.onCancel});
+  const _TaskGroup({required this.title,required this.tasks,required this.initiallyExpanded,required this.expandedId,required this.onToggleTask,required this.onComplete,required this.onReschedule,required this.onCancel});
   final String title; final List<FollowUpTask> tasks; final bool initiallyExpanded; final int? expandedId;
-  final ValueChanged<int?> onExpanded; final ValueChanged<FollowUpTask> onComplete;
+  final ValueChanged<int> onToggleTask; final ValueChanged<FollowUpTask> onComplete;
   final Future<void> Function(FollowUpTask) onReschedule,onCancel;
-  @override Widget build(BuildContext context)=>Card(margin:const EdgeInsets.only(bottom:8),child:ExpansionTile(initiallyExpanded:initiallyExpanded,title:Row(children:[Expanded(child:Text(title,style:TextStyle(fontWeight:FontWeight.w800,color:title=='عقب‌افتاده'&&tasks.isNotEmpty?Theme.of(context).colorScheme.error:null))),Text(_fa(tasks.length.toString()),style:const TextStyle(color:HColors.muted))]),children:tasks.isEmpty?[const Padding(padding:EdgeInsets.all(14),child:Text('موردی در این بخش وجود ندارد.',style:TextStyle(color:HColors.muted,fontSize:12)))]:[for(final t in tasks)_TaskRow(task:t,expanded:expandedId==t.id,onToggle:()=>onExpanded(expandedId==t.id?null:t.id),onComplete:()=>onComplete(t),onReschedule:()=>onReschedule(t),onCancel:()=>onCancel(t))]));
+  @override Widget build(BuildContext context)=>Card(margin:const EdgeInsets.only(bottom:8),child:ExpansionTile(initiallyExpanded:initiallyExpanded,title:Row(children:[Expanded(child:Text(title,style:TextStyle(fontWeight:FontWeight.w800,color:title=='عقب‌افتاده'&&tasks.isNotEmpty?Theme.of(context).colorScheme.error:null))),Text(_fa(tasks.length.toString()),style:const TextStyle(color:HColors.muted))]),children:tasks.isEmpty?[const Padding(padding:EdgeInsets.all(14),child:Text('موردی در این بخش وجود ندارد.',style:TextStyle(color:HColors.muted,fontSize:12)))]:[for(final t in tasks)_TaskRow(task:t,expanded:expandedId==t.id,onToggle:()=>onToggleTask(t.id),onComplete:()=>onComplete(t),onReschedule:()=>onReschedule(t),onCancel:()=>onCancel(t))]));
 }
 class _TaskRow extends StatelessWidget {
   const _TaskRow({required this.task,required this.expanded,required this.onToggle,required this.onComplete,required this.onReschedule,required this.onCancel});
