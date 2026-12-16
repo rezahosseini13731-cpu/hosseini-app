@@ -1,0 +1,54 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hosseini_app/app/screens/record_flows.dart';
+
+void main() {
+  test('property creation and edits maintain explicit prototype timestamps', () {
+    final records = DemoRecords.instance;
+    records.addProperty(
+      const PropertyRecord(
+        id: 0,
+        title: 'Timestamp test property',
+        type: 'اداری',
+        neighborhood: 'ونک',
+        size: '۱۲۰',
+        status: 'فعال',
+      ),
+      deal: 'فروش',
+      price: '۷۰ میلیارد تومان',
+    );
+    final property = records.properties.first;
+    expect(property.createdAt, isNotNull);
+    expect(property.updatedAt, isNotNull);
+    final createdAt = property.createdAt;
+    records.updateProperty(property.copyWith(title: 'Timestamp test property edited'));
+    final updated = records.properties.firstWhere((item) => item.id == property.id);
+    expect(updated.createdAt, createdAt);
+    expect(updated.updatedAt, isNotNull);
+    expect(updated.title, 'Timestamp test property edited');
+  });
+
+  test('offer has its own append-only prototype history', () {
+    final records = DemoRecords.instance;
+    records.addProperty(
+      const PropertyRecord(
+        id: 0,
+        title: 'Offer history test property',
+        type: 'اداری',
+        neighborhood: 'جردن',
+        size: '۱۱۰',
+        status: 'فعال',
+      ),
+      deal: 'فروش',
+      price: '۶۵ میلیارد تومان',
+    );
+    final property = records.properties.first;
+    final offer = records.offersFor(property.id).single;
+    expect(records.offerHistoryFor(offer.id), hasLength(1));
+    records.updateOffer(offer.copyWith(price: '۶۷ میلیارد تومان'));
+    final history = records.offerHistoryFor(offer.id);
+    expect(history, hasLength(2));
+    expect(history.first.action, 'پیشنهاد ویرایش شد');
+    expect(history.first.detail, contains('۶۵ میلیارد تومان'));
+    expect(history.first.detail, contains('۶۷ میلیارد تومان'));
+  });
+}
