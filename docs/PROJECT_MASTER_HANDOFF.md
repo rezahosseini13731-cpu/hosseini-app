@@ -1140,3 +1140,8 @@ A follow-on design proposal was prepared after the owner agreed to examine the c
 - Re-checked PR #1 through GitHub: state `open`, `draft=true`, not merged (the PR description explicitly confirms it remains unmerged). No PR state transition or merge was performed.
 - Checked the resulting documentation commit `20e5e82ad30c7db452aaf16e1f757fa23d5211f4`: no pull_request workflow runs were returned and combined status had no status entries. CI therefore remains **unverified**, not passed or failed.
 - Handoff documentation verification is complete for the above recorded content. No application implementation, tests, build, data/backend/API/database/migration changes, merge, release or deployment were performed.
+
+
+### Person Profile — header composition (owner-approved 2026-12-16)
+
+The owner approved a compact identity header with photo/default avatar, full name and genuine role chips in one row; primary phone below when available; secondary operations in a restrained three-dot overflow menu; and independent call/SMS/WhatsApp/Telegram icon shortcuts in a separate row, shown only when supported by valid contact details. Messenger ownership/verification must never be inferred from a phone number and remains governed by the existing explicit verification rules. Exact dimensions, typography, spacing, icon treatment, menu contents and visual states remain OPEN. This is design approval only, not implementation authorization.
