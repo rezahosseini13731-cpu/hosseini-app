@@ -20,6 +20,20 @@
 - Property detail includes explicit information-validity states (`تأییدشده`, `اظهار مالک`, `تأییدنشده`, `نیازمند به‌روزرسانی`) plus independent last-reviewed and last-visited timestamps. Changing validity, recording a review, and recording a visit are separate owner actions and create local activity events; none is inferred from another.
 - File cards use the selected property cover when available and retain a restrained placeholder when no cover exists or a local path is unavailable.
 
+## Theme implementation — 2026-12-17
+
+The owner-approved light theme is now implemented in the Flutter UI.
+
+- Central palette tokens: `#78C6FF`, `#9DD7FF`, `#BCE7FF`, `#D6F0FF`, `#EAF7FF`, and `#F5FBFF`; readable neutral foregrounds remain separate from the palette.
+- `HosseiniTheme.light` centralizes the scaffold canvas, shared surfaces, AppBar, cards, form fields, chips, dividers, buttons, floating action button, navigation, text and snack-bar styling.
+- The application explicitly uses `ThemeMode.light`; no dark theme is exposed or inferred from the device setting. A dark palette remains unimplemented pending owner input.
+- The bottom navigation is a floating frosted-glass dock with controlled translucency, backdrop blur, fine border/reflection and soft shadow. The quick-create sheet and HOSSEINI AI orb use the same icy glass language.
+- Launch background, dashboard accents, property-directory placeholders, section accents and adaptive launcher-icon background are aligned with the approved palette.
+- The protected Property Detail photographic hero and its restrained dark gradient are intentionally preserved.
+- Semantic status colors and final typography/spacing tokens remain open for owner review; legacy teal/gold aliases are neutral readable foregrounds, not approved semantic colors.
+
+**Verification:** GitHub Actions run [#49909429396](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49909429396) on the theme implementation completed successfully with Flutter 3.50.2, static analysis and 65 passing tests. This is CI validation only; Android/iOS device visual review and a new APK/IPA build have not been performed.
+
 ## Product boundaries
 All active screens still use mock or in-memory UI state. No backend, production authentication, authorization, encrypted offline store, sync, conflict resolution, audit service, customer link service, or AI provider is connected. Do not enter real customer, owner, or property information.
 
