@@ -1066,3 +1066,15 @@ A follow-on design proposal was prepared after the owner agreed to examine the c
 - **Not done:** No application code, assets, prototype, tests, build, database, backend, API, migration, merge, release or deployment.
 - **Next step:** Continue remaining Follow-ups interaction details; implement only after separate explicit authorization.
 - **Handoff verification:** Pending post-write fetch and current PR/CI verification.
+
+
+### 2026-12-16 — Owner approval: expanded incoming-item detail hierarchy
+
+- **Owner decision:** The owner explicitly approved this order inside expanded «ورودی‌های جدید» cards: (1) Original request — what the customer actually sent/asked; (2) Information and evidence — known facts, unknown/missing information and what needs verification; (3) Owner actions — decisions/actions currently available for the item.
+- **Reasoning:** The owner should understand the request and inspect its evidence/gaps before acting; actions must not precede their supporting context.
+- **Approval boundary:** Content hierarchy/order only. Exact typography, dimensions, visual treatment, action labels, confirmation behavior and item-specific fields remain OPEN. No coding or implementation authorization is granted.
+- **Starting state checked:** UX blob SHA `fa191397b50dc7175b12a1da2b57ea79f8d918e4`; UI blob SHA `b74d2165b331b6e1e459a7ec8bc0aa2945e1c0bb`; Master blob SHA `143880a11dcbe9893c00b080af5e4e32d74acf4f`. PR #1 Open/Draft/unmerged at `97b16ae4ad11bee64137f4619da354613aed3f6a`. Workflow run `49763857510` was in progress; combined status returned no entries.
+- **Work performed:** Documentation-only recording in the UX log, UI specification and Master Handoff.
+- **Not done:** No application code, assets, prototype, tests, build, database, backend, API, migration, merge, release or deployment.
+- **Next step:** Continue remaining Follow-ups details; only explicitly accepted details become Approved; no implementation until separately authorized.
+- **Handoff verification:** Pending post-write fetch and current PR/CI verification.
