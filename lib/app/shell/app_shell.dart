@@ -16,7 +16,7 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int index = 0;
-  static const titles = ['', 'فایل‌ها', 'مشتریان', 'پیگیری‌ها'];
+  static const titles = ['', 'فایل‌ها', 'اشخاص', 'پیگیری‌ها'];
 
   void _openAssistant() {
     Navigator.of(context).push(CupertinoPageRoute<void>(
@@ -34,8 +34,13 @@ class _AppShellState extends State<AppShell> {
   void _openCustomerForm() {
     setState(() => index = 2);
     Navigator.of(context).push(CupertinoPageRoute<void>(
-      builder: (_) => const PersonFormScreen(),
+      builder: (_) => const PersonFormScreen(initialRoles: {'مشتری'}),
     ));
+  }
+
+  void _openFollowUpComposer(String type) {
+    setState(() => index = 3);
+    showFollowUpTaskComposer(context, initialType: type);
   }
 
   void _showNotReady(String action) {
@@ -97,12 +102,12 @@ class _AppShellState extends State<AppShell> {
                     _CreateAction(
                       icon: Icons.visibility_outlined,
                       title: 'ثبت بازدید',
-                      onTap: () { Navigator.pop(sheetContext); _showNotReady('ثبت بازدید'); },
+                      onTap: () { Navigator.pop(sheetContext); _openFollowUpComposer('بازدید'); },
                     ),
                     _CreateAction(
                       icon: Icons.notifications_active_outlined,
                       title: 'ثبت پیگیری',
-                      onTap: () { Navigator.pop(sheetContext); _showNotReady('ثبت پیگیری'); },
+                      onTap: () { Navigator.pop(sheetContext); _openFollowUpComposer('یادآوری'); },
                     ),
                     _CreateAction(
                       icon: Icons.edit_note_rounded,
@@ -126,7 +131,7 @@ class _AppShellState extends State<AppShell> {
     final pages = [
       DashboardScreen(onOpenFollowUps: () => setState(() => index = 3)),
       const PropertiesScreen(),
-      const CustomersScreen(),
+      const PeopleDirectoryScreen(),
       const FollowUpsScreen(),
     ];
 
