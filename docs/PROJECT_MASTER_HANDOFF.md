@@ -830,5 +830,5 @@ The append-only session records follow.
 - **Risks/guardrails:** Do not conflate standalone timed tasks with confirmed appointments/visits. Do not remove ordinary follow-ups merely because a reminder was shown. Completion requires an explicit owner action. Preserve rejected/cancelled as distinct from completed.
 - **Resulting project status:** The two reminder timing models and explicit completion/move-to-completed behavior are owner-approved at UX/workflow level only.
 - **Exact next step:** Resolve recurrence and remaining notification behavior before implementation planning; no implementation is authorized by this design approval.
-- **Handoff verification:** Pending final fetch/verification and PR/CI refresh in this session.
+- **Handoff verification:** UX, UI, and Master files were fetched from GitHub after the three document writes; the separate exact-date/time and start-of-day/explicit-completion rules were confirmed in the fetched contents. Verified blob SHAs at that checkpoint: UX `c2ef0d7ba8229ef2f2b9323b397437e2d4e6397e`; UI `7a0da8c0ba4dd1a0d1e5257cf2ef8dee2fedfc76`; Master `7b50d725152e643f895877693ca80f5197d6fb07`. PR #1 and CI for the resulting head are refreshed after this final handoff-verification commit; no code tests were run.
 
