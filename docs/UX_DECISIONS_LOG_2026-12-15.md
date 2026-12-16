@@ -661,3 +661,24 @@ This decision defines the verification principle and owner authority only. It do
 - Keep the interaction lightweight; no mandatory CRM relationship or elaborate workflow is required for a simple reminder.
 - Exact time-of-day support, notification channel/delivery, repeat behavior, overdue handling, completion/rescheduling controls, and calendar visual presentation remain open unless separately approved.
 - This is a UX/workflow decision only. It does not authorize implementation, local/push notification integration, scheduling services, API/database changes, migrations, builds, or deployment.
+
+## Follow-ups — distinct reminder timing and completion behavior (owner-approved, 2026-12-16)
+
+### Standalone scheduled tasks
+- For a simple task/reminder (Google Tasks-like in simplicity), the owner can set both the calendar date and the exact time at which the task is planned.
+- The owner receives a reminder notification at that scheduled date/time.
+- The task can remain standalone; linking it to a customer, owner, property, or other CRM record is not required.
+- A scheduled task is not automatically a confirmed appointment, meeting, or property visit.
+
+### Ordinary customer follow-ups and office actions
+- Ordinary customer follow-ups and similar ongoing office actions surface a reminder at the **start of the day** on which they are due, rather than waiting for a manually assigned exact task time.
+- The item remains visible in the open follow-up/work list until the owner explicitly marks it **انجام‌شده**.
+- When the owner marks it **انجام‌شده**, remove it from the open list and move it to the separate **کارهای انجام‌شده** list/history.
+- Merely displaying or delivering the reminder does not complete the item; completion requires the owner's explicit action.
+- Preserve the existing distinction between **انجام‌شده** and **ردشده / لغوشده**; do not treat rejection/cancellation as completion.
+
+### Still open
+- Whether reminders can repeat (and the supported recurrence patterns).
+- Exact notification channel(s), delivery guarantees, deduplication, quiet hours, and permission behavior for ordinary follow-ups and standalone tasks.
+- How overdue items are visually grouped after their due day, and the precise calendar/list presentation.
+- This is a UX/workflow decision only. It does not authorize implementation, scheduling services, local/push notification integration, API/database changes, migrations, tests, builds, or deployment.
