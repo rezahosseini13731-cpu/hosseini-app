@@ -168,6 +168,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('پیشنهادهای معامله'), findsOneWidget);
+    await tester.tap(find.text('پیشنهادهای معامله'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('افزودن پیشنهاد معامله'));
     await tester.pumpAndSettle();
 
