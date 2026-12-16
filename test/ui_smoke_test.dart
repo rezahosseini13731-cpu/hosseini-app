@@ -383,10 +383,22 @@ void main() {
     await tester.tap(find.text('ثبت مشتری'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byKey(const Key('quick-customer-name')), 'مشتری سریع تست');
+    await tester.enterText(find.byKey(const Key('quick-customer-name')), '۱۲۳۴۵');
     await tester.enterText(find.byKey(const Key('quick-customer-phone')), '09121112222');
+    await tester.tap(find.byKey(const Key('quick-customer-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('نام باید شامل حروف باشد.'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('quick-customer-name')), 'مشتری سریع تست');
     await tester.enterText(find.byKey(const Key('quick-customer-budget')), '۵۰ میلیارد');
+    await tester.enterText(find.byKey(const Key('quick-customer-min-area')), '۱۵۰');
+    await tester.enterText(find.byKey(const Key('quick-customer-max-area')), '۱۰۰');
     await tester.enterText(find.byKey(const Key('quick-customer-locations')), 'ونک');
+    await scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
+    await tester.tap(find.byKey(const Key('quick-customer-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('حداقل متراژ نمی‌تواند از حداکثر متراژ بیشتر باشد.'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('quick-customer-max-area')), '۲۰۰');
+    await scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
     await tester.tap(find.byKey(const Key('quick-customer-save')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('ذخیره و تکمیل پروفایل'));
@@ -396,7 +408,38 @@ void main() {
     await tester.tap(find.text('اطلاعات مشتری'));
     await tester.pumpAndSettle();
     expect(find.text('۵۰ میلیارد'), findsOneWidget);
+    expect(find.text('۱۵۰ تا ۲۰۰ متر'), findsOneWidget);
     expect(find.text('ونک'), findsWidgets);
+  });
+
+  testWidgets('quick customer creation stops on duplicate Iranian mobile and opens existing profile', (tester) async {
+    final store = DemoRecords.instance;
+    const existingName = 'مالک با شماره تکراری';
+    final existingId = store.addPerson(const PersonRecord(
+      id: 0, name: existingName, phone: '09129998877',
+      roles: {'مالک'}, areas: 'ونک',
+    ));
+    final countBefore = store.people.length;
+
+    await tester.pumpWidget(const HosseiniApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('ثبت مورد جدید'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ثبت مشتری'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('quick-customer-name')), 'نام متفاوت');
+    await tester.enterText(find.byKey(const Key('quick-customer-phone')), '۰۹۱۲۹۹۹۸۸۷۷');
+    await tester.tap(find.byKey(const Key('quick-customer-save')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('این شماره قبلاً ثبت شده است'), findsOneWidget);
+    expect(store.people.length, countBefore);
+    await tester.tap(find.text(existingName));
+    await tester.pumpAndSettle();
+
+    expect(find.text(existingName), findsOneWidget);
+    expect(store.people.length, countBefore);
+    expect(store.people.firstWhere((person) => person.id == existingId).roles, contains('مالک'));
   });
 
   testWidgets('assistant orb opens the assistant screen', (tester) async {
