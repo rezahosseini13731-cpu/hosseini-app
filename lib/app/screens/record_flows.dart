@@ -572,6 +572,7 @@ class DemoRecords extends ChangeNotifier {
     final changes = <String>[];
     if (old.name != value.name) changes.add('نام');
     if (old.phone != value.phone) changes.add('شماره اصلی');
+    if (old.photoPath != value.photoPath) changes.add('عکس پروفایل');
     if (old.areas != value.areas) changes.add('محدوده');
     if (old.roles.length != value.roles.length || !old.roles.containsAll(value.roles)) changes.add('نقش‌ها');
     if (old.notes != value.notes) changes.add('یادداشت');
@@ -2658,8 +2659,10 @@ class _PersonFormScreenState extends State<PersonFormScreen> {
         CircleAvatar(
           radius: 34,
           backgroundColor: HColors.gold.withValues(alpha: .16),
-          backgroundImage: photoPath == null ? null : FileImage(File(photoPath!)),
-          child: photoPath == null ? const Icon(Icons.person_outline_rounded, size: 32, color: HColors.gold) : null,
+          child: photoPath == null
+            ? const Icon(Icons.person_outline_rounded, size: 32, color: HColors.gold)
+            : ClipOval(child: Image.file(File(photoPath!), width: 68, height: 68, fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const Icon(Icons.person_outline_rounded, size: 32, color: HColors.gold))),
         ),
         const SizedBox(width: 12),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -45,8 +45,10 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
       for(final p in rows)Card(margin:const EdgeInsets.only(bottom:7),child:ListTile(
         leading:CircleAvatar(
           backgroundColor:HColors.teal.withValues(alpha:.12),
-          backgroundImage:p.photoPath==null?null:FileImage(File(p.photoPath!)),
-          child:p.photoPath==null?const Icon(Icons.person_outline,color:HColors.teal):null,
+          child:p.photoPath==null
+            ? const Icon(Icons.person_outline,color:HColors.teal)
+            : ClipOval(child:Image.file(File(p.photoPath!),width:40,height:40,fit:BoxFit.cover,
+                errorBuilder:(_,__,___)=>const Icon(Icons.person_outline,color:HColors.teal))),
         ),
         title:Text(p.name,style:const TextStyle(fontWeight:FontWeight.w800)),
         subtitle:Text('${p.roles.join(' · ')}${p.phone.isEmpty?'':'\n${p.phone}'}',style:const TextStyle(fontSize:11,height:1.6)),
@@ -125,8 +127,10 @@ class PersonProfileScreen extends StatelessWidget {
             CircleAvatar(
               radius:30,
               backgroundColor:HColors.teal.withValues(alpha:.12),
-              backgroundImage:p.photoPath==null?null:FileImage(File(p.photoPath!)),
-              child:p.photoPath==null?const Icon(Icons.person_outline_rounded,size:30,color:HColors.teal):null,
+              child:p.photoPath==null
+                ? const Icon(Icons.person_outline_rounded,size:30,color:HColors.teal)
+                : ClipOval(child:Image.file(File(p.photoPath!),width:60,height:60,fit:BoxFit.cover,
+                    errorBuilder:(_,__,___)=>const Icon(Icons.person_outline_rounded,size:30,color:HColors.teal))),
             ),
             const SizedBox(width:12),
             Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
