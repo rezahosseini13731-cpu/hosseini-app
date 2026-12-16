@@ -2043,8 +2043,10 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   final Map<int, TextEditingController> ownerShares = {};
   final ImagePicker _propertyImagePicker = ImagePicker();
   final List<String> pendingPhotoPaths = [];
+  final List<String> pendingVideoPaths = [];
   int pendingCoverIndex = 0;
   bool pickingPhotos = false;
+  bool pickingVideos = false;
 
   String _initial(String key, String fallback) => widget.draft?.values[key] ?? fallback;
   late final title = TextEditingController(text: _initial('title', widget.existing?.title ?? ''));
@@ -2129,6 +2131,10 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       pendingCoverIndex = int.tryParse(widget.draft?.values['pendingCoverIndex'] ?? '') ?? 0;
       if (pendingCoverIndex >= pendingPhotoPaths.length) pendingCoverIndex = 0;
     }
+    final savedVideos = widget.draft?.values['videoPaths'];
+    if (savedVideos != null && savedVideos.isNotEmpty) {
+      pendingVideoPaths.addAll(savedVideos.split('\n').where((path) => path.isNotEmpty));
+    }
   }
 
   Future<void> _pickNewPhotos() async {
@@ -2153,6 +2159,27 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     }
   }
 
+  Future<void> _pickNewVideos() async {
+    if (pickingVideos) return;
+    setState(() => pickingVideos = true);
+    try {
+      final selected = await _propertyImagePicker.pickVideo(source: ImageSource.gallery);
+      if (mounted && selected != null && !pendingVideoPaths.contains(selected.path)) {
+        setState(() => pendingVideoPaths.add(selected.path));
+      }
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('انتخاب ویدئو انجام نشد: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => pickingVideos = false);
+    }
+  }
+
+  void _removePendingVideo(int index) {
+    setState(() => pendingVideoPaths.removeAt(index));
+  }
+
   void _removePendingPhoto(int index) {
     setState(() {
       pendingPhotoPaths.removeAt(index);
@@ -2173,14 +2200,24 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       const Text('عکس کاور در کارت فایل و تصویر اصلی پرونده نمایش داده می‌شود.',
         style: TextStyle(color: HColors.muted, fontSize: 11)),
       const SizedBox(height: 8),
-      OutlinedButton.icon(
-        key: const Key('property-add-new-photos'),
-        onPressed: pickingPhotos ? null : _pickNewPhotos,
-        icon: pickingPhotos
-          ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
-          : const Icon(Icons.add_photo_alternate_outlined),
-        label: const Text('افزودن عکس'),
-      ),
+      Wrap(spacing: 8, runSpacing: 4, children: [
+        OutlinedButton.icon(
+          key: const Key('property-add-new-photos'),
+          onPressed: pickingPhotos ? null : _pickNewPhotos,
+          icon: pickingPhotos
+            ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
+            : const Icon(Icons.add_photo_alternate_outlined),
+          label: const Text('افزودن عکس'),
+        ),
+        OutlinedButton.icon(
+          key: const Key('property-add-new-videos'),
+          onPressed: pickingVideos ? null : _pickNewVideos,
+          icon: pickingVideos
+            ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
+            : const Icon(Icons.video_call_outlined),
+          label: const Text('افزودن ویدئو'),
+        ),
+      ]),
       if (pendingPhotoPaths.isNotEmpty)
         GridView.builder(
           key: const Key('property-new-media-grid'),
@@ -2223,8 +2260,26 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
             ]),
           ),
         ),
+      if (pendingVideoPaths.isNotEmpty) ...[
+        const SizedBox(height: 10),
+        const Text('ویدئوهای انتخاب‌شده', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+        for (var index = 0; index < pendingVideoPaths.length; index++)
+          ListTile(
+            key: Key('property-new-video-$index'),
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.videocam_outlined, color: HColors.teal),
+            title: Text(File(pendingVideoPaths[index]).uri.pathSegments.last,
+              maxLines: 1, overflow: TextOverflow.ellipsis),
+            trailing: IconButton(
+              tooltip: 'حذف ویدئو',
+              onPressed: () => _removePendingVideo(index),
+              icon: const Icon(Icons.delete_outline_rounded),
+            ),
+          ),
+      ],
       const SizedBox(height: 6),
-      const Text('تصاویر تا زمان اتصال ذخیره‌سازی امن فقط در حافظه و مسیر موقت دستگاه نگه‌داری می‌شوند.',
+      const Text('رسانه‌ها تا زمان اتصال ذخیره‌سازی امن فقط در حافظه و مسیر موقت دستگاه نگه‌داری می‌شوند؛ پخش درون‌برنامه‌ای و بارگذاری سرور فعال نیست.',
         style: TextStyle(color: HColors.muted, fontSize: 10)),
     ],
   );
@@ -2513,6 +2568,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       'viewingNotes': viewingNotes.text, 'guardPersonId': guardPersonId?.toString() ?? '',
       'guardRole': guardRole, 'ownerIds': ownerIds.join(','),
       'photoPaths': pendingPhotoPaths.join('\n'), 'pendingCoverIndex': pendingCoverIndex.toString(),
+      'videoPaths': pendingVideoPaths.join('\n'),
     };
     for (final entry in ownerShares.entries) {
       values['ownerShare_${entry.key}'] = entry.value.text;
@@ -2604,6 +2660,9 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       if (pendingCoverIndex >= 0 && pendingCoverIndex < savedPhotos.length) {
         DemoRecords.instance.setCoverMedia(savedId, savedPhotos[pendingCoverIndex].id);
       }
+    }
+    if (old == null && pendingVideoPaths.isNotEmpty) {
+      DemoRecords.instance.addPropertyVideos(savedId, pendingVideoPaths);
     }
     DemoRecords.instance.setOwnerShares(savedId, shares);
     DemoRecords.instance.setPropertyGuard(savedId, guardPersonId, roleLabel: guardRole);
