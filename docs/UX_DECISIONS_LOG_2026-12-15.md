@@ -1061,3 +1061,12 @@ The collapsed card remains compact and contains no decision buttons or direct ac
 - **Behavioral states:** One consistent character may express five states: idle/ready, listening, thinking, speaking and success. Use restrained, natural facial reactions through eyes, blinking, eyebrows and mouth while preserving the same identity across states.
 - **Inspiration boundary:** OpenAI Dots, Meta agent reactions and Grok's expressive conversational character were discussed as broad inspiration only; do not copy their specific designs or interactions.
 - **Approval boundary:** This approves the visual direction and five-state character concept, not exact animation curves, timings, facial poses, component dimensions, asset production, or placement. Those details remain to be designed. No image asset, Figma work, code, tests, build, merge, release or deployment is authorized by this decision.
+
+
+## 2026-12-16 — Owner approval: daily Follow-ups groups and task details
+
+**Owner decision: APPROVED.** The owner approved presenting ordinary day-to-day open work in three independent accordion groups, in this order: «عقب‌افتاده»، «امروز»، «آینده». Show the item count beside each group title. Give the overdue group stronger visual emphasis only when it contains at least one item; do not make an empty overdue group look like an active warning.
+
+Opening a task reveals its full details, including its title/description, canonical linked person/property/offer where applicable, due date/time and due-date change history, notes, and follow-up activity history. Available task actions may include explicit completion, rescheduling, and cancellation/rejection as appropriate. A task is never completed merely by opening it or receiving/dismissing a notification; completion requires an explicit owner action. Completed and rejected/cancelled outcomes remain distinct, and the existing incoming-work section stays separate above these ordinary task groups.
+
+**Approval boundary:** This approves the three-group accordion structure, count placement, conditional overdue emphasis, and the stated task-detail/action principles. Exact row/card anatomy, typography, spacing, colors, icons, interaction animations, confirmation dialogs, and remaining edge cases remain OPEN. No coding or implementation authorization is granted.
