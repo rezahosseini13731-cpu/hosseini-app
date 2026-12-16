@@ -59,11 +59,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('دفتر اداری نوساز'), findsWidgets);
 
-    await tester.dragFrom(const Offset(240, 520), const Offset(-520, 0));
+    final swipeSurface = find.byKey(const Key('property-detail-swipe-surface'));
+    final heroBottom = tester.getBottomLeft(find.byKey(const Key('property-hero-1'))).dy;
+    final swipeStart = tester.getCenter(swipeSurface);
+    expect(swipeStart.dy, greaterThan(heroBottom));
+    await tester.dragFrom(swipeStart, const Offset(-520, 0));
     await tester.pumpAndSettle();
     expect(find.text('واحد اداری بازسازی‌شده'), findsWidgets);
 
-    await tester.dragFrom(const Offset(240, 520), const Offset(520, 0));
+    final reverseSwipeStart = tester.getCenter(find.byKey(const Key('property-detail-swipe-surface')));
+    await tester.dragFrom(reverseSwipeStart, const Offset(520, 0));
     await tester.pumpAndSettle();
     expect(find.text('دفتر اداری نوساز'), findsWidgets);
   });
