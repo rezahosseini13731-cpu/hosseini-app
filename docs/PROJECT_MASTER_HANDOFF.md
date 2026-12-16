@@ -1946,3 +1946,35 @@ The prototype still has no production backend/API, owner authentication/TOTP/rec
 - No application code was changed. The next code increment requires a separately scoped owner authorization; this audit itself is not implementation permission.
 
 **Suggested priority order for a later implementation plan:** (1) unify the property hero/album experience without losing media-management controls; (2) implement the approved Create (+) panel and form-sheet transitions; (3) implement the six-step property-registration wizard and safe draft UX; (4) close the Home/Files and Person Profile presentation gaps; (5) complete Follow-ups integration and notification delivery only after backend/security gates; (6) connect HOSSEINI AI only after its data/security/approval boundaries are implemented.
+
+
+## 16. Approved UX implementation — progress record (2026-12-17)
+
+This record supersedes the unresolved media-control placement note in section 15.
+
+### Owner-confirmed media interaction decision
+- Property Detail has one unified photo browsing experience: horizontal swipe changes the current property's photos; tapping the hero opens the full-screen album.
+- The separate lower gallery section is not part of Property Detail.
+- Add/remove/select-cover controls belong in **ویرایش پرونده ملک**, under «مدیریت رسانه‌های ملک».
+- The album is for viewing/browsing, not a second media-management surface.
+
+### Implemented in this phase
+- Removed the duplicate lower media-management/gallery surface from Property Detail.
+- Moved the existing photo add/remove/select-cover section into the existing-property edit form.
+- Added separate active/archive filtering in Files. Sold, rented, paused and archived property statuses are routed to archive results.
+- Added explicit restore controls. Restoring a property changes only the property status; it does not silently reopen or modify any sale/rent offer.
+- Enlarged category property photos and added an overlapping information plaque.
+- Updated UX Decisions Log and UI Architecture to reflect the owner-confirmed media responsibility split and the current prototype implementation.
+- Added regression coverage for media-management placement and Files archive/restore behavior. Test adjustments are still being verified.
+
+### Current verification and limitations
+- Source changes are on `work/foundation-hardening`; PR #1 remains Open / Draft / Unmerged.
+- Source CI run #49917736500 is the current verification attempt at the time of this record. Dependency-lock verification, platform scaffolding and static analysis completed; regression tests were still running. Do not treat this as a passing CI run until its final conclusion is checked.
+- Earlier attempts exposed test-only issues; those were corrected in subsequent commits. No final all-tests-pass result is claimed here.
+- No APK/IPA build or physical-device visual review was performed after these changes.
+- Photo paths remain in-memory prototype references. Secure/durable media storage, upload and video management/playback are not implemented by this phase.
+- The remaining approved UI gaps from section 15 — Create panel/quick customer flow, six-stage property registration, operational Home sections, person photo and messenger workflow, and property guard/viewing fields — are not yet implemented by this phase.
+- Follow-up push notifications, server intake, durable draft recovery and other backend/security-gated capabilities remain deferred to their approved architecture gates.
+- HOSSEINI AI connection, voice input and action execution remain explicitly out of scope for this implementation phase, per owner instruction.
+
+No merge, release, deployment, APK build, real-data entry or security-gate bypass was performed.
