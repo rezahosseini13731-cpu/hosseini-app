@@ -642,7 +642,7 @@ class CustomerDetailScreen extends StatelessWidget {
               Text(person.phone, textAlign: TextAlign.center,
                 style: const TextStyle(color: HColors.muted)),
               const SizedBox(height: 18),
-              if ([profile.budget, profile.minArea.isNotEmpty || profile.maxArea.isNotEmpty, profile.preferredLocations, profile.occupation].any((value) => value.trim().isNotEmpty)) ...[
+              if ([profile.budget, profile.preferredLocations, profile.occupation].any((value) => value.trim().isNotEmpty) || profile.minArea.isNotEmpty || profile.maxArea.isNotEmpty) ...[
                 const SectionHeading(title: 'اطلاعات اولیه ثبت‌شده'),
                 if (profile.budget.isNotEmpty) ListTile(dense: true, title: const Text('بودجه'), subtitle: Text(profile.budget)),
                 if (profile.minArea.isNotEmpty || profile.maxArea.isNotEmpty) ListTile(dense: true, title: const Text('محدوده متراژ'), subtitle: Text('${profile.minArea.isEmpty ? 'بدون حداقل' : profile.minArea} تا ${profile.maxArea.isEmpty ? 'بدون حداکثر' : profile.maxArea} متر')),
