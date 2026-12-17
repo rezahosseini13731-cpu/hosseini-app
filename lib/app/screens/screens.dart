@@ -159,7 +159,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
           ),
         ),
         const SizedBox(height: 22),
-        const SectionHeading(title: 'برنامه امروز'),
+        const SectionHeading(title: 'برنامه‌های امروز'),
         AnimatedBuilder(
           animation: FollowUpRecords.instance,
           builder: (context, _) {
