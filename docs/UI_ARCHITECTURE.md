@@ -170,3 +170,12 @@ The working branch now also includes:
 - Person creation still requires a non-empty name and at least one role; phone remains optional by approved design.
 - Both follow-up creation paths require a non-empty title and a future due date. Empty submissions must not add a task; free-text person/property references remain optional notes and never link or mutate canonical records.
 - These source changes and regression tests are committed to `work/foundation-hardening`. CI has not yet run on the new head; do not mark the changes verified until the checks execute successfully.
+
+
+## Latest shell and Create-menu corrections — 2026-12-17
+
+- The assistant orb remains a separate entry point and is now positioned within the safe body stack, outside the five-position navigation capsule. This avoids an off-screen hit target caused by the previous Scaffold FAB placement.
+- The Create (+) surface remains for non-duplicate creation flows, is titled «ایجاد مورد جدید», and no longer duplicates the Follow-ups screen's «ثبت پیگیری» action.
+- The daily dashboard section label follows the owner's latest wording: «برنامه‌های امروز».
+
+These source changes are committed but remain unverified until a fresh GitHub Actions run passes. Dark/System appearance, durable preference persistence, and native device validation remain separate outstanding gates.
