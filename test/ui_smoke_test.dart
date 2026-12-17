@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show BackButton, Builder, Center, Directionality, FilledButton, Hero, Icons, Key, Localizations, Locale, MaterialApp, MaterialLocalizations, MaterialPageRoute, Navigator, Scaffold, Scrollable, Size, Text, TextDirection, TextFormField;
+import 'package:flutter/material.dart' show BackButton, Builder, Center, Directionality, FilledButton, Hero, Icons, Key, Localizations, Locale, MaterialApp, MaterialLocalizations, MaterialPageRoute, Navigator, Scaffold, Scrollable, Size, Text, TextDirection, TextFormField, ListView;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -119,6 +119,8 @@ void main() {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
 
+    final pageFinder = find.byKey(const Key('app-main-pages'));
+    print('LAYOUT_DEBUG shell=${find.byType(AppShell).evaluate().length} dashboard=${find.byType(DashboardScreen).evaluate().length} indexed=${pageFinder.evaluate().length} pageSize=${pageFinder.evaluate().isEmpty ? 'missing' : tester.getSize(pageFinder)} listViews=${find.byType(ListView).evaluate().length} scrollables=${find.byType(Scrollable).evaluate().length}');
     expect(find.byType(AppShell), findsOneWidget);
     expect(find.byKey(const Key('home-daily-quote')), findsOneWidget);
     expect(find.text('برنامه‌های امروز'), findsOneWidget);
