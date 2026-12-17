@@ -1024,7 +1024,7 @@ class _PropertyFileTile extends StatelessWidget {
           title: Text(p.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
           subtitle: Text('${p.type} · ${p.neighborhood} · ${p.size} متر\n${priceLabel}',
             style: const TextStyle(fontSize: 10, height: 1.7)),
-          isThreeLine: true, trailing: isArchived
+          isThreeLine: true, trailing: p.status == 'بایگانی'
             ? IconButton(
                 tooltip: 'بازگرداندن به فایل‌های فعال',
                 onPressed: () {
