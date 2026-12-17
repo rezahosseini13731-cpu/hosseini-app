@@ -44,6 +44,16 @@ Future<void> chooseCategoryAndReachSpecificDetails(
 }
 
 void main() {
+  testWidgets('empty property draft is rejected without creating a blank record', (tester) async {
+    await openPropertyForm(tester);
+    final draftsBefore = DemoRecords.instance.propertyDrafts.length;
+    await tester.tap(find.byKey(const Key('property-save-draft')));
+    await tester.pumpAndSettle();
+    expect(DemoRecords.instance.propertyDrafts, hasLength(draftsBefore));
+    expect(find.text('پیش‌نویس خالی ثبت نمی‌شود؛ ابتدا حداقل یک مشخصه وارد کنید.'), findsOneWidget);
+    expect(find.text('ثبت ملک جدید'), findsOneWidget);
+  });
+
   testWidgets('property category and transaction are required in the first wizard step', (tester) async {
     await openPropertyForm(tester);
     await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
