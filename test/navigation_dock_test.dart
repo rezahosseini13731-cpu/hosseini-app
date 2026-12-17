@@ -81,5 +81,9 @@ void main() {
     );
     expect(dock.selectedIndex, 1);
     expect(find.byKey(const Key('nav-destination-files')), findsOneWidget);
+    final selectionAnimation = tester.widget<AnimatedContainer>(
+      find.byType(AnimatedContainer).first,
+    );
+    expect(selectionAnimation.duration, Duration.zero);
   });
 }
