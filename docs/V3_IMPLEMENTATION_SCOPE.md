@@ -121,3 +121,16 @@ The 11 failures exposed compact dashboard/customer dropdown overflows, Create sh
 The rerun `50143942850` was started against code commit `87235b8d6c33ac6211e8a3f48dd56d40890d56dd`. The corrective commits must remain **UNVERIFIED** until the complete run result is inspected. Any new failures must be corrected at their source; do not delete tests or weaken assertions.
 
 The GitHub Actions workflow runs dependency verification, temporary platform scaffolding, static analysis, and regression tests only. It does not create an APK. Native Android/iOS external-app actions remain separately unverified.
+
+
+## Final CI gate — PASS (2026-12-17)
+
+Run `50147673803` completed successfully on code commit `3fe304e3f6f6c53c95e011c6c7502b792960e3ae`:
+
+- Dependency lockfile verification: PASS.
+- Temporary Android/iOS scaffolding and icon generation: PASS.
+- Static analysis: PASS.
+- Regression tests: **85 passed, 0 failed**.
+- Overall CI: **SUCCESS**.
+
+The corrective items recorded above are now verified by this automated run. This does not mark untested real-device/native actions, persistence, security, backend integration, synchronization, or all visual acceptance items as complete. APK/IPA build, merge, release, publish and deploy remain outside scope without separate explicit approval.
