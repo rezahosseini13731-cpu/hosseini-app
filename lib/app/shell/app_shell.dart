@@ -18,7 +18,7 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int index = 0;
-  static const titles = ['', 'فایل‌ها', 'اشخاص', 'پیگیری‌ها'];
+  static const titles = ['', 'فایل‌ها', 'مشتری‌ها', 'پیگیری‌ها'];
 
   void _openAssistant() {
     Navigator.of(context).push(CupertinoPageRoute<void>(
