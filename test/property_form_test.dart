@@ -19,7 +19,6 @@ Future<void> openPropertyForm(WidgetTester tester) async {
 Future<void> chooseCategoryAndReachSpecificDetails(
   WidgetTester tester, String category,
 ) async {
-  await tester.enterText(find.byKey(const Key('property-title')), 'پرونده آزمایشی');
   await tester.tap(find.byKey(const Key('property-type')));
   await tester.pumpAndSettle();
   await tester.tap(find.text(category).last);
@@ -46,12 +45,10 @@ void main() {
     await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
     await tester.tap(find.byKey(const Key('property-wizard-next')));
     await tester.pumpAndSettle();
-    expect(find.text('این فیلد الزامی است.'), findsNWidgets(3));
-
-    await tester.enterText(find.byKey(const Key('property-title')), 'پرونده تست');
-    await tester.tap(find.byKey(const Key('property-wizard-next')));
-    await tester.pumpAndSettle();
     expect(find.text('این فیلد الزامی است.'), findsNWidgets(2));
+
+    // Both category and transaction remain required; the display title is derived.
+    expect(find.byKey(const Key('property-title')), findsNothing);
   });
 
   testWidgets('old-property form keeps participation intent explicitly unknown', (tester) async {
