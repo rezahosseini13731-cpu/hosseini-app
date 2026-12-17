@@ -98,7 +98,7 @@ The owner-requested Version 3 scope and meeting record are maintained separately
 - `docs/V3_IMPLEMENTATION_SCOPE.md`
 - `docs/OWNER_REVIEW_MINUTES_2026-12-17.md`
 
-Current status is deliberately conservative: dashboard and follow-up UI changes are committed on `work/foundation-hardening`, with focused tests added, but they are not marked VERIFIED until GitHub Actions passes. Property and customer-profile items remain OPEN until implemented and tested.
+Current status is deliberately conservative: most owner-requested UI/prototype changes are now implemented on `work/foundation-hardening`, with focused regression tests added or revised. They are not marked VERIFIED until the latest branch head passes GitHub Actions. Native phone/SMS/social-app launching still requires Android/iOS runtime verification.
 
 
 ## افزودنی نسخه سوم — 2026-12-17
@@ -108,3 +108,19 @@ Current status is deliberately conservative: dashboard and follow-up UI changes 
 - برای هر دو مسیر ثبت پیگیری، تست صریح عدم ایجاد رکورد با عنوان/موعد خالی اضافه شد.
 - تست‌های قدیمی فرم ملک با حذف فیلد عنوان دستی هماهنگ شدند؛ عنوان نمایشی همچنان مشتق‌شده است.
 - نتیجه CI نسخه جدید هنوز دریافت/تأیید نشده است؛ هیچ موردی VERIFIED تلقی نشود.
+
+
+## آخرین اصلاحات بر اساس اولویت تصمیم‌های مالک — 2026-12-17
+
+تصمیم‌های جدیدتر بر برداشت‌های قبلی اولویت دارند. اصلاحات زیر در آخرین تغییرات شاخه اعمال شده‌اند:
+- عنوان بخش برنامه روزانه به «برنامه‌های امروز» تغییر کرد.
+- پنل مرکزی Create حفظ شد، اما عنوان تکراری «ثبت سریع» به «ایجاد مورد جدید» تغییر کرد و گزینه مستقل «ثبت پیگیری» از آن حذف شد؛ ثبت پیگیری از صفحه پیگیری‌ها/تقویم در دسترس می‌ماند.
+- دکمه مستقل دستیار از جایگاه شناور Scaffold به لایه امن محتوای اصلی منتقل شد تا خارج از محدوده صفحه قرار نگیرد و با نوار کپسولی ادغام نشود.
+- نقص واقعی ثبت اطلاعات ارتباطی اصلاح شد: Telegram و Instagram در ایجاد و ویرایش شخص اکنون در رکورد موقت نگه‌داری می‌شوند؛ تست رگرسیون برای حفظ این اطلاعات اضافه شد.
+- تست‌های داشبورد و فهرست املاک از داده نمونه صریح استفاده می‌کنند؛ تست‌های فرم برای پیمایش عناصر پایین صفحه اصلاح شدند؛ انتظار تست بایگانی با رفتار واقعی حفظ وضعیت «فروخته‌شده» هماهنگ شد.
+
+### وضعیت اعتبارسنجی
+- آخرین اجرای CI قابل مشاهده پیش از این اصلاحات: تحلیل ایستا موفق، ۷۰ تست موفق و ۱۴ تست ناموفق.
+- علت شکست‌ها بررسی شد؛ شامل finderهای تکراری پیام SnackBar، انتظارهای قدیمی UI، داده تستی ناکافی و پیمایش به عناصر خارج از viewport بود.
+- اصلاحات فوق commit شده‌اند، اما اجرای CI روی آخرین commit هنوز در دسترس/تأیید نشده است. بنابراین وضعیت کل پروژه همچنان **UNVERIFIED** است و نباید تحویل نهایی یا آماده‌بودن برای استفاده واقعی اعلام شود.
+- هیچ APK/IPA ساخته نشده، PR ادغام نشده، و backend، دیتابیس مرجع و migrations تغییر نکرده‌اند.
