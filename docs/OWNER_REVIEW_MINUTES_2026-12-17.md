@@ -174,3 +174,27 @@
 - هیچ داده واقعی مشتری یا ملک وارد نمونه UI یا Artifact نشود.
 
 **جمع‌بندی نسخه سوم:** صورت‌جلسه، نقشه فایل‌ها، تصمیم‌های مالک، محدودیت‌ها، علت خطاهای CI، commitهای اصلاحی و قدم‌های بعدی را ثبت می‌کند. وضعیت تحویل نهایی همچنان «در حال بررسی» است تا تست‌های آخرین commit موفق شوند.
+
+
+## Final CI verification — 2026-12-17
+
+The latest completed CI run is **`50147673803`** for working-branch code commit `3fe304e3f6f6c53c95e011c6c7502b792960e3ae`.
+
+| Stage | Result |
+|---|---|
+| Checkout selected source | PASS |
+| Flutter 3.50.2 installation | PASS |
+| `pubspec.lock` with `flutter pub get --enforce-lockfile` | PASS |
+| Verified lockfile artifact upload (7-day retention) | PASS |
+| Temporary Android/iOS scaffolding and launcher icon generation | PASS |
+| `flutter analyze --no-fatal-infos` | PASS |
+| Flutter regression suite | **85 tests passed** |
+| Overall workflow | **SUCCESS** |
+
+The 85-test pass verifies the current automated test suite only. It is not proof of production readiness, real-device behavior, native phone/SMS/social-app launching, secure persistence, backend connectivity, synchronization, or offline conflict handling.
+
+A non-blocking GitHub Actions warning remains: the pinned checkout and upload-artifact actions declare Node.js 20 while the runner is forcing Node.js 24. The run succeeded; action-version refresh is technical debt, not a current CI failure.
+
+No APK/IPA was built. No product code was merged into `main`; PR #1 remains open, Draft, and unmerged. Backend, database, migrations, production secrets, and release/deploy settings remain untouched.
+
+**Status:** automated foundation checks are green on the recorded code commit. Continue with owner-reviewed UI acceptance and the remaining unverified platform/data/security work; do not mark the entire product as complete.
