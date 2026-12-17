@@ -127,9 +127,18 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: Directionality(
         textDirection: TextDirection.rtl,
-        child: PropertyDetailScreen(id: property.id),
+        child: Scaffold(body: Builder(builder: (context) => Center(
+          child: FilledButton(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => PropertyDetailScreen(id: property.id),
+            )),
+            child: const Text('باز کردن پرونده'),
+          ),
+        ))),
       ),
     ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('باز کردن پرونده'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('property-archive-action')), findsOneWidget);
     await tester.tap(find.byKey(const Key('property-archive-action')));
