@@ -161,6 +161,31 @@ class PersonProfileScreen extends StatelessWidget {
                 style:TextStyle(color:HColors.muted,fontSize:10)),
             ),
           ])),
+          if(p.telegramHandle.trim().isNotEmpty || p.instagramHandle.trim().isNotEmpty)
+            Row(children:[
+              if(p.telegramHandle.trim().isNotEmpty)IconButton(
+                key:const Key('person-open-telegram'),
+                tooltip:'بازکردن Telegram',
+                onPressed:()async{
+                  final opened=await ContactActions.openTelegram(p.telegramHandle);
+                  if(!opened&&context.mounted)ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content:Text('بازکردن Telegram در این دستگاه در دسترس نیست.')),
+                  );
+                },
+                icon:const Icon(Icons.send_outlined),
+              ),
+              if(p.instagramHandle.trim().isNotEmpty)IconButton(
+                key:const Key('person-open-instagram'),
+                tooltip:'بازکردن Instagram',
+                onPressed:()async{
+                  final opened=await ContactActions.openInstagram(p.instagramHandle);
+                  if(!opened&&context.mounted)ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content:Text('بازکردن Instagram در این دستگاه در دسترس نیست.')),
+                  );
+                },
+                icon:const Icon(Icons.camera_alt_outlined),
+              ),
+            ]),
           if(tasks.isNotEmpty)...[
             const _ProfileHeading('قرارها و اقدام‌های نزدیک'),
             for(final t in tasks.take(4))ListTile(dense:true,contentPadding:EdgeInsets.zero,leading:const Icon(Icons.event_note_outlined,color:HColors.teal),title:Text(t.title,style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text('${t.visitConfirmed?'بازدید هماهنگ‌شده · ':''}${t.status} · ${formatFollowUpDateTime(t.dueAt)}'),onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>FollowUpFullDetailScreen(taskId:t.id)))),
