@@ -42,7 +42,7 @@ This document is the consolidated Version 3 delivery checklist. It is not a rele
 - [x] Add direct archive action to a property file with explicit confirmation and activity history.
 - [x] Provide one shared archive entry for all property categories; preserve sold/rented/stopped/archived distinctions and history. CI verification pending.
 - [ ] Explain/rework validity and review indicators; do not silently delete or auto-archive records.
-- [x] Remove manually entered property case title. Derive display title from property type + transaction type; no DB schema change.
+- [x] Remove manually entered property case title. Derive display title from property type + transaction type for new and edited records; no DB schema change.
 - [x] Neighborhood suggestions and an explicit add-neighborhood action; new values are reusable in the current prototype session.
 - [x] Sale: separate total price and price per square meter.
 - [x] Rent: separate deposit and monthly rent.
