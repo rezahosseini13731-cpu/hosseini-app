@@ -26,7 +26,7 @@ void main() {
   test('thousands formatter groups input without changing its numeric meaning', () {
     const formatter = PersianThousandsInputFormatter();
     final value = formatter.formatEditUpdate(
-      const TextEditingValue.empty,
+      TextEditingValue.empty,
       const TextEditingValue(text: '1234567', selection: TextSelection.collapsed(offset: 7)),
     );
     expect(value.text, '۱٬۲۳۴٬۵۶۷');
