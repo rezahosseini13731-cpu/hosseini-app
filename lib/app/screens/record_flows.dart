@@ -2481,7 +2481,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
         const Padding(padding: EdgeInsets.only(top: 22), child: Text('مشخصات ملک اداری', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
         _field(buildingAge, 'سن بنا (سال)', validator: nonNegativeNumber, keyboardType: TextInputType.number),
         _field(floor, 'طبقه', keyboardType: TextInputType.number),
-        _field(parking, 'توضیحات پارکینگ (اختیاری)'),
+        _choice('پارکینگ', parking.text.isEmpty ? 'نامشخص' : parking.text, ['نامشخص','دارد','ندارد'], (v) { parking.text = v ?? 'نامشخص'; setState(() {}); }),
         _choice('آسانسور', elevator.text.isEmpty ? 'نامشخص' : elevator.text, ['نامشخص','دارد','ندارد'], (v) { elevator.text = v ?? 'نامشخص'; setState(() {}); }),
       ]);
     } else if (isResidential) {
