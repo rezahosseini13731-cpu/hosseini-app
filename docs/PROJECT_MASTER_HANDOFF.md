@@ -2039,3 +2039,20 @@ Implemented in Flutter source on `work/foundation-hardening`:
 - Preserved the existing five destinations and the separate lower-right HOSSEINI AI orb. The center Create action remains unchanged.
 
 **Validation boundary:** source was updated through GitHub. Flutter formatting, static analysis, widget tests, Android/iOS device layout, and reduced-motion behavior have not yet been run for this increment. Do not treat this as verified or build an APK until the normal CI/test gate is run. The app still has only its previously implemented light theme; Dark/System selection, persistence, and a final dark palette are not implemented by this code increment.
+
+
+## 19. Standalone floating navigation capsule — 2026-12-17
+
+### Implementation
+- Extracted the bottom navigation into `lib/app/shell/hosseini_navigation_dock.dart` as a standalone Flutter component with explicit selected-index, destination-selection and create-action inputs.
+- The four page destinations remain Home, Files, Customers and Follow-ups. The central Create (+) action is now the fifth physical position inside the capsule.
+- Removed the previous `BottomAppBar` notch and the separate center-docked FloatingActionButton; the create action is now owned by the capsule component.
+- Kept the HOSSEINI AI orb separate from the capsule in the app shell.
+- Added responsive width constraints, a full pill silhouette, frosted surface, restrained shadow/border, selected-state animation, semantic labels/tooltips and reduced-motion handling.
+- Added `test/navigation_dock_test.dart` for destination rendering, callback separation and reduced-motion rendering.
+
+### Boundaries and verification
+- Changes are on `work/foundation-hardening`; PR #1 remains Draft/Open/Unmerged.
+- Flutter format, static analysis and automated test execution have not yet been run for this increment. Do not report the new widget tests as passing until CI completes.
+- No APK/IPA build, device visual test, merge, release or deployment was performed.
+- Backend, database, migrations, authentication, persistence, synchronization and AI integration were not changed.
