@@ -658,7 +658,7 @@ class _TaskDialogState extends State<_TaskDialog> {
   ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('انصراف')),FilledButton(onPressed:(){
     if(title.text.trim().isEmpty||dueAt==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('عنوان و موعد دقیق الزامی است.')));return;}
     Navigator.pop(context,_TaskDraft(title.text,type,dueAt!,_withRelationshipNotes(description.text,personText.text,propertyText.text),null,null,null));
-  },child:const Text('ثبت پیگیری'))]);
+  },child:const Text('ثبت پیگیری'),key:const Key('task-dialog-save'))]);
 }
 PersonRecord? _person(int id){for(final p in DemoRecords.instance.people){if(p.id==id)return p;}return null;}
 PropertyRecord? _property(int id){for(final p in DemoRecords.instance.properties){if(p.id==id)return p;}return null;}
