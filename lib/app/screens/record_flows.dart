@@ -805,10 +805,14 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
             showSelectedIcon: false,
             segments: const [
               ButtonSegment(value: false, label: Text('فایل‌های فعال')),
-              ButtonSegment(value: true, label: Text('بایگانی این دسته')),
+              ButtonSegment(value: true, label: Text('بایگانی همه املاک')),
             ],
             selected: {archiveView},
-            onSelectionChanged: (value) => setState(() => archiveView = value.first),
+            onSelectionChanged: (value) => setState(() {
+              archiveView = value.first;
+              typeFilter = 'همه';
+              statusFilter = 'همه وضعیت‌ها';
+            }),
           ),
           const SizedBox(height: 12),
           Row(children: [
@@ -1099,6 +1103,29 @@ class PropertyDetailScreen extends StatelessWidget {
       ];
       return Scaffold(
         appBar: AppBar(title: const Text('جزئیات ملک'), actions: [
+          if (!['فروخته‌شده', 'اجاره‌رفته', 'بایگانی'].contains(p.status))
+            IconButton(
+              key: const Key('property-archive-action'),
+              tooltip: 'بایگانی ملک',
+              onPressed: () async {
+                final approved = await showDialog<bool>(
+                  context: context,
+                  builder: (dialogContext) => AlertDialog(
+                    title: const Text('بایگانی این ملک؟'),
+                    content: const Text('پرونده به بخش بایگانی همه املاک منتقل می‌شود. سوابق و پیشنهادهای معامله حذف یا تغییر نمی‌کنند.'),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('انصراف')),
+                      FilledButton.tonal(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('بایگانی ملک')),
+                    ],
+                  ),
+                );
+                if (approved == true) {
+                  DemoRecords.instance.updateProperty(p.copyWith(status: 'بایگانی'));
+                  if (context.mounted) Navigator.of(context).pop();
+                }
+              },
+              icon: const Icon(Icons.archive_outlined),
+            ),
           IconButton(
             tooltip: 'افزودن پیشنهاد معامله',
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(
