@@ -2095,10 +2095,10 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   late String participationIntent = _initial('participationIntent', widget.existing?.details.participationIntent ?? 'نامشخص');
   String get _displayTitle => widget.existing?.title ?? [type, deal].where((part) => part.trim().isNotEmpty).join(' ');
   String get _financialTerms {
-    if (deal == 'فروش') {
+    if (deal == 'فروش' && saleTotalPrice.text.trim().isNotEmpty && salePricePerMeter.text.trim().isNotEmpty) {
       return 'قیمت کل: ${formatPersianNumber(saleTotalPrice.text)} تومان · قیمت هر متر: ${formatPersianNumber(salePricePerMeter.text)} تومان';
     }
-    if (deal == 'اجاره') {
+    if (deal == 'اجاره' && rentDeposit.text.trim().isNotEmpty && rentMonthly.text.trim().isNotEmpty) {
       return 'ودیعه: ${formatPersianNumber(rentDeposit.text)} تومان · اجاره ماهانه: ${formatPersianNumber(rentMonthly.text)} تومان';
     }
     return '';
