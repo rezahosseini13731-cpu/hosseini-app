@@ -32,9 +32,16 @@ if info_plist.is_file():
             let arguments = call.arguments as? [String: Any],
             let raw = arguments["uri"] as? String,
             let url = URL(string: raw),
-            let scheme = url.scheme,
-            ["tel", "sms"].contains(scheme) else {
-        result(FlutterError(code: "invalid_uri", message: "Only tel and sms links are supported.", details: nil))
+            let scheme = url.scheme else {
+        result(FlutterError(code: "invalid_uri", message: "A valid contact URI is required.", details: nil))
+        return
+      }
+      let host = url.host?.lowercased() ?? ""
+      let isPhoneAction = ["tel", "sms"].contains(scheme)
+      let isSocialAction = scheme == "https" &&
+        ["t.me", "instagram.com", "www.instagram.com"].contains(host)
+      guard isPhoneAction || isSocialAction else {
+        result(FlutterError(code: "invalid_uri", message: "Only tel, sms, Telegram and Instagram links are supported.", details: nil))
         return
       }
       UIApplication.shared.open(url, options: [:]) { opened in
@@ -59,9 +66,16 @@ if info_plist.is_file():
               let arguments = call.arguments as? [String: Any],
               let raw = arguments["uri"] as? String,
               let url = URL(string: raw),
-              let scheme = url.scheme,
-              ["tel", "sms"].contains(scheme) else {
-          result(FlutterError(code: "invalid_uri", message: "Only tel and sms links are supported.", details: nil))
+              let scheme = url.scheme else {
+          result(FlutterError(code: "invalid_uri", message: "A valid contact URI is required.", details: nil))
+          return
+        }
+        let host = url.host?.lowercased() ?? ""
+        let isPhoneAction = ["tel", "sms"].contains(scheme)
+        let isSocialAction = scheme == "https" &&
+          ["t.me", "instagram.com", "www.instagram.com"].contains(host)
+        guard isPhoneAction || isSocialAction else {
+          result(FlutterError(code: "invalid_uri", message: "Only tel, sms, Telegram and Instagram links are supported.", details: nil))
           return
         }
         UIApplication.shared.open(url, options: [:]) { opened in
@@ -102,13 +116,16 @@ class MainActivity : FlutterActivity() {
                 }
                 val raw = call.argument<String>("uri")
                 val uri = raw?.let { Uri.parse(it) }
-                val intent = if (uri == null) null else when (uri.scheme) {
-                    "tel" -> Intent(Intent.ACTION_DIAL, uri)
-                    "sms" -> Intent(Intent.ACTION_SENDTO, uri)
+                val intent = if (uri == null) null else when {
+                    uri.scheme == "tel" -> Intent(Intent.ACTION_DIAL, uri)
+                    uri.scheme == "sms" -> Intent(Intent.ACTION_SENDTO, uri)
+                    uri.scheme == "https" && uri.host?.lowercase()?.let {
+                        it in setOf("t.me", "instagram.com", "www.instagram.com")
+                    } == true -> Intent(Intent.ACTION_VIEW, uri)
                     else -> null
                 }
                 if (intent == null) {
-                    result.error("invalid_uri", "Only tel and sms links are supported.", null)
+                    result.error("invalid_uri", "Only tel, sms, Telegram and Instagram links are supported.", null)
                     return@setMethodCallHandler
                 }
                 try {
@@ -127,4 +144,4 @@ class MainActivity : FlutterActivity() {
 if not configured:
     raise SystemExit("No generated Android or iOS platform files were found. Run flutter create first.")
 
-print("Configured mobile photo-library metadata and tel/sms handoff channels.")
+print("Configured mobile photo-library metadata and contact handoff channels.")
