@@ -304,6 +304,8 @@ void main() {
     expect(find.text('سایر اشخاص'), findsOneWidget);
     await tester.tap(find.text('مشتری نمونه اول'));
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('person-open-telegram')), findsNothing);
+    expect(find.byKey(const Key('person-open-instagram')), findsNothing);
     expect(find.text('اطلاعات مشتری'), findsOneWidget);
     await tester.tap(find.text('اطلاعات مشتری'));
     await tester.pumpAndSettle();
