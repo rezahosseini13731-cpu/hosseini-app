@@ -98,7 +98,7 @@ void main() {
   testWidgets('dashboard is minimal and shows meaningful empty states', (tester) async {
     await pumpDashboard(tester);
     await tester.pumpAndSettle();
-    expect(find.text('برنامه امروز'), findsOneWidget);
+    expect(find.text('برنامه‌های امروز'), findsOneWidget);
     expect(find.text('پیگیری‌های مهم'), findsOneWidget);
     expect(find.text('آگهی‌های فعال'), findsOneWidget);
     expect(find.text('فایل‌های اخیر'), findsNothing);
@@ -424,7 +424,7 @@ void main() {
       containsAll(['نیاز مشتری ثبت شد', 'تغییر مرحله', 'تغییر اولویت']));
   });
 
-  testWidgets('central create action exposes all five quick actions', (tester) async {
+  testWidgets('central create action exposes remaining non-duplicate creation paths', (tester) async {
     await pumpAppShell(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('ثبت مورد جدید'));
@@ -432,7 +432,7 @@ void main() {
     expect(find.text('ثبت ملک'), findsOneWidget);
     expect(find.text('ثبت مشتری'), findsOneWidget);
     expect(find.text('ثبت بازدید'), findsOneWidget);
-    expect(find.text('ثبت پیگیری'), findsOneWidget);
+    expect(find.text('ثبت پیگیری'), findsNothing);
     expect(find.text('یادداشت سریع'), findsOneWidget);
   });
 
