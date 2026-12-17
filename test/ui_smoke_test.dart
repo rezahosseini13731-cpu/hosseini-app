@@ -161,8 +161,8 @@ void main() {
       find.byType(Scrollable).first,
       const Offset(0, -280),
     );
-    expect(find.byKey(const Key('active-listing-$firstId')), findsOneWidget);
-    expect(find.byKey(const Key('home-active-plaque-$firstId')), findsOneWidget);
+    expect(find.byKey(Key('active-listing-$firstId')), findsOneWidget);
+    expect(find.byKey(Key('home-active-plaque-$firstId')), findsOneWidget);
     final horizontalScroll = find.descendant(
       of: find.byKey(const Key('home-active-listings')),
       matching: find.byType(Scrollable),
@@ -170,7 +170,7 @@ void main() {
     expect(horizontalScroll, findsOneWidget);
     await tester.drag(horizontalScroll, const Offset(-300, 0));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('active-listing-$secondId')), findsOneWidget);
+    expect(find.byKey(Key('active-listing-$secondId')), findsOneWidget);
   });
 
   testWidgets('five-position navigation opens the files screen', (tester) async {
