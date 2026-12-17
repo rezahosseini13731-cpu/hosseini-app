@@ -32,7 +32,7 @@ class HosseiniNavigationDock extends StatelessWidget {
       selectedIcon: Icons.domain_rounded,
     ),
     _DockItemData(
-      label: 'اشخاص',
+      label: 'مشتری‌ها',
       icon: Icons.people_outline_rounded,
       selectedIcon: Icons.people_rounded,
     ),
@@ -213,20 +213,9 @@ class _DockDestination extends StatelessWidget {
                         size: 23,
                       ),
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      data.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.fade,
-                      softWrap: false,
-                      style: TextStyle(
-                        color: foreground,
-                        fontSize: 10.5,
-                        height: 1.1,
-                        fontWeight:
-                            selected ? FontWeight.w800 : FontWeight.w600,
-                      ),
-                    ),
+                    // Labels remain available to assistive technology and
+                    // tooltips; the visible dock intentionally uses icons only.
+
                   ],
                 ),
               ),
