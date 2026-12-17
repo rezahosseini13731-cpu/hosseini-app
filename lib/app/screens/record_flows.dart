@@ -1323,6 +1323,10 @@ class _OwnershipSection extends StatelessWidget {
               TextFormField(
                 controller: controller,
                 keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9۰-۹٠-٩٬,٫.]')),
+                  const PersianThousandsInputFormatter(),
+                ],
                 decoration: const InputDecoration(labelText: 'درصد سهم مالکیت'),
                 validator: (value) {
                   final amount = int.tryParse(_normalizeOwnerDigits(value ?? '').trim());
