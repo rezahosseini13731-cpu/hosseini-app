@@ -120,3 +120,17 @@ The bottom navigation has been extracted from `AppShell` into
 - A dedicated widget test file covers the four destinations, center Create action, callback separation and reduced-motion rendering.
 
 **Validation boundary:** source and widget tests have been added to the working branch. Flutter formatter, analyzer and automated test execution have not yet been run for this increment. No Android/iOS device layout review or APK/IPA build has been performed. The current light-theme tokens are reused; this does not implement Dark/System themes or finalize the brand palette.
+
+
+## Owner feedback implementation scope — 2026-12-17
+
+The latest owner review and source gap audit are documented in
+`docs/OWNER_FEEDBACK_IMPLEMENTATION_PLAN_2026-12-17.md`.
+
+Additional requirements include a global property archive, direct archive action on Property Detail, simpler customer communications with explicitly associated Telegram/Instagram contacts, a standalone Jalali calendar entry, a streamlined Follow-ups screen, free-text task associations, a verified follow-up save path, generated property titles, reusable neighborhood choices, three-state parking/elevator values, transaction-specific pricing, reusable number grouping and Persian amount words, and a Home dashboard with daily quote and swipeable active ads.
+
+The earlier visual direction remains in force: luxury/minimal HOSSEINI styling, a true floating capsule, icon-only navigation, separate assistant orb/transition, Light/Dark/System appearance and reduced-motion support. The latest navigation increment hides visible captions and renames the Customers destination to «مشتری‌ها» while retaining accessible labels and tooltips.
+
+The new owner review supersedes the older per-category archive presentation with one global archive and requests that the visible incoming-items section be removed from the ordinary Follow-ups screen; underlying incoming data/history must remain intact.
+
+**Implementation status:** the new checklist is approved and documented. Only the icon-only navigation / Customers label portion has been implemented in source at this point. Other items remain pending implementation and verification. No backend/database/migration changes or APK/IPA build are authorized.
