@@ -119,6 +119,7 @@ void main() {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
 
+    print('STARTUP_DEBUG appShell=${find.byType(AppShell).evaluate().length} dashboard=${find.byType(DashboardScreen).evaluate().length} scaffolds=${find.byType(Scaffold).evaluate().length} quote=${find.byKey(const Key('home-daily-quote')).evaluate().length}');
     expect(find.byType(AppShell), findsOneWidget);
     expect(find.byKey(const Key('home-daily-quote')), findsOneWidget);
     expect(find.text('برنامه‌های امروز'), findsOneWidget);
