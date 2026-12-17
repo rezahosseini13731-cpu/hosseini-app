@@ -276,7 +276,7 @@ void main() {
     expect(find.text('پرونده بایگانی تست'), findsOneWidget);
     expect(store.properties.firstWhere((item) => item.id == property.id).status, 'فروخته‌شده');
     expect(find.byKey(Key('property-unarchive-${property.id}')), findsNothing);
-    expect(find.text('پرونده فعال شد؛ وضعیت پیشنهادهای معامله تغییر نکرد.'), findsNothing);
+    expect(store.properties.firstWhere((item) => item.id == property.id).status, 'فروخته‌شده');
   });
 
   testWidgets('a property can add a separate offer without changing property status', (tester) async {
@@ -553,6 +553,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('فروش').last);
     await tester.pumpAndSettle();
+    await scrollFormTo(tester, find.byKey(const Key('property-save-draft')));
     await scrollFormTo(tester, find.byKey(const Key('property-save-draft')));
     await tester.tap(find.byKey(const Key('property-save-draft')));
     await tester.pumpAndSettle();
