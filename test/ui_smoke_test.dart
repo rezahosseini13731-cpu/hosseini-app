@@ -728,6 +728,44 @@ void main() {
     expect(store.people.firstWhere((person) => person.id == existingId).roles, contains('مالک'));
   });
 
+  testWidgets('editing a property updates its record and returns to its detail', (tester) async {
+    const propertyId = 1;
+    await tester.pumpWidget(MaterialApp(
+      theme: HosseiniTheme.light,
+      home: Directionality(
+        textDirection: TextDirection.rtl,
+        child: const PropertyDetailScreen(id: propertyId),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('ویرایش مشخصات ملک'));
+    await tester.pumpAndSettle();
+    expect(find.text('ویرایش پرونده ملک'), findsOneWidget);
+
+    await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
+    await tester.tap(find.byKey(const Key('property-wizard-next')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('property-neighborhood')), 'جردن تست');
+    await tester.enterText(find.byKey(const Key('property-size')), '۱۲۵');
+
+    for (var step = 0; step < 4; step++) {
+      await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
+      await tester.tap(find.byKey(const Key('property-wizard-next')));
+      await tester.pumpAndSettle();
+    }
+
+    await scrollFormTo(tester, find.byKey(const Key('property-save')));
+    await tester.tap(find.byKey(const Key('property-save')));
+    await tester.pumpAndSettle();
+
+    final updated = DemoRecords.instance.properties.firstWhere((item) => item.id == propertyId);
+    expect(updated.neighborhood, 'جردن تست');
+    expect(updated.size, '۱۲۵');
+    expect(find.byKey(const Key('property-detail-screen')), findsOneWidget,
+      reason: 'Saving an edit must return to the property detail, not discard its route.');
+  });
+
   testWidgets('assistant orb opens the assistant screen', (tester) async {
     await pumpAppShell(tester);
     await tester.pumpAndSettle();
