@@ -6,7 +6,7 @@
 **Working branch:** `work/foundation-hardening`  
 **Current pull request:** [#1 — Foundation hardening and CI preparation](https://github.com/rezahosseini13731-cpu/hosseini-app/pull/1)  
 **PR state at last check:** Open, Draft, not merged.  
-**Last repository snapshot checked:** 2026-12-16; latest commit returned by repository commit search: `7983ffbbec249b673e115099fd6a7975ef0daf73`.  
+**Last repository snapshot checked:** 2026-12-17; latest verified product-code commit: `3fe304e3f6f6c53c95e011c6c7502b792960e3ae`; latest final CI run: `50147673803` (SUCCESS, 85 tests passed).  
 **Important:** This document is a product and project handoff, not a claim that every approved requirement is implemented or that the current source has just passed a complete engineering audit.
 
 ---
@@ -2158,7 +2158,7 @@ The first manual run against `main` (`50142185157`) failed during `flutter pub g
 - `5383b401392c59448019493bf736be1c842ec126` — select the target's nearest Scrollable ancestor, account for repeated labels, and ensure the monthly rent field is visible in its test.
 - `87235b8d6c33ac6211e8a3f48dd56d40890d56dd` — let the first validation Snackbar clear before asserting the second follow-up form.
 
-These commits are **corrections committed, not yet verified**. Do not mark the failures fixed until a complete CI run against the resulting branch state passes. The rerun `50143942850` was started against code commit `87235b8d6c33ac6211e8a3f48dd56d40890d56dd`; its final conclusion must be checked in GitHub Actions and recorded in the handoff.
+These corrective commits were verified by the final CI run `50147673803` against code commit `3fe304e3f6f6c53c95e011c6c7502b792960e3ae`: static analysis passed and all 85 regression tests passed. This is an automated baseline pass, not a complete product acceptance.
 
 ### Current workflow boundary
 
@@ -2166,11 +2166,11 @@ The Flutter CI workflow only verifies the lockfile, generates temporary platform
 
 ### Required next actions
 
-1. Poll the newest run after the latest documentation commit and confirm the exact source ref checked out.
-2. Resolve any remaining failures from logs without weakening assertions or deleting tests.
-3. Review the focused tests for property creation/drafts, sale/rent amount words, assistant hit target, and both follow-up save paths.
-4. Keep Android/iOS native phone/SMS/social-app launching marked unverified until native handlers are inspected and platform/device tests pass.
-5. Update `docs/V3_IMPLEMENTATION_SCOPE.md` and the owner minutes only with evidence-backed status changes.
+1. Complete owner visual acceptance of the remaining dashboard, property, customer and follow-up screens against the approved review notes.
+2. Inspect and verify Android/iOS native phone, SMS, Telegram and Instagram launch handlers on supported devices or simulators; generator changes alone are not proof.
+3. Keep encrypted durable persistence, backend integration, controlled sync, offline conflict handling, authentication and authorization as explicitly unimplemented until separately designed, approved and tested.
+4. Update `docs/V3_IMPLEMENTATION_SCOPE.md` only when each remaining item has direct implementation and verification evidence.
+5. Preserve the existing approval boundaries for APK/IPA builds, merge, release, publish and deploy.
 
 All existing guardrails remain active: no APK/IPA build, merge, release, publish or deploy without separate explicit approval; no changes to FastAPI/backend, `hosseini_ai.db`, its backup, schema, migrations, production settings, secrets or credentials.
 
