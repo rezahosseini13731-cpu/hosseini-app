@@ -70,13 +70,19 @@ void main() {
     expect(store.incoming.any((row) => row.id == dismissed.id), isFalse);
   });
 
-  testWidgets('Follow-ups screen exposes the approved work groups and incoming section', (tester) async {
+  testWidgets('Follow-ups screen hides incoming items from the ordinary view and preserves their records', (tester) async {
+    final store = FollowUpRecords.instance;
+    final incoming = store.addIncoming(type: 'درخواست بازدید', title: 'ورودی فقط برای تاریخچه');
     await tester.pumpWidget(const MaterialApp(home: Scaffold(body: FollowUpsScreen())));
     await tester.pumpAndSettle();
-    expect(find.text('ورودی‌های جدید'), findsOneWidget);
+    expect(find.text('ورودی‌های جدید'), findsNothing);
+    expect(find.text('ورودی فقط برای تاریخچه'), findsNothing);
+    expect(store.incoming.any((row) => row.id == incoming.id), isTrue);
     expect(find.text('عقب‌افتاده'), findsOneWidget);
     expect(find.text('امروز'), findsOneWidget);
     expect(find.text('آینده'), findsOneWidget);
+    expect(find.byKey(const Key('followups-calendar-toggle')), findsOneWidget);
+    expect(find.byKey(const Key('followups-add-task')), findsOneWidget);
   });
   test('task notes are timestamped, newest first and reflected in activity', () {
     final store = FollowUpRecords.instance;
@@ -109,28 +115,21 @@ void main() {
       requestedVisitAt: DateTime.now().toUtc().add(const Duration(days: 1))), throwsArgumentError);
   });
 
-  testWidgets('incoming decisions stay hidden until expansion and resolved evidence is retained', (tester) async {
+  testWidgets('incoming decisions are absent from ordinary follow-ups but remain in store history', (tester) async {
     final store = FollowUpRecords.instance;
     final item = store.addIncoming(type: 'درخواست بازدید', title: 'درخواست بازدید ویژه تست',
       detail: 'مشتری عصر را ترجیح می‌دهد.');
     await tester.pumpWidget(const MaterialApp(home: Scaffold(body: FollowUpsScreen())));
     await tester.pumpAndSettle();
 
+    expect(find.text('درخواست بازدید ویژه تست'), findsNothing);
     expect(find.text('ثبت بازدید هماهنگ‌شده'), findsNothing);
-    await tester.tap(find.text('درخواست بازدید ویژه تست').first);
-    await tester.pumpAndSettle();
-    expect(find.text('اصل درخواست مشتری'), findsOneWidget);
-    expect(find.text('شخص مرتبط: مشخص نشده است.'), findsOneWidget);
-    expect(find.text('ثبت بازدید هماهنگ‌شده'), findsOneWidget);
-
+    expect(store.incoming.any((row) => row.id == item.id), isTrue);
     store.dismissIncoming(item.id);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('ورودی‌های بررسی‌شده'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('درخواست بازدید ویژه تست'));
-    await tester.pumpAndSettle();
-    expect(find.text('ورودی رد / بسته شد'), findsOneWidget);
-    expect(find.text('مشتری عصر را ترجیح می‌دهد.'), findsOneWidget);
+    expect(store.incoming.any((row) => row.id == item.id), isFalse);
+    expect(store.resolvedIncoming.any((row) => row.id == item.id), isTrue);
+    expect(store.resolvedIncoming.firstWhere((row) => row.id == item.id).detail,
+      'مشتری عصر را ترجیح می‌دهد.');
   });
 
   test('task links reject mismatched offer and property records', () {
