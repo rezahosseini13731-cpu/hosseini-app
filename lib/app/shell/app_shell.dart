@@ -227,50 +227,6 @@ class _AssistantOrbButton extends StatelessWidget {
       );
 }
 
-class _NavItem extends StatelessWidget {
-  const _NavItem({
-    required this.icon, required this.selectedIcon, required this.label,
-    required this.selected, required this.onTap,
-  });
-  final IconData icon;
-  final IconData selectedIcon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = selected ? HColors.teal : HColors.muted;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 3),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-              decoration: BoxDecoration(
-                color: selected ? HColors.primary.withValues(alpha: .24) : Colors.transparent,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Icon(selected ? selectedIcon : icon, color: color, size: 25),
-            ),
-            const SizedBox(height: 4),
-            Text(label, style: TextStyle(
-              color: color, fontSize: 11,
-              fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
-            )),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _CreateGridAction extends StatelessWidget {
   const _CreateGridAction({required this.icon, required this.title, required this.onTap});
   final IconData icon;
