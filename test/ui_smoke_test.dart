@@ -208,8 +208,10 @@ void main() {
 
     await tester.tap(find.byKey(const Key('files-category-مسکونی')));
     await tester.pumpAndSettle();
-    await scrollFormTo(tester, find.text('فایلی با این مشخصات پیدا نشد.'));
-    expect(find.text('فایلی با این مشخصات پیدا نشد.'), findsOneWidget);
+    // The earlier active-listings test deliberately seeds one residential
+    // property in the shared in-memory store; selecting this category must show it.
+    expect(find.text('آگهی افقی دوم'), findsOneWidget);
+    expect(find.text('فایلی با این مشخصات پیدا نشد.'), findsNothing);
 
     await scrollFormTo(tester, find.byIcon(Icons.view_list_rounded));
     await tester.tap(find.byIcon(Icons.view_list_rounded));
@@ -576,6 +578,8 @@ void main() {
     await tester.tap(find.byKey(const Key('property-save-draft')));
     await tester.pumpAndSettle();
 
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('nav-destination-files')));
     await tester.pumpAndSettle();
     await scrollFormTo(tester, find.text('پیش‌نویس‌های ناتمام'));
     await tester.tap(find.text('پیش‌نویس‌های ناتمام'));
