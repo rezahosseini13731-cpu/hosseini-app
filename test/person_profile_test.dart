@@ -87,6 +87,36 @@ void main() {
     expect(() => store.addPersonNote(person.id, '  '), throwsArgumentError);
   });
 
+  test('verified social handles are preserved when a person is created and edited', () {
+    final store = DemoRecords.instance;
+    store.addPerson(PersonRecord(
+      id: 0,
+      name: 'حساب‌های ارتباطی تست',
+      phone: '',
+      roles: const {'مشتری'},
+      areas: '',
+      telegramHandle: '@hosseini_test',
+      instagramHandle: 'hosseini.test',
+    ));
+    final person = store.people.first;
+    expect(person.telegramHandle, '@hosseini_test');
+    expect(person.instagramHandle, 'hosseini.test');
+
+    store.updatePerson(PersonRecord(
+      id: person.id,
+      name: person.name,
+      phone: person.phone,
+      roles: person.roles,
+      areas: person.areas,
+      notes: person.notes,
+      telegramHandle: '@hosseini_test_updated',
+      instagramHandle: 'hosseini.test.updated',
+    ));
+    final updated = store.people.firstWhere((item) => item.id == person.id);
+    expect(updated.telegramHandle, '@hosseini_test_updated');
+    expect(updated.instagramHandle, 'hosseini.test.updated');
+  });
+
   test('person store rejects missing identity, empty roles and invalid phone formats', () {
     final store = DemoRecords.instance;
     expect(() => store.addPerson(PersonRecord(id: 0, name: ' ', phone: '09120000000',
