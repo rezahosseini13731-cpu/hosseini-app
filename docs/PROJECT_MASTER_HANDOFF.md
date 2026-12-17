@@ -2157,8 +2157,13 @@ The first manual run against `main` (`50142185157`) failed during `flutter pub g
 - `0e6488797642864895a86c5c2ecfcfc63282881b` — make the customer-stage dropdown expand and ellipsize long labels.
 - `5383b401392c59448019493bf736be1c842ec126` — select the target's nearest Scrollable ancestor, account for repeated labels, and ensure the monthly rent field is visible in its test.
 - `87235b8d6c33ac6211e8a3f48dd56d40890d56dd` — let the first validation Snackbar clear before asserting the second follow-up form.
+- `1ab85de3427cb5244144c003c5a7a99f0894674f` — add a stable property-form scroll key for focused tests.
+- `63a9acc5e2cf62a2510fa0748818348f9da34403` — isolate follow-up composer validation feedback in its own ScaffoldMessenger to prevent duplicate SnackBars.
+- `16c188b68bb195a6172196c9c31bbdf59d429caa`, `1dfe3f72b4b9bb66be4a323888d2fccd81550533`, `fe28c8f766bd31e5438322f5811f1c22c60180ef`, and `4a5aa94756ea93bbaebfab71000cd617e2f3c949` — make lazy-list regression scrolling target the active outer list surface.
+- `88cac32277585bef43c8f69964bf2011bd024993` and `133ba83c4f758ac8bc10d375faf9c271b6fa117d` — make the Files filter fixture independent and test draft recovery after explicitly returning to Files.
+- `3fe304e3f6f6c53c95e011c6c7502b792960e3ae` — account for the sale label appearing in both the filter and property card.
 
-These corrective commits were verified by the final CI run `50147673803` against code commit `3fe304e3f6f6c53c95e011c6c7502b792960e3ae`: static analysis passed and all 85 regression tests passed. This is an automated baseline pass, not a complete product acceptance.
+The intermediate run `50147254268` reached 84 passing tests with one remaining duplicate-label expectation. After that expectation was corrected, the final CI run `50147673803` against code commit `3fe304e3f6f6c53c95e011c6c7502b792960e3ae`: static analysis passed and all 85 regression tests passed. This is an automated baseline pass, not a complete product acceptance.
 
 ### Current workflow boundary
 
