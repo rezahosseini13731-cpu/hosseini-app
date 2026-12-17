@@ -161,3 +161,12 @@ The working branch now also includes:
 - Customer contact history is simplified. Telegram/Instagram handles are explicit person fields; corresponding icons appear only when saved. No handle is inferred from a phone number.
 
 **Open verification:** GitHub Actions must pass for these changes. Native phone/SMS/social URL launching still requires confirmation of Android and iOS platform handlers; UI presence alone is not proof that the external app opens.
+
+
+## Version 3 follow-up — 2026-12-17
+- Dashboard appointment and important-follow-up cards have a slightly larger minimum height and more balanced content padding.
+- Create-sheet action tiles now constrain labels to one line and use taller cells to avoid vertical overflow on compact phones.
+- A completely empty property draft is rejected with a visible message; partial drafts are retained only when at least one meaningful field or attachment exists. Drafts remain in-memory only.
+- Person creation still requires a non-empty name and at least one role; phone remains optional by approved design.
+- Both follow-up creation paths require a non-empty title and a future due date. Empty submissions must not add a task; free-text person/property references remain optional notes and never link or mutate canonical records.
+- These source changes and regression tests are committed to `work/foundation-hardening`. CI has not yet run on the new head; do not mark the changes verified until the checks execute successfully.
