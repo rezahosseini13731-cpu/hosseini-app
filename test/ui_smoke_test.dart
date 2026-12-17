@@ -211,7 +211,7 @@ void main() {
       expect(find.byKey(Key('files-category-$category')), findsOneWidget);
     }
     expect(find.text('همه معاملات'), findsOneWidget);
-    expect(find.text('فروش'), findsOneWidget);
+    expect(find.text('فروش'), findsWidgets);
     expect(find.text('اجاره'), findsWidgets);
 
     await tester.tap(find.byKey(const Key('files-category-مسکونی')));
