@@ -191,7 +191,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('پرونده بایگانی تست'), findsOneWidget);
     expect(store.properties.firstWhere((item) => item.id == property.id).status, 'فروخته‌شده');
-    expect(find.byTooltip('بازگرداندن به فایل‌های فعال'), findsNothing);
+    expect(find.byKey(Key('property-unarchive-${property.id}')), findsNothing);
     expect(find.text('پرونده فعال شد؛ وضعیت پیشنهادهای معامله تغییر نکرد.'), findsOneWidget);
   });
 
