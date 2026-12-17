@@ -37,7 +37,9 @@ void main() {
     await tester.tap(find.byKey(const Key('followups-add-task')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'پیگیری از مسیر دیالوگ');
+    await tester.ensureVisible(find.byKey(const Key('task-dialog-person')));
     await tester.enterText(find.byKey(const Key('task-dialog-person')), 'مالک احتمالی جدید');
+    await tester.ensureVisible(find.byKey(const Key('task-dialog-property')));
     await tester.enterText(find.byKey(const Key('task-dialog-property')), 'دفتر خیابان مثال');
     await _selectTomorrowAndConfirmTime(tester, find.byKey(const Key('task-dialog-due')));
     await tester.ensureVisible(find.byKey(const Key('task-dialog-save')));
@@ -59,7 +61,9 @@ void main() {
     await tester.tap(find.text('باز کردن فرم'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('quick-followup-title')), 'پیگیری از مسیر پنل');
+    await tester.ensureVisible(find.byKey(const Key('quick-followup-person')));
     await tester.enterText(find.byKey(const Key('quick-followup-person')), 'مشتری معرفی‌شده');
+    await tester.ensureVisible(find.byKey(const Key('quick-followup-property')));
     await tester.enterText(find.byKey(const Key('quick-followup-property')), 'ملک در محدوده ونک');
     await _selectTomorrowAndConfirmTime(tester, find.byKey(const Key('quick-followup-due')));
     await tester.ensureVisible(find.byKey(const Key('quick-followup-save')));
