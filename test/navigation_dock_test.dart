@@ -24,6 +24,7 @@ void main() {
     expect(find.byTooltip('فایل‌ها'), findsOneWidget);
     expect(find.byTooltip('مشتری‌ها'), findsOneWidget);
     expect(find.byTooltip('پیگیری‌ها'), findsOneWidget);
+    expect(find.text('مشتری‌ها'), findsNothing);
     expect(find.byKey(const Key('nav-create-action')), findsOneWidget);
     expect(find.byType(HosseiniNavigationDock), findsOneWidget);
   });
