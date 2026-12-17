@@ -282,7 +282,7 @@ class _ActiveListings extends StatelessWidget {
                     fit: StackFit.expand,
                     children: [
                       if (cover != null)
-                        Image.file(File(cover.path), fit: BoxFit.cover,
+                        Image.file(File(cover.path), key: Key('home-active-photo-${property.id}'), fit: BoxFit.cover,
                           errorBuilder: (_, __, ___) => const ColoredBox(color: HColors.secondary))
                       else
                         const DecoratedBox(
@@ -302,6 +302,7 @@ class _ActiveListings extends StatelessWidget {
                         ),
                       )),
                       Positioned(left: 8, right: 8, bottom: 7, child: Container(
+                        key: Key('home-active-plaque-${property.id}'),
                         padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
                         decoration: BoxDecoration(
                           color: HColors.surface.withValues(alpha: .97),
