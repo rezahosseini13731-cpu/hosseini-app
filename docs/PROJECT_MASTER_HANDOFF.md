@@ -1,7 +1,7 @@
 # HOSSEINI REAL ESTATE — Project Master Handoff
 
 **Document status:** Owner-requested project entry point; maintained as a living handoff.  
-**Snapshot date:** 2026-12-17  
+**Snapshot date:** 2026-12-17 (CI green on 2026-12-17)  
 **Repository:** `rezahosseini13731-cpu/hosseini-app`  
 **Working branch:** `work/foundation-hardening`  
 **Current pull request:** [#1 — Foundation hardening and CI preparation](https://github.com/rezahosseini13731-cpu/hosseini-app/pull/1)  
@@ -2173,3 +2173,20 @@ The Flutter CI workflow only verifies the lockfile, generates temporary platform
 5. Update `docs/V3_IMPLEMENTATION_SCOPE.md` and the owner minutes only with evidence-backed status changes.
 
 All existing guardrails remain active: no APK/IPA build, merge, release, publish or deploy without separate explicit approval; no changes to FastAPI/backend, `hosseini_ai.db`, its backup, schema, migrations, production settings, secrets or credentials.
+
+
+## Final automated verification — 2026-12-17
+
+Run `50147673803` completed successfully against code commit `3fe304e3f6f6c53c95e011c6c7502b792960e3ae` on `work/foundation-hardening`.
+
+- Flutter 3.50.2 setup: PASS.
+- Enforced dependency lockfile verification: PASS.
+- Verified lockfile artifact upload: PASS (7 days).
+- Temporary Android/iOS scaffolding and launcher icon generation: PASS.
+- Static analysis: PASS.
+- Regression suite: **85 tests passed**.
+- Overall CI: **SUCCESS**.
+
+This confirms the automated baseline only. Native device behavior, backend integration, durable encrypted data, sync/conflict handling, and full owner visual acceptance are still separate verification tasks. GitHub emitted a non-blocking Node.js 20 deprecation warning for the pinned checkout/upload actions; record as technical debt for a future controlled workflow update.
+
+No APK/IPA was created. PR #1 remains Draft/open/unmerged. The only change on `main` is the manual CI source-selection workflow; no product code was merged. Database, backup, FastAPI backend, schema/migrations, production secrets, release and deployment settings were not changed.
