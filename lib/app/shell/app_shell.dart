@@ -84,8 +84,6 @@ class _AppShellState extends State<AppShell> {
                           onTap: () { selectedAction = 'customer'; Navigator.pop(sheetContext); }),
                         _CreateGridAction(icon: Icons.visibility_outlined, title: 'ثبت بازدید',
                           onTap: () { selectedAction = 'visit'; Navigator.pop(sheetContext); }),
-                        _CreateGridAction(icon: Icons.notifications_active_outlined, title: 'ثبت پیگیری',
-                          onTap: () { selectedAction = 'followup'; Navigator.pop(sheetContext); }),
                         _CreateGridAction(icon: Icons.edit_note_rounded, title: 'یادداشت سریع',
                           onTap: () { selectedAction = 'note'; Navigator.pop(sheetContext); }),
                       ],
