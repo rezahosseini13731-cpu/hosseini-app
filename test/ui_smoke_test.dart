@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' show BackButton, Builder, Center, Directionality, FilledButton, Hero, Icons, Key, Localizations, Locale, MaterialApp, MaterialLocalizations, MaterialPageRoute, Navigator, Scaffold, Scrollable, Size, Text, TextDirection, TextFormField;
+import 'package:flutter/rendering.dart' show RenderBox;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -81,23 +82,46 @@ Future<void> pumpPeopleDirectory(WidgetTester tester) async {
 Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
   final filesScreen = find.byKey(const Key('files-screen'));
   final propertyForm = find.byKey(const Key('property-form-scroll'));
-  final filesScroll = find.descendant(of: filesScreen, matching: find.byType(Scrollable));
-  final propertyScroll = find.descendant(of: propertyForm, matching: find.byType(Scrollable));
   final targetScrollables = find.ancestor(of: target, matching: find.byType(Scrollable));
 
+  Finder chooseUsableScrollable(Finder anchor) {
+    final candidates = [
+      ...find.ancestor(of: anchor, matching: find.byType(Scrollable)).evaluate(),
+      ...find.descendant(of: anchor, matching: find.byType(Scrollable)).evaluate(),
+    ];
+    final usable = candidates.where((element) {
+      final renderObject = element.findRenderObject();
+      if (renderObject is! RenderBox || !renderObject.hasSize) return false;
+      final top = renderObject.localToGlobal(Offset.zero).dy;
+      final height = renderObject.size.height;
+      return height > 100 && top < tester.view.physicalSize.height && top + height > 0;
+    }).toList();
+    if (usable.isEmpty) {
+      throw TestFailure('No visible Scrollable viewport found under $anchor');
+    }
+    final chosen = usable.reduce((a, b) {
+      final aHeight = (a.findRenderObject() as RenderBox).size.height;
+      final bHeight = (b.findRenderObject() as RenderBox).size.height;
+      return aHeight >= bHeight ? a : b;
+    });
+    return find.byWidget(chosen.widget);
+  }
+
   final Finder scrollable;
-  if (filesScreen.evaluate().isNotEmpty && filesScroll.evaluate().isNotEmpty) {
-    scrollable = filesScroll.first;
-  } else if (propertyForm.evaluate().isNotEmpty && propertyScroll.evaluate().isNotEmpty) {
-    scrollable = propertyScroll.first;
+  // A property form can sit above an offstage Files page in the IndexedStack,
+  // so its active scroll surface takes precedence.
+  if (propertyForm.evaluate().isNotEmpty) {
+    scrollable = chooseUsableScrollable(propertyForm);
+  } else if (filesScreen.evaluate().isNotEmpty) {
+    scrollable = chooseUsableScrollable(filesScreen);
   } else if (targetScrollables.evaluate().isNotEmpty) {
     scrollable = targetScrollables.first;
   } else {
     throw TestFailure('No active Scrollable found for target: $target');
   }
 
-  // ListView children are lazy. Scroll the known active surface until the
-  // requested child is built, then use ensureVisible for its final position.
+  // ListView children are lazy. Scroll the active viewport until the requested
+  // child is built, then bring it fully into view.
   for (var attempt = 0; attempt < 30 && target.evaluate().isEmpty; attempt++) {
     await tester.drag(scrollable, const Offset(0, -260));
     await tester.pumpAndSettle();
