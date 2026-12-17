@@ -378,6 +378,39 @@ void main() {
     );
   });
 
+  testWidgets('rent property form separates deposit and monthly rent', (tester) async {
+    await pumpAppShell(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('ثبت مورد جدید'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ثبت ملک'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('property-type')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('مسکونی').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('property-deal')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('اجاره').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('property-wizard-next')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('property-neighborhood')), 'ونک');
+    await tester.enterText(find.byKey(const Key('property-size')), '۱۲۰');
+    await tester.tap(find.byKey(const Key('property-wizard-next')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('property-wizard-next')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('property-rent-deposit')), findsOneWidget);
+    expect(find.byKey(const Key('property-rent-monthly')), findsOneWidget);
+    expect(find.byKey(const Key('property-sale-total')), findsNothing);
+    expect(find.byKey(const Key('property-sale-per-meter')), findsNothing);
+    await tester.enterText(find.byKey(const Key('property-rent-deposit')), '5000000000');
+    await tester.enterText(find.byKey(const Key('property-rent-monthly')), '90000000');
+    expect(find.text('پنج میلیارد تومان'), findsOneWidget);
+    expect(find.text('نود میلیون تومان'), findsOneWidget);
+  });
+
   testWidgets('property draft can be resumed within the current session', (tester) async {
     await pumpAppShell(tester);
     await tester.pumpAndSettle();
