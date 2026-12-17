@@ -6,7 +6,8 @@ import 'package:hosseini_app/app/screens/customer_flows.dart';
 import 'package:hosseini_app/app/screens/record_flows.dart';
 
 Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
-  await tester.ensureVisible(target);
+  final scrollable = find.byType(Scrollable).last;
+  await tester.dragUntilVisible(target, scrollable, const Offset(0, -260));
   await tester.pumpAndSettle();
 }
 
@@ -124,6 +125,8 @@ void main() {
     await tester.drag(filesList, const Offset(0, -520));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('files-category-اداری')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('files-category-اداری')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('files-category-اداری')));
     await tester.pumpAndSettle();
     await tester.drag(filesList, const Offset(0, -520));
@@ -367,7 +370,7 @@ void main() {
 
     final titleField = tester.widget<TextFormField>(find.byKey(const Key('property-title')));
     expect(titleField.controller!.text, 'دفتر تست پیش‌نویس');
-    expect(find.text('مرحله ۱ از ۶'), findsOneWidget);
+    expect(find.text('دسته‌بندی'), findsOneWidget);
   });
 
   testWidgets('person form supports both owner and customer roles', (tester) async {
@@ -382,6 +385,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('person-phone')), '09120000004');
     await tester.tap(find.text('مالک'));
     await tester.tap(find.text('مشتری'));
+    await scrollFormTo(tester, find.byKey(const Key('person-save')));
     await tester.tap(find.byKey(const Key('person-save')));
     await tester.pumpAndSettle();
     expect(find.text('شخص تست UI'), findsOneWidget);
@@ -415,7 +419,10 @@ void main() {
     await scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
     await scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
     await tester.tap(find.byKey(const Key('quick-customer-save')));
-    await tester.pumpAndSettle();
+    // The form intentionally remains in a saving state while the owner chooses
+    // the post-save action in the dialog; pump one frame instead of settling
+    // while its progress indicator is animating.
+    await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('ذخیره و تکمیل پروفایل'));
     await tester.pumpAndSettle();
 
@@ -446,7 +453,8 @@ void main() {
     await tester.enterText(find.byKey(const Key('quick-customer-phone')), '۰۹۱۲۹۹۹۸۸۷۷');
     await scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
     await tester.tap(find.byKey(const Key('quick-customer-save')));
-    await tester.pumpAndSettle();
+    // Duplicate review opens while the save indicator is active.
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('این شماره قبلاً ثبت شده است'), findsOneWidget);
     expect(store.people.length, countBefore);
