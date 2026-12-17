@@ -43,7 +43,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('برنامه امروز'), findsOneWidget);
     expect(find.text('پیگیری‌های مهم'), findsOneWidget);
-    expect(find.text('فایل‌های اخیر'), findsOneWidget);
+    expect(find.text('آگهی‌های فعال'), findsOneWidget);
+    expect(find.text('فایل‌های اخیر'), findsNothing);
 
     // The lower dashboard sections are intentionally below the initial viewport.
     // Scroll them into view before asserting their empty states.
@@ -63,10 +64,12 @@ void main() {
     await pumpAppShell(tester);
     await tester.pumpAndSettle();
 
-    expect(find.text('بجنگ، بجنگ، بجنگ!'), findsOneWidget);
+    const quote = 'تا وقتی که می‌تونی بلند بشی، یعنی هنوز می‌تونی ادامه بدی.';
+    expect(find.text(quote), findsOneWidget);
+    expect(find.byKey(const Key('home-daily-quote')), findsOneWidget);
+    expect(find.byKey(const Key('home-motivation-card')), findsNothing);
     await tester.pump(const Duration(seconds: 8));
-    expect(find.text('بجنگ، بجنگ، بجنگ!'), findsOneWidget);
-    expect(find.text('بلند شو؛ وقت تلف کردن بسه.'), findsNothing);
+    expect(find.text(quote), findsOneWidget);
 
     final preferences = await SharedPreferences.getInstance();
     expect(preferences.getInt('home_motivation_index'), 0);
