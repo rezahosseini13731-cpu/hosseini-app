@@ -121,7 +121,6 @@ class _AppShellState extends State<AppShell> {
           ),
         ),
       );
-      if (mounted) _openCreateSheet();
       return;
     }
     if (action == 'customer') {
@@ -146,7 +145,6 @@ class _AppShellState extends State<AppShell> {
           },
         ),
       ));
-      if (mounted && !saved) _openCreateSheet();
       return;
     }
     if (action == 'visit' || action == 'followup') {
@@ -155,7 +153,6 @@ class _AppShellState extends State<AppShell> {
         context,
         initialType: action == 'visit' ? 'بازدید' : 'یادآوری',
       );
-      if (mounted) _openCreateSheet();
       return;
     }
     _showNotReady('یادداشت سریع');
@@ -176,17 +173,13 @@ class _AppShellState extends State<AppShell> {
       child: Scaffold(
         appBar: index == 0 ? null : AppBar(title: Text(titles[index])),
         body: SafeArea(
-          child: Stack(
-            children: [
-              IndexedStack(index: index, children: pages),
-              Positioned(
-                right: 16,
-                bottom: 12,
-                child: _AssistantOrbButton(onTap: _openAssistant),
-              ),
-            ],
-          ),
+          child: IndexedStack(index: index, children: pages),
         ),
+        floatingActionButton: Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: _AssistantOrbButton(onTap: _openAssistant),
+        ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
         bottomNavigationBar: SafeArea(
           top: false,
           child: Padding(
