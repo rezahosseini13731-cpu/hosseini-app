@@ -93,10 +93,7 @@ class HosseiniNavigationDock extends StatelessWidget {
                       children: [
                         for (var index = 0; index < _items.length; index++)
                           if (index == 2) ...[
-                            _CreateDockAction(
-                              duration: motionDuration,
-                              onPressed: onCreatePressed,
-                            ),
+                            _CreateDockAction(onPressed: onCreatePressed),
                             Expanded(
                               child: _DockDestination(
                                 key: const Key('nav-destination-people'),
@@ -242,12 +239,8 @@ class _DockDestination extends StatelessWidget {
 }
 
 class _CreateDockAction extends StatelessWidget {
-  const _CreateDockAction({
-    required this.duration,
-    required this.onPressed,
-  });
+  const _CreateDockAction({required this.onPressed});
 
-  final Duration duration;
   final VoidCallback onPressed;
 
   @override
@@ -272,15 +265,11 @@ class _CreateDockAction extends StatelessWidget {
                 child: SizedBox(
                   width: 50,
                   height: 50,
-                  child: Center(
-                    child: AnimatedRotation(
-                      duration: duration,
-                      turns: 0,
-                      child: const Icon(
-                        Icons.add_rounded,
-                        color: HColors.ink,
-                        size: 30,
-                      ),
+                  child: const Center(
+                    child: Icon(
+                      Icons.add_rounded,
+                      color: HColors.ink,
+                      size: 30,
                     ),
                   ),
                 ),
