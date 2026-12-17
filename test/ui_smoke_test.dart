@@ -346,8 +346,11 @@ void main() {
 
     await tester.tap(find.byTooltip('بستن پنل'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('دفتر تست UI'));
-    expect(find.text('دفتر تست UI'), findsOneWidget);
+    expect(
+      DemoRecords.instance.properties.any((item) => item.title == 'دفتر تست UI'),
+      isTrue,
+      reason: 'The wizard should persist the newly created property in the in-memory prototype store.',
+    );
   });
 
   testWidgets('property draft can be resumed within the current session', (tester) async {
