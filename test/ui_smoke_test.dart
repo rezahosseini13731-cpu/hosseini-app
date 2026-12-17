@@ -327,7 +327,7 @@ void main() {
     await tester.tap(find.text('ثبت ملک'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byKey(const Key('property-title')), 'دفتر تست UI');
+    expect(find.byKey(const Key('property-title')), findsNothing);
     await tester.tap(find.byKey(const Key('property-type')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('اداری').last);
@@ -349,7 +349,8 @@ void main() {
     await tester.tap(find.byKey(const Key('property-wizard-next')));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byKey(const Key('property-price')), 'قیمت توافقی');
+    await tester.enterText(find.byKey(const Key('property-sale-total')), '125000000000');
+    await tester.enterText(find.byKey(const Key('property-sale-per-meter')), '125000000');
     await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
     await tester.tap(find.byKey(const Key('property-wizard-next')));
     await tester.pumpAndSettle();
@@ -366,7 +367,7 @@ void main() {
     await tester.tap(find.byTooltip('بستن پنل'));
     await tester.pumpAndSettle();
     expect(
-      DemoRecords.instance.properties.any((item) => item.title == 'دفتر تست UI'),
+      DemoRecords.instance.properties.any((item) => item.title == 'اداری فروش'),
       isTrue,
       reason: 'The wizard should persist the newly created property in the in-memory prototype store.',
     );
@@ -379,7 +380,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('ثبت ملک'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('property-title')), 'دفتر تست پیش‌نویس');
+    await tester.tap(find.byKey(const Key('property-type')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('اداری').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('property-deal')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('فروش').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('property-save-draft')));
     await tester.pumpAndSettle();
 
@@ -387,11 +395,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('پیش‌نویس‌های ناتمام'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('دفتر تست پیش‌نویس'));
+    expect(find.text('اداری فروش'), findsOneWidget);
+    expect(find.byKey(const Key('property-title')), findsNothing);
+    await tester.tap(find.text('اداری فروش').last);
     await tester.pumpAndSettle();
-
-    final titleField = tester.widget<TextFormField>(find.byKey(const Key('property-title')));
-    expect(titleField.controller!.text, 'دفتر تست پیش‌نویس');
     expect(find.text('دسته‌بندی'), findsOneWidget);
   });
 
