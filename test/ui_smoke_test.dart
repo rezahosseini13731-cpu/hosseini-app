@@ -539,6 +539,10 @@ void main() {
       isTrue,
       reason: 'The wizard should persist the newly created property in the in-memory prototype store.',
     );
+    expect(find.byKey(const Key('home-daily-quote')), findsOneWidget,
+      reason: 'Closing the property composer must return to the dashboard that opened it.');
+    expect(find.byKey(const Key('app-main-pages')), findsOneWidget);
+    expect(find.byKey(const Key('nav-destination-home')), findsOneWidget);
   });
 
   testWidgets('rent property form separates deposit and monthly rent', (tester) async {
