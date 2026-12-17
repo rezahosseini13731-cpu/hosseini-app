@@ -2002,3 +2002,29 @@ No merge, release, deployment, APK build, real-data entry or security-gate bypas
 - The prototype still uses in-memory records and local media paths. No real customer/property data may be entered.
 - PR #1 remains Open / Draft / Unmerged. No merge, release, deployment, APK/IPA build, or security-gate bypass was performed.
 - HOSSEINI AI provider connection, voice input, and action execution remain explicitly excluded pending separate review and owner approval.
+
+
+## 18. Owner-approved visual direction update — 2026-12-17
+
+### Floating bottom navigation and assistant entry
+
+The owner approved the following design direction after reviewing the supplied mobile UI reference and HOSSEINI concept:
+
+- Retain the existing **five-position** navigation model: Home, Files, centered Create (+), Customers, and Follow-ups. Do not reduce it to four destinations.
+- Keep the navigation as a floating, rounded capsule/dock, visually separate from the screen edge.
+- Increase the dock's visual weight compared with the narrow concept mockup: provide greater height, comfortable internal padding, larger touch targets/icons, and clearer spacing. Exact dimensions remain responsive and must be validated on target phone sizes.
+- Preserve a distinct selected-item surface with restrained frosted-glass depth; avoid excessive transparency or blur that harms legibility over property photos and content.
+- Keep the HOSSEINI AI entry point independent of the navigation dock, positioned at the lower right. Preserve the original smiling 3D HOSSEINI head artwork; a restrained glow may support it but must not replace the face.
+- Tapping the assistant entry point should transition smoothly into its assistant panel. This specifies the intended UI interaction only; real AI connectivity, voice input, and action execution remain out of scope and unimplemented.
+- Provide coordinated light and dark appearances. The dock structure and interaction remain consistent while surface, border, icon, and selected-state colors adapt to each theme.
+- Respect reduced-motion settings and maintain accessible contrast and touch-target sizing.
+
+### Theme and brand-color status
+
+- The app must offer explicit **Light**, **Dark**, and **System** appearance choices; a user's explicit Light/Dark choice must persist across launches, and switching should not require an app restart.
+- The owner expressed a preference for the Steel Blue visual direction (reference swatch `#315C78` with restrained silver/neutral companions). This is a **preferred candidate, not a finalized brand palette**. Do not replace existing approved light-theme tokens or claim a final brand-color decision until the owner confirms the palette in realistic logo, light-screen, dark-screen, and brand-material applications.
+- The dark semantic palette, final brand token mapping, exact dock dimensions, and detailed assistant-open/close motion curve remain open for design specification.
+
+### Implementation status and boundary
+
+This section records design decisions only. It does not claim that the current Flutter code has been changed. The current repository UI architecture document still describes the light theme as implemented and the dark theme as unimplemented; persistent Light/Dark/System selection and the revised dock sizing/assistant transition must be implemented and regression-tested in a later authorized code increment. No backend, database, migration, authentication, persistence architecture, merge, release, or deployment is authorized by this design update.
