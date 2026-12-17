@@ -39,26 +39,28 @@ This document is the consolidated Version 3 delivery checklist. It is not a rele
 
 ### C. Property files and forms
 
-- [ ] Add direct archive action to a property file.
-- [ ] Provide one shared archive entry for all property categories; preserve sold/rented/stopped/archived distinctions and history.
+- [x] Add direct archive action to a property file with explicit confirmation and activity history.
+- [x] Provide one shared archive entry for all property categories; preserve sold/rented/stopped/archived distinctions and history. CI verification pending.
 - [ ] Explain/rework validity and review indicators; do not silently delete or auto-archive records.
-- [ ] Remove manually entered property case title. Derive display title from property type + transaction type; do not change DB schema.
-- [ ] Neighborhood suggestions and an explicit add-neighborhood action; reuse newly added values during the current prototype session.
-- [ ] Sale: separate total price and price per square meter.
-- [ ] Rent: separate deposit and monthly rent.
-- [ ] Build reusable Persian/Arabic digit parser and three-digit formatter; formatting must not change the underlying numeric value or decimal dimensions.
-- [ ] Show monetary amount in Persian words beneath relevant price fields.
-- [ ] Parking and elevator use exactly: دارد / ندارد / نامشخص wherever applicable.
-- [ ] Property cards: image fills the photo area; lower information plaque overlaps the photo slightly; price is on the plaque, not over the image; remove the extra type heading above the card.
+- [x] Remove manually entered property case title. Derive display title from property type + transaction type; no DB schema change.
+- [x] Neighborhood suggestions and an explicit add-neighborhood action; new values are reusable in the current prototype session.
+- [x] Sale: separate total price and price per square meter.
+- [x] Rent: separate deposit and monthly rent.
+- [x] Add reusable Persian/Arabic digit parser, three-digit formatter and integer amount-to-words helper; numeric parsing accepts grouped values and preserves decimals.
+- [x] Show monetary amount in Persian words beneath relevant price fields.
+- [x] Parking and elevator use exactly: دارد / ندارد / نامشخص wherever applicable, including office parking.
+- [x] Property cards: photo fills the card area; lower information plaque overlaps the photo and leaves a narrow photo strip visible; price is on the plaque; separate type badge removed.
+- [ ] CI and widget-test verification for property form, archive, and card changes.
 - [ ] Verify all property-form and card changes with focused tests.
 
 ### D. Customer and contact profiles
 
-- [ ] Simplify the “ارتباطات و شماره‌های تماس” presentation without deleting phone numbers or contact history.
-- [ ] Verify native phone and SMS app launching on both Android and iOS; do not claim support until native handlers are confirmed.
-- [ ] Add Telegram and Instagram actions only when an exact handle or URL has been explicitly saved.
-- [ ] Never infer social accounts from a phone number.
-- [ ] Keep WhatsApp/Telegram/social actions unavailable when their exact account data is absent.
+- [x] Simplify the contact history presentation without deleting phone numbers or contact history.
+- [ ] Verify native phone and SMS app launching on both Android and iOS; platform handlers could not yet be confirmed in the current repository snapshot.
+- [x] Add Telegram and Instagram handle fields and show icons only when an exact handle/URL is explicitly saved.
+- [x] Never infer social accounts from a phone number.
+- [x] Do not show social icons when exact account data is absent.
+- [ ] Verify external URL opening on Android and iOS; the MethodChannel action currently fails gracefully if a native handler is unavailable.
 - [ ] Test profile actions and missing-data states.
 
 ### E. Follow-ups
