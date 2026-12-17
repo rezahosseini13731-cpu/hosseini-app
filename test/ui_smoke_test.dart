@@ -197,6 +197,14 @@ void main() {
   });
 
   testWidgets('files workspace shows all categories, filters, and both layouts', (tester) async {
+    DemoRecords.instance.addProperty(
+      const PropertyRecord(
+        id: 0, title: 'آگهی مسکونی تست', type: 'مسکونی',
+        neighborhood: 'ونک', size: '۸۵', status: 'فعال',
+      ),
+      deal: 'فروش',
+      price: '۹ میلیارد تومان',
+    );
     await pumpPropertiesScreen(tester);
 
     for (final category in ['اداری', 'مسکونی', 'تجاری', 'مستغلات', 'ویلایی', 'زمین', 'کلنگی']) {
@@ -208,15 +216,14 @@ void main() {
 
     await tester.tap(find.byKey(const Key('files-category-مسکونی')));
     await tester.pumpAndSettle();
-    // The earlier active-listings test deliberately seeds one residential
-    // property in the shared in-memory store; selecting this category must show it.
-    expect(find.text('آگهی افقی دوم'), findsOneWidget);
+    // The explicit fixture above must remain visible after changing card layout.
+    expect(find.text('آگهی مسکونی تست'), findsOneWidget);
     expect(find.text('فایلی با این مشخصات پیدا نشد.'), findsNothing);
 
     await scrollFormTo(tester, find.byIcon(Icons.view_list_rounded));
     await tester.tap(find.byIcon(Icons.view_list_rounded));
     await tester.pumpAndSettle();
-    expect(find.text('فایلی با این مشخصات پیدا نشد.'), findsOneWidget);
+    expect(find.text('آگهی مسکونی تست'), findsOneWidget);
   });
 
 
@@ -579,8 +586,9 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('nav-destination-files')));
-    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('property-form-scroll')), findsNothing,
+      reason: 'Saving a draft should close the property composer.');
+    await pumpPropertiesScreen(tester);
     await scrollFormTo(tester, find.text('پیش‌نویس‌های ناتمام'));
     await tester.tap(find.text('پیش‌نویس‌های ناتمام'));
     await tester.pumpAndSettle();
