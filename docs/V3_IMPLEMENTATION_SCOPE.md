@@ -35,7 +35,7 @@ This document is the consolidated Version 3 delivery checklist. It is not a rele
 - [x] Active listing cards are horizontally swipeable.
 - [x] Increase “برنامه‌های امروز” and “پیگیری‌های مهم” cards slightly with a 76px minimum height and balanced padding.
 - [ ] Verify the active listing cards use the approved property-card visual treatment.
-- [ ] CI and widget-test verification.
+- [x] CI and widget-test verification for dashboard content, daily quote, and active-listing cards.
 
 ### C. Property files and forms
 
@@ -51,8 +51,8 @@ This document is the consolidated Version 3 delivery checklist. It is not a rele
 - [x] Show monetary amount in Persian words beneath relevant price fields.
 - [x] Parking and elevator use exactly: دارد / ندارد / نامشخص wherever applicable, including office parking.
 - [x] Property cards: photo fills the card area; lower information plaque overlaps the photo and leaves a narrow photo strip visible; price is on the plaque; separate type badge removed.
-- [ ] CI and widget-test verification for property form, archive, and card changes.
-- [ ] Verify all property-form and card changes with focused tests.
+- [x] CI and widget-test verification for property creation, rent price fields, in-session drafts, archive actions, property cards and media.
+- [x] Focused automated tests cover the current property form and card workflows; visual owner acceptance remains separate.
 
 ### D. Customer and contact profiles
 
@@ -62,7 +62,7 @@ This document is the consolidated Version 3 delivery checklist. It is not a rele
 - [x] Never infer social accounts from a phone number.
 - [x] Do not show social icons when exact account data is absent.
 - [ ] Verify external URL opening on Android and iOS; the MethodChannel action currently fails gracefully if a native handler is unavailable.
-- [ ] Test profile actions and missing-data states.
+- [x] Automated profile, role, phone-validation, social-handle-preservation and missing-data workflow tests.
 
 ### E. Follow-ups
 
@@ -73,7 +73,7 @@ This document is the consolidated Version 3 delivery checklist. It is not a rele
 - [x] “شخص مرتبط” and “ملک مرتبط” are free-text fields in both follow-up creation paths.
 - [x] Free-text references are stored as descriptive notes only; canonical person/property IDs remain unset.
 - [x] Surface save errors instead of failing silently.
-- [ ] Run and pass regression tests for both dialog and modal-sheet save paths.
+- [x] Run and pass regression tests for both dialog and modal-sheet save paths.
 - [ ] Verify calendar month boundaries, selection, and compact-screen layout.
 
 ### F. Customer-facing and future scope
