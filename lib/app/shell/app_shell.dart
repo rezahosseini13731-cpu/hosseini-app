@@ -104,7 +104,8 @@ class _AppShellState extends State<AppShell> {
   Future<void> _openSelectedAction(String action) async {
     if (!mounted) return;
     if (action == 'property') {
-      setState(() => index = 1);
+      // Keep the current destination underneath the composer. Closing the
+      // property form should return the owner to the screen they came from.
       await showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
