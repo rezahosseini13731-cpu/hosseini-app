@@ -666,9 +666,11 @@ class CustomerDetailScreen extends StatelessWidget {
               DropdownButtonFormField<String>(
                 key: const Key('customer-stage'),
                 value: profile.stage,
+                isExpanded: true,
                 decoration: const InputDecoration(labelText: 'مرحله مشتری'),
                 items: customerStages.map((stage) =>
-                  DropdownMenuItem(value: stage, child: Text(stage))).toList(),
+                  DropdownMenuItem(value: stage,
+                    child: Text(stage, maxLines: 1, overflow: TextOverflow.ellipsis))).toList(),
                 onChanged: (value) {
                   if (value != null) CustomerRecords.instance.updateStage(personId, value);
                 },
