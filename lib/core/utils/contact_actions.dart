@@ -44,7 +44,10 @@ class ContactActions {
     Uri? uri;
     if (value.startsWith('https://') || value.startsWith('http://')) {
       uri = Uri.tryParse(value);
-      if (uri == null || uri.scheme != 'https' || uri.host.toLowerCase() != host ||
+      final allowedHosts = host == 'instagram.com'
+          ? {'instagram.com', 'www.instagram.com'}
+          : {host};
+      if (uri == null || uri.scheme != 'https' || !allowedHosts.contains(uri.host.toLowerCase()) ||
           uri.pathSegments.isEmpty || uri.pathSegments.first.isEmpty) return false;
     } else {
       final handle = value.startsWith('@') ? value.substring(1) : value;
