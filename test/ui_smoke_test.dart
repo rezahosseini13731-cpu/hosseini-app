@@ -486,10 +486,12 @@ void main() {
     expect(find.text('ثبت شخص جدید'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('person-name')), 'شخص تست UI');
     await tester.enterText(find.byKey(const Key('person-phone')), '09120000004');
-    await tester.enterText(find.byKey(const Key('person-telegram-handle')), '@sample_handle');
-    await tester.enterText(find.byKey(const Key('person-instagram-handle')), 'sample.profile');
     await tester.tap(find.text('مالک'));
     await tester.tap(find.text('مشتری'));
+    await scrollFormTo(tester, find.byKey(const Key('person-telegram-handle')));
+    await tester.enterText(find.byKey(const Key('person-telegram-handle')), '@sample_handle');
+    await scrollFormTo(tester, find.byKey(const Key('person-instagram-handle')));
+    await tester.enterText(find.byKey(const Key('person-instagram-handle')), 'sample.profile');
     await scrollFormTo(tester, find.byKey(const Key('person-save')));
     await tester.tap(find.byKey(const Key('person-save')));
     await tester.pumpAndSettle();
