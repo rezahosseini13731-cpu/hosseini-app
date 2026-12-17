@@ -79,21 +79,31 @@ Future<void> pumpPeopleDirectory(WidgetTester tester) async {
 }
 
 Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
-  final isInFilesScreen = find.ancestor(
-    of: target,
-    matching: find.byKey(const Key('files-screen')),
-  ).evaluate().isNotEmpty;
-  final filesScroll = find.descendant(
-    of: find.byKey(const Key('files-screen')),
-    matching: find.byType(Scrollable),
-  );
+  final filesScreen = find.byKey(const Key('files-screen'));
+  final propertyForm = find.byKey(const Key('property-form-scroll'));
+  final filesScroll = find.descendant(of: filesScreen, matching: find.byType(Scrollable));
+  final propertyScroll = find.descendant(of: propertyForm, matching: find.byType(Scrollable));
   final targetScrollables = find.ancestor(of: target, matching: find.byType(Scrollable));
-  final scrollable = isInFilesScreen && filesScroll.evaluate().isNotEmpty
-      ? filesScroll.first
-      : targetScrollables.evaluate().isNotEmpty
-          ? targetScrollables.first
-          : find.byType(Scrollable).last;
-  await tester.dragUntilVisible(target, scrollable, const Offset(0, -260));
+
+  final Finder scrollable;
+  if (filesScreen.evaluate().isNotEmpty && filesScroll.evaluate().isNotEmpty) {
+    scrollable = filesScroll.first;
+  } else if (propertyForm.evaluate().isNotEmpty && propertyScroll.evaluate().isNotEmpty) {
+    scrollable = propertyScroll.first;
+  } else if (targetScrollables.evaluate().isNotEmpty) {
+    scrollable = targetScrollables.first;
+  } else {
+    throw TestFailure('No active Scrollable found for target: $target');
+  }
+
+  // ListView children are lazy. Scroll the known active surface until the
+  // requested child is built, then use ensureVisible for its final position.
+  for (var attempt = 0; attempt < 30 && target.evaluate().isEmpty; attempt++) {
+    await tester.drag(scrollable, const Offset(0, -260));
+    await tester.pumpAndSettle();
+  }
+  expect(target, findsWidgets, reason: 'Target should be built by scrolling its active form.');
+  await tester.ensureVisible(target.first);
   await tester.pumpAndSettle();
 }
 
@@ -198,7 +208,10 @@ void main() {
 
     await tester.tap(find.byKey(const Key('files-category-مسکونی')));
     await tester.pumpAndSettle();
-    final filesScroll = find.byKey(const Key('files-screen'));
+    final filesScroll = find.descendant(
+      of: find.byKey(const Key('files-screen')),
+      matching: find.byType(Scrollable),
+    ).first;
     await tester.dragUntilVisible(
       find.text('فایلی با این مشخصات پیدا نشد.'),
       filesScroll,
@@ -502,7 +515,7 @@ void main() {
     await tester.tap(find.byKey(const Key('property-save')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('بستن پنل'));
+    // Saving the property already pops the modal form.
     await tester.pumpAndSettle();
     expect(
       DemoRecords.instance.properties.any((item) => item.title == 'اداری فروش'),
