@@ -183,6 +183,7 @@ class _AppShellState extends State<AppShell> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 _AssistantOrbButton(onTap: _openAssistant),
                 const SizedBox(width: 8),
