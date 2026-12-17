@@ -2930,6 +2930,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       body: Form(
         key: formKey,
         child: ListView(
+          key: const Key('property-form-scroll'),
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
           children: [
             Text('مرحله ${step + 1} از ۶', style: const TextStyle(fontWeight: FontWeight.w800)),
