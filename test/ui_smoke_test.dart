@@ -469,12 +469,21 @@ void main() {
     expect(find.text('ثبت شخص جدید'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('person-name')), 'شخص تست UI');
     await tester.enterText(find.byKey(const Key('person-phone')), '09120000004');
+    await tester.enterText(find.byKey(const Key('person-telegram-handle')), '@sample_handle');
+    await tester.enterText(find.byKey(const Key('person-instagram-handle')), 'sample.profile');
     await tester.tap(find.text('مالک'));
     await tester.tap(find.text('مشتری'));
     await scrollFormTo(tester, find.byKey(const Key('person-save')));
     await tester.tap(find.byKey(const Key('person-save')));
     await tester.pumpAndSettle();
     expect(find.text('شخص تست UI'), findsOneWidget);
+    final savedPerson = DemoRecords.instance.people.firstWhere((person) => person.name == 'شخص تست UI');
+    expect(savedPerson.telegramHandle, '@sample_handle');
+    expect(savedPerson.instagramHandle, 'sample.profile');
+    await tester.tap(find.text('شخص تست UI'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('person-open-telegram')), findsOneWidget);
+    expect(find.byKey(const Key('person-open-instagram')), findsOneWidget);
   });
 
   testWidgets('quick customer sheet saves optional details and opens canonical profile', (tester) async {
