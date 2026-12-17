@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/theme/hosseini_theme.dart';
 import '../../core/utils/contact_actions.dart';
 import '../../core/utils/jalali_date.dart';
+import '../../core/utils/persian_numbers.dart';
 import '../../core/widgets/section_heading.dart';
 import 'record_flows.dart' show DemoRecords, PersonRecord, propertyTypes;
 
@@ -252,6 +254,12 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
 
   String _normalizeName(String value) => value.trim().replaceAll(RegExp(r'\s+'), ' ');
   String _normalizeDigits(String value) => ContactActions.normalizePhone(value);
+  String _normalizeNumber(String value) => normalizePersianDigits(value)
+      .replaceAll('٬', '').replaceAll(',', '').replaceAll('٫', '.').trim();
+  List<TextInputFormatter> get _numericFormatters => [
+    FilteringTextInputFormatter.allow(RegExp(r'[0-9۰-۹٠-٩٬,٫.]')),
+    const PersianThousandsInputFormatter(),
+  ];
 
   String? _validateName(String? value) {
     final normalized = _normalizeName(value ?? '');
@@ -271,7 +279,7 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
 
   String? _validateArea(String? value) {
     if (value == null || value.trim().isEmpty) return null;
-    final normalized = _normalizeDigits(value);
+    final normalized = _normalizeNumber(value);
     if (!RegExp(r'^[0-9]+$').hasMatch(normalized)) return 'متراژ باید عدد صحیح باشد.';
     final parsed = int.tryParse(normalized);
     if (parsed == null || parsed <= 0) return 'متراژ باید عددی بزرگ‌تر از صفر باشد.';
@@ -333,8 +341,8 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
 
   Future<void> _save() async {
     if (saving || !formKey.currentState!.validate()) return;
-    final min = minArea.text.trim().isEmpty ? null : int.tryParse(_normalizeDigits(minArea.text));
-    final max = maxArea.text.trim().isEmpty ? null : int.tryParse(_normalizeDigits(maxArea.text));
+    final min = minArea.text.trim().isEmpty ? null : int.tryParse(_normalizeNumber(minArea.text));
+    final max = maxArea.text.trim().isEmpty ? null : int.tryParse(_normalizeNumber(maxArea.text));
     if (min != null && max != null && min > max) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('حداقل متراژ نمی‌تواند از حداکثر متراژ بیشتر باشد.')),
@@ -434,11 +442,12 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
             const SizedBox(height: 18),
             const Text('اطلاعات تکمیلی اختیاری', style: TextStyle(fontWeight: FontWeight.w800)),
             TextFormField(key: const Key('quick-customer-budget'), controller: budget,
+              inputFormatters: const [PersianThousandsInputFormatter()],
               decoration: const InputDecoration(labelText: 'بودجه یا توان مالی')),
             Row(children: [
               Expanded(child: TextFormField(
                 key: const Key('quick-customer-min-area'), controller: minArea,
-                keyboardType: TextInputType.number, validator: _validateArea,
+                keyboardType: TextInputType.number, inputFormatters: _numericFormatters, validator: _validateArea,
                 decoration: const InputDecoration(labelText: 'حداقل متراژ'),
               )),
               const SizedBox(width: 8),
@@ -807,12 +816,22 @@ class _CustomerNeedDialogState extends State<CustomerNeedDialog> {
         onChanged: (value) => setState(() => propertyType = value ?? propertyType),
       ),
       TextField(controller: areas, decoration: const InputDecoration(labelText: 'محدوده یا محله')),
-      TextField(controller: budget, decoration: const InputDecoration(labelText: 'بودجه یا شرایط مالی')),
+      TextField(controller: budget,
+        inputFormatters: const [PersianThousandsInputFormatter()],
+        decoration: const InputDecoration(labelText: 'بودجه یا شرایط مالی')),
       Row(children: [
         Expanded(child: TextField(controller: minSize, keyboardType: TextInputType.number,
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9۰-۹٠-٩٬,٫.]')),
+            const PersianThousandsInputFormatter(),
+          ],
           decoration: const InputDecoration(labelText: 'حداقل متراژ'))),
         const SizedBox(width: 8),
         Expanded(child: TextField(controller: maxSize, keyboardType: TextInputType.number,
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9۰-۹٠-٩٬,٫.]')),
+            const PersianThousandsInputFormatter(),
+          ],
           decoration: const InputDecoration(labelText: 'حداکثر متراژ'))),
       ]),
       const SizedBox(height: 8),
