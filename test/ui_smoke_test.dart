@@ -122,7 +122,13 @@ void main() {
 
   testWidgets('property detail archives a file only after explicit confirmation', (tester) async {
     final store = DemoRecords.instance;
-    final property = store.properties.firstWhere((item) => item.id == 1);
+    store.addProperty(
+      const PropertyRecord(id: 0, title: 'ملک برای بایگانی مستقیم', type: 'اداری',
+        neighborhood: 'ونک', size: '۱۰۰', status: 'فعال'),
+      deal: 'فروش',
+      price: 'قیمت کل: ۱۰ میلیارد تومان · قیمت هر متر: ۱۰۰ میلیون تومان',
+    );
+    final property = store.properties.first;
     final offerBefore = store.primaryOfferFor(property.id)!.status;
     await tester.pumpWidget(MaterialApp(
       home: Directionality(
