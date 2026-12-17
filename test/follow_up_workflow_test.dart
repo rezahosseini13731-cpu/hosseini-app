@@ -86,6 +86,35 @@ void main() {
     expect(saved.description, contains('ملک مرتبط: ملک در محدوده ونک'));
   });
 
+  testWidgets('empty follow-up submissions are rejected in dialog and composer', (tester) async {
+    await _usePhoneViewport(tester);
+    final store = FollowUpRecords.instance;
+    final before = store.tasks.length;
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: FollowUpsScreen())));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('followups-add-task')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('task-dialog-save')));
+    await tester.pump();
+    expect(store.tasks, hasLength(before));
+    expect(find.text('عنوان و موعد دقیق الزامی است.'), findsOneWidget);
+    expect(find.text('ثبت پیگیری جدید'), findsOneWidget);
+
+    await tester.tap(find.text('انصراف'));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: Builder(builder: (context) =>
+      FilledButton(onPressed: () => showFollowUpTaskComposer(context), child: const Text('باز کردن فرم')),
+    ))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('باز کردن فرم'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('quick-followup-save')));
+    await tester.pump();
+    expect(store.tasks, hasLength(before));
+    expect(find.text('عنوان و موعد دقیق الزامی است.'), findsOneWidget);
+    expect(find.byKey(const Key('quick-followup-title')), findsOneWidget);
+  });
+
   test('ordinary task stores due time and keeps due-change history', () {
     final store = FollowUpRecords.instance;
     final due = DateTime.now().toUtc().add(const Duration(days: 2));
