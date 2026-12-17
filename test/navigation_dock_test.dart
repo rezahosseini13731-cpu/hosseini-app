@@ -20,10 +20,10 @@ void main() {
       ),
     );
 
-    expect(find.text('خانه'), findsOneWidget);
-    expect(find.text('فایل‌ها'), findsOneWidget);
-    expect(find.text('اشخاص'), findsOneWidget);
-    expect(find.text('پیگیری‌ها'), findsOneWidget);
+    expect(find.byTooltip('خانه'), findsOneWidget);
+    expect(find.byTooltip('فایل‌ها'), findsOneWidget);
+    expect(find.byTooltip('مشتری‌ها'), findsOneWidget);
+    expect(find.byTooltip('پیگیری‌ها'), findsOneWidget);
     expect(find.byKey(const Key('nav-create-action')), findsOneWidget);
     expect(find.byType(HosseiniNavigationDock), findsOneWidget);
   });
