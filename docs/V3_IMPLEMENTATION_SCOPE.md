@@ -89,3 +89,35 @@ This document is the consolidated Version 3 delivery checklist. It is not a rele
 3. Record unresolved failures and skipped tests explicitly.
 4. Update the owner-feedback plan, UI architecture, and project handoff when a feature's status changes.
 5. Keep PR #1 Draft/open/unmerged. No APK/IPA, release, publish, or deployment is included in Version 3 preparation.
+
+
+## Verification history — 2026-12-17
+
+### First manual run against the default branch
+
+- Run `50142185157` failed at dependency lockfile verification because the run tested `main`, not the intended working source.
+- The default-branch workflow was updated in commit `590dec97e9a3a71071f10fd967ec3131f2ea0cd1` with a required source-branch choice and default `work/foundation-hardening`.
+- This workflow change on `main` does not merge product code and does not build an APK.
+
+### First run against the selected working source
+
+Run `50142940150`:
+- Dependency lockfile verification: PASS.
+- Temporary Android/iOS scaffolding and launcher icon generation: PASS.
+- Static analysis: PASS.
+- Regression tests: **74 passed, 11 failed**.
+- Overall: FAIL.
+
+The 11 failures exposed compact dashboard/customer dropdown overflows, Create sheet title mismatch, test scrolling-helper selection, off-screen assistant hit target, repeated-label assertion assumptions, Snackbar overlap between follow-up validation paths, and the monthly rent field visibility in its widget test.
+
+### Corrective commits — awaiting verification
+
+- `676efb1c7ed4ac9df2e78866ea4423c8dbe92bcd`: dashboard header width constraint.
+- `98dc2da782b2bbe0e3767b8d54ef225c58ed65c6`: Create heading updated to «ایجاد مورد جدید» and assistant entry moved beside the navigation capsule with a stable key.
+- `0e6488797642864895a86c5c2ecfcfc63282881b`: customer-stage dropdown made width-safe.
+- `5383b401392c59448019493bf736be1c842ec126`: target-aware Scrollable selection, repeated-label expectations, and monthly rent field visibility.
+- `87235b8d6c33ac6211e8a3f48dd56d40890d56dd`: follow-up Snackbar timing isolated in the test.
+
+The rerun `50143942850` was started against code commit `87235b8d6c33ac6211e8a3f48dd56d40890d56dd`. The corrective commits must remain **UNVERIFIED** until the complete run result is inspected. Any new failures must be corrected at their source; do not delete tests or weaken assertions.
+
+The GitHub Actions workflow runs dependency verification, temporary platform scaffolding, static analysis, and regression tests only. It does not create an APK. Native Android/iOS external-app actions remain separately unverified.
