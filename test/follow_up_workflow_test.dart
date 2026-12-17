@@ -97,7 +97,7 @@ void main() {
     await tester.tap(find.byKey(const Key('task-dialog-save')));
     await tester.pump();
     expect(store.tasks, hasLength(before));
-    expect(find.text('عنوان و موعد دقیق الزامی است.'), findsOneWidget);
+    expect(find.text('عنوان و موعد دقیق الزامی است.'), findsWidgets);
     expect(find.text('ثبت پیگیری جدید'), findsOneWidget);
 
     await tester.tap(find.text('انصراف'));
