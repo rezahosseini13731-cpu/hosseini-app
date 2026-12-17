@@ -147,3 +147,17 @@ The current working branch includes the following UI changes, pending CI verific
 - Both save paths surface errors rather than silently failing.
 
 These changes are not marked VERIFIED until the focused widget tests and GitHub Actions pass. See `docs/V3_IMPLEMENTATION_SCOPE.md` and `docs/OWNER_REVIEW_MINUTES_2026-12-17.md` for the complete approved scope and decision record.
+
+
+## Version 3 property and contact UI update — 2026-12-17
+
+The working branch now also includes:
+- Property titles for new records are derived from property type and transaction type; the manual title input is removed. Existing titles are preserved during edit.
+- Neighborhood entry uses a reusable in-session suggestion list and an explicit add-neighborhood action.
+- Sale and rent forms have separate transaction-specific financial fields. A shared Persian digit parser, thousands formatter/input formatter, and integer amount-to-words helper are used.
+- Applicable parking and elevator fields use the explicit three-state values “دارد / ندارد / نامشخص”.
+- Property list cards use a full-photo background with a lower overlapping plaque; price is displayed on the plaque and the separate property-type badge is removed.
+- Property detail includes an explicit archive action with confirmation. The shared archive filter includes all categories; sold, rented and stopped statuses are not silently converted back to active.
+- Customer contact history is simplified. Telegram/Instagram handles are explicit person fields; corresponding icons appear only when saved. No handle is inferred from a phone number.
+
+**Open verification:** GitHub Actions must pass for these changes. Native phone/SMS/social URL launching still requires confirmation of Android and iOS platform handlers; UI presence alone is not proof that the external app opens.
