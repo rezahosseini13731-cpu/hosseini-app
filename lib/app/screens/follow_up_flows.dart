@@ -495,11 +495,13 @@ Future<void> showFollowUpTaskComposer(BuildContext context, {String initialType 
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (sheetContext) => SizedBox(
-      height: MediaQuery.of(sheetContext).size.height * .72,
-      child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-        child: _TaskComposerSheet(initialType: initialType),
+    builder: (sheetContext) => ScaffoldMessenger(
+      child: SizedBox(
+        height: MediaQuery.of(sheetContext).size.height * .72,
+        child: ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+          child: _TaskComposerSheet(initialType: initialType),
+        ),
       ),
     ),
   );
