@@ -149,7 +149,7 @@ void main() {
       deal: 'فروش',
       price: 'قیمت کل: ۱۰ میلیارد تومان · قیمت هر متر: ۱۰۰ میلیون تومان',
     );
-    final property = store.properties.first;
+    final property = store.properties.last;
     final offerBefore = store.primaryOfferFor(property.id)!.status;
     await tester.pumpWidget(MaterialApp(
       home: Directionality(
