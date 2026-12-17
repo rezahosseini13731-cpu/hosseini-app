@@ -2095,7 +2095,7 @@ Database `hosseini_ai.db`, its backup, backend, schema, migrations, production s
 ## 2026-12-17 — Version 3 property and contact implementation addendum
 
 Additional owner-approved UI work committed to `work/foundation-hardening`:
-- New-property title is derived from property type + deal; existing record titles are preserved during edit.
+- Property display titles are derived from property type + deal for new and edited records; no DB schema change.
 - Neighborhood suggestions and add-neighborhood flow are available in the in-memory prototype.
 - Sale and rent pricing have separate inputs; a reusable Persian number parser, thousands formatter/input formatter, and amount-in-words helper are included.
 - Applicable parking/elevator inputs use the three explicit states: دارد / ندارد / نامشخص.
