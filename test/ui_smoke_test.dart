@@ -208,22 +208,10 @@ void main() {
 
     await tester.tap(find.byKey(const Key('files-category-مسکونی')));
     await tester.pumpAndSettle();
-    final filesScroll = find.descendant(
-      of: find.byKey(const Key('files-screen')),
-      matching: find.byType(Scrollable),
-    ).first;
-    await tester.dragUntilVisible(
-      find.text('فایلی با این مشخصات پیدا نشد.'),
-      filesScroll,
-      const Offset(0, -280),
-    );
+    await scrollFormTo(tester, find.text('فایلی با این مشخصات پیدا نشد.'));
     expect(find.text('فایلی با این مشخصات پیدا نشد.'), findsOneWidget);
 
-    await tester.dragUntilVisible(
-      find.byIcon(Icons.view_list_rounded),
-      filesScroll,
-      const Offset(0, -280),
-    );
+    await scrollFormTo(tester, find.byIcon(Icons.view_list_rounded));
     await tester.tap(find.byIcon(Icons.view_list_rounded));
     await tester.pumpAndSettle();
     expect(find.text('فایلی با این مشخصات پیدا نشد.'), findsOneWidget);
