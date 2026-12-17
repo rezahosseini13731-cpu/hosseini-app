@@ -120,7 +120,7 @@ void main() {
   });
 
 
-  testWidgets('category archive separates sold files and restores them explicitly', (tester) async {
+  testWidgets('global archive contains all property categories and preserves sold status', (tester) async {
     final store = DemoRecords.instance;
     store.addProperty(
       const PropertyRecord(
@@ -144,20 +144,18 @@ void main() {
     await tester.drag(filesList, const Offset(0, -520));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('files-category-اداری')), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const Key('files-category-اداری')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('files-category-اداری')));
-    await tester.pumpAndSettle();
-    await tester.drag(filesList, const Offset(0, -520));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('بایگانی این دسته'));
+    await tester.dragUntilVisible(
+      find.text('بایگانی همه املاک'),
+      filesList,
+      const Offset(0, -260),
+    );
+    await tester.tap(find.text('بایگانی همه املاک'));
     await tester.pumpAndSettle();
     await tester.drag(filesList, const Offset(0, -520));
     await tester.pumpAndSettle();
     expect(find.text('پرونده بایگانی تست'), findsOneWidget);
-    await tester.tap(find.byTooltip('بازگرداندن به فایل‌های فعال').first);
-    await tester.pumpAndSettle();
-    expect(store.properties.firstWhere((item) => item.id == property.id).status, 'فعال');
+    expect(store.properties.firstWhere((item) => item.id == property.id).status, 'فروخته‌شده');
+    expect(find.byTooltip('بازگرداندن به فایل‌های فعال'), findsNothing);
     expect(find.text('پرونده فعال شد؛ وضعیت پیشنهادهای معامله تغییر نکرد.'), findsOneWidget);
   });
 
