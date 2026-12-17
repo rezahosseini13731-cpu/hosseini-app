@@ -125,7 +125,6 @@ class _AppShellState extends State<AppShell> {
     }
     if (action == 'customer') {
       setState(() => index = 2);
-      var saved = false;
       await Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => QuickCustomerFormScreen(
           onOpenExisting: (personId) {
@@ -134,7 +133,6 @@ class _AppShellState extends State<AppShell> {
             ));
           },
           onSaved: (personId, completeProfile) {
-            saved = true;
             if (completeProfile) {
               Navigator.of(context).push(MaterialPageRoute<void>(
                 builder: (_) => PersonProfileScreen(id: personId),
