@@ -42,7 +42,7 @@ class _AppShellState extends State<AppShell> {
       builder: (sheetContext) => ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
           child: Container(
             height: MediaQuery.of(sheetContext).size.height * .40,
             decoration: BoxDecoration(
@@ -197,12 +197,12 @@ class _AppShellState extends State<AppShell> {
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
         bottomNavigationBar: SizedBox(
-          height: 84,
+          height: 98,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 9),
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
             child: Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(26),
+                borderRadius: BorderRadius.circular(30),
                 boxShadow: [
                   BoxShadow(
                     color: HColors.primary.withValues(alpha: .16),
@@ -217,7 +217,7 @@ class _AppShellState extends State<AppShell> {
                   filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: HColors.surface.withValues(alpha: .82),
+                      color: HColors.surface.withValues(alpha: .88),
                       border: Border.all(
                         color: Colors.white.withValues(alpha: .92),
                         width: 1,
@@ -228,7 +228,7 @@ class _AppShellState extends State<AppShell> {
                       elevation: 0,
                       shape: const CircularNotchedRectangle(),
                       notchMargin: 8,
-                      padding: const EdgeInsets.fromLTRB(8, 7, 8, 5),
+                      padding: const EdgeInsets.fromLTRB(9, 8, 9, 8),
                       child: Row(
                         children: [
                           Expanded(
@@ -322,14 +322,23 @@ class _NavItem extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
+        padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 3),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(selected ? selectedIcon : icon, color: color, size: 22),
-            const SizedBox(height: 3),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+              decoration: BoxDecoration(
+                color: selected ? HColors.primary.withValues(alpha: .24) : Colors.transparent,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Icon(selected ? selectedIcon : icon, color: color, size: 25),
+            ),
+            const SizedBox(height: 4),
             Text(label, style: TextStyle(
-              color: color, fontSize: 10,
+              color: color, fontSize: 11,
               fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
             )),
           ],
