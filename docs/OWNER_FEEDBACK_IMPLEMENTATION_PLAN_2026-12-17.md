@@ -61,11 +61,13 @@ The current working branch is `work/foundation-hardening`; PR #1 remains Draft/O
 | Person communications | Profile has call/SMS actions plus disabled WhatsApp/Telegram icons. Dart calls a custom MethodChannel. | Native bridge availability must be verified; add explicit messenger/contact data before enabling extra icons. |
 | Follow-ups | Updated on the working branch: a standalone calendar icon opens a Jalali month grid; “ثبت پیگیری” is directly below it; incoming items/history are hidden from the ordinary screen but remain in the in-memory store. | Implementation committed; CI/widget-test verification is still pending. |
 | Follow-up references/save | Both dialog and modal-sheet composers now use free-text person/property fields. The entered labels are stored in the follow-up description; canonical person/property IDs remain null, so no master records are created or mutated. Save errors are surfaced to the user. | Regression tests added for both entry points, including save and no-canonical-link assertions; CI verification pending. |
-| Property title | Form requires a manual title and uses it as the display title. | Remove field and derive title from category + transaction; verify edit compatibility. |
-| Neighborhood | Free-text TextFormField only. | Reusable selectable list + add-neighborhood flow; persistence boundary must remain explicit. |
-| Price | New-property form currently has one generic price/terms field; offer model is separate. | Transaction-specific financial fields and reusable amount formatting/words. |
-| Parking/elevator | Parking is inconsistently a free-text note or a three-state choice; elevator is three-state only on some categories. | Normalize applicable category fields to explicit three-state values. |
-| Property listing card | Current detail hero overlays type/title/location/price on photo; separate card variant also exists. | Align requested card composition with owner-approved image/plaque direction. |
+| Property title | Updated: manual title input removed; display title is derived from property type + deal for new records; existing titles remain unchanged while editing. | Implemented on branch; CI verification pending. |
+| Neighborhood | Updated: selectable suggestions and explicit + add-neighborhood dialog; values remain in-memory for the current session. | Implemented on branch; CI verification pending. |
+| Price | Updated: sale has total + per-meter fields; rent has deposit + monthly rent; reusable Persian number parser/grouping and amount-to-words helper added. | Implemented on branch; CI verification pending. |
+| Parking/elevator | Office parking changed to three-state; residential/villa/office applicable fields now use دارد / ندارد / نامشخص. | Implemented on branch; CI verification pending. |
+| Property listing card | Updated: full photo background with lower overlapping plaque, price inside plaque, no separate type badge. | Implemented on branch; CI verification pending. |
+| Archive | Updated: shared all-property archive filter and explicit property-detail archive action; sold/rented/stopped states remain distinct and are not auto-restored. | Implemented on branch; CI verification pending. |
+| Customer contacts | Updated: duplicate current-phone row removed from history section; Telegram/Instagram handles can be explicitly saved and icons appear only when present. | UI implemented; native app-opening bridge remains unverified on Android/iOS. |
 | Dashboard | Updated on the working branch: owner quote is outside a card; “فایل‌های اخیر” is replaced by horizontal “آگهی‌های فعال” cards. | Implementation committed; CI/widget-test verification is still pending. |
 
 ## Important interpretation and conflict handling
@@ -82,9 +84,9 @@ The current working branch is `work/foundation-hardening`; PR #1 remains Draft/O
 2. Fix/verify CI analysis and tests; record exact outcomes.
 3. Implement property-detail archive action and global archive entry, with tests.
 4. Fix follow-up composer save path and streamline the Follow-ups screen/calendar.
-5. Implement property form title derivation, neighborhood picker, transaction-specific pricing, reusable number formatting and amount-in-words display.
-6. Verify native communication bridge; add only explicit Telegram/Instagram account fields/actions when their data contract is safe.
-7. Update property card and Home dashboard, with responsive/widget tests.
+5. Implemented the property title, neighborhood picker, transaction-specific pricing, reusable number formatting, amount-in-words display, three-state amenities, shared archive and property-card layout on the working branch; verify with CI.
+6. Added explicit Telegram/Instagram fields and conditional icons. Verify the native communication bridge on Android/iOS before claiming calls, SMS or social URL launching works.
+7. Home dashboard and property card changes are implemented on the working branch; responsive/widget-test and CI verification remain required.
 8. Reconcile all approved design work: pill dock, separate assistant transition, Light/Dark/System preference and persistence. Keep AI provider/action integration out of scope.
 
 Each phase must update this plan and the master handoff, add focused tests, and pass CI before being described as verified. No APK/IPA build or merge without separate explicit approval.
