@@ -59,14 +59,14 @@ The current working branch is `work/foundation-hardening`; PR #1 remains Draft/O
 | Property detail archive | Detail app bar has add-offer and edit actions; no direct archive action. Form status selector includes «بایگانی». | Add explicit, reversible detail action; test offer independence. |
 | Verification/review | Expandable section exposes verification status, last reviewed and last visited, plus separate review/visit actions. | Existing functional prototype; clarify explanatory copy, don't delete. |
 | Person communications | Profile has call/SMS actions plus disabled WhatsApp/Telegram icons. Dart calls a custom MethodChannel. | Native bridge availability must be verified; add explicit messenger/contact data before enabling extra icons. |
-| Follow-ups | Screen currently shows “ورودی‌های جدید” above a card-based collapsible calendar. Jalali date formatting helper exists, but calendar selection uses Flutter's standard date picker. | Reorder and implement a true Jalali calendar; hide incoming section per latest request while preserving data. |
-| Follow-up save | Dialog and modal-sheet composers both call FollowUpRecords.addTask after a non-null draft; save path needs targeted widget tests and error reproduction. | Reported failure is not yet reproduced; investigate both entry points before changing the store. |
+| Follow-ups | Updated on the working branch: a standalone calendar icon opens a Jalali month grid; “ثبت پیگیری” is directly below it; incoming items/history are hidden from the ordinary screen but remain in the in-memory store. | Implementation committed; CI/widget-test verification is still pending. |
+| Follow-up references/save | Both dialog and modal-sheet composers now use free-text person/property fields. The entered labels are stored in the follow-up description; canonical person/property IDs remain null, so no master records are created or mutated. Save errors are surfaced to the user. | Regression tests added for both entry points, including save and no-canonical-link assertions; CI verification pending. |
 | Property title | Form requires a manual title and uses it as the display title. | Remove field and derive title from category + transaction; verify edit compatibility. |
 | Neighborhood | Free-text TextFormField only. | Reusable selectable list + add-neighborhood flow; persistence boundary must remain explicit. |
 | Price | New-property form currently has one generic price/terms field; offer model is separate. | Transaction-specific financial fields and reusable amount formatting/words. |
 | Parking/elevator | Parking is inconsistently a free-text note or a three-state choice; elevator is three-state only on some categories. | Normalize applicable category fields to explicit three-state values. |
 | Property listing card | Current detail hero overlays type/title/location/price on photo; separate card variant also exists. | Align requested card composition with owner-approved image/plaque direction. |
-| Dashboard | Quote is inside a bordered card; “فایل‌های اخیر” is displayed; date header has calendar icon that is not independently actionable. | Home layout and content refactor. |
+| Dashboard | Updated on the working branch: owner quote is outside a card; “فایل‌های اخیر” is replaced by horizontal “آگهی‌های فعال” cards. | Implementation committed; CI/widget-test verification is still pending. |
 
 ## Important interpretation and conflict handling
 
@@ -88,3 +88,12 @@ The current working branch is `work/foundation-hardening`; PR #1 remains Draft/O
 8. Reconcile all approved design work: pill dock, separate assistant transition, Light/Dark/System preference and persistence. Keep AI provider/action integration out of scope.
 
 Each phase must update this plan and the master handoff, add focused tests, and pass CI before being described as verified. No APK/IPA build or merge without separate explicit approval.
+
+
+## Version 3 delivery tracking — 2026-12-17
+
+The owner-requested Version 3 scope and meeting record are maintained separately:
+- `docs/V3_IMPLEMENTATION_SCOPE.md`
+- `docs/OWNER_REVIEW_MINUTES_2026-12-17.md`
+
+Current status is deliberately conservative: dashboard and follow-up UI changes are committed on `work/foundation-hardening`, with focused tests added, but they are not marked VERIFIED until GitHub Actions passes. Property and customer-profile items remain OPEN until implemented and tested.
