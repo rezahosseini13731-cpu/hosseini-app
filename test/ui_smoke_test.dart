@@ -432,6 +432,11 @@ void main() {
     await tester.tap(find.byKey(const Key('property-wizard-next')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('property-neighborhood')), 'ونک');
+    await tester.pumpAndSettle();
+    if (find.text('ونک').evaluate().isNotEmpty) {
+      await tester.tap(find.text('ونک').last);
+      await tester.pumpAndSettle();
+    }
     await tester.enterText(find.byKey(const Key('property-size')), '۱۲۰');
     await tester.tap(find.byKey(const Key('property-wizard-next')));
     await tester.pumpAndSettle();
