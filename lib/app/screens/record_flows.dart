@@ -579,8 +579,18 @@ class DemoRecords extends ChangeNotifier {
   int addPerson(PersonRecord value) {
     _validatePerson(value);
     final id = _nextPersonId++;
-    people.insert(0, PersonRecord(id: id, name: value.name.trim(), phone: value.phone.trim(),
-      roles: Set.unmodifiable(value.roles), areas: value.areas.trim(), notes: value.notes.trim(), relationshipLabel: value.relationshipLabel.trim(), photoPath: value.photoPath));
+    people.insert(0, PersonRecord(
+      id: id,
+      name: value.name.trim(),
+      phone: value.phone.trim(),
+      roles: Set.unmodifiable(value.roles),
+      areas: value.areas.trim(),
+      notes: value.notes.trim(),
+      relationshipLabel: value.relationshipLabel.trim(),
+      telegramHandle: value.telegramHandle.trim(),
+      instagramHandle: value.instagramHandle.trim(),
+      photoPath: value.photoPath,
+    ));
     _recordPersonActivity(id, 'پرونده شخص ثبت شد', 'هویت جدید در فهرست اشخاص ثبت شد');
     notifyListeners();
     return id;
@@ -618,8 +628,20 @@ class DemoRecords extends ChangeNotifier {
     if (old.roles.length != value.roles.length || !old.roles.containsAll(value.roles)) changes.add('نقش‌ها');
     if (old.notes != value.notes) changes.add('یادداشت');
     if (old.relationshipLabel != value.relationshipLabel) changes.add('نوع ارتباط');
-    people[i] = PersonRecord(id: value.id, name: value.name.trim(), phone: value.phone.trim(),
-      roles: Set.unmodifiable(value.roles), areas: value.areas.trim(), notes: value.notes.trim(), relationshipLabel: value.relationshipLabel.trim(), photoPath: value.photoPath);
+    if (old.telegramHandle != value.telegramHandle) changes.add('حساب Telegram');
+    if (old.instagramHandle != value.instagramHandle) changes.add('حساب Instagram');
+    people[i] = PersonRecord(
+      id: value.id,
+      name: value.name.trim(),
+      phone: value.phone.trim(),
+      roles: Set.unmodifiable(value.roles),
+      areas: value.areas.trim(),
+      notes: value.notes.trim(),
+      relationshipLabel: value.relationshipLabel.trim(),
+      telegramHandle: value.telegramHandle.trim(),
+      instagramHandle: value.instagramHandle.trim(),
+      photoPath: value.photoPath,
+    );
     if (changes.isNotEmpty) _recordPersonActivity(value.id, 'اطلاعات شخص ویرایش شد', changes.join('، '));
     notifyListeners();
   }
