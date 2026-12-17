@@ -2427,6 +2427,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
           return _neighborhoodOptions.where((item) => item.contains(query)).toList()..sort();
         },
         fieldViewBuilder: (context, controller, focusNode, onSubmitted) => TextFormField(
+          key: const Key('property-neighborhood'),
           controller: controller,
           focusNode: focusNode,
           validator: (value) => value == null || value.trim().isEmpty ? 'محله را وارد کنید.' : null,
