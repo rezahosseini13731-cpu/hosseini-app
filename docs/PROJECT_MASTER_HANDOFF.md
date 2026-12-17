@@ -2106,3 +2106,12 @@ Additional owner-approved UI work committed to `work/foundation-hardening`:
 **Still open:** verify native phone/SMS/social URL launching on Android and iOS. The current Dart MethodChannel code can report unavailable when a native handler is missing; no claim of successful external-app launch is made.
 
 **Verification:** all changes above remain unverified until the final GitHub Actions run completes successfully. Focused tests have been updated/added for dashboard, property title/pricing, archive, contact handles, Jalali calendar and both follow-up save paths. Do not mark the work production-ready until the run and any resulting failures are resolved.
+
+
+## Version 3 follow-up — 2026-12-17
+- Dashboard appointment and important-follow-up cards have a slightly larger minimum height and more balanced content padding.
+- Create-sheet action tiles now constrain labels to one line and use taller cells to avoid vertical overflow on compact phones.
+- A completely empty property draft is rejected with a visible message; partial drafts are retained only when at least one meaningful field or attachment exists. Drafts remain in-memory only.
+- Person creation still requires a non-empty name and at least one role; phone remains optional by approved design.
+- Both follow-up creation paths require a non-empty title and a future due date. Empty submissions must not add a task; free-text person/property references remain optional notes and never link or mutate canonical records.
+- These source changes and regression tests are committed to `work/foundation-hardening`. CI has not yet run on the new head; do not mark the changes verified until the checks execute successfully.
