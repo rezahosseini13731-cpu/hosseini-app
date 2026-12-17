@@ -120,6 +120,27 @@ void main() {
   });
 
 
+  testWidgets('property detail archives a file only after explicit confirmation', (tester) async {
+    final store = DemoRecords.instance;
+    final property = store.properties.firstWhere((item) => item.id == 1);
+    final offerBefore = store.primaryOfferFor(property.id)!.status;
+    await tester.pumpWidget(MaterialApp(
+      home: Directionality(
+        textDirection: TextDirection.rtl,
+        child: PropertyDetailScreen(id: property.id),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('property-archive-action')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('property-archive-action')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('بایگانی ملک').last);
+    await tester.pumpAndSettle();
+    expect(store.properties.firstWhere((item) => item.id == property.id).status, 'بایگانی');
+    expect(store.primaryOfferFor(property.id)!.status, offerBefore);
+    expect(store.historyFor(property.id).first.action, 'مشخصات ملک ویرایش شد');
+  });
+
   testWidgets('global archive contains all property categories and preserves sold status', (tester) async {
     final store = DemoRecords.instance;
     store.addProperty(
