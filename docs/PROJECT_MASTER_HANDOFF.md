@@ -2115,3 +2115,17 @@ Additional owner-approved UI work committed to `work/foundation-hardening`:
 - Person creation still requires a non-empty name and at least one role; phone remains optional by approved design.
 - Both follow-up creation paths require a non-empty title and a future due date. Empty submissions must not add a task; free-text person/property references remain optional notes and never link or mutate canonical records.
 - These source changes and regression tests are committed to `work/foundation-hardening`. CI has not yet run on the new head; do not mark the changes verified until the checks execute successfully.
+
+
+## 2026-12-17 — Latest owner-priority corrections
+
+The newest owner decisions supersede older UI labels and duplicate entry points:
+- Home daily-plan heading now reads «برنامه‌های امروز».
+- The center Create (+) remains available for other creation paths. Its sheet heading is «ایجاد مورد جدید» rather than «ثبت سریع», and the duplicate «ثبت پیگیری» shortcut has been removed; follow-up creation remains available from the Follow-ups calendar/screen.
+- The independent assistant orb is positioned inside the safe content stack, outside the capsule dock, rather than relying on Scaffold's floating-action-button slot.
+- Person creation and editing now preserve explicitly entered Telegram and Instagram handles. A focused regression test covers both create and update.
+- Widget tests were corrected to seed active listings, exercise screens directly where navigation is not the subject, scroll lazy content into view, and preserve sold status in the global archive.
+
+**Latest verification status:** the last completed CI run before these newest commits had successful static analysis but 70 passing and 14 failing tests. The failures were investigated and fixes committed; a fresh run against the latest branch head has not yet been confirmed. The branch must remain UNVERIFIED until a fresh CI run passes. No test assertion was weakened to hide a product defect.
+
+**Current boundaries remain unchanged:** PR #1 stays Draft/Open/Unmerged. No APK/IPA build, release, publish or deploy. No changes to FastAPI/backend, `hosseini_ai.db`, backups, schema, migrations, production settings, secrets or credentials. Native Android/iOS phone, SMS and social URL launching is still unverified on physical/simulator runtimes.
