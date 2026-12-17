@@ -3083,7 +3083,7 @@ class _PersonFormScreenState extends State<PersonFormScreen> {
         decoration: const InputDecoration(labelText: 'نام کاربری یا پیوند Instagram'),
       ),
       const SizedBox(height: 12),
-      TextFormField(controller: notes, minLines: 3, maxLines: 5, readOnly: widget.existing != null,
+      TextFormField(key: const Key('person-initial-note'), controller: notes, minLines: 3, maxLines: 5, readOnly: widget.existing != null,
         decoration: InputDecoration(labelText: widget.existing == null ? 'یادداشت داخلی اولیه (اختیاری)' : 'یادداشت ثبت‌شده (فقط مشاهده)',
           helperText: widget.existing == null ? 'یادداشت اولیه به‌صورت سابقه جدید ثبت می‌شود.' : 'برای حفظ سابقه، یادداشت قبلی قابل بازنویسی نیست؛ یادداشت تازه را از پرونده شخص اضافه کنید.',
           alignLabelWithHint: true)),
