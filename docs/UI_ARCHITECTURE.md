@@ -103,3 +103,20 @@ Implemented in Flutter source on `work/foundation-hardening`:
 - Preserved the existing five destinations and the separate lower-right HOSSEINI AI orb. The center Create action remains unchanged.
 
 **Validation boundary:** source was updated through GitHub. Flutter formatting, static analysis, widget tests, Android/iOS device layout, and reduced-motion behavior have not yet been run for this increment. Do not treat this as verified or build an APK until the normal CI/test gate is run. The app still has only its previously implemented light theme; Dark/System selection, persistence, and a final dark palette are not implemented by this code increment.
+
+
+## Standalone floating navigation capsule — 2026-12-17
+
+The bottom navigation has been extracted from `AppShell` into
+`lib/app/shell/hosseini_navigation_dock.dart` as `HosseiniNavigationDock`.
+
+- The capsule owns the four page destinations and the central Create (+) action.
+- Home, Files, Customers and Follow-ups remain in their approved order; Create remains the fifth position at the center.
+- The previous `BottomAppBar` notch and externally docked FloatingActionButton have been removed. The create action is now physically part of the capsule.
+- The HOSSEINI AI orb remains a separate control in the screen shell, outside the capsule.
+- The component exposes selected destination, destination callback and create callback as explicit inputs; no page navigation or business workflow is embedded in the component.
+- The capsule uses a responsive maximum width, full pill radius, frosted surface, restrained border/shadow, selected-state animation and accessible labels/tooltips.
+- Reduced-motion preference disables the component's selection animation.
+- A dedicated widget test file covers the four destinations, center Create action, callback separation and reduced-motion rendering.
+
+**Validation boundary:** source and widget tests have been added to the working branch. Flutter formatter, analyzer and automated test execution have not yet been run for this increment. No Android/iOS device layout review or APK/IPA build has been performed. The current light-theme tokens are reused; this does not implement Dark/System themes or finalize the brand palette.
