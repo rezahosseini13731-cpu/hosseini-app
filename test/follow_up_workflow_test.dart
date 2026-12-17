@@ -3,6 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hosseini_app/app/screens/follow_up_flows.dart';
 import 'package:hosseini_app/app/screens/record_flows.dart';
 
+Future<void> _usePhoneViewport(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(400, 850);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
 Future<void> _selectTomorrowAndConfirmTime(WidgetTester tester, Finder dateButton) async {
   final tehranNow = DateTime.now().toUtc().add(const Duration(hours: 3, minutes: 30));
   final tomorrow = DateTime(tehranNow.year, tehranNow.month, tehranNow.day).add(const Duration(days: 1));
@@ -19,6 +26,7 @@ Future<void> _selectTomorrowAndConfirmTime(WidgetTester tester, Finder dateButto
 
 void main() {
   testWidgets('Jalali calendar opens from its icon and supports month navigation', (tester) async {
+    await _usePhoneViewport(tester);
     await tester.pumpWidget(const MaterialApp(home: Scaffold(body: FollowUpsScreen())));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('followups-jalali-calendar')), findsNothing);
@@ -27,10 +35,11 @@ void main() {
     expect(find.byKey(const Key('followups-jalali-calendar')), findsOneWidget);
     await tester.tap(find.byTooltip('ماه بعد'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('۱۴۰'), findsOneWidget);
+    expect(find.text('دی ۱۴۰۵'), findsOneWidget);
   });
 
   testWidgets('dialog follow-up form saves free-text references without linking canonical records', (tester) async {
+    await _usePhoneViewport(tester);
     final store = FollowUpRecords.instance;
     await tester.pumpWidget(const MaterialApp(home: Scaffold(body: FollowUpsScreen())));
     await tester.pumpAndSettle();
@@ -53,6 +62,7 @@ void main() {
   });
 
   testWidgets('bottom-sheet follow-up composer saves free-text references', (tester) async {
+    await _usePhoneViewport(tester);
     final store = FollowUpRecords.instance;
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: Builder(builder: (context) =>
       FilledButton(onPressed: () => showFollowUpTaskComposer(context), child: const Text('باز کردن فرم')),
