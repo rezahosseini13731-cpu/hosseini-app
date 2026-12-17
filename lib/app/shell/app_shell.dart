@@ -169,10 +169,13 @@ class _AppShellState extends State<AppShell> {
       child: Scaffold(
         appBar: index == 0 ? null : AppBar(title: Text(titles[index])),
         body: SafeArea(
-          child: IndexedStack(
-            key: const Key('app-main-pages'),
-            index: index,
-            children: pages,
+          child: SizedBox.expand(
+            child: IndexedStack(
+              key: const Key('app-main-pages'),
+              sizing: StackFit.expand,
+              index: index,
+              children: pages,
+            ),
           ),
         ),
         bottomNavigationBar: SafeArea(
