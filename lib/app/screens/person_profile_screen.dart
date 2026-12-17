@@ -170,8 +170,7 @@ class PersonProfileScreen extends StatelessWidget {
           if(p.roles.contains('نگهبان/سرایدار'))_GuardRoleSection(personId:id,assignments:guard,onAssign:()=>_assignGuard(context)),
           if(p.roles.contains('سایر اشخاص'))_OtherRoleSection(person:p),
           const SizedBox(height:8),
-          ExpansionTile(key:PageStorageKey('person-communications-$id'),title:const Text('ارتباطات و شماره‌های تماس',style:TextStyle(fontWeight:FontWeight.w800)),children:[
-            if(p.phone.isNotEmpty)ListTile(dense:true,leading:const Icon(Icons.star_rounded,color:HColors.teal),title:Text(p.phone),subtitle:const Text('شماره اصلی فعلی')),
+          ExpansionTile(key:PageStorageKey('person-communications-$id'),title:const Text('سوابق تماس و تعامل',style:TextStyle(fontWeight:FontWeight.w800)),children:[
             if(oldPhones.isNotEmpty)...[
               const Align(alignment:Alignment.centerRight,child:Padding(padding:EdgeInsets.fromLTRB(16,8,16,2),child:Text('شماره‌های قبلی',style:TextStyle(color:HColors.muted,fontSize:11)))),
               for(final old in oldPhones)ListTile(dense:true,leading:const Icon(Icons.history_rounded,color:HColors.muted),title:Text(old.number),subtitle:Text('تغییر شماره: ${JalaliDate.fromGregorian(tehranBusinessDateTime(old.changedAt)).formatted}')),
