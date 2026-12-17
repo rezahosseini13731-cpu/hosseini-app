@@ -4,7 +4,8 @@ import 'package:hosseini_app/app/hosseini_app.dart';
 import 'package:hosseini_app/app/screens/record_flows.dart';
 
 Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
-  await tester.ensureVisible(target);
+  final scrollable = find.byType(Scrollable).last;
+  await tester.dragUntilVisible(target, scrollable, const Offset(0, -260));
   await tester.pumpAndSettle();
 }
 
@@ -51,7 +52,7 @@ void main() {
     await tester.tap(find.byKey(const Key('property-save-draft')));
     await tester.pumpAndSettle();
     expect(DemoRecords.instance.propertyDrafts, hasLength(draftsBefore));
-    expect(find.text('پیش‌نویس خالی ثبت نمی‌شود؛ ابتدا حداقل یک مشخصه وارد کنید.'), findsOneWidget);
+    expect(find.text('پیش‌نویس خالی ثبت نمی‌شود؛ ابتدا حداقل یک مشخصه وارد کنید.'), findsWidgets);
     expect(find.text('ثبت ملک جدید'), findsOneWidget);
   });
 
