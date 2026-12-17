@@ -99,3 +99,12 @@ The owner-requested Version 3 scope and meeting record are maintained separately
 - `docs/OWNER_REVIEW_MINUTES_2026-12-17.md`
 
 Current status is deliberately conservative: dashboard and follow-up UI changes are committed on `work/foundation-hardening`, with focused tests added, but they are not marked VERIFIED until GitHub Actions passes. Property and customer-profile items remain OPEN until implemented and tested.
+
+
+## افزودنی نسخه سوم — 2026-12-17
+- کارت‌های «برنامه امروز» و «پیگیری‌های مهم» کمی بزرگ‌تر شدند؛ حداقل ارتفاع ۷۶ پیکسل و padding متعادل.
+- کاشی‌های پنل Create برای جلوگیری از سرریز متن در اندازه‌های کوچک اصلاح شدند.
+- ثبت پیش‌نویس کاملاً خالی ملک مسدود شد؛ پیش‌نویس ناقص فقط با حداقل یک داده یا پیوست معنادار پذیرفته می‌شود.
+- برای هر دو مسیر ثبت پیگیری، تست صریح عدم ایجاد رکورد با عنوان/موعد خالی اضافه شد.
+- تست‌های قدیمی فرم ملک با حذف فیلد عنوان دستی هماهنگ شدند؛ عنوان نمایشی همچنان مشتق‌شده است.
+- نتیجه CI نسخه جدید هنوز دریافت/تأیید نشده است؛ هیچ موردی VERIFIED تلقی نشود.
