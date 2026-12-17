@@ -931,6 +931,7 @@ class _PropertyFileTile extends StatelessWidget {
         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) =>
           PropertyDetailScreen(id: p.id, propertyIds: propertyIds))),
         child: cardView ? SizedBox(
+          key: Key('property-card-${p.id}'),
           height: 268,
           child: Stack(
             children: [
@@ -974,6 +975,7 @@ class _PropertyFileTile extends StatelessWidget {
               Positioned(
                 left: 12, right: 12, bottom: 10,
                 child: Container(
+                  key: Key('property-card-plaque-${p.id}'),
                   padding: const EdgeInsets.fromLTRB(13, 12, 13, 12),
                   decoration: BoxDecoration(
                     color: HColors.surface,
