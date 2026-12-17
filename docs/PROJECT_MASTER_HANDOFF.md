@@ -2056,3 +2056,17 @@ Implemented in Flutter source on `work/foundation-hardening`:
 - Flutter format, static analysis and automated test execution have not yet been run for this increment. Do not report the new widget tests as passing until CI completes.
 - No APK/IPA build, device visual test, merge, release or deployment was performed.
 - Backend, database, migrations, authentication, persistence, synchronization and AI integration were not changed.
+
+
+## 20. Owner UI feedback and implementation plan — 2026-12-17
+
+The owner's 22-screen review has been translated into the implementation checklist in
+`docs/OWNER_FEEDBACK_IMPLEMENTATION_PLAN_2026-12-17.md`. This is the detailed source of truth for the new requested UI/content/behavior changes and source-audit findings.
+
+The earlier approved visual direction remains active and is tracked separately in Sections 18–19 and `docs/UI_ARCHITECTURE.md`: floating pill dock, independent HOSSEINI AI entry, reduced-motion behavior, and Light/Dark/System appearance. The latest review additionally requests icon-only bottom navigation and the Customers label. The current source increment now implements icon-only dock destinations and the accessible label «مشتری‌ها».
+
+The latest owner decisions supersede two earlier UI presentations: use one global archive instead of per-category archive controls; and hide the visible «ورودی‌های جدید» section from the ordinary Follow-ups screen while preserving its underlying records/history. These are UI/workflow presentation decisions, not permission to delete or migrate records.
+
+Source audit has confirmed that the current property form still requires a manual title and uses one generic initial price field; neighborhood is free text; parking is inconsistent by category; Follow-ups currently displays the incoming section and a standard Flutter date picker; the property detail screen has no direct archive action; and the person profile's call/SMS Dart actions invoke a custom MethodChannel whose native implementation must be verified. Detailed findings and implementation sequence are in the owner feedback plan.
+
+**Boundaries:** no backend, reference database, migrations, production persistence, authentication, synchronization, AI provider integration, merge, release, deployment or APK/IPA build. The current UI prototype must not be used with real customer/property data.
