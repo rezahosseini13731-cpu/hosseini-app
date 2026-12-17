@@ -1508,6 +1508,13 @@ class _PropertyValiditySection extends StatelessWidget {
         subtitle: Text('وضعیت فعلی: ${property.verificationStatus}'),
         childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
         children: [
+          const Padding(
+            padding: EdgeInsets.only(bottom: 8),
+            child: Text(
+              'این بخش میزان بررسی و اتکاپذیری اطلاعات پرونده را نشان می‌دهد؛ با وضعیت فعال یا بایگانی ملک یکی نیست. تغییر این گزینه فقط ارزیابی شما را ثبت می‌کند و هیچ فایل یا پیشنهادی را خودکار حذف یا بایگانی نمی‌کند.',
+              style: TextStyle(color: HColors.muted, fontSize: 11, height: 1.7),
+            ),
+          ),
           DropdownButtonFormField<String>(
             key: const Key('property-verification-status'),
             initialValue: property.verificationStatus,
@@ -1517,6 +1524,18 @@ class _PropertyValiditySection extends StatelessWidget {
             onChanged: (value) {
               if (value != null) records.setVerificationStatus(propertyId, value);
             },
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              switch (property.verificationStatus) {
+                'تأییدشده' => 'اطلاعات با منبع یا مدرک بررسی شده است.',
+                'اظهار مالک' => 'اطلاعات از طرف مالک اعلام شده و هنوز بررسی مستقل نشده است.',
+                'نیازمند به‌روزرسانی' => 'اطلاعات قبلاً بررسی شده اما باید دوباره کنترل شود.',
+                _ => 'هنوز بررسی یا تأیید مستقلی برای اطلاعات ثبت نشده است.',
+              },
+              style: const TextStyle(color: HColors.muted, fontSize: 10, height: 1.6),
+            ),
           ),
           const SizedBox(height: 10),
           _validityDateRow('آخرین بازبینی', property.lastReviewedAt),
