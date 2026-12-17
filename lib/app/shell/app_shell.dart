@@ -60,7 +60,7 @@ class _AppShellState extends State<AppShell> {
                       borderRadius: BorderRadius.circular(4))),
                   const SizedBox(height: 8),
                   Row(children: [
-                    const Expanded(child: Text('ثبت سریع',
+                    const Expanded(child: Text('ایجاد مورد جدید',
                       style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
                     IconButton(
                       key: const Key('create-panel-close'),
@@ -174,11 +174,6 @@ class _AppShellState extends State<AppShell> {
               Positioned.fill(
                 child: IndexedStack(index: index, children: pages),
               ),
-              Positioned(
-                right: 16,
-                bottom: 12,
-                child: _AssistantOrbButton(onTap: _openAssistant),
-              ),
             ],
           ),
         ),
@@ -186,12 +181,20 @@ class _AppShellState extends State<AppShell> {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
-            child: HosseiniNavigationDock(
-              selectedIndex: index,
-              onDestinationSelected: (destination) {
-                setState(() => index = destination);
-              },
-              onCreatePressed: _openCreateSheet,
+            child: Row(
+              children: [
+                _AssistantOrbButton(onTap: _openAssistant),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: HosseiniNavigationDock(
+                    selectedIndex: index,
+                    onDestinationSelected: (destination) {
+                      setState(() => index = destination);
+                    },
+                    onCreatePressed: _openCreateSheet,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -206,6 +209,7 @@ class _AssistantOrbButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+        key: const Key('assistant-entry-button'),
         button: true,
         label: 'دستیار هوشمند',
         child: Material(
