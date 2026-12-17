@@ -4,7 +4,9 @@ import 'package:hosseini_app/app/screens/follow_up_flows.dart';
 import 'package:hosseini_app/app/screens/record_flows.dart';
 
 Future<void> _selectTomorrowAndConfirmTime(WidgetTester tester, Finder dateButton) async {
-  final tomorrow = DateTime.now().add(const Duration(days: 1));
+  final tehranNow = DateTime.now().toUtc().add(const Duration(hours: 3, minutes: 30));
+  final tomorrow = DateTime(tehranNow.year, tehranNow.month, tehranNow.day).add(const Duration(days: 1));
+  await tester.ensureVisible(dateButton);
   await tester.tap(dateButton);
   await tester.pumpAndSettle();
   await tester.tap(find.text(tomorrow.day.toString()).last);
@@ -38,7 +40,8 @@ void main() {
     await tester.enterText(find.byKey(const Key('task-dialog-person')), 'مالک احتمالی جدید');
     await tester.enterText(find.byKey(const Key('task-dialog-property')), 'دفتر خیابان مثال');
     await _selectTomorrowAndConfirmTime(tester, find.byKey(const Key('task-dialog-due')));
-    await tester.tap(find.text('ثبت پیگیری').last);
+    await tester.ensureVisible(find.byKey(const Key('task-dialog-save')));
+    await tester.tap(find.byKey(const Key('task-dialog-save')));
     await tester.pumpAndSettle();
     final saved = store.tasks.firstWhere((task) => task.title == 'پیگیری از مسیر دیالوگ');
     expect(saved.personId, isNull);
@@ -59,6 +62,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('quick-followup-person')), 'مشتری معرفی‌شده');
     await tester.enterText(find.byKey(const Key('quick-followup-property')), 'ملک در محدوده ونک');
     await _selectTomorrowAndConfirmTime(tester, find.byKey(const Key('quick-followup-due')));
+    await tester.ensureVisible(find.byKey(const Key('quick-followup-save')));
     await tester.tap(find.byKey(const Key('quick-followup-save')));
     await tester.pumpAndSettle();
     final saved = store.tasks.firstWhere((task) => task.title == 'پیگیری از مسیر پنل');
