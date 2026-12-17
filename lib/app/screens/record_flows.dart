@@ -2342,7 +2342,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       .replaceAll('۸','8').replaceAll('۹','9').replaceAll('٠','0').replaceAll('١','1')
       .replaceAll('٢','2').replaceAll('٣','3').replaceAll('٤','4').replaceAll('٥','5')
       .replaceAll('٦','6').replaceAll('٧','7').replaceAll('٨','8').replaceAll('٩','9')
-      .replaceAll('٫','.');
+      .replaceAll('٫','.').replaceAll('٬','').replaceAll(',','');
   String? positiveNumber(String? v) {
     if (v == null || v.trim().isEmpty) return null;
     final n = parsePersianNumber(v);
