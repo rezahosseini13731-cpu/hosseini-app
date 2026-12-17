@@ -182,22 +182,24 @@ class _AppShellState extends State<AppShell> {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              crossAxisSize: CrossAxisSize.min,
-              children: [
-                _AssistantOrbButton(onTap: _openAssistant),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: HosseiniNavigationDock(
-                    selectedIndex: index,
-                    onDestinationSelected: (destination) {
-                      setState(() => index = destination);
-                    },
-                    onCreatePressed: _openCreateSheet,
+            child: SizedBox(
+              height: 78,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  _AssistantOrbButton(onTap: _openAssistant),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: HosseiniNavigationDock(
+                      selectedIndex: index,
+                      onDestinationSelected: (destination) {
+                        setState(() => index = destination);
+                      },
+                      onCreatePressed: _openCreateSheet,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
