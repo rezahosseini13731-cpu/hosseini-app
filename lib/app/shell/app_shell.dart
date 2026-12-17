@@ -171,13 +171,19 @@ class _AppShellState extends State<AppShell> {
       child: Scaffold(
         appBar: index == 0 ? null : AppBar(title: Text(titles[index])),
         body: SafeArea(
-          child: IndexedStack(index: index, children: pages),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: IndexedStack(index: index, children: pages),
+              ),
+              Positioned(
+                right: 16,
+                bottom: 12,
+                child: _AssistantOrbButton(onTap: _openAssistant),
+              ),
+            ],
+          ),
         ),
-        floatingActionButton: Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: _AssistantOrbButton(onTap: _openAssistant),
-        ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
         bottomNavigationBar: SafeArea(
           top: false,
           child: Padding(
