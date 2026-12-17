@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:flutter/services.dart';
 import 'follow_up_flows.dart' as followups;
+import '../../core/utils/persian_numbers.dart';
 import '../../core/theme/hosseini_theme.dart';
 import '../../core/utils/jalali_date.dart';
 import '../../core/utils/contact_actions.dart';
@@ -2052,11 +2054,18 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   bool pickingVideos = false;
 
   String _initial(String key, String fallback) => widget.draft?.values[key] ?? fallback;
-  late final title = TextEditingController(text: _initial('title', widget.existing?.title ?? ''));
   late final neighborhood = TextEditingController(text: _initial('neighborhood', widget.existing?.neighborhood ?? ''));
   late final size = TextEditingController(text: _initial('size', widget.existing?.size ?? ''));
   late final price = TextEditingController(text: _initial('price',
     widget.existing == null ? '' : (DemoRecords.instance.primaryOfferFor(widget.existing!.id)?.price ?? '')));
+  late final saleTotalPrice = TextEditingController(text: _initial('saleTotalPrice', ''));
+  late final salePricePerMeter = TextEditingController(text: _initial('salePricePerMeter', ''));
+  late final rentDeposit = TextEditingController(text: _initial('rentDeposit', ''));
+  late final rentMonthly = TextEditingController(text: _initial('rentMonthly', ''));
+  final FocusNode _neighborhoodFocus = FocusNode();
+  static final Set<String> _neighborhoodOptions = {
+    'ونک','جردن','پارک‌وی','محمودیه','الهیه','زعفرانیه','فرشته','میرداماد','گاندی','ظفر',
+  };
   late final notes = TextEditingController(text: _initial('notes', widget.existing?.notes ?? ''));
   late final buildingAge = TextEditingController(text: _initial('buildingAge', widget.existing?.details.buildingAge ?? ''));
   late final floor = TextEditingController(text: _initial('floor', widget.existing?.details.floor ?? ''));
@@ -2084,6 +2093,17 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   late String deal = _initial('deal', widget.existing == null ? '' : (DemoRecords.instance.primaryOfferFor(widget.existing!.id)?.deal ?? ''));
   late String status = _initial('status', widget.existing?.status ?? 'فعال');
   late String participationIntent = _initial('participationIntent', widget.existing?.details.participationIntent ?? 'نامشخص');
+  String get _displayTitle => widget.existing?.title ?? [type, deal].where((part) => part.trim().isNotEmpty).join(' ');
+  String get _financialTerms {
+    if (deal == 'فروش') {
+      return 'قیمت کل: ${formatPersianNumber(saleTotalPrice.text)} تومان · قیمت هر متر: ${formatPersianNumber(salePricePerMeter.text)} تومان';
+    }
+    if (deal == 'اجاره') {
+      return 'ودیعه: ${formatPersianNumber(rentDeposit.text)} تومان · اجاره ماهانه: ${formatPersianNumber(rentMonthly.text)} تومان';
+    }
+    return '';
+  }
+
   int? _linkedGuardPersonId() {
     final propertyId = widget.existing?.id;
     if (propertyId == null) return null;
@@ -2305,7 +2325,8 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
 
   @override
   void dispose() {
-    for (final c in [title, neighborhood, size, price, notes, buildingAge, floor, unitCount,
+    _neighborhoodFocus.dispose();
+    for (final c in [neighborhood, size, price, saleTotalPrice, salePricePerMeter, rentDeposit, rentMonthly, notes, buildingAge, floor, unitCount,
       bedrooms, parking, elevator, storage, ceilingHeight, usableCeilingHeight, landArea,
       buildingArea, frontage, doorwayWidth, landLength, landWidth, floorCount, yardArea,
       usage, goodwill, rentalIncome, viewingSchedule, viewingNotes, ...ownerShares.values]) {
@@ -2324,20 +2345,124 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       .replaceAll('٫','.');
   String? positiveNumber(String? v) {
     if (v == null || v.trim().isEmpty) return null;
-    final n = double.tryParse(_normalizeDigits(v));
+    final n = parsePersianNumber(v);
     return n == null || n <= 0 ? 'عدد باید بزرگ‌تر از صفر باشد.' : null;
   }
   String? nonNegativeNumber(String? v) {
     if (v == null || v.trim().isEmpty) return null;
-    final n = double.tryParse(_normalizeDigits(v));
+    final n = parsePersianNumber(v);
     return n == null || n < 0 ? 'عدد نمی‌تواند منفی باشد.' : null;
   }
   String? requiredPositiveNumber(String? v) =>
       v == null || v.trim().isEmpty ? 'این فیلد الزامی است.' : positiveNumber(v);
+  String? requiredNonNegativeNumber(String? v) =>
+      v == null || v.trim().isEmpty ? 'این فیلد الزامی است.' : nonNegativeNumber(v);
   Widget _field(TextEditingController controller, String label, {Key? key, String? Function(String?)? validator, TextInputType? keyboardType}) =>
     Padding(padding: const EdgeInsets.only(top: 12), child: TextFormField(
       key: key, controller: controller, validator: validator, keyboardType: keyboardType,
+      inputFormatters: keyboardType == null ? null : [
+        FilteringTextInputFormatter.allow(RegExp(r'[0-9۰-۹٠-٩٬,٫.]')),
+        const PersianThousandsInputFormatter(),
+      ],
       decoration: InputDecoration(labelText: label)));
+  Widget _moneyField(TextEditingController controller, String label, Key key, {bool allowZero = false}) =>
+    Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        TextFormField(
+          key: key,
+          controller: controller,
+          keyboardType: TextInputType.number,
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9۰-۹٠-٩٬,٫.]')),
+            const PersianThousandsInputFormatter(),
+          ],
+          validator: allowZero ? requiredNonNegativeNumber : requiredPositiveNumber,
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(labelText: label),
+        ),
+        if (persianAmountInWords(controller.text).isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 5, right: 4),
+            child: Text(persianAmountInWords(controller.text),
+              style: const TextStyle(fontSize: 11, color: HColors.muted)),
+          ),
+      ]),
+    );
+
+  Future<void> _addNeighborhood() async {
+    final controller = TextEditingController();
+    final value = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('افزودن محله'),
+        content: TextField(controller: controller, autofocus: true,
+          decoration: const InputDecoration(labelText: 'نام محله جدید')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('انصراف')),
+          FilledButton(onPressed: () {
+            final clean = controller.text.trim();
+            if (clean.isNotEmpty) Navigator.pop(dialogContext, clean);
+          }, child: const Text('افزودن')),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (value == null || value.trim().isEmpty || !mounted) return;
+    setState(() {
+      _neighborhoodOptions.add(value.trim());
+      neighborhood.text = value.trim();
+    });
+  }
+
+  Widget _neighborhoodField() => Padding(
+    padding: const EdgeInsets.only(top: 12),
+    child: Row(children: [
+      Expanded(child: RawAutocomplete<String>(
+        textEditingController: neighborhood,
+        focusNode: _neighborhoodFocus,
+        optionsBuilder: (value) {
+          final query = value.text.trim();
+          if (query.isEmpty) return _neighborhoodOptions.toList()..sort();
+          return _neighborhoodOptions.where((item) => item.contains(query)).toList()..sort();
+        },
+        fieldViewBuilder: (context, controller, focusNode, onSubmitted) => TextFormField(
+          controller: controller,
+          focusNode: focusNode,
+          validator: (value) => value == null || value.trim().isEmpty ? 'محله را وارد کنید.' : null,
+          decoration: const InputDecoration(labelText: 'محله', hintText: 'انتخاب یا تایپ محله'),
+          onFieldSubmitted: (_) => onSubmitted(),
+        ),
+        optionsViewBuilder: (context, onSelected, options) => Align(
+          alignment: Alignment.topRight,
+          child: Material(
+            elevation: 4,
+            borderRadius: BorderRadius.circular(12),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 220, maxWidth: 360),
+              child: ListView(
+                padding: EdgeInsets.zero,
+                shrinkWrap: true,
+                children: options.map((option) => ListTile(
+                  dense: true,
+                  title: Text(option),
+                  onTap: () => onSelected(option),
+                )).toList(),
+              ),
+            ),
+          ),
+        ),
+        onSelected: (value) => neighborhood.text = value,
+      )),
+      IconButton(
+        key: const Key('property-add-neighborhood'),
+        tooltip: 'افزودن محله جدید',
+        onPressed: _addNeighborhood,
+        icon: const Icon(Icons.add_circle_outline_rounded, color: HColors.teal),
+      ),
+    ]),
+  );
+
   Widget _choice(String label, String value, List<String> options, ValueChanged<String?> onChanged,
       {Key? key, bool required = false}) =>
     Padding(padding: const EdgeInsets.only(top: 12), child: DropdownButtonFormField<String>(
@@ -2465,9 +2590,14 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       case 0:
         return [
           const Text('مرحله ۱ از ۶ · دسته‌بندی و نوع معامله', style: TextStyle(fontWeight: FontWeight.w800)),
-          TextFormField(key: const Key('property-title'), controller: title,
-            validator: (value) => value == null || value.trim().isEmpty ? 'این فیلد الزامی است.' : null,
-            decoration: const InputDecoration(labelText: 'عنوان پرونده')),
+          const Padding(
+            padding: EdgeInsets.only(top: 10),
+            child: Text('عنوان پرونده به‌صورت خودکار از نوع ملک و نوع معامله ساخته می‌شود.',
+              style: TextStyle(color: HColors.muted, fontSize: 11)),
+          ),
+          if (_displayTitle.isNotEmpty)
+            Padding(padding: const EdgeInsets.only(top: 6),
+              child: Text('عنوان نمایشی: $_displayTitle', style: const TextStyle(fontWeight: FontWeight.w800))),
           _choice('دسته‌بندی نوع ملک', type, propertyTypes, (v) => setState(() => type = v ?? ''),
             key: const Key('property-type'), required: true),
           if (widget.existing == null)
@@ -2477,8 +2607,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       case 1:
         return [
           const Text('مرحله ۲ از ۶ · موقعیت ملک', style: TextStyle(fontWeight: FontWeight.w800)),
-          _field(neighborhood, 'محله', key: const Key('property-neighborhood'),
-            validator: (value) => value == null || value.trim().isEmpty ? 'محله را وارد کنید.' : null),
+          _neighborhoodField(),
           _field(size, 'متراژ اصلی (مترمربع)', key: const Key('property-size'),
             keyboardType: TextInputType.number, validator: positiveNumber),
         ];
@@ -2490,9 +2619,14 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       case 3:
         return [
           const Text('مرحله ۴ از ۶ · قیمت و شرایط مالی', style: TextStyle(fontWeight: FontWeight.w800)),
-          if (widget.existing == null)
-            _field(price, 'قیمت یا شرایط مالی (تومان)', key: const Key('property-price'),
-              validator: (value) => value == null || value.trim().isEmpty ? 'شرایط مالی را وارد کنید.' : null)
+          if (widget.existing == null && deal == 'فروش') ...[
+            _moneyField(saleTotalPrice, 'قیمت کل (تومان)', const Key('property-sale-total')),
+            _moneyField(salePricePerMeter, 'قیمت هر متر (تومان)', const Key('property-sale-per-meter')),
+          ] else if (widget.existing == null && deal == 'اجاره') ...[
+            _moneyField(rentDeposit, 'ودیعه (تومان)', const Key('property-rent-deposit'), allowZero: true),
+            _moneyField(rentMonthly, 'اجاره ماهانه (تومان)', const Key('property-rent-monthly')),
+          ] else if (widget.existing == null)
+            const Padding(padding: EdgeInsets.only(top: 10), child: Text('ابتدا نوع معامله را انتخاب کنید.'))
           else
             const Padding(padding: EdgeInsets.only(top: 10), child: Text('پیشنهادهای فروش و اجاره در پرونده ملک، جداگانه و مستقل مدیریت می‌شوند.')),
           _choice('وضعیت پرونده', status, ['فعال','متوقف','فروخته‌شده','اجاره‌رفته','ناموجود','بایگانی'],
@@ -2545,12 +2679,12 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
           ],
           const SizedBox(height: 14),
           _InfoCard(items: [
-            ('عنوان', title.text.trim().isEmpty ? 'ثبت نشده' : title.text.trim()),
+            ('عنوان نمایشی', _displayTitle.isEmpty ? 'پس از انتخاب نوع ملک و معامله ساخته می‌شود' : _displayTitle),
             ('دسته‌بندی', type.isEmpty ? 'ثبت نشده' : type),
             ('محله', neighborhood.text.trim().isEmpty ? 'ثبت نشده' : neighborhood.text.trim()),
             ('متراژ', size.text.trim().isEmpty ? 'ثبت نشده' : '${size.text.trim()} متر'),
             ('معامله', widget.existing == null ? (deal.isEmpty ? 'ثبت نشده' : deal) : 'پیشنهادهای مستقل'),
-            if (widget.existing == null) ('شرایط مالی', price.text.trim().isEmpty ? 'ثبت نشده' : price.text.trim()),
+            if (widget.existing == null) ('شرایط مالی', _financialTerms.isEmpty ? 'ثبت نشده' : _financialTerms),
             ('مالکین', '${ownerIds.length} مالک انتخاب‌شده'),
             ('شرایط بازدید', viewingSchedule.text.trim().isEmpty ? 'ثبت نشده' : viewingSchedule.text.trim()),
           ]),
@@ -2560,8 +2694,10 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
 
   Map<String, String> _draftValues() {
     final values = <String, String>{
-      'title': title.text, 'neighborhood': neighborhood.text, 'size': size.text,
-      'price': price.text, 'notes': notes.text, 'type': type, 'deal': deal,
+      'title': _displayTitle, 'neighborhood': neighborhood.text, 'size': size.text,
+      'price': price.text, 'saleTotalPrice': saleTotalPrice.text,
+      'salePricePerMeter': salePricePerMeter.text, 'rentDeposit': rentDeposit.text,
+      'rentMonthly': rentMonthly.text, 'notes': notes.text, 'type': type, 'deal': deal,
       'status': status, 'participationIntent': participationIntent,
       'buildingAge': buildingAge.text, 'floor': floor.text, 'unitCount': unitCount.text,
       'bedrooms': bedrooms.text, 'parking': parking.text, 'elevator': elevator.text,
@@ -2605,7 +2741,6 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   }
 
   void save() {
-    if (title.text.trim().isEmpty) { _showStepError('عنوان پرونده را وارد کنید.', 0); return; }
     if (type.isEmpty) { _showStepError('دسته‌بندی ملک را انتخاب کنید.', 0); return; }
     if (neighborhood.text.trim().isEmpty || positiveNumber(size.text) != null || size.text.trim().isEmpty) {
       _showStepError('محله و متراژ معتبر را وارد کنید.', 1); return;
@@ -2613,8 +2748,15 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     if (widget.existing == null && deal.isEmpty) {
       _showStepError('نوع معامله را انتخاب کنید.', 0); return;
     }
-    if (widget.existing == null && price.text.trim().isEmpty) {
-      _showStepError('شرایط مالی را وارد کنید.', 3); return;
+    if (widget.existing == null) {
+      final financialValid = deal == 'فروش'
+        ? positiveNumber(saleTotalPrice.text) == null && positiveNumber(salePricePerMeter.text) == null
+        : deal == 'اجاره'
+          ? nonNegativeNumber(rentDeposit.text) == null && positiveNumber(rentMonthly.text) == null
+          : false;
+      if (!financialValid) {
+        _showStepError('تمام فیلدهای مالی را با مقدار معتبر تکمیل کنید.', 3); return;
+      }
     }
     final shares = <OwnershipShare>[];
     for (final id in ownerIds) {
@@ -2655,13 +2797,13 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       guardPersonId: guardPersonId, guardRole: guardRole,
       viewingSchedule: viewingSchedule.text.trim(), viewingNotes: viewingNotes.text.trim(),
     );
-    final value = PropertyRecord(id: old?.id ?? 0, title: title.text.trim(), type: type,
+    final value = PropertyRecord(id: old?.id ?? 0, title: _displayTitle, type: type,
       neighborhood: neighborhood.text.trim(), size: size.text.trim(),
       status: status, notes: notes.text.trim(), details: details,
       verificationStatus: old?.verificationStatus ?? 'تأییدنشده',
       lastReviewedAt: old?.lastReviewedAt, lastVisitedAt: old?.lastVisitedAt);
     if (old == null) {
-      DemoRecords.instance.addProperty(value, deal: deal, price: price.text.trim());
+      DemoRecords.instance.addProperty(value, deal: deal, price: _financialTerms);
     } else {
       DemoRecords.instance.updateProperty(value);
     }
