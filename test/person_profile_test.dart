@@ -155,7 +155,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('person-name')), 'مشتری بدون شماره');
     await tester.enterText(find.byKey(const Key('person-initial-note')), 'یادداشت زمان ایجاد پرونده');
-    await tester.ensureVisible(find.byKey(const Key('person-save')));
+    await tester.dragUntilVisible(find.byKey(const Key('person-save')), find.byType(Scrollable).last, const Offset(0, -260));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('person-save')));
     await tester.pumpAndSettle();
