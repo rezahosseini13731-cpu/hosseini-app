@@ -102,6 +102,8 @@ void main() {
 
     await tester.tap(find.text('انصراف'));
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: Builder(builder: (context) =>
       FilledButton(onPressed: () => showFollowUpTaskComposer(context), child: const Text('باز کردن فرم')),
     ))));
