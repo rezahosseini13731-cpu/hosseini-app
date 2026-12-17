@@ -1,0 +1,90 @@
+# Owner Feedback Gap Audit & Implementation Plan — 2026-12-17
+
+## Purpose and authority
+
+This document translates the owner's 2026-12-17 review of the 22-page mobile UI capture into an implementation checklist. It supplements, and where explicitly stated supersedes, earlier approved visual/UI decisions. The separately approved visual direction remains in force: luxury/minimal HOSSEINI identity, floating pill navigation, separate HOSSEINI AI entry, coordinated Light/Dark/System appearance, subtle motion and reduced-motion support. The Steel Blue `#315C78` remains a preferred candidate, not a finalized brand palette.
+
+The current working branch is `work/foundation-hardening`; PR #1 remains Draft/Open/Unmerged. Work remains UI/prototype scope. No backend, database, migration, production persistence, authentication, synchronization, release, deployment, merge or APK/IPA build is authorized by this plan.
+
+## Owner-confirmed requested changes
+
+### Navigation and global shell
+- Rename the People destination to **مشتری‌ها**.
+- Show icons only in the bottom dock; keep accessible labels/tooltips for assistive technology.
+- Preserve five positions: Home, Files, center Create (+), Customers, Follow-ups.
+- Keep the HOSSEINI AI orb independent of the dock.
+- The previous red annotations on the Home screenshot were accidental and are not change requests.
+
+### Files and property detail
+- Replace per-category archive presentation with one shared/global archive for all properties. Archive is a single destination alongside active properties; archiving must remain reversible and must preserve history and independent offer states.
+- Add an explicit archive action to Property Detail; the current form has a status selector, but Property Detail has no direct archive action.
+- Explain/review the existing “اعتبار و بازبینی اطلاعات” section before changing or removing it. In current code it stores a distinct information-verification status and last-reviewed/last-visited timestamps; “ثبت بازبینی” and “ثبت بازدید” are separate actions. Do not conflate verification, review and physical visit.
+- Property cards should use the existing approved large-photo / overlapping-plaque composition. On the requested card variant, image fills the photo area, the plaque sits lower with a small strip of photo visible beneath it, price is on the plaque rather than over the photo, and the separate property-type heading above the card is removed.
+
+### Customer profile and communication
+- Review the communication/contact-number area for redundant presentation; retain necessary canonical contact data and phone history.
+- Add Telegram and Instagram contact affordances only when the corresponding exact account/URL is explicitly stored; never infer account ownership from a phone number.
+- Make call and SMS actions launch the native phone/SMS apps reliably on Android and iOS, with an explicit unavailable/failure fallback. The current Dart code invokes a custom MethodChannel; verify that matching native handlers actually exist in the generated Android/iOS projects before claiming the action works.
+- Existing quick actions for WhatsApp/Telegram are intentionally disabled until exact messenger details are explicitly associated/verified. Preserve that safety boundary. Instagram must likewise use an explicit handle/profile URL, not a guessed account.
+
+### Follow-ups
+- Put a calendar entry point at the top, as a standalone icon without a card; tapping opens a Jalali calendar.
+- Place “ثبت پیگیری” below the calendar.
+- Remove the visible “ورودی‌های جدید” section from the ordinary Follow-ups screen as the latest owner request. Preserve the underlying incoming-item records/history and do not silently delete them.
+- Remove the separate “ثبت سریع” entry point if it is only a duplicate of the calendar/Create follow-up path. Retain the central Create (+) action for other creation flows unless separately changed.
+- Make “شخص مرتبط” and “ملک مرتبط” free-text fields in the specific quick-follow-up form, as requested, rather than forced dropdown selection.
+- Investigate and fix the reported follow-up save failure. Current source has two different entry points (dialog-based task creation and modal-sheet composer); test both and ensure successful saves update the authoritative in-memory prototype store and surface validation/errors. Do not call an item persisted across app restarts.
+
+### Property registration and numeric input
+- Remove the manually entered “عنوان پرونده”; generate the display title from property category + transaction type. This is display derivation only; do not invent a persistent ID or change the property/offer domain model.
+- Make neighborhood a selectable suggestion backed by a reusable list, with a plus action to add a new neighborhood. Adding a neighborhood should update the reusable prototype list; durable cross-device storage remains a future persistence/security gate.
+- Parking and elevator each use exactly three explicit values: دارد / ندارد / نامشخص, wherever those amenities apply. Do not encode unknown as false.
+- Sale price form: total price and price per square meter.
+- Rent price form: deposit and monthly rent.
+- Apply three-digit grouping to numeric inputs throughout the app without corrupting parsed values or decimal dimensions. Under monetary price fields, show the amount in Persian words. Build and test a reusable formatter/parser rather than formatting ad hoc in individual screens.
+
+### Home dashboard
+- Remove the motivational quote card. Show one daily quote outside any card, below HOSSEINI/logo, with a restrained shadow. Initial owner-supplied sample: «تا وقتی که می‌تونی بلند بشی، یعنی هنوز می‌تونی ادامه بدی.» Rotate daily.
+- Increase the usable size of “برنامه‌های امروز” and “پیگیری‌های مهم” sections modestly.
+- Replace “فایل‌های اخیر” with “آگهی‌های فعال”.
+- Show active listing/property cards horizontally, side by side, swipeable by finger, reusing the established property-card visual language.
+- A dedicated full Ads management area is deferred to a later phase.
+
+## Source audit findings at branch snapshot 2026-12-17
+
+| Area | Current repository evidence | Initial classification |
+|---|---|---|
+| Bottom navigation | Separate capsule exists; it still showed visible text labels and called the Customers destination «اشخاص». | Small UI fix; applied in current increment (icon-only, «مشتری‌ها» accessible label). |
+| Files archive | Archive state is filtered in the Files screen, but the control is embedded in the category/result screen as «بایگانی این دسته». | UI/navigation refactor required to provide one global archive. |
+| Property detail archive | Detail app bar has add-offer and edit actions; no direct archive action. Form status selector includes «بایگانی». | Add explicit, reversible detail action; test offer independence. |
+| Verification/review | Expandable section exposes verification status, last reviewed and last visited, plus separate review/visit actions. | Existing functional prototype; clarify explanatory copy, don't delete. |
+| Person communications | Profile has call/SMS actions plus disabled WhatsApp/Telegram icons. Dart calls a custom MethodChannel. | Native bridge availability must be verified; add explicit messenger/contact data before enabling extra icons. |
+| Follow-ups | Screen currently shows “ورودی‌های جدید” above a card-based collapsible calendar. Jalali date formatting helper exists, but calendar selection uses Flutter's standard date picker. | Reorder and implement a true Jalali calendar; hide incoming section per latest request while preserving data. |
+| Follow-up save | Dialog and modal-sheet composers both call FollowUpRecords.addTask after a non-null draft; save path needs targeted widget tests and error reproduction. | Reported failure is not yet reproduced; investigate both entry points before changing the store. |
+| Property title | Form requires a manual title and uses it as the display title. | Remove field and derive title from category + transaction; verify edit compatibility. |
+| Neighborhood | Free-text TextFormField only. | Reusable selectable list + add-neighborhood flow; persistence boundary must remain explicit. |
+| Price | New-property form currently has one generic price/terms field; offer model is separate. | Transaction-specific financial fields and reusable amount formatting/words. |
+| Parking/elevator | Parking is inconsistently a free-text note or a three-state choice; elevator is three-state only on some categories. | Normalize applicable category fields to explicit three-state values. |
+| Property listing card | Current detail hero overlays type/title/location/price on photo; separate card variant also exists. | Align requested card composition with owner-approved image/plaque direction. |
+| Dashboard | Quote is inside a bordered card; “فایل‌های اخیر” is displayed; date header has calendar icon that is not independently actionable. | Home layout and content refactor. |
+
+## Important interpretation and conflict handling
+
+1. The global-archive request is the latest explicit owner decision and supersedes the older per-category archive presentation. It does not authorize deletion or alteration of existing property/offer records.
+2. Hiding “ورودی‌های جدید” from the ordinary Follow-ups page supersedes its earlier visible placement. The underlying incoming workflow/history remains intact until a separate domain decision says otherwise.
+3. The user's wording about free-text person/property associations applies to the specific follow-up composer, not the canonical person/property relationship model. These fields must not create or mutate person/property records implicitly.
+4. “Communication and contact numbers are redundant” is a request to simplify the profile UI, not to discard phone numbers, phone history or exact contact identifiers.
+5. The app remains a prototype with in-memory records and non-encrypted preferences. Do not use real customer/property data. Durable neighborhood lists, communication history, archive state and tasks require later approved secure persistence.
+
+## Implementation sequence
+
+1. Navigation label/icon-only change and clean the CI-blocking unused widget declaration.
+2. Fix/verify CI analysis and tests; record exact outcomes.
+3. Implement property-detail archive action and global archive entry, with tests.
+4. Fix follow-up composer save path and streamline the Follow-ups screen/calendar.
+5. Implement property form title derivation, neighborhood picker, transaction-specific pricing, reusable number formatting and amount-in-words display.
+6. Verify native communication bridge; add only explicit Telegram/Instagram account fields/actions when their data contract is safe.
+7. Update property card and Home dashboard, with responsive/widget tests.
+8. Reconcile all approved design work: pill dock, separate assistant transition, Light/Dark/System preference and persistence. Keep AI provider/action integration out of scope.
+
+Each phase must update this plan and the master handoff, add focused tests, and pass CI before being described as verified. No APK/IPA build or merge without separate explicit approval.
