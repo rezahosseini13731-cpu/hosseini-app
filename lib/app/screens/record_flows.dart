@@ -2765,6 +2765,24 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
 
   void saveDraft() {
     if (widget.existing != null) return;
+    final hasMeaningfulInput = [
+      type, deal, neighborhood.text, size.text, notes.text,
+      saleTotalPrice.text, salePricePerMeter.text,
+      rentDeposit.text, rentMonthly.text, buildingAge.text, floor.text,
+      unitCount.text, bedrooms.text, parking.text, elevator.text,
+      storage.text, ceilingHeight.text, usableCeilingHeight.text,
+      landArea.text, buildingArea.text, frontage.text, doorwayWidth.text,
+      landLength.text, landWidth.text, floorCount.text, yardArea.text,
+      usage.text, goodwill.text, rentalIncome.text, viewingSchedule.text,
+      viewingNotes.text,
+    ].any((value) => value.trim().isNotEmpty) ||
+      ownerIds.isNotEmpty || pendingPhotoPaths.isNotEmpty || pendingVideoPaths.isNotEmpty;
+    if (!hasMeaningfulInput) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('پیش‌نویس خالی ثبت نمی‌شود؛ ابتدا حداقل یک مشخصه وارد کنید.'),
+      ));
+      return;
+    }
     DemoRecords.instance.savePropertyDraft(_draftValues(), draftId: widget.draft?.id);
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
       content: Text('پیش‌نویس در حافظهٔ موقت این نشست ذخیره شد؛ پس از بستن برنامه باقی نمی‌ماند.'),
