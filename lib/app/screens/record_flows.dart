@@ -79,16 +79,20 @@ class OfferRecord {
 
 class PersonRecord {
   const PersonRecord({required this.id, required this.name, required this.phone,
-    required this.roles, required this.areas, this.notes = '', this.relationshipLabel = '', this.photoPath});
+    required this.roles, required this.areas, this.notes = '', this.relationshipLabel = '',
+    this.telegramHandle = '', this.instagramHandle = '', this.photoPath});
   final int id;
-  final String name, phone, areas, notes, relationshipLabel;
+  final String name, phone, areas, notes, relationshipLabel, telegramHandle, instagramHandle;
   final String? photoPath;
   final Set<String> roles;
   PersonRecord copyWith({String? name, String? phone, Set<String>? roles, String? areas,
-    String? notes, String? relationshipLabel, String? photoPath, bool clearPhoto = false}) =>
+    String? notes, String? relationshipLabel, String? telegramHandle, String? instagramHandle,
+    String? photoPath, bool clearPhoto = false}) =>
     PersonRecord(id: id, name: name ?? this.name, phone: phone ?? this.phone,
       roles: roles ?? this.roles, areas: areas ?? this.areas, notes: notes ?? this.notes,
       relationshipLabel: relationshipLabel ?? this.relationshipLabel,
+      telegramHandle: telegramHandle ?? this.telegramHandle,
+      instagramHandle: instagramHandle ?? this.instagramHandle,
       photoPath: clearPhoto ? null : photoPath ?? this.photoPath);
 }
 
@@ -2944,8 +2948,14 @@ class _PersonFormScreenState extends State<PersonFormScreen> {
   late final areas = TextEditingController(text: widget.existing?.areas ?? '');
   late final notes = TextEditingController(text: widget.existing?.notes ?? '');
   late final relationshipLabel = TextEditingController(text: widget.existing?.relationshipLabel ?? '');
+  late final telegramHandle = TextEditingController(text: widget.existing?.telegramHandle ?? '');
+  late final instagramHandle = TextEditingController(text: widget.existing?.instagramHandle ?? '');
   late Set<String> roles = {...(widget.existing?.roles ?? widget.initialRoles)};
-  @override void dispose() { name.dispose(); phone.dispose(); areas.dispose(); notes.dispose(); relationshipLabel.dispose(); super.dispose(); }
+  @override void dispose() {
+    name.dispose(); phone.dispose(); areas.dispose(); notes.dispose();
+    relationshipLabel.dispose(); telegramHandle.dispose(); instagramHandle.dispose();
+    super.dispose();
+  }
   String? requiredValue(String? v) => v == null || v.trim().isEmpty ? 'این فیلد الزامی است.' : null;
   String? validatePhone(String? v) {
     if (v == null || v.trim().isEmpty) return null;
@@ -2957,7 +2967,10 @@ class _PersonFormScreenState extends State<PersonFormScreen> {
     if (roles.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('حداقل یک نقش انتخاب کنید.'))); return; }
     final old = widget.existing;
     final value = PersonRecord(id: old?.id ?? 0, name: name.text.trim(), phone: phone.text.trim(),
-      roles: Set.unmodifiable(roles), areas: areas.text.trim(), notes: old?.notes ?? '', relationshipLabel: relationshipLabel.text.trim(), photoPath: photoPath);
+      roles: Set.unmodifiable(roles), areas: areas.text.trim(), notes: old?.notes ?? '',
+      relationshipLabel: relationshipLabel.text.trim(),
+      telegramHandle: telegramHandle.text.trim(), instagramHandle: instagramHandle.text.trim(),
+      photoPath: photoPath);
     if (old == null) {
       final id = DemoRecords.instance.addPerson(value);
       if (notes.text.trim().isNotEmpty) DemoRecords.instance.addPersonNote(id, notes.text);
@@ -3013,6 +3026,18 @@ class _PersonFormScreenState extends State<PersonFormScreen> {
       const SizedBox(height: 12),
       TextFormField(controller: areas, decoration: const InputDecoration(labelText: 'محله‌ها یا محدوده‌های موردنظر')),
       if (roles.contains('سایر اشخاص')) TextFormField(controller: relationshipLabel, decoration: const InputDecoration(labelText: 'نوع ارتباط ثبت‌شده (اختیاری)')),
+      const SizedBox(height: 12),
+      const Text('راه‌های ارتباطی شبکه‌های اجتماعی (اختیاری)', style: TextStyle(fontWeight: FontWeight.w700)),
+      TextFormField(
+        key: const Key('person-telegram-handle'),
+        controller: telegramHandle,
+        decoration: const InputDecoration(labelText: 'نام کاربری یا پیوند Telegram'),
+      ),
+      TextFormField(
+        key: const Key('person-instagram-handle'),
+        controller: instagramHandle,
+        decoration: const InputDecoration(labelText: 'نام کاربری یا پیوند Instagram'),
+      ),
       const SizedBox(height: 12),
       TextFormField(controller: notes, minLines: 3, maxLines: 5, readOnly: widget.existing != null,
         decoration: InputDecoration(labelText: widget.existing == null ? 'یادداشت داخلی اولیه (اختیاری)' : 'یادداشت ثبت‌شده (فقط مشاهده)',
