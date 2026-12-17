@@ -110,7 +110,7 @@ Run `50142940150`:
 
 The 11 failures exposed compact dashboard/customer dropdown overflows, Create sheet title mismatch, test scrolling-helper selection, off-screen assistant hit target, repeated-label assertion assumptions, Snackbar overlap between follow-up validation paths, and the monthly rent field visibility in its widget test.
 
-### Corrective commits — awaiting verification
+### Corrective commits — verified by final CI run
 
 - `676efb1c7ed4ac9df2e78866ea4423c8dbe92bcd`: dashboard header width constraint.
 - `98dc2da782b2bbe0e3767b8d54ef225c58ed65c6`: Create heading updated to «ایجاد مورد جدید» and assistant entry moved beside the navigation capsule with a stable key.
@@ -118,7 +118,7 @@ The 11 failures exposed compact dashboard/customer dropdown overflows, Create sh
 - `5383b401392c59448019493bf736be1c842ec126`: target-aware Scrollable selection, repeated-label expectations, and monthly rent field visibility.
 - `87235b8d6c33ac6211e8a3f48dd56d40890d56dd`: follow-up Snackbar timing isolated in the test.
 
-The rerun `50143942850` was started against code commit `87235b8d6c33ac6211e8a3f48dd56d40890d56dd`. The corrective commits must remain **UNVERIFIED** until the complete run result is inspected. Any new failures must be corrected at their source; do not delete tests or weaken assertions.
+Final verification is recorded below: run `50147673803` completed successfully against code commit `3fe304e3f6f6c53c95e011c6c7502b792960e3ae`, with 85 tests passed and no test failures. This verifies the automated correction set only; remaining native, device, persistence, security, backend and visual acceptance items remain separate.
 
 The GitHub Actions workflow runs dependency verification, temporary platform scaffolding, static analysis, and regression tests only. It does not create an APK. Native Android/iOS external-app actions remain separately unverified.
 
