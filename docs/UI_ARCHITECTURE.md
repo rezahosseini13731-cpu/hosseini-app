@@ -71,3 +71,24 @@ All active screens still use mock or in-memory UI state. No backend, production 
 - Category lists now distinguish active files from their archive. Restoration is an explicit owner action and does not change independent offer statuses.
 - Category cards use the approved large-photo / overlapping-information-plaque composition.
 - Video selection/playback, durable media storage, secure file copying, upload and device verification remain unimplemented.
+
+
+## Owner-approved navigation and theme design update — 2026-12-17
+
+### Floating navigation dock and assistant
+
+- Preserve the existing five destinations: Home, Files, centered Create (+), Customers, and Follow-ups.
+- The bottom navigation remains a floating rounded capsule, but must have more visual height and substance than the narrow concept mockup: comfortable vertical padding, larger icons/touch targets, and clear spacing. Use responsive sizing rather than fixed device-specific dimensions.
+- The selected destination receives a distinct restrained frosted-glass surface.
+- Keep the HOSSEINI AI control independent of the dock at the lower right. Preserve the original smiling 3D head artwork; subtle illumination is an accent, not a replacement.
+- Opening the assistant should use a smooth transition from the floating control into its panel. This is a UI interaction specification only; the actual AI provider and voice/action capabilities remain unconnected.
+- Light and dark variants must retain the same navigation geometry and interaction. Ensure readable contrast over changing screen content and respect reduced-motion preferences.
+
+### Appearance settings and brand-color status
+
+- Required appearance choices: Light, Dark, and System. Explicit user selection persists across launches and applies without restarting the app.
+- Steel Blue (`#315C78`) is the owner's current preferred brand-color candidate, paired with restrained silver and neutral tones. It is not yet the final approved brand palette.
+- Do not silently replace the currently documented light palette or invent a final dark palette. Validate the candidate against the original HOSSEINI head artwork, light and dark screens, app icon, and brand materials before final color approval.
+- Exact dock dimensions, dark semantic tokens, final brand palette, and detailed motion curves remain open.
+
+**Implementation status:** These are approved design requirements, not implemented code. The current implementation remains light-only as described above; Dark/System theme selection, persistence, and the revised dock/assistant motion require a later code change and regression/device verification.
