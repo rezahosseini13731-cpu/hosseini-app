@@ -2114,7 +2114,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   late String deal = _initial('deal', widget.existing == null ? '' : (DemoRecords.instance.primaryOfferFor(widget.existing!.id)?.deal ?? ''));
   late String status = _initial('status', widget.existing?.status ?? 'فعال');
   late String participationIntent = _initial('participationIntent', widget.existing?.details.participationIntent ?? 'نامشخص');
-  String get _displayTitle => widget.existing?.title ?? [type, deal].where((part) => part.trim().isNotEmpty).join(' ');
+  String get _displayTitle => [type, deal].where((part) => part.trim().isNotEmpty).join(' ');
   String get _financialTerms {
     if (deal == 'فروش' && saleTotalPrice.text.trim().isNotEmpty && salePricePerMeter.text.trim().isNotEmpty) {
       return 'قیمت کل: ${formatPersianNumber(saleTotalPrice.text)} تومان · قیمت هر متر: ${formatPersianNumber(salePricePerMeter.text)} تومان';
