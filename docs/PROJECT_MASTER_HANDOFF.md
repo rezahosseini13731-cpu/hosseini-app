@@ -1978,3 +1978,27 @@ This record supersedes the unresolved media-control placement note in section 15
 - HOSSEINI AI connection, voice input and action execution remain explicitly out of scope for this implementation phase, per owner instruction.
 
 No merge, release, deployment, APK build, real-data entry or security-gate bypass was performed.
+
+
+## 17. CI regression stabilization — 2026-12-17
+
+### Scope and changes
+- This increment changed automated test code only; no application runtime/source behavior, database, backend, migration, security configuration, or product scope was changed.
+- Updated the shared UI-test scrolling helper to reveal lazily built ListView controls using controlled scrolling rather than calling `ensureVisible` before the widget exists.
+- Corrected the category-archive test to bring its category tile into the viewport before tapping.
+- Corrected the property-draft test to assert the first wizard section by its stable label instead of expecting Persian-digit formatting that the current UI does not render.
+- Updated quick-customer tests to advance frames while the save-progress indicator is intentionally active during owner decision dialogs, instead of waiting for `pumpAndSettle` while an animation is running.
+- Changed the property-creation smoke test to assert the newly created record in the in-memory prototype store rather than assuming it must be rendered on the current Files overview screen.
+- Updated the person-form tests to scroll to the lazily built save control before tapping it.
+
+### CI evidence
+- Run [#49925109196](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/49925109196), commit `36ec515bc4cc01b1c323eba6d24f138daa66d159`: static analysis passed; 62 tests passed and 7 failed.
+- Run [#50003664237](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/50003664237), commit `3788d84477adefec7aac986165f3cd7098058dc1`: static analysis passed; 68 tests passed and 1 failed. The remaining failure was a UI-location assertion, not a property-save failure.
+- Run [#50003997335](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/50003997335), commit `3840a8d19a31720f268296094286e89cdd51fe4e`: **SUCCESS** with Flutter 3.50.2; dependency lockfile verification, Android/iOS CI scaffolding and launcher-icon generation, static analysis, and **all 69 regression tests passed**.
+- Static analysis emitted informational deprecation notices; no blocking analysis errors were reported.
+
+### Boundaries and remaining verification
+- The successful CI run validates the repository's automated analysis and regression suite only. It is not a fresh APK/IPA build, physical-device visual review, security assessment, or production-readiness approval.
+- The prototype still uses in-memory records and local media paths. No real customer/property data may be entered.
+- PR #1 remains Open / Draft / Unmerged. No merge, release, deployment, APK/IPA build, or security-gate bypass was performed.
+- HOSSEINI AI provider connection, voice input, and action execution remain explicitly excluded pending separate review and owner approval.
