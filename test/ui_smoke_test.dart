@@ -1,9 +1,25 @@
-import 'package:flutter/material.dart' show BackButton, Directionality, Hero, Icons, Key, Localizations, MaterialApp, MaterialLocalizations, Scaffold, Scrollable, TextDirection, TextFormField;
+import 'package:flutter/material.dart' show BackButton, Directionality, Hero, Icons, Key, Localizations, Locale, MaterialApp, MaterialLocalizations, Scaffold, Scrollable, TextDirection, TextFormField;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hosseini_app/app/hosseini_app.dart';
+import 'package:hosseini_app/app/shell/app_shell.dart';
 import 'package:hosseini_app/app/screens/customer_flows.dart';
 import 'package:hosseini_app/app/screens/record_flows.dart';
+
+Future<void> pumpAppShell(WidgetTester tester) async {
+  await tester.pumpWidget(MaterialApp(
+    locale: const Locale('fa'),
+    supportedLocales: const [Locale('fa')],
+    localizationsDelegates: const [
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: const AppShell(),
+  ));
+  await tester.pumpAndSettle();
+}
 
 Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
   final scrollable = find.byType(Scrollable).last;
@@ -23,7 +39,7 @@ void main() {
   });
 
   testWidgets('dashboard is minimal and shows meaningful empty states', (tester) async {
-    await tester.pumpWidget(const HosseiniApp());
+    await pumpAppShell(tester);
     await tester.pumpAndSettle();
     expect(find.text('برنامه امروز'), findsOneWidget);
     expect(find.text('پیگیری‌های مهم'), findsOneWidget);
@@ -44,7 +60,7 @@ void main() {
 
   testWidgets('home motivation stays fixed for the whole day', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const HosseiniApp());
+    await pumpAppShell(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('بجنگ، بجنگ، بجنگ!'), findsOneWidget);
@@ -58,19 +74,19 @@ void main() {
   });
 
   testWidgets('five-position navigation opens the files screen', (tester) async {
-    await tester.pumpWidget(const HosseiniApp());
+    await pumpAppShell(tester);
     await tester.pumpAndSettle();
-    expect(find.text('اشخاص'), findsOneWidget);
-    expect(find.text('پیگیری‌ها'), findsOneWidget);
-    await tester.tap(find.text('فایل‌ها'));
+    expect(find.byKey(const Key('nav-destination-people')), findsOneWidget);
+    expect(find.byTooltip('پیگیری‌ها'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('nav-destination-files')));
     await tester.pumpAndSettle();
     expect(find.text('پرونده املاک'), findsOneWidget);
   });
 
   testWidgets('files workspace shows all categories, filters, and both layouts', (tester) async {
-    await tester.pumpWidget(const HosseiniApp());
+    await pumpAppShell(tester);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('فایل‌ها'));
+    await tester.tap(find.byKey(const Key('nav-destination-files')));
     await tester.pumpAndSettle();
 
     for (final category in ['اداری', 'مسکونی', 'تجاری', 'مستغلات', 'ویلایی', 'زمین', 'کلنگی']) {
@@ -248,9 +264,9 @@ void main() {
   });
 
   testWidgets('customer screen supports multiple needs, stage and priority workflow', (tester) async {
-    await tester.pumpWidget(const HosseiniApp());
+    await pumpAppShell(tester);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('اشخاص'));
+    await tester.tap(find.byKey(const Key('nav-destination-people')));
     await tester.pumpAndSettle();
     expect(find.text('مالکین'), findsOneWidget);
     expect(find.text('نگهبان‌ها'), findsOneWidget);
@@ -289,7 +305,7 @@ void main() {
   });
 
   testWidgets('central create action exposes all five quick actions', (tester) async {
-    await tester.pumpWidget(const HosseiniApp());
+    await pumpAppShell(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('ثبت مورد جدید'));
     await tester.pumpAndSettle();
@@ -301,7 +317,7 @@ void main() {
   });
 
   testWidgets('property wizard validates and adds an in-memory record', (tester) async {
-    await tester.pumpWidget(const HosseiniApp());
+    await pumpAppShell(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('ثبت مورد جدید'));
     await tester.pumpAndSettle();
@@ -354,7 +370,7 @@ void main() {
   });
 
   testWidgets('property draft can be resumed within the current session', (tester) async {
-    await tester.pumpWidget(const HosseiniApp());
+    await pumpAppShell(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('ثبت مورد جدید'));
     await tester.pumpAndSettle();
@@ -377,9 +393,9 @@ void main() {
   });
 
   testWidgets('person form supports both owner and customer roles', (tester) async {
-    await tester.pumpWidget(const HosseiniApp());
+    await pumpAppShell(tester);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('اشخاص'));
+    await tester.tap(find.byKey(const Key('nav-destination-people')));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('ثبت شخص جدید'));
     await tester.pumpAndSettle();
@@ -395,7 +411,7 @@ void main() {
   });
 
   testWidgets('quick customer sheet saves optional details and opens canonical profile', (tester) async {
-    await tester.pumpWidget(const HosseiniApp());
+    await pumpAppShell(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('ثبت مورد جدید'));
     await tester.pumpAndSettle();
@@ -446,7 +462,7 @@ void main() {
     ));
     final countBefore = store.people.length;
 
-    await tester.pumpWidget(const HosseiniApp());
+    await pumpAppShell(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('ثبت مورد جدید'));
     await tester.pumpAndSettle();
@@ -474,7 +490,7 @@ void main() {
   });
 
   testWidgets('assistant orb opens the assistant screen', (tester) async {
-    await tester.pumpWidget(const HosseiniApp());
+    await pumpAppShell(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('دستیار هوشمند'));
     await tester.pumpAndSettle();
