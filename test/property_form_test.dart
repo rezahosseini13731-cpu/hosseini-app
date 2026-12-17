@@ -8,6 +8,10 @@ Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
 }
 
 Future<void> openPropertyForm(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(400, 850);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(const HosseiniApp());
   await tester.pumpAndSettle();
   await tester.tap(find.byTooltip('ثبت مورد جدید'));
