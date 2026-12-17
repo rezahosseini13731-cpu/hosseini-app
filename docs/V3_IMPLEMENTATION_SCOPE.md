@@ -33,7 +33,7 @@ This document is the consolidated Version 3 delivery checklist. It is not a rele
 - [x] Owner-provided quote is included: «تا وقتی که می‌تونی بلند بشی، یعنی هنوز می‌تونی ادامه بدی.»
 - [x] Replace “فایل‌های اخیر” with “آگهی‌های فعال”.
 - [x] Active listing cards are horizontally swipeable.
-- [ ] Increase “برنامه‌های امروز” and “پیگیری‌های مهم” cards without distorting smaller screens.
+- [x] Increase “برنامه‌های امروز” and “پیگیری‌های مهم” cards slightly with a 76px minimum height and balanced padding.
 - [ ] Verify the active listing cards use the approved property-card visual treatment.
 - [ ] CI and widget-test verification.
 
@@ -47,6 +47,7 @@ This document is the consolidated Version 3 delivery checklist. It is not a rele
 - [x] Sale: separate total price and price per square meter.
 - [x] Rent: separate deposit and monthly rent.
 - [x] Add reusable Persian/Arabic digit parser, three-digit formatter and integer amount-to-words helper; numeric parsing accepts grouped values and preserves decimals.
+- [x] Reject completely empty property drafts; allow partial drafts only when at least one meaningful field or attachment is present.
 - [x] Show monetary amount in Persian words beneath relevant price fields.
 - [x] Parking and elevator use exactly: دارد / ندارد / نامشخص wherever applicable, including office parking.
 - [x] Property cards: photo fills the card area; lower information plaque overlaps the photo and leaves a narrow photo strip visible; price is on the plaque; separate type badge removed.
