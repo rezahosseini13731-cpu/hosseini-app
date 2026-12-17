@@ -156,7 +156,7 @@ abstract final class HosseiniTheme {
       snackBarTheme: const SnackBarThemeData(
         backgroundColor: HColors.ink,
         contentTextStyle: TextStyle(color: Colors.white),
-        behavior: SnackBarBehavior.floating,
+        behavior: SnackBarBehavior.fixed,
       ),
     );
   }
