@@ -244,37 +244,43 @@ class FollowUpsScreen extends StatefulWidget {
 class _FollowUpsScreenState extends State<FollowUpsScreen> {
   int? expandedId;
   DateTime selectedDay = tehranBusinessDateTime();
+  late int calendarYear = JalaliDate.fromGregorian(selectedDay).year;
+  late int calendarMonth = JalaliDate.fromGregorian(selectedDay).month;
   bool calendarOpen = false;
+
+  DateTime _firstGregorianDayOfJalaliMonth(int year, int month) {
+    var day = DateTime(year + 621, 3, 15);
+    for (var i = 0; i < 370; i++, day = day.add(const Duration(days: 1))) {
+      final j = JalaliDate.fromGregorian(day);
+      if (j.year == year && j.month == month && j.day == 1) return day;
+    }
+    throw StateError('شروع ماه شمسی پیدا نشد.');
+  }
+
+  void _changeJalaliMonth(int delta) {
+    var month = calendarMonth + delta, year = calendarYear;
+    if (month < 1) { month = 12; year--; }
+    if (month > 12) { month = 1; year++; }
+    setState(() { calendarMonth = month; calendarYear = year; });
+  }
+
+  void _selectCalendarDay(DateTime day) {
+    setState(() {
+      selectedDay = DateTime(day.year, day.month, day.day);
+      calendarMonth = JalaliDate.fromGregorian(day).month;
+      calendarYear = JalaliDate.fromGregorian(day).year;
+    });
+  }
+
   void _toggleTask(int id) => setState(() => expandedId = expandedId == id ? null : id);
   Future<void> _newTask() async {
     final draft = await showDialog<_TaskDraft>(context:context,builder:(_)=>const _TaskDialog());
     if (draft != null && mounted) FollowUpRecords.instance.addTask(title:draft.title,type:draft.type,dueAt:draft.dueAt,description:draft.description,personId:draft.personId,propertyId:draft.propertyId,offerId:draft.offerId);
   }
-  Future<void> _newIncoming() async {
-    final draft = await showDialog<_IncomingDraft>(context:context,builder:(_)=>const _IncomingDialog());
-    if (draft != null && mounted) FollowUpRecords.instance.addIncoming(type:draft.type,title:draft.title,detail:draft.detail,personId:draft.personId,propertyId:draft.propertyId,offerId:draft.offerId,requestedVisitAt:draft.requestedVisitAt);
-  }
   Future<void> _reschedule(FollowUpTask t) async { final d=await pickFollowUpDateTime(context,initial:t.dueAt); if(d!=null&&mounted) FollowUpRecords.instance.reschedule(t.id,d); }
   Future<void> _cancel(FollowUpTask t) async {
     final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('لغو این پیگیری؟'),content:const Text('این مورد به‌عنوان لغوشده ثبت می‌شود و با کار انجام‌شده یکی نیست.'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('بازگشت')),FilledButton.tonal(onPressed:()=>Navigator.pop(c,true),child:const Text('لغو پیگیری'))]));
     if(ok==true) FollowUpRecords.instance.updateStatus(t.id,'ردشده / لغوشده');
-  }
-  Future<void> _incomingAction(IncomingWorkItem item,{required bool visit}) async {
-    final due=await pickFollowUpDateTime(context,initial:item.requestedVisitAt);
-    if(due!=null&&mounted) FollowUpRecords.instance.convertIncoming(item.id,dueAt:due,visit:visit);
-  }
-  Future<void> _defer(IncomingWorkItem item) async {
-    final due=await pickFollowUpDateTime(context,initial:item.remindAt);
-    if(due!=null&&mounted) FollowUpRecords.instance.deferIncoming(item.id,due);
-  }
-  Future<void> _dismissIncoming(IncomingWorkItem item) async {
-    final accepted=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(
-      title:const Text('بستن این ورودی؟'),
-      content:const Text('این ورودی ردشده ثبت می‌شود و از فهرست موارد باز خارج خواهد شد.'),
-      actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('بازگشت')),
-        FilledButton.tonal(onPressed:()=>Navigator.pop(c,true),child:const Text('رد / بستن'))],
-    ));
-    if(accepted==true&&mounted)FollowUpRecords.instance.dismissIncoming(item.id);
   }
   @override Widget build(BuildContext context)=>AnimatedBuilder(animation:FollowUpRecords.instance,builder:(context,_) {
     final now=tehranBusinessDateTime(), open=FollowUpRecords.instance.tasks.where((t)=>followUpOpenStatuses.contains(t.status)).toList();
@@ -283,34 +289,83 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
     final cancelled=FollowUpRecords.instance.tasks.where((t)=>t.status=='ردشده / لغوشده').toList();
     final dayTasks=FollowUpRecords.instance.forDay(selectedDay).where((t)=>!followUpClosedStatuses.contains(t.status)).toList();
     return ListView(key:const Key('follow-ups-screen'),padding:const EdgeInsets.fromLTRB(18,10,18,112),children:[
-      Row(children:[const Expanded(child:SectionHeading(title:'پیگیری‌ها',subtitle:'ورودی‌ها، کارهای روزمره و تقویم')),IconButton(tooltip:'ثبت پیگیری جدید',onPressed:_newTask,icon:const Icon(Icons.add_task_rounded,color:HColors.teal))]),
-      Row(children:[const Expanded(child:SectionHeading(title:'ورودی‌های جدید',subtitle:'مواردی که نیازمند بررسی و تصمیم مالک‌اند')),IconButton(tooltip:'ثبت ورودی دریافتی',onPressed:_newIncoming,icon:const Icon(Icons.add_circle_outline_rounded))]),
-      if(FollowUpRecords.instance.incoming.isEmpty) const _Empty('در حال حاضر ورودی جدیدی ثبت نشده است.')
-      else for(final item in FollowUpRecords.instance.incoming) _IncomingCard(item:item,onConvert:()=>_incomingAction(item,visit:false),onVisit:()=>_incomingAction(item,visit:true),onDefer:()=>_defer(item),onDismiss:()=>_dismissIncoming(item)),
-      if(FollowUpRecords.instance.resolvedIncoming.isNotEmpty) ExpansionTile(
-        title:Row(children:[const Expanded(child:Text('ورودی‌های بررسی‌شده',style:TextStyle(fontWeight:FontWeight.w700))),Text(_fa(FollowUpRecords.instance.resolvedIncoming.length.toString()),style:const TextStyle(color:HColors.muted))]),
-        children:[for(final item in FollowUpRecords.instance.resolvedIncoming)ExpansionTile(
-          key:PageStorageKey('resolved-incoming-${item.id}'),
-          title:Text(item.title,style:const TextStyle(fontSize:12,fontWeight:FontWeight.w700)),
-          subtitle:Text('${item.type} · ${item.status} · ${formatFollowUpDateTime(item.receivedAt)}',style:const TextStyle(fontSize:10,color:HColors.muted)),
-          childrenPadding:const EdgeInsets.fromLTRB(16,0,16,12),
-          children:[
-            if(item.detail.isNotEmpty)Align(alignment:Alignment.centerRight,child:Text(item.detail)),
-            if(item.activity.isNotEmpty)...[
-              const _Subheading('سوابق بررسی'),
-              for(final event in item.activity)ListTile(dense:true,contentPadding:EdgeInsets.zero,title:Text(event.title),subtitle:Text('${event.detail} · ${formatFollowUpDateTime(event.occurredAt)}')),
-            ],
-            if(item.convertedTaskId!=null)Align(alignment:Alignment.centerRight,child:TextButton.icon(
-              onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>FollowUpFullDetailScreen(taskId:item.convertedTaskId!))),
-              icon:const Icon(Icons.open_in_new_rounded,size:15),label:const Text('مشاهده پیگیری ایجادشده'))),
-          ],
-        )],
-      ),
-      Card(child:ListTile(leading:const Icon(Icons.calendar_month_rounded,color:HColors.teal),title:Text('${persianWeekday(selectedDay)}، ${JalaliDate.fromGregorian(selectedDay).formatted}'),subtitle:Text(calendarOpen?'تقویم را ببندید':'تقویم و برنامه روزانه'),trailing:Icon(calendarOpen?Icons.expand_less:Icons.expand_more),onTap:()=>setState(()=>calendarOpen=!calendarOpen))),
+      Row(children:[
+        const Expanded(child:SectionHeading(title:'پیگیری‌ها',subtitle:'تقویم و کارهای روزمره')),
+        IconButton(
+          key: const Key('followups-calendar-toggle'),
+          tooltip: 'تقویم شمسی',
+          onPressed:()=>setState(()=>calendarOpen=!calendarOpen),
+          icon: const Icon(Icons.calendar_month_rounded,color:HColors.teal),
+        ),
+      ]),
       if(calendarOpen)...[
-        OutlinedButton.icon(onPressed:()async{final n=tehranBusinessDateTime();final d=await showDatePicker(context:context,initialDate:DateTime(selectedDay.year,selectedDay.month,selectedDay.day),firstDate:DateTime(n.year-1),lastDate:DateTime(n.year+5),helpText:'انتخاب روز');if(d!=null){setState(()=>selectedDay=d);if(d.weekday==DateTime.friday)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('توجه: روز انتخاب‌شده جمعه است.')));}},icon:const Icon(Icons.event),label:const Text('انتخاب تاریخ')),
-        if(dayTasks.isEmpty) const _Empty('برای این روز پیگیری ثبت نشده است.') else for(final t in dayTasks) _TaskRow(task:t,expanded:expandedId==t.id,onToggle:()=>_toggleTask(t.id),onComplete:()=>FollowUpRecords.instance.updateStatus(t.id,'انجام‌شده'),onReschedule:()=>_reschedule(t),onCancel:()=>_cancel(t)),
+        Row(children:[
+          IconButton(tooltip:'ماه قبل',onPressed:()=>_changeJalaliMonth(-1),icon:const Icon(Icons.chevron_right_rounded)),
+          Expanded(child:Center(child:Text(
+            '${['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'][calendarMonth-1]} ${calendarYear.toString()}',
+            style:const TextStyle(fontWeight:FontWeight.w800),
+          ))),
+          IconButton(tooltip:'ماه بعد',onPressed:()=>_changeJalaliMonth(1),icon:const Icon(Icons.chevron_left_rounded)),
+        ]),
+        const Row(children:[
+          Expanded(child:Center(child:Text('ش'))),Expanded(child:Center(child:Text('ی'))),
+          Expanded(child:Center(child:Text('د'))),Expanded(child:Center(child:Text('س'))),
+          Expanded(child:Center(child:Text('چ'))),Expanded(child:Center(child:Text('پ'))),
+          Expanded(child:Center(child:Text('ج'))),
+        ]),
+        Builder(builder:(context){
+          final first=_firstGregorianDayOfJalaliMonth(calendarYear,calendarMonth);
+          final offset=(first.weekday+1)%7;
+          final gridStart=first.subtract(Duration(days:offset));
+          return GridView.builder(
+            key: const Key('followups-jalali-calendar'),
+            shrinkWrap:true,
+            physics:const NeverScrollableScrollPhysics(),
+            itemCount:42,
+            gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:7,childAspectRatio:1.45),
+            itemBuilder:(context,index){
+              final day=gridStart.add(Duration(days:index));
+              final j=JalaliDate.fromGregorian(day);
+              final inMonth=j.year==calendarYear&&j.month==calendarMonth;
+              final selected=day.year==selectedDay.year&&day.month==selectedDay.month&&day.day==selectedDay.day;
+              return Padding(
+                padding:const EdgeInsets.all(2),
+                child:Material(
+                  color:selected?HColors.primary:Colors.transparent,
+                  borderRadius:BorderRadius.circular(20),
+                  child:InkWell(
+                    borderRadius:BorderRadius.circular(20),
+                    onTap:inMonth?()=>_selectCalendarDay(day):null,
+                    child:Center(child:Text(
+                      _fa(j.day.toString()),
+                      style:TextStyle(
+                        color:selected?Colors.white:inMonth?Theme.of(context).colorScheme.onSurface:HColors.muted.withValues(alpha:.35),
+                        fontWeight:selected?FontWeight.w800:FontWeight.w500,
+                      ),
+                    )),
+                  ),
+                ),
+              );
+            },
+          );
+        }),
+        Padding(
+          padding:const EdgeInsets.only(top:6,bottom:8),
+          child:Text(
+            '${persianWeekday(selectedDay)}، ${JalaliDate.fromGregorian(selectedDay).formatted}',
+            textAlign:TextAlign.center,
+            style:const TextStyle(color:HColors.muted,fontSize:11),
+          ),
+        ),
+        if(dayTasks.isEmpty) const _Empty('برای این روز پیگیری ثبت نشده است.')
+        else for(final t in dayTasks) _TaskRow(task:t,expanded:expandedId==t.id,onToggle:()=>_toggleTask(t.id),onComplete:()=>FollowUpRecords.instance.updateStatus(t.id,'انجام‌شده'),onReschedule:()=>_reschedule(t),onCancel:()=>_cancel(t)),
       ],
+      FilledButton.icon(
+        key: const Key('followups-add-task'),
+        onPressed:_newTask,
+        icon:const Icon(Icons.add_task_rounded),
+        label:const Text('ثبت پیگیری'),
+      ),
       const SizedBox(height:10),
       for(final group in groups) _TaskGroup(title:group,tasks:open.where((t)=>_bucket(t,now)==group).toList(),initiallyExpanded:true,expandedId:expandedId,onToggleTask:_toggleTask,onComplete:(t)=>FollowUpRecords.instance.updateStatus(t.id,'انجام‌شده'),onReschedule:_reschedule,onCancel:_cancel),
       _TaskGroup(title:'کارهای انجام‌شده',tasks:done,initiallyExpanded:false,expandedId:expandedId,onToggleTask:_toggleTask,onComplete:(_){},onReschedule:(_ )async{},onCancel:(_ )async{}),
@@ -491,6 +546,8 @@ class _TaskComposerSheet extends StatefulWidget {
 class _TaskComposerSheetState extends State<_TaskComposerSheet> {
   final title = TextEditingController();
   final description = TextEditingController();
+  final personText = TextEditingController();
+  final propertyText = TextEditingController();
   late String type = FollowUpRecords.instance.quickTaskDraft['type'] ?? widget.initialType;
   DateTime? dueAt;
   int? personId, propertyId, offerId;
@@ -501,6 +558,8 @@ class _TaskComposerSheetState extends State<_TaskComposerSheet> {
     final draft = FollowUpRecords.instance.quickTaskDraft;
     title.text = draft['title'] ?? '';
     description.text = draft['description'] ?? '';
+    personText.text = draft['personText'] ?? '';
+    propertyText.text = draft['propertyText'] ?? '';
     dueAt = DateTime.tryParse(draft['dueAt'] ?? '');
     personId = int.tryParse(draft['personId'] ?? '');
     propertyId = int.tryParse(draft['propertyId'] ?? '');
@@ -510,8 +569,8 @@ class _TaskComposerSheetState extends State<_TaskComposerSheet> {
   void _closeAndKeepDraft() {
     FollowUpRecords.instance.saveQuickTaskDraft({
       'title': title.text, 'description': description.text, 'type': type,
-      'dueAt': dueAt?.toIso8601String() ?? '', 'personId': personId?.toString() ?? '',
-      'propertyId': propertyId?.toString() ?? '', 'offerId': offerId?.toString() ?? '',
+      'dueAt': dueAt?.toIso8601String() ?? '',
+      'personText': personText.text, 'propertyText': propertyText.text,
     });
     Navigator.pop(context);
   }
@@ -520,6 +579,8 @@ class _TaskComposerSheetState extends State<_TaskComposerSheet> {
   void dispose() {
     title.dispose();
     description.dispose();
+    personText.dispose();
+    propertyText.dispose();
     super.dispose();
   }
 
@@ -531,7 +592,9 @@ class _TaskComposerSheetState extends State<_TaskComposerSheet> {
       return;
     }
     Navigator.pop(context, _TaskDraft(
-      title.text.trim(), type, dueAt!, description.text.trim(), personId, propertyId, offerId,
+      title.text.trim(), type, dueAt!,
+      _withRelationshipNotes(description.text, personText.text, propertyText.text),
+      null, null, null,
     ));
   }
 
@@ -576,40 +639,16 @@ class _TaskComposerSheetState extends State<_TaskComposerSheet> {
           icon: const Icon(Icons.schedule_rounded),
           label: Text(dueAt == null ? 'انتخاب تاریخ و ساعت *' : formatFollowUpDateTime(dueAt!)),
         ),
-        DropdownButtonFormField<int?>(
+        TextField(
           key: const Key('quick-followup-person'),
-          value: personId,
+          controller: personText,
           decoration: const InputDecoration(labelText: 'شخص مرتبط (اختیاری)'),
-          items: [
-            const DropdownMenuItem<int?>(value: null, child: Text('بدون ارتباط')),
-            ...DemoRecords.instance.people.map((person) =>
-              DropdownMenuItem<int?>(value: person.id, child: Text(person.name))),
-          ],
-          onChanged: (value) => setState(() => personId = value),
         ),
-        DropdownButtonFormField<int?>(
+        TextField(
           key: const Key('quick-followup-property'),
-          value: propertyId,
+          controller: propertyText,
           decoration: const InputDecoration(labelText: 'ملک مرتبط (اختیاری)'),
-          items: [
-            const DropdownMenuItem<int?>(value: null, child: Text('بدون ارتباط')),
-            ...DemoRecords.instance.properties.map((property) =>
-              DropdownMenuItem<int?>(value: property.id, child: Text(property.title))),
-          ],
-          onChanged: (value) => setState(() { propertyId = value; offerId = null; }),
         ),
-        if (propertyId != null)
-          DropdownButtonFormField<int?>(
-            key: const Key('quick-followup-offer'),
-            value: offerId,
-            decoration: const InputDecoration(labelText: 'پیشنهاد مرتبط (اختیاری)'),
-            items: [
-              const DropdownMenuItem<int?>(value: null, child: Text('بدون پیشنهاد')),
-              ...DemoRecords.instance.offers.where((offer) => offer.propertyId == propertyId).map((offer) =>
-                DropdownMenuItem<int?>(value: offer.id, child: Text('${offer.deal} · ${offer.price}'))),
-            ],
-            onChanged: (value) => setState(() => offerId = value),
-          ),
         const SizedBox(height: 18),
         FilledButton.icon(
           key: const Key('quick-followup-save'),
@@ -622,22 +661,31 @@ class _TaskComposerSheetState extends State<_TaskComposerSheet> {
   );
 }
 
+String _withRelationshipNotes(String description, String person, String property) {
+  final notes = <String>[
+    if (person.trim().isNotEmpty) 'شخص مرتبط: ${person.trim()}',
+    if (property.trim().isNotEmpty) 'ملک مرتبط: ${property.trim()}',
+  ];
+  return [description.trim(), ...notes].where((value) => value.isNotEmpty).join('\n');
+}
+
 class _TaskDraft { const _TaskDraft(this.title,this.type,this.dueAt,this.description,this.personId,this.propertyId,this.offerId); final String title,type,description; final DateTime dueAt; final int? personId,propertyId,offerId; }
 class _TaskDialog extends StatefulWidget { const _TaskDialog(); @override State<_TaskDialog> createState()=>_TaskDialogState(); }
 class _TaskDialogState extends State<_TaskDialog> {
-  final title=TextEditingController(),description=TextEditingController(); String type='یادآوری'; DateTime? dueAt; int? personId,propertyId,offerId;
-  @override void dispose(){title.dispose();description.dispose();super.dispose();}
+  final title=TextEditingController(),description=TextEditingController();
+  final personText=TextEditingController(),propertyText=TextEditingController();
+  String type='یادآوری'; DateTime? dueAt;
+  @override void dispose(){title.dispose();description.dispose();personText.dispose();propertyText.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>AlertDialog(title:const Text('ثبت پیگیری جدید'),content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
     TextField(controller:title,autofocus:true,decoration:const InputDecoration(labelText:'عنوان کار *')),
     DropdownButtonFormField<String>(value:type,decoration:const InputDecoration(labelText:'نوع کار'),items:followUpTypes.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>type=v??type)),
     TextField(controller:description,minLines:2,maxLines:4,decoration:const InputDecoration(labelText:'توضیحات (اختیاری)')),
     OutlinedButton.icon(onPressed:()async{final d=await pickFollowUpDateTime(context,initial:dueAt);if(d!=null)setState(()=>dueAt=d);},icon:const Icon(Icons.schedule),label:Text(dueAt==null?'انتخاب تاریخ و ساعت *':formatFollowUpDateTime(dueAt!))),
-    DropdownButtonFormField<int?>(value:personId,decoration:const InputDecoration(labelText:'شخص مرتبط (اختیاری)'),items:[const DropdownMenuItem<int?>(value:null,child:Text('بدون ارتباط')),...DemoRecords.instance.people.map((p)=>DropdownMenuItem<int?>(value:p.id,child:Text(p.name)))],onChanged:(v)=>setState(()=>personId=v)),
-    DropdownButtonFormField<int?>(value:propertyId,decoration:const InputDecoration(labelText:'ملک مرتبط (اختیاری)'),items:[const DropdownMenuItem<int?>(value:null,child:Text('بدون ارتباط')),...DemoRecords.instance.properties.map((p)=>DropdownMenuItem<int?>(value:p.id,child:Text(p.title)))],onChanged:(v)=>setState(() { propertyId=v; offerId=null; })),
-    if(propertyId!=null)DropdownButtonFormField<int?>(value:offerId,decoration:const InputDecoration(labelText:'پیشنهاد مرتبط (اختیاری)'),items:[const DropdownMenuItem<int?>(value:null,child:Text('بدون پیشنهاد')),...DemoRecords.instance.offers.where((o)=>o.propertyId==propertyId).map((o)=>DropdownMenuItem<int?>(value:o.id,child:Text('${o.deal} · ${o.price}')))],onChanged:(v)=>setState(()=>offerId=v)),
+    TextField(controller:personText,decoration:const InputDecoration(labelText:'شخص مرتبط (اختیاری)')),
+    TextField(controller:propertyText,decoration:const InputDecoration(labelText:'ملک مرتبط (اختیاری)')),
   ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('انصراف')),FilledButton(onPressed:(){
     if(title.text.trim().isEmpty||dueAt==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('عنوان و موعد دقیق الزامی است.')));return;}
-    Navigator.pop(context,_TaskDraft(title.text,type,dueAt!,description.text,personId,propertyId,offerId));
+    Navigator.pop(context,_TaskDraft(title.text,type,dueAt!,_withRelationshipNotes(description.text,personText.text,propertyText.text),null,null,null));
   },child:const Text('ثبت پیگیری'))]);
 }
 class _IncomingDraft { const _IncomingDraft(this.type,this.title,this.detail,this.personId,this.propertyId,this.offerId,this.requestedVisitAt); final String type,title,detail; final int? personId,propertyId,offerId; final DateTime? requestedVisitAt; }
