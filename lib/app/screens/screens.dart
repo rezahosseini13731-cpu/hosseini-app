@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -258,15 +259,17 @@ class _ActiveListings extends StatelessWidget {
       }
       return SizedBox(
         key: const Key('home-active-listings'),
-        height: 158,
+        height: 174,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           itemCount: rows.length,
           separatorBuilder: (_, __) => const SizedBox(width: 10),
           itemBuilder: (context, index) {
             final property = rows[index];
+            final cover = DemoRecords.instance.coverFor(property.id);
+            final offer = DemoRecords.instance.primaryOfferFor(property.id);
             return SizedBox(
-              width: 248,
+              width: 252,
               child: Card(
                 clipBehavior: Clip.antiAlias,
                 margin: EdgeInsets.zero,
@@ -275,29 +278,51 @@ class _ActiveListings extends StatelessWidget {
                   onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                     builder: (_) => PropertyDetailScreen(id: property.id),
                   )),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(children: [
-                          const Icon(Icons.apartment_rounded, color: HColors.primary),
-                          const SizedBox(width: 7),
-                          Expanded(
-                            child: Text(property.title,
-                              maxLines: 1, overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontWeight: FontWeight.w800)),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (cover != null)
+                        Image.file(File(cover.path), fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => const ColoredBox(color: HColors.secondary))
+                      else
+                        const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topRight, end: Alignment.bottomLeft,
+                              colors: [HColors.secondary, HColors.accent],
+                            ),
                           ),
+                          child: Center(child: Icon(Icons.apartment_rounded, size: 58, color: Colors.white38)),
+                        ),
+                      Positioned(left: 9, top: 9, child: DecoratedBox(
+                        decoration: BoxDecoration(color: Colors.black45, borderRadius: BorderRadius.circular(16)),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          child: Text(property.status, style: const TextStyle(color: Colors.white, fontSize: 9)),
+                        ),
+                      )),
+                      Positioned(left: 8, right: 8, bottom: 7, child: Container(
+                        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                        decoration: BoxDecoration(
+                          color: HColors.surface.withValues(alpha: .97),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: HColors.primary.withValues(alpha: .22)),
+                          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .10), blurRadius: 10)],
+                        ),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                          Text(property.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 11)),
+                          const SizedBox(height: 3),
+                          Text('${property.neighborhood} · ${property.size} متر',
+                            maxLines: 1, overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 9, color: HColors.muted)),
+                          const SizedBox(height: 3),
+                          Text(offer?.price ?? 'قیمت ثبت نشده',
+                            maxLines: 1, overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800)),
                         ]),
-                        const Spacer(),
-                        Text('${property.type} · ${property.neighborhood}',
-                          maxLines: 1, overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12, color: HColors.muted)),
-                        const SizedBox(height: 5),
-                        Text('${property.size} متر',
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                      ],
-                    ),
+                      )),
+                    ],
                   ),
                 ),
               ),
