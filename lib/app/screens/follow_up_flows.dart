@@ -432,41 +432,6 @@ class _TaskExpanded extends StatelessWidget {
     ]),
   ]));
 }
-class _IncomingCard extends StatelessWidget {
-  const _IncomingCard({required this.item,required this.onConvert,required this.onVisit,required this.onDefer,required this.onDismiss});
-  final IncomingWorkItem item; final VoidCallback onConvert,onVisit,onDefer,onDismiss;
-  @override Widget build(BuildContext context){
-    final person=item.personId==null?null:_person(item.personId!), property=item.propertyId==null?null:_property(item.propertyId!), offer=item.offerId==null?null:_offer(item.offerId!);
-    return Card(margin:const EdgeInsets.only(bottom:8),child:ExpansionTile(key:PageStorageKey('incoming-${item.id}'),title:Row(children:[Expanded(child:Text(item.type,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:13))),Text(item.status,style:const TextStyle(fontSize:10,color:HColors.teal))]),subtitle:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[if(person!=null)Text('${person.name} · ${person.roles.join('، ')}',style:const TextStyle(fontSize:10,color:HColors.muted)),Text(item.title,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:11)),Text('دریافت: ${formatFollowUpDateTime(item.receivedAt)}',style:const TextStyle(fontSize:10,color:HColors.muted))]),childrenPadding:const EdgeInsets.fromLTRB(16,0,16,16),children:[
-      const _Subheading('اصل درخواست مشتری'),
-      Align(alignment:Alignment.centerRight,child:Text(item.title,style:const TextStyle(fontWeight:FontWeight.w800))),
-      if(item.detail.isNotEmpty)Padding(padding:const EdgeInsets.only(top:6),child:Text(item.detail)),
-      const _Subheading('اطلاعات و شواهد'),
-      Text('منبع: ${item.source}',style:const TextStyle(fontSize:10,color:HColors.muted)),
-      if(person==null)const Text('شخص مرتبط: مشخص نشده است.',style:TextStyle(fontSize:11,color:HColors.muted)),
-      if(property==null)const Text('ملک مرتبط: مشخص نشده است.',style:TextStyle(fontSize:11,color:HColors.muted)),
-      if(item.offerId==null)const Text('پیشنهاد مرتبط: مشخص نشده است.',style:TextStyle(fontSize:11,color:HColors.muted)),
-      if(person!=null)_Link(label:'شخص',value:person.name,onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>PersonProfileScreen(id:person.id)))),
-      if(property!=null)_Link(label:'ملک',value:property.title,onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>PropertyDetailScreen(id:property.id)))),
-      if(offer!=null)_Link(label:'پیشنهاد',value:'${offer.deal} · ${offer.price}',onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>PropertyDetailScreen(id:offer.propertyId)))),
-      if(item.type=='درخواست بازدید')Text(item.requestedVisitAt==null?'زمان پیشنهادی مشتری مشخص نشده است.':'زمان پیشنهادی مشتری: ${formatFollowUpDateTime(item.requestedVisitAt!)}'),
-      if(item.remindAt!=null)Text('یادآوری بررسی: ${formatFollowUpDateTime(item.remindAt!)}'),
-      if(item.activity.isNotEmpty)...[
-        const _Subheading('سوابق بررسی'),
-        for(final event in item.activity)ListTile(dense:true,contentPadding:EdgeInsets.zero,leading:const Icon(Icons.circle,size:7,color:HColors.muted),title:Text(event.title,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w700)),subtitle:Text('${event.detail} · ${formatFollowUpDateTime(event.occurredAt)}',style:const TextStyle(fontSize:10,color:HColors.muted))),
-      ],
-      const _Subheading('اقدامات مالک'),
-      const SizedBox(height:4),
-      Wrap(spacing:6,runSpacing:4,children:[
-        if(item.type=='درخواست بازدید')FilledButton(onPressed:onVisit,child:const Text('ثبت بازدید هماهنگ‌شده')),
-        if(item.type=='پیشنهاد تطبیق')FilledButton(onPressed:onConvert,child:const Text('ایجاد پیگیری ارسال فایل')),
-        if(item.type=='سایر ورودی‌ها')FilledButton(onPressed:onConvert,child:const Text('تبدیل به پیگیری')),
-        OutlinedButton(onPressed:onDefer,child:const Text('به تعویق انداختن')),
-        TextButton(onPressed:onDismiss,child:const Text('رد / بستن')),
-      ]),
-    ]));
-  }
-}
 class FollowUpFullDetailScreen extends StatelessWidget {
   const FollowUpFullDetailScreen({super.key,required this.taskId});
   final int taskId;
@@ -550,7 +515,6 @@ class _TaskComposerSheetState extends State<_TaskComposerSheet> {
   final propertyText = TextEditingController();
   late String type = FollowUpRecords.instance.quickTaskDraft['type'] ?? widget.initialType;
   DateTime? dueAt;
-  int? personId, propertyId, offerId;
 
   @override
   void initState() {
@@ -561,9 +525,6 @@ class _TaskComposerSheetState extends State<_TaskComposerSheet> {
     personText.text = draft['personText'] ?? '';
     propertyText.text = draft['propertyText'] ?? '';
     dueAt = DateTime.tryParse(draft['dueAt'] ?? '');
-    personId = int.tryParse(draft['personId'] ?? '');
-    propertyId = int.tryParse(draft['propertyId'] ?? '');
-    offerId = int.tryParse(draft['offerId'] ?? '');
   }
 
   void _closeAndKeepDraft() {
@@ -687,21 +648,6 @@ class _TaskDialogState extends State<_TaskDialog> {
     if(title.text.trim().isEmpty||dueAt==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('عنوان و موعد دقیق الزامی است.')));return;}
     Navigator.pop(context,_TaskDraft(title.text,type,dueAt!,_withRelationshipNotes(description.text,personText.text,propertyText.text),null,null,null));
   },child:const Text('ثبت پیگیری'))]);
-}
-class _IncomingDraft { const _IncomingDraft(this.type,this.title,this.detail,this.personId,this.propertyId,this.offerId,this.requestedVisitAt); final String type,title,detail; final int? personId,propertyId,offerId; final DateTime? requestedVisitAt; }
-class _IncomingDialog extends StatefulWidget { const _IncomingDialog(); @override State<_IncomingDialog> createState()=>_IncomingDialogState(); }
-class _IncomingDialogState extends State<_IncomingDialog> {
-  final title=TextEditingController(),detail=TextEditingController(); String type='سایر ورودی‌ها'; int? personId,propertyId,offerId; DateTime? requestedVisitAt;
-  @override void dispose(){title.dispose();detail.dispose();super.dispose();}
-  @override Widget build(BuildContext context)=>AlertDialog(title:const Text('ثبت ورودی دریافتی'),content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
-    DropdownButtonFormField<String>(value:type,decoration:const InputDecoration(labelText:'نوع ورودی'),items:['درخواست بازدید','پیشنهاد تطبیق','سایر ورودی‌ها'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(() { type=v??type; if(type!='درخواست بازدید')requestedVisitAt=null; })),
-    TextField(controller:title,decoration:const InputDecoration(labelText:'خلاصه ورودی *')),
-    TextField(controller:detail,minLines:2,maxLines:4,decoration:const InputDecoration(labelText:'متن/شواهد دریافت‌شده')),
-    if(type=='درخواست بازدید')OutlinedButton.icon(onPressed:()async{final d=await pickFollowUpDateTime(context,initial:requestedVisitAt);if(d!=null)setState(()=>requestedVisitAt=d);},icon:const Icon(Icons.event_available_outlined),label:Text(requestedVisitAt==null?'زمان پیشنهادی مشتری (اختیاری)':formatFollowUpDateTime(requestedVisitAt!))),
-    DropdownButtonFormField<int?>(value:personId,decoration:const InputDecoration(labelText:'شخص مشخص (اختیاری)'),items:[const DropdownMenuItem<int?>(value:null,child:Text('نامشخص')),...DemoRecords.instance.people.map((p)=>DropdownMenuItem<int?>(value:p.id,child:Text(p.name)))],onChanged:(v)=>setState(()=>personId=v)),
-    DropdownButtonFormField<int?>(value:propertyId,decoration:const InputDecoration(labelText:'ملک مشخص (اختیاری)'),items:[const DropdownMenuItem<int?>(value:null,child:Text('نامشخص')),...DemoRecords.instance.properties.map((p)=>DropdownMenuItem<int?>(value:p.id,child:Text(p.title)))],onChanged:(v)=>setState(() { propertyId=v; offerId=null; })),
-    if(propertyId!=null)DropdownButtonFormField<int?>(value:offerId,decoration:const InputDecoration(labelText:'پیشنهاد مرتبط (اختیاری)'),items:[const DropdownMenuItem<int?>(value:null,child:Text('بدون پیشنهاد')),...DemoRecords.instance.offers.where((o)=>o.propertyId==propertyId).map((o)=>DropdownMenuItem<int?>(value:o.id,child:Text('${o.deal} · ${o.price}')))],onChanged:(v)=>setState(()=>offerId=v)),
-  ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('انصراف')),FilledButton(onPressed:(){if(title.text.trim().isNotEmpty)Navigator.pop(context,_IncomingDraft(type,title.text,detail.text,personId,propertyId,offerId,requestedVisitAt));},child:const Text('ثبت ورودی'))]);
 }
 PersonRecord? _person(int id){for(final p in DemoRecords.instance.people){if(p.id==id)return p;}return null;}
 PropertyRecord? _property(int id){for(final p in DemoRecords.instance.properties){if(p.id==id)return p;}return null;}
