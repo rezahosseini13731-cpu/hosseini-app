@@ -2070,3 +2070,23 @@ The latest owner decisions supersede two earlier UI presentations: use one globa
 Source audit has confirmed that the current property form still requires a manual title and uses one generic initial price field; neighborhood is free text; parking is inconsistent by category; Follow-ups currently displays the incoming section and a standard Flutter date picker; the property detail screen has no direct archive action; and the person profile's call/SMS Dart actions invoke a custom MethodChannel whose native implementation must be verified. Detailed findings and implementation sequence are in the owner feedback plan.
 
 **Boundaries:** no backend, reference database, migrations, production persistence, authentication, synchronization, AI provider integration, merge, release, deployment or APK/IPA build. The current UI prototype must not be used with real customer/property data.
+
+
+---
+
+## 2026-12-17 — Version 3 owner review update
+
+The owner-approved Version 3 scope and meeting decisions are now recorded in:
+- `docs/V3_IMPLEMENTATION_SCOPE.md`
+- `docs/OWNER_REVIEW_MINUTES_2026-12-17.md`
+- `docs/OWNER_FEEDBACK_IMPLEMENTATION_PLAN_2026-12-17.md`
+
+Current branch work:
+- Dashboard: quote moved outside the card; recent files replaced by horizontal active-listing cards.
+- Follow-ups: standalone icon opens a Jalali calendar; follow-up registration is below the calendar; incoming review UI is hidden from the ordinary screen while incoming records/history remain in the in-memory store.
+- Follow-up forms: both dialog and modal-sheet paths now use free-text person/property references saved as descriptive notes only; no canonical person/property record is created or mutated.
+- Regression tests have been added for the calendar, hidden incoming records, and both follow-up form paths.
+
+**Verification status:** these latest changes remain OPEN / UNVERIFIED until GitHub Actions passes. Do not describe them as production-ready. Property form, archive, customer contact, and property-card work remain outstanding. PR #1 stays Draft/open/unmerged. APK/IPA build, merge, release, publish, and deploy remain prohibited without separate explicit approval.
+
+Database `hosseini_ai.db`, its backup, backend, schema, migrations, production settings, secrets, and credentials were not part of this UI work and must remain untouched.
