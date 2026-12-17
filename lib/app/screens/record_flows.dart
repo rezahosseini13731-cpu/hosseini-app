@@ -958,6 +958,7 @@ class _PropertyFileTile extends StatelessWidget {
                       )),
                       if (p.status == 'بایگانی')
                         Positioned(right: 8, top: 5, child: IconButton(
+                          key: Key('property-unarchive-${p.id}'),
                           tooltip: 'بازگرداندن به فایل‌های فعال',
                           style: IconButton.styleFrom(backgroundColor: Colors.black54, foregroundColor: Colors.white),
                           onPressed: () {
