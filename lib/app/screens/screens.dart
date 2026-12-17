@@ -110,24 +110,29 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
             ),
             const SizedBox(width: 10),
             const Text('HOSSEINI', textDirection: TextDirection.ltr,
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 2.2)),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1.6)),
             const Spacer(),
-            InkWell(
-              onTap: widget.onOpenFollowUps,
-              borderRadius: BorderRadius.circular(14),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(persianWeekday(tehranNow), style: const TextStyle(fontSize: 11, color: HColors.muted)),
-                    Text(jalali.formatted, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                  ],
+            SizedBox(
+              width: 116,
+              child: InkWell(
+                onTap: widget.onOpenFollowUps,
+                borderRadius: BorderRadius.circular(14),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(persianWeekday(tehranNow), maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 10, color: HColors.muted)),
+                      Text(jalali.formatted, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                    ],
+                  ),
                 ),
               ),
             ),
-            const SizedBox(width: 4),
-            const Icon(Icons.calendar_month_outlined, size: 20, color: HColors.muted),
+            const SizedBox(width: 3),
+            const Icon(Icons.calendar_month_outlined, size: 18, color: HColors.muted),
           ],
         ),
         const SizedBox(height: 18),
