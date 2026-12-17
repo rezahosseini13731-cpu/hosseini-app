@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show BackButton, Directionality, Hero, Icons, Key, Localizations, Locale, MaterialApp, MaterialLocalizations, Scaffold, Scrollable, TextDirection, TextFormField;
+import 'package:flutter/material.dart' show BackButton, Directionality, Hero, Icons, Key, Localizations, Locale, MaterialApp, MaterialLocalizations, Scaffold, Scrollable, Size, TextDirection, TextFormField;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,6 +8,10 @@ import 'package:hosseini_app/app/screens/customer_flows.dart';
 import 'package:hosseini_app/app/screens/record_flows.dart';
 
 Future<void> pumpAppShell(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(400, 850);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(MaterialApp(
     locale: const Locale('fa'),
     supportedLocales: const [Locale('fa')],
@@ -470,8 +474,8 @@ void main() {
     await tester.tap(find.byKey(const Key('property-save-draft')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('بستن پنل'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('پیش‌نویس‌های ناتمام'));
     await tester.tap(find.text('پیش‌نویس‌های ناتمام'));
     await tester.pumpAndSettle();
     expect(find.text('اداری فروش'), findsOneWidget);
