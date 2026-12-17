@@ -134,3 +134,16 @@ The earlier visual direction remains in force: luxury/minimal HOSSEINI styling, 
 The new owner review supersedes the older per-category archive presentation with one global archive and requests that the visible incoming-items section be removed from the ordinary Follow-ups screen; underlying incoming data/history must remain intact.
 
 **Implementation status:** the new checklist is approved and documented. Only the icon-only navigation / Customers label portion has been implemented in source at this point. Other items remain pending implementation and verification. No backend/database/migration changes or APK/IPA build are authorized.
+
+
+## Owner-approved Version 3 UI updates — 2026-12-17
+
+The current working branch includes the following UI changes, pending CI verification:
+- Home motivation quote is rendered outside a bordered card and includes the owner's requested sample sentence.
+- The Home section formerly titled “فایل‌های اخیر” is now “آگهی‌های فعال”, with horizontally scrollable active-property cards.
+- Follow-ups has a standalone calendar icon that opens an in-app Jalali month grid; the “ثبت پیگیری” action is positioned below the calendar area.
+- Incoming-item review cards are hidden from the ordinary Follow-ups screen. Incoming records and review history remain in the in-memory store and are not deleted.
+- Both follow-up composers use free-text person/property references. These strings are stored in the task description; canonical person/property IDs remain null and no master records are created or mutated.
+- Both save paths surface errors rather than silently failing.
+
+These changes are not marked VERIFIED until the focused widget tests and GitHub Actions pass. See `docs/V3_IMPLEMENTATION_SCOPE.md` and `docs/OWNER_REVIEW_MINUTES_2026-12-17.md` for the complete approved scope and decision record.
