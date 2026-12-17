@@ -32,6 +32,9 @@ class ContactActions {
   static bool canUsePhone(String value) =>
       RegExp(r'^\+?[0-9]{7,15}$').hasMatch(normalizePhone(value));
 
+  static Future<bool> call(String phone) => _open('tel', phone);
+  static Future<bool> sms(String phone) => _open('sms', phone);
+
   static Future<bool> openTelegram(String savedHandleOrUrl) =>
       _openSocial('t.me', savedHandleOrUrl);
 
@@ -47,26 +50,19 @@ class ContactActions {
       final allowedHosts = host == 'instagram.com'
           ? {'instagram.com', 'www.instagram.com'}
           : {host};
-      if (uri == null || uri.scheme != 'https' || !allowedHosts.contains(uri.host.toLowerCase()) ||
-          uri.pathSegments.isEmpty || uri.pathSegments.first.isEmpty) return false;
+      if (uri == null ||
+          uri.scheme != 'https' ||
+          !allowedHosts.contains(uri.host.toLowerCase()) ||
+          uri.pathSegments.isEmpty ||
+          uri.pathSegments.first.isEmpty) {
+        return false;
+      }
     } else {
       final handle = value.startsWith('@') ? value.substring(1) : value;
-      if (!RegExp(r'^[A-Za-z0-9_]{2,64}
-  static Future<bool> sms(String phone) => _open('sms', phone);
-
-  static Future<bool> _open(String scheme, String rawPhone) async {
-    final phone = normalizePhone(rawPhone);
-    if (!canUsePhone(phone)) return false;
-    try {
-      return await _channel.invokeMethod<bool>('open', {'uri': '$scheme:$phone'}) ?? false;
-    } on PlatformException {
-      return false;
-    } on MissingPluginException {
-      return false;
-    }
-  }
-}
-).hasMatch(handle)) return false;
+      final valid = host == 't.me'
+          ? RegExp(r'^[A-Za-z0-9_]{5,32}$').hasMatch(handle)
+          : RegExp(r'^[A-Za-z0-9._]{1,30}$').hasMatch(handle);
+      if (!valid) return false;
       uri = Uri.https(host, handle);
     }
     try {
@@ -77,9 +73,6 @@ class ContactActions {
       return false;
     }
   }
-
-  static Future<bool> call(String phone) => _open('tel', phone);
-  static Future<bool> sms(String phone) => _open('sms', phone);
 
   static Future<bool> _open(String scheme, String rawPhone) async {
     final phone = normalizePhone(rawPhone);
