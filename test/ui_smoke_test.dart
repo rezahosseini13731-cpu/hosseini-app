@@ -80,6 +80,23 @@ void main() {
     expect(preferences.getString('home_motivation_day'), isNotNull);
   });
 
+  testWidgets('active listings use horizontal photo and plaque cards', (tester) async {
+    await pumpAppShell(tester);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('home-active-listings')));
+    expect(find.byKey(const Key('home-active-listings')), findsOneWidget);
+    expect(find.byKey(const Key('active-listing-1')), findsOneWidget);
+    expect(find.byKey(const Key('home-active-plaque-1')), findsOneWidget);
+    final horizontalScroll = find.descendant(
+      of: find.byKey(const Key('home-active-listings')),
+      matching: find.byType(Scrollable),
+    );
+    expect(horizontalScroll, findsOneWidget);
+    await tester.drag(horizontalScroll, const Offset(-180, 0));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('active-listing-2')), findsOneWidget);
+  });
+
   testWidgets('five-position navigation opens the files screen', (tester) async {
     await pumpAppShell(tester);
     await tester.pumpAndSettle();
