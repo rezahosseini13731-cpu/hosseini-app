@@ -442,7 +442,8 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
             const SizedBox(height: 18),
             const Text('اطلاعات تکمیلی اختیاری', style: TextStyle(fontWeight: FontWeight.w800)),
             TextFormField(key: const Key('quick-customer-budget'), controller: budget,
-              keyboardType: TextInputType.number, inputFormatters: _numericFormatters,
+              keyboardType: TextInputType.number,
+              inputFormatters: const [PersianThousandsInputFormatter()],
               decoration: const InputDecoration(labelText: 'بودجه یا توان مالی')),
             Row(children: [
               Expanded(child: TextFormField(
@@ -817,10 +818,7 @@ class _CustomerNeedDialogState extends State<CustomerNeedDialog> {
       ),
       TextField(controller: areas, decoration: const InputDecoration(labelText: 'محدوده یا محله')),
       TextField(controller: budget, keyboardType: TextInputType.number,
-        inputFormatters: [
-          FilteringTextInputFormatter.allow(RegExp(r'[0-9۰-۹٠-٩٬,٫.]')),
-          const PersianThousandsInputFormatter(),
-        ],
+        inputFormatters: const [PersianThousandsInputFormatter()],
         decoration: const InputDecoration(labelText: 'بودجه یا شرایط مالی')),
       Row(children: [
         Expanded(child: TextField(controller: minSize, keyboardType: TextInputType.number,
