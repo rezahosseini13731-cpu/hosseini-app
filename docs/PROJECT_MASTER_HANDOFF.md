@@ -2090,3 +2090,19 @@ Current branch work:
 **Verification status:** these latest changes remain OPEN / UNVERIFIED until GitHub Actions passes. Do not describe them as production-ready. Property form, archive, customer contact, and property-card work remain outstanding. PR #1 stays Draft/open/unmerged. APK/IPA build, merge, release, publish, and deploy remain prohibited without separate explicit approval.
 
 Database `hosseini_ai.db`, its backup, backend, schema, migrations, production settings, secrets, and credentials were not part of this UI work and must remain untouched.
+
+
+## 2026-12-17 — Version 3 property and contact implementation addendum
+
+Additional owner-approved UI work committed to `work/foundation-hardening`:
+- New-property title is derived from property type + deal; existing record titles are preserved during edit.
+- Neighborhood suggestions and add-neighborhood flow are available in the in-memory prototype.
+- Sale and rent pricing have separate inputs; a reusable Persian number parser, thousands formatter/input formatter, and amount-in-words helper are included.
+- Applicable parking/elevator inputs use the three explicit states: دارد / ندارد / نامشخص.
+- Property cards use the photo/plaque composition with price on the plaque.
+- Shared archive entry and explicit property-detail archive action are implemented. Sold, rented, stopped and manually archived statuses remain distinct; only manually archived records offer direct restore.
+- Customer contact history is simplified. Telegram/Instagram handles are explicit fields; icons appear only for saved handles and are never inferred from phone numbers.
+
+**Still open:** verify native phone/SMS/social URL launching on Android and iOS. The current Dart MethodChannel code can report unavailable when a native handler is missing; no claim of successful external-app launch is made.
+
+**Verification:** all changes above remain unverified until the final GitHub Actions run completes successfully. Focused tests have been updated/added for dashboard, property title/pricing, archive, contact handles, Jalali calendar and both follow-up save paths. Do not mark the work production-ready until the run and any resulting failures are resolved.
