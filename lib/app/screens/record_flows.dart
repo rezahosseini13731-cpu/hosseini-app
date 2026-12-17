@@ -953,7 +953,7 @@ class _PropertyFileTile extends StatelessWidget {
                 )),
                 Positioned(right: 13, bottom: 10, child: Text(p.neighborhood,
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700))),
-                if (isArchived)
+                if (p.status == 'بایگانی')
                   Positioned(left: 8, top: 8, child: IconButton(
                     tooltip: 'بازگرداندن به فایل‌های فعال',
                     style: IconButton.styleFrom(backgroundColor: Colors.black54, foregroundColor: Colors.white),
@@ -1001,7 +1001,7 @@ class _PropertyFileTile extends StatelessWidget {
           ),
           Padding(padding: const EdgeInsets.fromLTRB(13, 0, 13, 13), child: Row(children: [
             Expanded(child: Text(priceLabel, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
-            if (isArchived) IconButton(
+            if (p.status == 'بایگانی') IconButton(
               tooltip: 'بازگرداندن به فایل‌های فعال',
               onPressed: () {
                 DemoRecords.instance.updateProperty(p.copyWith(status: 'فعال'));
@@ -1103,7 +1103,7 @@ class PropertyDetailScreen extends StatelessWidget {
       ];
       return Scaffold(
         appBar: AppBar(title: const Text('جزئیات ملک'), actions: [
-          if (!['فروخته‌شده', 'اجاره‌رفته', 'بایگانی'].contains(p.status))
+          if (!['فروخته‌شده', 'اجاره‌رفته', 'متوقف', 'بایگانی'].contains(p.status))
             IconButton(
               key: const Key('property-archive-action'),
               tooltip: 'بایگانی ملک',
