@@ -170,14 +170,18 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
             return Column(children: [
               for (final task in tasks)
                 Card(
-                  margin: const EdgeInsets.only(bottom: 7),
-                  child: ListTile(
-                    dense: true,
+                  margin: const EdgeInsets.only(bottom: 9),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 76),
+                    child: ListTile(
+                    dense: false,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                     leading: const Icon(Icons.event_note_outlined, color: HColors.teal),
                     title: Text(task.title, style: const TextStyle(fontWeight: FontWeight.w700)),
                     subtitle: Text(task.status),
                     trailing: const Icon(Icons.chevron_left_rounded),
                     onTap: widget.onOpenFollowUps,
+                    ),
                   ),
                 ),
             ]);
@@ -220,9 +224,12 @@ class _ImportantFollowUps extends StatelessWidget {
       return Column(children: [
         for (final task in rows.take(3))
           Card(
-            margin: const EdgeInsets.only(bottom: 7),
-            child: ListTile(
-              dense: true,
+            margin: const EdgeInsets.only(bottom: 9),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 76),
+              child: ListTile(
+              dense: false,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               leading: Icon(
                 task.dueAt.isBefore(nowUtc) ? Icons.warning_amber_rounded : Icons.event_available_outlined,
                 color: task.dueAt.isBefore(nowUtc) ? Colors.orange : HColors.teal,
@@ -235,6 +242,7 @@ class _ImportantFollowUps extends StatelessWidget {
               ),
               trailing: const Icon(Icons.chevron_left_rounded),
               onTap: onOpen,
+              ),
             ),
           ),
       ]);
