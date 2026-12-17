@@ -854,7 +854,6 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
             ]),
           ) else for (final p in rows) _PropertyFileTile(
             property: p, cardView: cardView, selectedDeal: dealFilter,
-            isArchived: archiveView,
             propertyIds: rows.map((item) => item.id).toList(growable: false),
           ),
           const SizedBox(height: 12),
@@ -906,9 +905,9 @@ class _PropertyDraftList extends StatelessWidget {
 
 class _PropertyFileTile extends StatelessWidget {
   const _PropertyFileTile({required this.property, required this.cardView,
-    required this.selectedDeal, required this.isArchived, required this.propertyIds});
+    required this.selectedDeal, required this.propertyIds});
   final PropertyRecord property;
-  final bool cardView, isArchived;
+  final bool cardView;
   final String selectedDeal;
   final List<int> propertyIds;
 
