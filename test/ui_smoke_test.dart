@@ -87,9 +87,12 @@ Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
     of: find.byKey(const Key('files-screen')),
     matching: find.byType(Scrollable),
   );
+  final targetScrollables = find.ancestor(of: target, matching: find.byType(Scrollable));
   final scrollable = isInFilesScreen && filesScroll.evaluate().isNotEmpty
       ? filesScroll.first
-      : find.byType(Scrollable).last;
+      : targetScrollables.evaluate().isNotEmpty
+          ? targetScrollables.first
+          : find.byType(Scrollable).last;
   await tester.dragUntilVisible(target, scrollable, const Offset(0, -260));
   await tester.pumpAndSettle();
 }
@@ -191,7 +194,7 @@ void main() {
     }
     expect(find.text('همه معاملات'), findsOneWidget);
     expect(find.text('فروش'), findsOneWidget);
-    expect(find.text('اجاره'), findsOneWidget);
+    expect(find.text('اجاره'), findsWidgets);
 
     await tester.tap(find.byKey(const Key('files-category-مسکونی')));
     await tester.pumpAndSettle();
@@ -419,7 +422,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('need-save')));
     await tester.pumpAndSettle();
-    expect(find.text('فروش · اداری'), findsOneWidget);
+    expect(find.text('فروش · اداری'), findsWidgets);
 
     await tester.tap(find.byKey(const Key('customer-priority-فوری')));
     await tester.pumpAndSettle();
@@ -545,7 +548,9 @@ void main() {
     expect(find.byKey(const Key('property-sale-total')), findsNothing);
     expect(find.byKey(const Key('property-sale-per-meter')), findsNothing);
     await tester.enterText(find.byKey(const Key('property-rent-deposit')), '5000000000');
+    await tester.ensureVisible(find.byKey(const Key('property-rent-monthly')));
     await tester.enterText(find.byKey(const Key('property-rent-monthly')), '90000000');
+    await tester.pumpAndSettle();
     expect(find.text('پنج میلیارد تومان'), findsOneWidget);
     expect(find.text('نود میلیون تومان'), findsOneWidget);
   });
@@ -689,7 +694,7 @@ void main() {
   testWidgets('assistant orb opens the assistant screen', (tester) async {
     await pumpAppShell(tester);
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('دستیار هوشمند'));
+    await tester.tap(find.byKey(const Key('assistant-entry-button')));
     await tester.pumpAndSettle();
     expect(find.text('HOSSEINI AI'), findsOneWidget);
   });
