@@ -79,7 +79,17 @@ Future<void> pumpPeopleDirectory(WidgetTester tester) async {
 }
 
 Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
-  final scrollable = find.byType(Scrollable).last;
+  final isInFilesScreen = find.ancestor(
+    of: target,
+    matching: find.byKey(const Key('files-screen')),
+  ).evaluate().isNotEmpty;
+  final filesScroll = find.descendant(
+    of: find.byKey(const Key('files-screen')),
+    matching: find.byType(Scrollable),
+  );
+  final scrollable = isInFilesScreen && filesScroll.evaluate().isNotEmpty
+      ? filesScroll.first
+      : find.byType(Scrollable).last;
   await tester.dragUntilVisible(target, scrollable, const Offset(0, -260));
   await tester.pumpAndSettle();
 }
