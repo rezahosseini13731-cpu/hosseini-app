@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/hosseini_theme.dart';
 import '../../core/widgets/hosseini_orb.dart';
+import 'hosseini_navigation_dock.dart';
 import '../screens/record_flows.dart' show PropertyFormScreen;
 import '../screens/customer_flows.dart' show QuickCustomerFormScreen;
 import '../screens/screens.dart';
@@ -186,94 +187,16 @@ class _AppShellState extends State<AppShell> {
             ],
           ),
         ),
-        floatingActionButton: FloatingActionButton(
-          onPressed: _openCreateSheet,
-          tooltip: 'ثبت مورد جدید',
-          elevation: 4,
-          backgroundColor: HColors.primary,
-          foregroundColor: HColors.ink,
-          shape: const CircleBorder(),
-          child: const Icon(Icons.add_rounded, size: 31),
-        ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        bottomNavigationBar: SizedBox(
-          height: 98,
+        bottomNavigationBar: SafeArea(
+          top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(30),
-                boxShadow: [
-                  BoxShadow(
-                    color: HColors.primary.withValues(alpha: .16),
-                    blurRadius: 22,
-                    offset: const Offset(0, 7),
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(26),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: HColors.surface.withValues(alpha: .88),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: .92),
-                        width: 1,
-                      ),
-                    ),
-                    child: BottomAppBar(
-                      color: Colors.transparent,
-                      elevation: 0,
-                      shape: const CircularNotchedRectangle(),
-                      notchMargin: 8,
-                      padding: const EdgeInsets.fromLTRB(9, 8, 9, 8),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: _NavItem(
-                              icon: Icons.home_outlined,
-                              selectedIcon: Icons.home_rounded,
-                              label: 'خانه',
-                              selected: index == 0,
-                              onTap: () => setState(() => index = 0),
-                            ),
-                          ),
-                          Expanded(
-                            child: _NavItem(
-                              icon: Icons.domain_outlined,
-                              selectedIcon: Icons.domain_rounded,
-                              label: 'فایل‌ها',
-                              selected: index == 1,
-                              onTap: () => setState(() => index = 1),
-                            ),
-                          ),
-                          const SizedBox(width: 62),
-                          Expanded(
-                            child: _NavItem(
-                              icon: Icons.people_outline_rounded,
-                              selectedIcon: Icons.people_rounded,
-                              label: 'اشخاص',
-                              selected: index == 2,
-                              onTap: () => setState(() => index = 2),
-                            ),
-                          ),
-                          Expanded(
-                            child: _NavItem(
-                              icon: Icons.event_note_outlined,
-                              selectedIcon: Icons.event_note_rounded,
-                              label: 'پیگیری‌ها',
-                              selected: index == 3,
-                              onTap: () => setState(() => index = 3),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+            child: HosseiniNavigationDock(
+              selectedIndex: index,
+              onDestinationSelected: (destination) {
+                setState(() => index = destination);
+              },
+              onCreatePressed: _openCreateSheet,
             ),
           ),
         ),
