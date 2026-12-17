@@ -2028,3 +2028,14 @@ The owner approved the following design direction after reviewing the supplied m
 ### Implementation status and boundary
 
 This section records design decisions only. It does not claim that the current Flutter code has been changed. The current repository UI architecture document still describes the light theme as implemented and the dark theme as unimplemented; persistent Light/Dark/System selection and the revised dock sizing/assistant transition must be implemented and regression-tested in a later authorized code increment. No backend, database, migration, authentication, persistence architecture, merge, release, or deployment is authorized by this design update.
+
+
+## Navigation dock code increment — 2026-12-17
+
+Implemented in Flutter source on `work/foundation-hardening`:
+- Increased the floating bottom dock's reserved height from 84 to 98 logical pixels and increased its internal vertical padding.
+- Increased the dock corner radius and backdrop blur, with slightly stronger surface opacity to protect readability over content.
+- Increased navigation icon size and label size; selected-item background now animates with a restrained 220 ms ease-out transition.
+- Preserved the existing five destinations and the separate lower-right HOSSEINI AI orb. The center Create action remains unchanged.
+
+**Validation boundary:** source was updated through GitHub. Flutter formatting, static analysis, widget tests, Android/iOS device layout, and reduced-motion behavior have not yet been run for this increment. Do not treat this as verified or build an APK until the normal CI/test gate is run. The app still has only its previously implemented light theme; Dark/System selection, persistence, and a final dark palette are not implemented by this code increment.
