@@ -453,7 +453,7 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
               const SizedBox(width: 8),
               Expanded(child: TextFormField(
                 key: const Key('quick-customer-max-area'), controller: maxArea,
-                keyboardType: TextInputType.number, validator: _validateArea,
+                keyboardType: TextInputType.number, inputFormatters: _numericFormatters, validator: _validateArea,
                 decoration: const InputDecoration(labelText: 'حداکثر متراژ'),
               )),
             ]),
