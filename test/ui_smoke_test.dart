@@ -429,6 +429,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('ثبت مورد جدید'));
     await tester.pumpAndSettle();
+    expect(find.text('ایجاد مورد جدید'), findsOneWidget);
+    expect(find.text('ثبت سریع'), findsNothing);
     expect(find.text('ثبت ملک'), findsOneWidget);
     expect(find.text('ثبت مشتری'), findsOneWidget);
     expect(find.text('ثبت بازدید'), findsOneWidget);
