@@ -3,7 +3,71 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hosseini_app/app/screens/follow_up_flows.dart';
 import 'package:hosseini_app/app/screens/record_flows.dart';
 
+Future<void> _selectTomorrowAndConfirmTime(WidgetTester tester, Finder dateButton) async {
+  final tomorrow = DateTime.now().add(const Duration(days: 1));
+  await tester.tap(dateButton);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(tomorrow.day.toString()).last);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('OK').last);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('OK').last);
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  testWidgets('Jalali calendar opens from its icon and supports month navigation', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: FollowUpsScreen())));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('followups-jalali-calendar')), findsNothing);
+    await tester.tap(find.byKey(const Key('followups-calendar-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('followups-jalali-calendar')), findsOneWidget);
+    await tester.tap(find.byTooltip('ماه بعد'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('۱۴۰'), findsOneWidget);
+  });
+
+  testWidgets('dialog follow-up form saves free-text references without linking canonical records', (tester) async {
+    final store = FollowUpRecords.instance;
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: FollowUpsScreen())));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('followups-add-task')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'پیگیری از مسیر دیالوگ');
+    await tester.enterText(find.byKey(const Key('task-dialog-person')), 'مالک احتمالی جدید');
+    await tester.enterText(find.byKey(const Key('task-dialog-property')), 'دفتر خیابان مثال');
+    await _selectTomorrowAndConfirmTime(tester, find.byKey(const Key('task-dialog-due')));
+    await tester.tap(find.text('ثبت پیگیری').last);
+    await tester.pumpAndSettle();
+    final saved = store.tasks.firstWhere((task) => task.title == 'پیگیری از مسیر دیالوگ');
+    expect(saved.personId, isNull);
+    expect(saved.propertyId, isNull);
+    expect(saved.description, contains('شخص مرتبط: مالک احتمالی جدید'));
+    expect(saved.description, contains('ملک مرتبط: دفتر خیابان مثال'));
+  });
+
+  testWidgets('bottom-sheet follow-up composer saves free-text references', (tester) async {
+    final store = FollowUpRecords.instance;
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: Builder(builder: (context) =>
+      FilledButton(onPressed: () => showFollowUpTaskComposer(context), child: const Text('باز کردن فرم')),
+    ))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('باز کردن فرم'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('quick-followup-title')), 'پیگیری از مسیر پنل');
+    await tester.enterText(find.byKey(const Key('quick-followup-person')), 'مشتری معرفی‌شده');
+    await tester.enterText(find.byKey(const Key('quick-followup-property')), 'ملک در محدوده ونک');
+    await _selectTomorrowAndConfirmTime(tester, find.byKey(const Key('quick-followup-due')));
+    await tester.tap(find.byKey(const Key('quick-followup-save')));
+    await tester.pumpAndSettle();
+    final saved = store.tasks.firstWhere((task) => task.title == 'پیگیری از مسیر پنل');
+    expect(saved.personId, isNull);
+    expect(saved.propertyId, isNull);
+    expect(saved.description, contains('شخص مرتبط: مشتری معرفی‌شده'));
+    expect(saved.description, contains('ملک مرتبط: ملک در محدوده ونک'));
+  });
+
   test('ordinary task stores due time and keeps due-change history', () {
     final store = FollowUpRecords.instance;
     final due = DateTime.now().toUtc().add(const Duration(days: 2));
