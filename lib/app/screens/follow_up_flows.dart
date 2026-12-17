@@ -641,9 +641,9 @@ class _TaskDialogState extends State<_TaskDialog> {
     TextField(controller:title,autofocus:true,decoration:const InputDecoration(labelText:'عنوان کار *')),
     DropdownButtonFormField<String>(value:type,decoration:const InputDecoration(labelText:'نوع کار'),items:followUpTypes.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>type=v??type)),
     TextField(controller:description,minLines:2,maxLines:4,decoration:const InputDecoration(labelText:'توضیحات (اختیاری)')),
-    OutlinedButton.icon(onPressed:()async{final d=await pickFollowUpDateTime(context,initial:dueAt);if(d!=null)setState(()=>dueAt=d);},icon:const Icon(Icons.schedule),label:Text(dueAt==null?'انتخاب تاریخ و ساعت *':formatFollowUpDateTime(dueAt!))),
-    TextField(controller:personText,decoration:const InputDecoration(labelText:'شخص مرتبط (اختیاری)')),
-    TextField(controller:propertyText,decoration:const InputDecoration(labelText:'ملک مرتبط (اختیاری)')),
+    OutlinedButton.icon(key:const Key('task-dialog-due'),onPressed:()async{final d=await pickFollowUpDateTime(context,initial:dueAt);if(d!=null)setState(()=>dueAt=d);},icon:const Icon(Icons.schedule),label:Text(dueAt==null?'انتخاب تاریخ و ساعت *':formatFollowUpDateTime(dueAt!))),
+    TextField(key:const Key('task-dialog-person'),controller:personText,decoration:const InputDecoration(labelText:'شخص مرتبط (اختیاری)')),
+    TextField(key:const Key('task-dialog-property'),controller:propertyText,decoration:const InputDecoration(labelText:'ملک مرتبط (اختیاری)')),
   ])),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('انصراف')),FilledButton(onPressed:(){
     if(title.text.trim().isEmpty||dueAt==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('عنوان و موعد دقیق الزامی است.')));return;}
     Navigator.pop(context,_TaskDraft(title.text,type,dueAt!,_withRelationshipNotes(description.text,personText.text,propertyText.text),null,null,null));
