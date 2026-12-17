@@ -275,7 +275,18 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
   void _toggleTask(int id) => setState(() => expandedId = expandedId == id ? null : id);
   Future<void> _newTask() async {
     final draft = await showDialog<_TaskDraft>(context:context,builder:(_)=>const _TaskDialog());
-    if (draft != null && mounted) FollowUpRecords.instance.addTask(title:draft.title,type:draft.type,dueAt:draft.dueAt,description:draft.description,personId:draft.personId,propertyId:draft.propertyId,offerId:draft.offerId);
+    if (draft == null || !mounted) return;
+    try {
+      FollowUpRecords.instance.addTask(
+        title:draft.title, type:draft.type, dueAt:draft.dueAt,
+        description:draft.description, personId:draft.personId,
+        propertyId:draft.propertyId, offerId:draft.offerId,
+      );
+    } catch (error) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content:Text('ثبت پیگیری انجام نشد: $error')),
+      );
+    }
   }
   Future<void> _reschedule(FollowUpTask t) async { final d=await pickFollowUpDateTime(context,initial:t.dueAt); if(d!=null&&mounted) FollowUpRecords.instance.reschedule(t.id,d); }
   Future<void> _cancel(FollowUpTask t) async {
@@ -302,7 +313,7 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
         Row(children:[
           IconButton(tooltip:'ماه قبل',onPressed:()=>_changeJalaliMonth(-1),icon:const Icon(Icons.chevron_right_rounded)),
           Expanded(child:Center(child:Text(
-            '${['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'][calendarMonth-1]} ${calendarYear.toString()}',
+            '${['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'][calendarMonth-1]} ${_fa(calendarYear.toString())}',
             style:const TextStyle(fontWeight:FontWeight.w800),
           ))),
           IconButton(tooltip:'ماه بعد',onPressed:()=>_changeJalaliMonth(1),icon:const Icon(Icons.chevron_left_rounded)),
