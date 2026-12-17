@@ -27,14 +27,13 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObserver {
   static const _messages = [
-    (headline: 'بجنگ، بجنگ، بجنگ!', detail: 'تا وقتی هنوز می‌تونی یه قدم دیگه برداری، تموم نشده.'),
-    (headline: 'بلند شو؛ وقت تلف کردن بسه.', detail: 'هیچ‌کس قرار نیست راه رو برات صاف کنه. خودت باید بسازیش.'),
-    (headline: 'پای تصمیمی که گرفتی وایسا.', detail: 'مسئولیتش رو قبول کن و تا آخرش برو.'),
-    (headline: 'کمتر حرف بزن؛ بیشتر عمل کن.', detail: 'قرار نیست همه‌چی عالی پیش بره. فقط کارت رو درست انجام بده.'),
-    (headline: 'راه بسته‌ست؟ یه راه تازه پیدا کن.', detail: 'اول فکر کن، بعد محکم قدم بردار.'),
-    (headline: 'از سختی کار جا نزن.', detail: 'چیزی که ارزش می‌خوای، بدون تلاش به دست نمیاد.'),
-    (headline: 'امروز رو مفت از دست نده.', detail: 'یه کار مهم رو انتخاب کن و همین الان شروعش کن.'),
-    (headline: 'ترسیدی؟ اشکالی نداره. وای نستا.', detail: 'شجاعت یعنی با وجود ترس، بازم حرکت کنی.'),
+    (headline: 'تا وقتی که می‌تونی بلند بشی، یعنی هنوز می‌تونی ادامه بدی.', detail: ''),
+    (headline: 'پای تصمیمی که گرفتی وایسا.', detail: ''),
+    (headline: 'کمتر حرف بزن؛ بیشتر عمل کن.', detail: ''),
+    (headline: 'راه بسته‌ست؟ یه راه تازه پیدا کن.', detail: ''),
+    (headline: 'از سختی کار جا نزن.', detail: ''),
+    (headline: 'امروز رو مفت از دست نده.', detail: ''),
+    (headline: 'ترسیدی؟ اشکالی نداره. وای نستا.', detail: ''),
   ];
 
   static const _dayKeyPreference = 'home_motivation_day';
@@ -132,57 +131,30 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         ),
         const SizedBox(height: 18),
         Container(
-          key: const Key('home-motivation-card'),
-          padding: const EdgeInsets.fromLTRB(17, 16, 17, 16),
+          key: const Key('home-daily-quote'),
+          margin: const EdgeInsets.only(top: 18),
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: HColors.primary.withValues(alpha: .22)),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: .025),
-                blurRadius: 16,
-                offset: const Offset(0, 5),
+                color: Colors.black.withValues(alpha: .07),
+                blurRadius: 12,
+                offset: const Offset(0, 3),
               ),
             ],
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(Icons.bolt_rounded, size: 17, color: HColors.primary),
-                  const SizedBox(width: 6),
-                  const Text('تلنگر امروز',
-                    style: TextStyle(fontSize: 10, color: HColors.muted, fontWeight: FontWeight.w700)),
-                  const Spacer(),
-                  const Text('فقط همین امروز',
-                    style: TextStyle(fontSize: 10, color: HColors.muted)),
-                ],
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 260),
+            child: Text(
+              message.headline,
+              key: ValueKey(_messageIndex),
+              style: TextStyle(
+                fontSize: 16,
+                height: 1.8,
+                fontWeight: FontWeight.w800,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
-              const SizedBox(height: 11),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 260),
-                switchInCurve: Curves.easeOut,
-                switchOutCurve: Curves.easeIn,
-                child: Column(
-                  key: ValueKey(_messageIndex),
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(message.headline,
-                      style: TextStyle(
-                        fontSize: 20,
-                        height: 1.45,
-                        fontWeight: FontWeight.w900,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      )),
-                    const SizedBox(height: 4),
-                    Text(message.detail,
-                      style: const TextStyle(fontSize: 12, height: 1.8, color: HColors.muted)),
-                  ],
-                ),
-              ),
-            ],
+            ),
           ),
         ),
         const SizedBox(height: 22),
@@ -214,8 +186,8 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         const SectionHeading(title: 'پیگیری‌های مهم'),
         _ImportantFollowUps(now: tehranNow, onOpen: widget.onOpenFollowUps),
         const SizedBox(height: 24),
-        const SectionHeading(title: 'فایل‌های اخیر'),
-        _RecentPropertyFiles(),
+        const SectionHeading(title: 'آگهی‌های فعال'),
+        _ActiveListings(),
         const SizedBox(height: 24),
         const SectionHeading(title: 'مشتریان نیازمند توجه'),
         _CustomersNeedingAttention(now: tehranNow),
@@ -269,7 +241,7 @@ class _ImportantFollowUps extends StatelessWidget {
   );
 }
 
-class _RecentPropertyFiles extends StatelessWidget {
+class _ActiveListings extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: DemoRecords.instance,
@@ -279,30 +251,60 @@ class _RecentPropertyFiles extends StatelessWidget {
         ..sort((a, b) => (b.updatedAt ?? b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(b.id))
           .compareTo(a.updatedAt ?? a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(a.id)));
       if (rows.isEmpty) {
-        return const _CompactEmpty(icon: Icons.apartment_outlined,
-          message: 'فایلی برای نمایش وجود ندارد.');
+        return const _CompactEmpty(
+          icon: Icons.campaign_outlined,
+          message: 'آگهی فعال برای نمایش وجود ندارد.',
+        );
       }
-      return Column(children: [
-        for (final property in rows.take(3))
-          Card(
-            margin: const EdgeInsets.only(bottom: 7),
-            child: ListTile(
-              dense: true,
-              leading: const CircleAvatar(
-                backgroundColor: Color(0x1F78C6FF),
-                child: Icon(Icons.apartment_outlined, color: HColors.teal),
+      return SizedBox(
+        key: const Key('home-active-listings'),
+        height: 158,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: rows.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 10),
+          itemBuilder: (context, index) {
+            final property = rows[index];
+            return SizedBox(
+              width: 248,
+              child: Card(
+                clipBehavior: Clip.antiAlias,
+                margin: EdgeInsets.zero,
+                child: InkWell(
+                  key: Key('active-listing-${property.id}'),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => PropertyDetailScreen(id: property.id),
+                  )),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(children: [
+                          const Icon(Icons.apartment_rounded, color: HColors.primary),
+                          const SizedBox(width: 7),
+                          Expanded(
+                            child: Text(property.title,
+                              maxLines: 1, overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontWeight: FontWeight.w800)),
+                          ),
+                        ]),
+                        const Spacer(),
+                        Text('${property.type} · ${property.neighborhood}',
+                          maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12, color: HColors.muted)),
+                        const SizedBox(height: 5),
+                        Text('${property.size} متر',
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                      ],
+                    ),
+                  ),
+                ),
               ),
-              title: Text(property.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: Text('${property.type} · ${property.neighborhood} · ${property.size} متر',
-                style: const TextStyle(fontSize: 11, color: HColors.muted)),
-              trailing: const Icon(Icons.chevron_left_rounded),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => PropertyDetailScreen(id: property.id),
-              )),
-            ),
-          ),
-      ]);
+            );
+          },
+        ),
+      );
     },
   );
 }
