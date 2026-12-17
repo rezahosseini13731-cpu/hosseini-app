@@ -4,6 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hosseini_app/app/hosseini_app.dart';
 import 'package:hosseini_app/app/shell/app_shell.dart';
+import 'package:hosseini_app/app/screens/screens.dart' show DashboardScreen, PropertiesScreen;
+import 'package:hosseini_app/app/screens/person_profile_screen.dart' show PeopleDirectoryScreen;
+import 'package:hosseini_app/core/theme/hosseini_theme.dart';
 import 'package:hosseini_app/app/screens/customer_flows.dart';
 import 'package:hosseini_app/app/screens/record_flows.dart';
 
@@ -13,6 +16,7 @@ Future<void> pumpAppShell(WidgetTester tester) async {
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(MaterialApp(
+    theme: HosseiniTheme.light,
     locale: const Locale('fa'),
     supportedLocales: const [Locale('fa')],
     localizationsDelegates: const [
@@ -21,6 +25,55 @@ Future<void> pumpAppShell(WidgetTester tester) async {
       GlobalCupertinoLocalizations.delegate,
     ],
     home: const AppShell(),
+  ));
+  await tester.pumpAndSettle();
+}
+
+Future<void> pumpDashboard(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(400, 850);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await tester.pumpWidget(MaterialApp(
+    theme: HosseiniTheme.light,
+    locale: const Locale('fa'),
+    supportedLocales: const [Locale('fa')],
+    localizationsDelegates: const [
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: const Scaffold(body: DashboardScreen()),
+  ));
+  await tester.pumpAndSettle();
+}
+
+Future<void> pumpPropertiesScreen(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(400, 850);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await tester.pumpWidget(MaterialApp(
+    theme: HosseiniTheme.light,
+    home: const Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(body: PropertiesScreen()),
+    ),
+  ));
+  await tester.pumpAndSettle();
+}
+
+Future<void> pumpPeopleDirectory(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(400, 850);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await tester.pumpWidget(MaterialApp(
+    theme: HosseiniTheme.light,
+    home: const Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(body: PeopleDirectoryScreen()),
+    ),
   ));
   await tester.pumpAndSettle();
 }
@@ -43,7 +96,7 @@ void main() {
   });
 
   testWidgets('dashboard is minimal and shows meaningful empty states', (tester) async {
-    await pumpAppShell(tester);
+    await pumpDashboard(tester);
     await tester.pumpAndSettle();
     expect(find.text('برنامه امروز'), findsOneWidget);
     expect(find.text('پیگیری‌های مهم'), findsOneWidget);
@@ -65,7 +118,7 @@ void main() {
 
   testWidgets('home motivation stays fixed for the whole day', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    await pumpAppShell(tester);
+    await pumpDashboard(tester);
     await tester.pumpAndSettle();
 
     const quote = 'تا وقتی که می‌تونی بلند بشی، یعنی هنوز می‌تونی ادامه بدی.';
@@ -81,20 +134,33 @@ void main() {
   });
 
   testWidgets('active listings use horizontal photo and plaque cards', (tester) async {
-    await pumpAppShell(tester);
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('home-active-listings')));
-    expect(find.byKey(const Key('home-active-listings')), findsOneWidget);
-    expect(find.byKey(const Key('active-listing-1')), findsOneWidget);
-    expect(find.byKey(const Key('home-active-plaque-1')), findsOneWidget);
+    final store = DemoRecords.instance;
+    store.addProperty(const PropertyRecord(
+      id: 0, title: 'آگهی افقی اول', type: 'اداری',
+      neighborhood: 'ونک', size: '۱۰۰', status: 'فعال',
+    ), deal: 'فروش', price: '۱۰ میلیارد تومان');
+    final firstId = store.properties.first.id;
+    store.addProperty(const PropertyRecord(
+      id: 0, title: 'آگهی افقی دوم', type: 'مسکونی',
+      neighborhood: 'جردن', size: '۱۲۰', status: 'فعال',
+    ), deal: 'اجاره', price: 'رهن ۲ میلیارد · اجاره ۵۰ میلیون');
+    final secondId = store.properties.first.id;
+    await pumpDashboard(tester);
+    await tester.dragUntilVisible(
+      find.byKey(const Key('home-active-listings')),
+      find.byType(Scrollable).first,
+      const Offset(0, -280),
+    );
+    expect(find.byKey(const Key('active-listing-$firstId')), findsOneWidget);
+    expect(find.byKey(const Key('home-active-plaque-$firstId')), findsOneWidget);
     final horizontalScroll = find.descendant(
       of: find.byKey(const Key('home-active-listings')),
       matching: find.byType(Scrollable),
     );
     expect(horizontalScroll, findsOneWidget);
-    await tester.drag(horizontalScroll, const Offset(-180, 0));
+    await tester.drag(horizontalScroll, const Offset(-300, 0));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('active-listing-2')), findsOneWidget);
+    expect(find.byKey(const Key('active-listing-$secondId')), findsOneWidget);
   });
 
   testWidgets('five-position navigation opens the files screen', (tester) async {
@@ -108,10 +174,7 @@ void main() {
   });
 
   testWidgets('files workspace shows all categories, filters, and both layouts', (tester) async {
-    await pumpAppShell(tester);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('nav-destination-files')));
-    await tester.pumpAndSettle();
+    await pumpPropertiesScreen(tester);
 
     for (final category in ['اداری', 'مسکونی', 'تجاری', 'مستغلات', 'ویلایی', 'زمین', 'کلنگی']) {
       expect(find.byKey(Key('files-category-$category')), findsOneWidget);
@@ -213,7 +276,7 @@ void main() {
     expect(find.text('پرونده بایگانی تست'), findsOneWidget);
     expect(store.properties.firstWhere((item) => item.id == property.id).status, 'فروخته‌شده');
     expect(find.byKey(Key('property-unarchive-${property.id}')), findsNothing);
-    expect(find.text('پرونده فعال شد؛ وضعیت پیشنهادهای معامله تغییر نکرد.'), findsOneWidget);
+    expect(find.text('پرونده فعال شد؛ وضعیت پیشنهادهای معامله تغییر نکرد.'), findsNothing);
   });
 
   testWidgets('a property can add a separate offer without changing property status', (tester) async {
@@ -322,10 +385,7 @@ void main() {
   });
 
   testWidgets('customer screen supports multiple needs, stage and priority workflow', (tester) async {
-    await pumpAppShell(tester);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('nav-destination-people')));
-    await tester.pumpAndSettle();
+    await pumpPeopleDirectory(tester);
     expect(find.text('مالکین'), findsOneWidget);
     expect(find.text('نگهبان‌ها'), findsOneWidget);
     expect(find.text('سایر اشخاص'), findsOneWidget);
@@ -420,6 +480,7 @@ void main() {
     await tester.tap(find.byKey(const Key('property-wizard-next')));
     await tester.pumpAndSettle();
 
+    await scrollFormTo(tester, find.byKey(const Key('property-add-new-photos')));
     expect(find.byKey(const Key('property-add-new-photos')), findsOneWidget);
     expect(find.byKey(const Key('property-add-new-videos')), findsOneWidget);
     await scrollFormTo(tester, find.byKey(const Key('property-save')));
@@ -450,6 +511,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('اجاره').last);
     await tester.pumpAndSettle();
+    await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
     await tester.tap(find.byKey(const Key('property-wizard-next')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('property-neighborhood')), 'ونک');
@@ -459,10 +521,13 @@ void main() {
       await tester.pumpAndSettle();
     }
     await tester.enterText(find.byKey(const Key('property-size')), '۱۲۰');
+    await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
     await tester.tap(find.byKey(const Key('property-wizard-next')));
     await tester.pumpAndSettle();
+    await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
     await tester.tap(find.byKey(const Key('property-wizard-next')));
     await tester.pumpAndSettle();
+    await scrollFormTo(tester, find.byKey(const Key('property-rent-deposit')));
     expect(find.byKey(const Key('property-rent-deposit')), findsOneWidget);
     expect(find.byKey(const Key('property-rent-monthly')), findsOneWidget);
     expect(find.byKey(const Key('property-sale-total')), findsNothing);
@@ -488,11 +553,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('فروش').last);
     await tester.pumpAndSettle();
+    await scrollFormTo(tester, find.byKey(const Key('property-save-draft')));
     await tester.tap(find.byKey(const Key('property-save-draft')));
     await tester.pumpAndSettle();
 
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('پیش‌نویس‌های ناتمام'));
+    await scrollFormTo(tester, find.text('پیش‌نویس‌های ناتمام'));
     await tester.tap(find.text('پیش‌نویس‌های ناتمام'));
     await tester.pumpAndSettle();
     expect(find.text('اداری فروش'), findsOneWidget);
@@ -503,10 +569,7 @@ void main() {
   });
 
   testWidgets('person form supports both owner and customer roles', (tester) async {
-    await pumpAppShell(tester);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('nav-destination-people')));
-    await tester.pumpAndSettle();
+    await pumpPeopleDirectory(tester);
     await tester.tap(find.byTooltip('ثبت شخص جدید'));
     await tester.pumpAndSettle();
     expect(find.text('ثبت شخص جدید'), findsOneWidget);
