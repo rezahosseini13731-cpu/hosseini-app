@@ -56,7 +56,7 @@ class PersianThousandsInputFormatter extends TextInputFormatter {
     if (raw.isEmpty || !RegExp(r'^\d*(\.\d*)?$').hasMatch(raw)) return newValue;
     final formatted = formatPersianNumber(raw);
     final cursorDigits = normalizePersianDigits(
-      newValue.text.substring(0, newValue.selection.extentOffset.clamp(0, newValue.text.length)),
+      newValue.text.substring(0, newValue.selection.extentOffset.clamp(0, newValue.text.length).toInt()),
     ).replaceAll(RegExp(r'[^0-9]'), '').length;
     var offset = 0, seen = 0;
     if (cursorDigits > 0) {
