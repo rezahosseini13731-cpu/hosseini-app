@@ -110,6 +110,27 @@ Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  testWidgets('real app startup reaches the populated dashboard after launch', (tester) async {
+    tester.view.physicalSize = const Size(400, 850);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const HosseiniApp());
+    expect(find.byType(AppShell), findsNothing);
+    await tester.pump(const Duration(milliseconds: 720));
+    await tester.pump(const Duration(milliseconds: 240));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppShell), findsOneWidget);
+    expect(find.byKey(const Key('home-daily-quote')), findsOneWidget);
+    expect(find.text('برنامه‌های امروز'), findsOneWidget);
+    expect(find.text('پیگیری‌های مهم'), findsOneWidget);
+    expect(find.text('آگهی‌های فعال'), findsOneWidget);
+    expect(find.byKey(const Key('nav-destination-home')), findsOneWidget);
+    expect(find.byKey(const Key('nav-create-action')), findsOneWidget);
+  });
+
   testWidgets('Persian Material localizations are available', (tester) async {
     await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
