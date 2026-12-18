@@ -36,11 +36,6 @@ class HosseiniNavigationDock extends StatelessWidget {
       icon: Icons.people_outline_rounded,
       selectedIcon: Icons.people_rounded,
     ),
-    _DockItemData(
-      label: 'پیگیری‌ها',
-      icon: Icons.event_note_outlined,
-      selectedIcon: Icons.event_note_rounded,
-    ),
   ];
 
   @override
@@ -54,7 +49,7 @@ class HosseiniNavigationDock extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 520),
         child: SizedBox(
-          height: 78,
+          height: 64,
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(42),
@@ -133,8 +128,6 @@ class HosseiniNavigationDock extends StatelessWidget {
         return 'files';
       case 2:
         return 'people';
-      case 3:
-        return 'followups';
       default:
         throw RangeError.index(index, _items);
     }
@@ -183,7 +176,7 @@ class _DockDestination extends StatelessWidget {
             onTap: onTap,
             borderRadius: BorderRadius.circular(28),
             child: SizedBox(
-              height: 62,
+              height: 50,
               child: AnimatedContainer(
                 duration: duration,
                 curve: Curves.easeOutCubic,
@@ -210,7 +203,7 @@ class _DockDestination extends StatelessWidget {
                         selected ? data.selectedIcon : data.icon,
                         key: ValueKey(selected),
                         color: foreground,
-                        size: 23,
+                        size: 22,
                       ),
                     ),
                     // Labels remain available to assistive technology and
