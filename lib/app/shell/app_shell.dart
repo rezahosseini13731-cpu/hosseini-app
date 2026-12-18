@@ -184,7 +184,7 @@ class _AppShellState extends State<AppShell> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
             child: SizedBox(
-              height: 78,
+              height: 64,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
