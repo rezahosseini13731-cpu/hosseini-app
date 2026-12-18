@@ -58,6 +58,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     final preferences = await SharedPreferences.getInstance();
     final savedDay = preferences.getString(_dayKeyPreference);
     var index = preferences.getInt(_indexPreference) ?? 0;
+    index %= _messages.length;
     if (savedDay != today) {
       if (savedDay != null) index = (index + 1) % _messages.length;
       await preferences.setInt(_indexPreference, index);
@@ -131,7 +132,14 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
               ),
             ),
             const SizedBox(width: 3),
-            const Icon(Icons.calendar_month_outlined, size: 18, color: HColors.muted),
+            IconButton(
+              tooltip: 'تقویم و پیگیری‌ها',
+              onPressed: widget.onOpenFollowUps,
+              icon: const Icon(Icons.calendar_month_outlined, size: 18, color: HColors.muted),
+              visualDensity: VisualDensity.compact,
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+              padding: EdgeInsets.zero,
+            ),
           ],
         ),
         const SizedBox(height: 18),
