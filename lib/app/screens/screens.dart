@@ -28,13 +28,12 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObserver {
   static const _messages = [
-    (headline: 'تا وقتی که می‌تونی بلند بشی، یعنی هنوز می‌تونی ادامه بدی.', detail: ''),
-    (headline: 'پای تصمیمی که گرفتی وایسا.', detail: ''),
-    (headline: 'کمتر حرف بزن؛ بیشتر عمل کن.', detail: ''),
-    (headline: 'راه بسته‌ست؟ یه راه تازه پیدا کن.', detail: ''),
-    (headline: 'از سختی کار جا نزن.', detail: ''),
-    (headline: 'امروز رو مفت از دست نده.', detail: ''),
-    (headline: 'ترسیدی؟ اشکالی نداره. وای نستا.', detail: ''),
+    (headline: 'اگه برنده بشی زنده می‌مونی، اگه ببازی می‌میری، اگه مبارزه نکنی نمی‌تونی ببری!', source: 'ارن'),
+    (headline: 'من وقت این رو ندارم که نگران درستی و نادرستی باشم، یه داستان ترسناک هیچوقت پایان خوشحال کننده‌ای نخواهد داشت!', source: 'ارن'),
+    (headline: 'برای پیشی گرفتن از هیولاها، باید حاضر باشید تا انسانیت خودتون رو دور بندازید!', source: 'آرمین'),
+    (headline: 'آدم‌هایی که توان دور انداختن چیزهای با ارزش رو ندارن، هیچوقت نمی‌تونن امیدوار باشن که چیزی را تغییر بدن!', source: 'آرمین'),
+    (headline: 'فقط افراد پیروز حق زندگی کردن دارن! این دنیا به همین اندازه ظالمه!', source: 'میکاسا'),
+    (headline: 'درسته این دنیا بی‌رحمه، اما درعین‌حال خیلی زیباست!', source: 'میکاسا'),
   ];
 
   static const _dayKeyPreference = 'home_motivation_day';
@@ -136,30 +135,44 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
           ],
         ),
         const SizedBox(height: 18),
-        Container(
+        Padding(
           key: const Key('home-daily-quote'),
-          margin: const EdgeInsets.only(top: 18),
-          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-          decoration: BoxDecoration(
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: .07),
-                blurRadius: 12,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
+          padding: const EdgeInsets.only(top: 16, left: 3, right: 3),
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 260),
-            child: Text(
-              message.headline,
+            child: Column(
               key: ValueKey(_messageIndex),
-              style: TextStyle(
-                fontSize: 16,
-                height: 1.8,
-                fontWeight: FontWeight.w800,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  message.headline,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.65,
+                    fontWeight: FontWeight.w500,
+                    color: Theme.of(context).colorScheme.onSurface,
+                    shadows: [
+                      Shadow(
+                        color: Colors.black.withValues(alpha: .12),
+                        blurRadius: 3,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  message.source,
+                  textAlign: TextAlign.left,
+                  style: const TextStyle(
+                    fontSize: 9,
+                    height: 1.2,
+                    fontWeight: FontWeight.w400,
+                    color: HColors.muted,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -192,15 +205,10 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
             ]);
           },
         ),
-        const SizedBox(height: 24),
-        const SectionHeading(title: 'پیگیری‌های مهم'),
-        _ImportantFollowUps(now: tehranNow, onOpen: widget.onOpenFollowUps),
-        const SizedBox(height: 24),
+        const SizedBox(height: 44),
         const SectionHeading(title: 'آگهی‌های فعال'),
         _ActiveListings(),
-        const SizedBox(height: 24),
-        const SectionHeading(title: 'مشتریان نیازمند توجه'),
-        _CustomersNeedingAttention(now: tehranNow),
+        const SizedBox(height: 44),
       ],
     );
   }
