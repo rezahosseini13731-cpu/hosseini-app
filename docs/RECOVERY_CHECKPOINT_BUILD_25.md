@@ -34,3 +34,44 @@ If the owner explicitly asks to roll back, restart, or recover from a later dama
 - Do not alter the protected database `hosseini_ai.db`, backend, migrations, or production credentials as part of UI recovery.
 - Before any future APK build, obtain the owner's explicit approval for that build.
 - Keep this checkpoint record; append later recovery records rather than rewriting the historical facts above.
+
+
+## Owner UI feedback and implementation record — 2026-12-19
+
+The owner supplied a Home-screen screenshot and requested a more restrained, minimal visual hierarchy. These changes apply to the working branch after Build #25; they do not alter the historical Build #25 checkpoint or its recovery commit.
+
+### Approved visual changes
+1. Daily motivational quote: reduce the type size and weight, make it compact and refined, remove the dark rectangular/boxed background appearance, and keep only a very subtle shadow directly on the text.
+2. Typography: move the shared section-heading style toward a lighter, more minimal weight and slightly smaller scale. Avoid heavy/bold display treatment where not needed.
+3. Bottom navigation: remove the Follow-ups/calendar destination icon from the floating capsule. Follow-ups remains a real page and must remain reachable through the dashboard calendar entry point and its existing workflows; it is not deleted.
+4. Bottom navigation height: reduce the dock and its containing bottom row from 78 logical pixels to 64 logical pixels (about 18% shorter). Preserve the assistant entry point, centered Create action, remaining Home/Files/Customers destinations, touch accessibility, and capsule appearance.
+5. Home dashboard: remove the entire «پیگیری‌های مهم» heading and its card/widget from the normal dashboard. Leave the space visually unfilled rather than replacing it with another section.
+6. Home dashboard: remove the entire «مشتریان نیازمند توجه» heading and its card/widget from the normal dashboard. Leave the space visually unfilled rather than replacing it with another section.
+
+### Daily quote rotation — owner-provided trial set
+Display one quote per Tehran business day, rotating through this six-item trial set. The attributions below are the character attributions supplied by the owner; they are not independently verified source citations.
+
+**ارن**
+- «اگه برنده بشی زنده می‌مونی، اگه ببازی می‌میری، اگه مبارزه نکنی نمی‌تونی ببری!»
+- «من وقت این رو ندارم که نگران درستی و نادرستی باشم، یه داستان ترسناک هیچوقت پایان خوشحال کننده‌ای نخواهد داشت!»
+
+**آرمین**
+- «برای پیشی گرفتن از هیولاها، باید حاضر باشید تا انسانیت خودتون رو دور بندازید!»
+- «آدم‌هایی که توان دور انداختن چیزهای با ارزش رو ندارن، هیچوقت نمی‌تونن امیدوار باشن که چیزی را تغییر بدن!»
+
+**میکاسا**
+- «فقط افراد پیروز حق زندگی کردن دارن! این دنیا به همین اندازه ظالمه!»
+- «درسته این دنیا بی‌رحمه، اما درعین‌حال خیلی زیباست!»
+
+This is an experimental daily set. Keep the quotes as supplied; do not silently rewrite them or add more without owner approval. Rotation uses the Tehran/Jalali day and should remain stable during that day, including after app restarts.
+
+### Implementation commits
+- Dashboard quote typography, quote set, and removal of the two Home sections: `162b5d574cfc4fae1f8061c94b76209e96f90675`
+- Remove Follow-ups icon from the dock and reduce dock height: `9640e13ca7159ee1e08ec4e63bcdfda40386de03`
+- Reduce the containing bottom navigation row height: `d9320349d8bf333890b7f8698a6da2c47c478089`
+- Refine shared section-heading typography: `f47eba73825d8df18555299d93dd9d8d35db321d`
+- Update dock regression test: `b0f558f6c4cc7973e24a89647ac31195151cb864`
+- Make dashboard calendar entry tappable and normalize saved quote index after changing the rotation set: `4d089a62b9c6cd6cb7f5dae6e8acb11aa76912df`
+
+### Verification boundary
+These are source changes on `work/foundation-hardening`. They are not yet a new APK and have not yet been confirmed on a physical device. Run CI/regression tests before treating the code changes as verified. Do not overwrite or modify the Build #25 recovery baseline.
