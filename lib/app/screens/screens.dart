@@ -170,7 +170,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
           ),
         ),
         const SizedBox(height: 22),
-        const SectionHeading(title: 'برنامه‌های امروز'),
+        const _HomeSectionHeading(title: 'برنامه‌های امروز'),
         AnimatedBuilder(
           animation: FollowUpRecords.instance,
           builder: (context, _) {
@@ -202,12 +202,28 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
           },
         ),
         const SizedBox(height: 28),
-        const SectionHeading(title: 'آگهی‌های فعال'),
+        const _HomeSectionHeading(title: 'آگهی‌های فعال'),
         _ActiveListings(),
         const SizedBox(height: 24),
       ],
     );
   }
+}
+
+class _HomeSectionHeading extends StatelessWidget {
+  const _HomeSectionHeading({required this.title});
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(title, style: const TextStyle(
+        fontSize: 12, fontWeight: FontWeight.w400, color: HColors.muted,
+      )),
+    ),
+  );
 }
 
 class _HomeDateButton extends StatelessWidget {
