@@ -904,7 +904,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
           type: categoryBase.where((property) => property.type == type).length,
       };
       final active = dealFilter != 'همه معاملات' || typeFilter != 'همه' ||
-          statusFilter != 'همه وضعیت‌ها' || sortBy != 'جدیدترین';
+          statusFilter != 'همه وضعیت‌ها' || sortBy != 'جدیدترین' || searchWithinFilters;
       final categories = ['همه', ...propertyTypes];
       return ListView(
         key: const Key('files-screen'),
