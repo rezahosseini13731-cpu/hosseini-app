@@ -122,6 +122,7 @@ void main() {
     expect(searchController.text, isEmpty);
     expect(find.text('مرتب‌سازی: متراژ'), findsNothing);
     expect(find.text('ونک'), findsNothing);
+    await scrollFilesTo(tester, find.byKey(const Key('files-deal-filter')));
     expect(tester.widget<SegmentedButton<String>>(find.byKey(const Key('files-deal-filter'))).selected,
       contains('همه معاملات'));
     expect(find.byKey(const Key('files-filter-type')), findsNothing);
