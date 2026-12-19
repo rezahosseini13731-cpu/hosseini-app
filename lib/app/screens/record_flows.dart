@@ -1353,7 +1353,7 @@ class _PropertyFileTile extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
-              subtitle: Text('${p.type} · ${p.neighborhood} · ${p.size} متر\n${dealLabel} · ${priceLabel}',
+              subtitle: Text('${p.type} · ${p.neighborhood} · ${p.size} متر\n$dealLabel · $priceLabel',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 10, height: 1.55)),
