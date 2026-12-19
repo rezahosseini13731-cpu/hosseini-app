@@ -177,8 +177,10 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
             if (tasks.isEmpty) return _DailyPlanEmpty(onTap: widget.onOpenFollowUps);
             return Container(
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
+                gradient: HColors.cardGradient,
                 borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: HColors.outline),
+                boxShadow: const [BoxShadow(color: HColors.cardShadow, blurRadius: 18, offset: Offset(0, 6))],
               ),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               child: Column(children: [
