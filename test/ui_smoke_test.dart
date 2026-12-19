@@ -628,13 +628,10 @@ void main() {
     // composer is popped. Let its normal display duration finish before tapping.
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
-    final draftRow = find.ancestor(
-      of: find.text('اداری فروش').last,
-      matching: find.byType(ListTile),
-    );
-    expect(draftRow, findsOneWidget);
-    await tester.ensureVisible(draftRow);
-    await tester.tap(draftRow);
+    final draftTitle = find.text('اداری فروش').last;
+    expect(draftTitle, findsOneWidget);
+    await tester.ensureVisible(draftTitle);
+    await tester.tap(draftTitle);
     await tester.pumpAndSettle();
     expect(find.byType(PropertyFormScreen), findsOneWidget);
     expect(find.text('دسته‌بندی'), findsOneWidget);
