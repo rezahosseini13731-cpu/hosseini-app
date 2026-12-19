@@ -100,7 +100,9 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     final jalali = JalaliDate.fromGregorian(tehranNow);
     final message = _messages[_messageIndex];
 
-    return ListView(
+    return DecoratedBox(
+      decoration: const BoxDecoration(gradient: HColors.canvasGradient),
+      child: ListView(
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 112),
       children: [
         Row(
@@ -126,7 +128,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
             const Spacer(),
             _HomeDateButton(
               weekday: persianWeekday(tehranNow),
-              date: jalali.formatted,
+              date: jalali.dayMonth,
               onTap: widget.onOpenFollowUps,
             ),
           ],
@@ -151,13 +153,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                     height: 1.9,
                     fontWeight: FontWeight.w400,
                     color: HColors.muted,
-                    shadows: [
-                      Shadow(
-                        color: Colors.black.withValues(alpha: .08),
-                        blurRadius: 2,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -193,8 +188,8 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                     minLeadingWidth: 36,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
                     leading: const _HomeIconChip(icon: Icons.event_note_outlined),
-                    title: Text(task.title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
-                    subtitle: Text(task.status, style: const TextStyle(fontSize: 11, color: HColors.muted)),
+                    title: Text(tasks[i].title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                    subtitle: Text(tasks[i].status, style: const TextStyle(fontSize: 11, color: HColors.muted)),
                     trailing: const Icon(Icons.chevron_left_rounded, size: 20, color: HColors.muted),
                     onTap: widget.onOpenFollowUps,
                   ),
@@ -208,6 +203,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         _ActiveListings(),
         const SizedBox(height: 24),
       ],
+      ),
     );
   }
 }
@@ -240,27 +236,26 @@ class _HomeDateButton extends StatelessWidget {
     child: BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
       child: Material(
-        color: Colors.white.withValues(alpha: .62),
+        color: HColors.glassFill,
         borderRadius: BorderRadius.circular(24),
         child: InkWell(
+          key: const Key('home-date-button'),
           onTap: onTap,
           borderRadius: BorderRadius.circular(24),
           child: Container(
-        constraints: const BoxConstraints(minHeight: 44),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.white.withValues(alpha: .95)),
-          boxShadow: [BoxShadow(color: HColors.ink.withValues(alpha: .08), blurRadius: 14, offset: const Offset(0, 5))],
-        ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.calendar_month_outlined, size: 17, color: HColors.muted),
-          const SizedBox(width: 6),
-          Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text(weekday, style: const TextStyle(fontSize: 9, color: HColors.muted, height: 1.1)),
-            Text(date, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, height: 1.1)),
-          ]),
-        ]),
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: HColors.glassBorder),
+              boxShadow: const [BoxShadow(color: HColors.glassRing, blurRadius: 14, offset: Offset(0, 5))],
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.calendar_month_outlined, size: 16, color: HColors.primary),
+              const SizedBox(width: 6),
+              Text('$weekday $date', maxLines: 1, softWrap: false,
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, height: 1.1)),
+            ]),
           ),
         ),
       ),
@@ -276,16 +271,16 @@ class _HomeSearchBar extends StatelessWidget {
     height: 44,
     padding: const EdgeInsets.symmetric(horizontal: 16),
     decoration: BoxDecoration(
-      color: Colors.white,
+      gradient: HColors.cardGradient,
       borderRadius: BorderRadius.circular(22),
-      border: Border.all(color: const Color(0xFFE4E9F0), width: 1),
-      boxShadow: const [BoxShadow(color: Color(0x12325080), blurRadius: 18, offset: Offset(0, 6))],
+      border: Border.all(color: HColors.outline, width: 1),
+      boxShadow: const [BoxShadow(color: HColors.cardShadow, blurRadius: 18, offset: Offset(0, 6))],
     ),
     child: Row(children: [
       const Icon(Icons.search_rounded, size: 18, color: HColors.muted),
       const SizedBox(width: 9),
       const Expanded(child: Text('جستجوی فایل، مشتری، محله',
-        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: Color(0xFF9AA6B6)),
+        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: HColors.placeholder),
         maxLines: 1, overflow: TextOverflow.ellipsis)),
       const SizedBox(width: 8),
       const Icon(Icons.tune_rounded, size: 18, color: HColors.muted),
@@ -301,8 +296,8 @@ class _HomeIconChip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: 36,
     height: 36,
-    decoration: BoxDecoration(color: const Color(0xFFE9EEF4), shape: BoxShape.circle),
-    child: Icon(icon, size: 18, color: const Color(0xFF44546A)),
+    decoration: const BoxDecoration(color: HColors.iconChip, shape: BoxShape.circle),
+    child: Icon(icon, size: 18, color: HColors.icon),
   );
 } 
 class _ActiveListings extends StatelessWidget {
@@ -370,28 +365,28 @@ class _ActiveListingCardState extends State<_ActiveListingCard> {
           child: Stack(fit: StackFit.expand, children: [
             if (widget.coverPath != null)
               Image.file(File(widget.coverPath!), fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE9EEF4)))
+                errorBuilder: (_, __, ___) => const ColoredBox(color: HColors.iconChip))
             else
               const DecoratedBox(
                 decoration: BoxDecoration(gradient: LinearGradient(
                   begin: Alignment.topRight, end: Alignment.bottomLeft,
-                  colors: [Color(0xFFDCE4EA), Color(0xFFBFCBD4)],
+                  colors: [HColors.photoPlaceholderStart, HColors.photoPlaceholderEnd],
                 )),
-                child: Center(child: Icon(Icons.apartment_rounded, size: 52, color: Color(0xFF8797A5))),
+                child: Center(child: Icon(Icons.apartment_rounded, size: 52, color: HColors.photoPlaceholderIcon)),
               ),
             const DecoratedBox(
               decoration: BoxDecoration(gradient: LinearGradient(
                 begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                colors: [Color(0x610A1423), Colors.transparent],
+                colors: [HColors.photoShadeStart, Colors.transparent],
                 stops: [0, .34],
               )),
             ),
-            Positioned(
-              top: 9, right: 9,
+            PositionedDirectional(
+              top: 9, start: 9,
               child: _ListingGlassChip(text: 'فعال', showDot: true),
             ),
-            Positioned(
-              top: 9, left: 9,
+            PositionedDirectional(
+              top: 9, end: 9,
               child: _ListingGlassChip(text: '${widget.property.neighborhood} · ${widget.property.size} متر'),
             ),
             Positioned(
@@ -400,32 +395,44 @@ class _ActiveListingCardState extends State<_ActiveListingCard> {
                 key: Key('home-active-plaque-${widget.property.id}'),
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  gradient: HColors.cardGradient,
                   borderRadius: BorderRadius.circular(16),
-                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .12), blurRadius: 12, offset: const Offset(0, 3))],
+                  border: Border.all(color: HColors.outline),
+                  boxShadow: const [BoxShadow(color: HColors.cardShadow, blurRadius: 12, offset: Offset(0, 3))],
                 ),
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
                     Expanded(child: Text(widget.property.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF0F1B2D)))),
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: HColors.ink))),
                     const SizedBox(width: 5),
                     Material(
-                      color: Colors.white.withValues(alpha: .9),
+                      color: HColors.glassFill,
                       shape: const CircleBorder(),
                       child: InkWell(
                         customBorder: const CircleBorder(),
                         onTap: () => setState(() => _favorite = !_favorite),
                         child: SizedBox(width: 28, height: 28, child: Icon(
                           _favorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                          size: 16, color: _favorite ? const Color(0xFFB84E5B) : const Color(0xFF7A8698),
+                          size: 16, color: _favorite ? HColors.favorite : HColors.muted,
                         )),
                       ),
                     ),
                   ]),
                   const SizedBox(height: 2),
-                  Text(widget.price?.trim().isNotEmpty == true ? widget.price! : 'قیمت توافقی',
-                    maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Color(0xFF0F1B2D))),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FittedBox(
+                      key: Key('home-listing-price-${widget.property.id}'),
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        widget.price?.trim().isNotEmpty == true ? widget.price! : 'قیمت توافقی',
+                        maxLines: 1,
+                        softWrap: false,
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: HColors.ink),
+                      ),
+                    ),
+                  ),
                 ]),
               ),
             ),
@@ -442,28 +449,22 @@ class _ListingGlassChip extends StatelessWidget {
   final bool showDot;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(18),
-    child: BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 150, minHeight: 28),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: .30),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Colors.white.withValues(alpha: .42), width: .7),
-        ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (showDot) ...[
-            Container(width: 6, height: 6, decoration: const BoxDecoration(color: Color(0xFF5FE0A5), shape: BoxShape.circle)),
-            const SizedBox(width: 5),
-          ],
-          Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 10, color: Colors.white, fontWeight: FontWeight.w400))),
-        ]),
-      ),
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(maxWidth: 150, minHeight: 28),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+    decoration: BoxDecoration(
+      color: HColors.chipOverlay,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: HColors.chipBorder, width: .7),
     ),
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      if (showDot) ...[
+        Container(width: 6, height: 6, decoration: const BoxDecoration(color: HColors.success, shape: BoxShape.circle)),
+        const SizedBox(width: 5),
+      ],
+      Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 11, color: HColors.onPhoto, fontWeight: FontWeight.w400))),
+    ]),
   );
 }
  
@@ -473,7 +474,7 @@ class _DailyPlanEmpty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Theme.of(context).colorScheme.surface,
+    color: HColors.surface,
     borderRadius: BorderRadius.circular(20),
     child: InkWell(
       onTap: onTap,
@@ -483,7 +484,7 @@ class _DailyPlanEmpty extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFE4E9F0)),
+          border: Border.all(color: HColors.outline),
         ),
         child: Row(children: [
           const _HomeIconChip(icon: Icons.calendar_month_outlined),
