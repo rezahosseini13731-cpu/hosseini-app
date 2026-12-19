@@ -799,23 +799,26 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 8),
                 for (final option in options)
-                  ListTile(
-                    key: Key('files-sort-option-$option'),
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(option == 'آخرین به‌روزرسانی'
-                      ? 'آخرین ویرایش' : option),
-                    trailing: Icon(
-                      sortBy == option
-                        ? Icons.radio_button_checked_rounded
-                        : Icons.radio_button_off_rounded,
-                      color: sortBy == option ? HColors.primary : HColors.muted,
-                      size: 20,
+                  Material(
+                    color: Colors.transparent,
+                    child: ListTile(
+                      key: Key('files-sort-option-$option'),
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(option == 'آخرین به‌روزرسانی'
+                        ? 'آخرین ویرایش' : option),
+                      trailing: Icon(
+                        sortBy == option
+                          ? Icons.radio_button_checked_rounded
+                          : Icons.radio_button_off_rounded,
+                        color: sortBy == option ? HColors.primary : HColors.muted,
+                        size: 20,
+                      ),
+                      onTap: () {
+                        setState(() => sortBy = option);
+                        Navigator.pop(sheet);
+                      },
                     ),
-                    onTap: () {
-                      setState(() => sortBy = option);
-                      Navigator.pop(sheet);
-                    },
                   ),
               ],
             ),
@@ -1299,7 +1302,7 @@ class _PropertyFileTile extends StatelessWidget {
                   Container(
                     height: 74,
                     width: double.infinity,
-                    padding: const EdgeInsets.fromLTRB(12, 7, 12, 7),
+                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
                     color: HColors.surface,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
