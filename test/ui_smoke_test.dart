@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show BackButton, Builder, Center, Directionality, FilledButton, Hero, Icons, Key, Localizations, Locale, MaterialApp, MaterialLocalizations, MaterialPageRoute, Navigator, Scaffold, Scrollable, Size, Text, TextDirection, TextFormField;
+import 'package:flutter/material.dart' show BackButton, Builder, Center, Directionality, FilledButton, FittedBox, Hero, Icons, Key, Localizations, Locale, MaterialApp, MaterialLocalizations, MaterialPageRoute, MediaQuery, MediaQueryData, Navigator, Scaffold, Scrollable, Size, Text, TextDirection, TextFormField, TextScaler;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -759,6 +759,68 @@ void main() {
     expect(updated.size, '۱۲۵');
     expect(find.byKey(const Key('property-detail-screen')), findsOneWidget,
       reason: 'Saving an edit must return to the property detail, not discard its route.');
+  });
+
+  testWidgets('assistant orb remains tappable with content extended behind the dock', (tester) async {
+    await pumpAppShell(tester);
+    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+    expect(scaffold.extendBody, isTrue);
+    expect(find.byKey(const Key('nav-create-action')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('assistant-entry-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('HOSSEINI AI'), findsOneWidget);
+  });
+
+  testWidgets('home date omits year and listing plaque price uses scaleDown at 238px', (tester) async {
+    await pumpAppShell(tester);
+    final dateText = tester.widget<Text>(
+      find.descendant(of: find.byKey(const Key('home-date-button')), matching: find.byType(Text)),
+    );
+    expect(dateText.data, isNot(contains('۱۴۰۵')));
+    expect(dateText.maxLines, 1);
+    expect(dateText.style?.fontSize, 11);
+
+    final active = DemoRecords.instance.properties.where((property) =>
+      !{'فروخته‌شده', 'اجاره‌رفته', 'متوقف', 'بایگانی'}.contains(property.status)).toList()
+      ..sort((a, b) => (b.updatedAt ?? b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(b.id))
+        .compareTo(a.updatedAt ?? a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(a.id)));
+    final firstId = active.first.id;
+    final card = find.byKey(Key('active-listing-$firstId'));
+    expect(tester.getSize(card).width, 238);
+    final price = tester.widget<FittedBox>(find.byKey(Key('home-listing-price-$firstId')));
+    expect(price.fit, BoxFit.scaleDown);
+    final priceText = tester.widget<Text>(find.descendant(of: find.byKey(Key('home-listing-price-$firstId')), matching: find.byType(Text)));
+    expect(priceText.maxLines, 1);
+    expect(priceText.softWrap, isFalse);
+  });
+
+  testWidgets('first active listing starts at the right edge under RTL', (tester) async {
+    await pumpAppShell(tester);
+    final active = DemoRecords.instance.properties.where((property) =>
+      !{'فروخته‌شده', 'اجاره‌رفته', 'متوقف', 'بایگانی'}.contains(property.status)).toList()
+      ..sort((a, b) => (b.updatedAt ?? b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(b.id))
+        .compareTo(a.updatedAt ?? a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(a.id)));
+    final viewport = tester.getRect(find.byKey(const Key('home-active-listings')));
+    final firstCard = tester.getRect(find.byKey(Key('active-listing-${active.first.id}')));
+    expect(firstCard.right, closeTo(viewport.right, 1));
+  });
+
+  testWidgets('home layout has no overflow at 360/390px and 1.3 text scale', (tester) async {
+    for (final width in [360.0, 390.0]) {
+      tester.view.physicalSize = Size(width, 850);
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpWidget(MaterialApp(
+        theme: HosseiniTheme.light,
+        home: MediaQuery(
+          data: MediaQueryData(size: Size(width, 850), textScaler: TextScaler.linear(1.3)),
+          child: const AppShell(),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'Unexpected layout exception at width $width');
+    }
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
   });
 
   testWidgets('assistant orb opens the assistant screen', (tester) async {
