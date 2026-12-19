@@ -117,10 +117,14 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
               ),
             ),
             const SizedBox(width: 9),
-            const Text(
-              'HOSSEINI',
-              textDirection: TextDirection.ltr,
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, letterSpacing: 2),
+            const Flexible(
+              child: Text(
+                'HOSSEINI',
+                textDirection: TextDirection.ltr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, letterSpacing: 2),
+              ),
             ),
             const Spacer(),
             _HomeDateButton(
@@ -252,12 +256,18 @@ class _HomeDateButton extends StatelessWidget {
               border: Border.all(color: HColors.glassBorder),
               boxShadow: const [BoxShadow(color: HColors.glassRing, blurRadius: 14, offset: Offset(0, 5))],
             ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.calendar_month_outlined, size: 16, color: HColors.primary),
-              const SizedBox(width: 6),
-              Text('$weekday $date', maxLines: 1, softWrap: false,
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, height: 1.1)),
-            ]),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 150),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.calendar_month_outlined, size: 16, color: HColors.primary),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text('$weekday $date', maxLines: 1, softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, height: 1.1)),
+                ),
+              ]),
+            ),
           ),
         ),
       ),
