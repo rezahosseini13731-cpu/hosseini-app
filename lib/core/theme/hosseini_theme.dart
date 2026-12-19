@@ -36,6 +36,16 @@ abstract final class HColors {
   static const photoPlaceholderStart = Color(0xFFDCE4EA);
   static const photoPlaceholderEnd = Color(0xFFBFCBD4);
   static const photoPlaceholderIcon = Color(0xFF8797A5);
+  // Legacy launch-orb materials are intentionally isolated so its default
+  // (non-flat) appearance stays unchanged while the app palette evolves.
+  static const orbLaunchCanvas = Color(0xFFF5FBFF);
+  static const orbLaunchAccent = Color(0xFFBCE7FF);
+  static const orbBorder = Color(0xEFFFFFFF);
+  static const orbInnerBorder = Color(0x61FFFFFF);
+  static const orbSheenStrong = Color(0x8FFFFFFF);
+  static const orbSheenSoft = Color(0x06FFFFFF);
+  static const orbGlow = Color(0x3D78C6FF);
+  static const orbInnerAccent = Color(0x1F78C6FF);
   static const LinearGradient canvasGradient = RadialGradient(
     center: Alignment.topCenter, radius: 1.25,
     colors: [Color(0xFFFBFCFE), Color(0xFFF1F4F7), Color(0xFFE9EEF3)],
