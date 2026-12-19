@@ -72,7 +72,7 @@ class HosseiniNavigationDock extends StatelessWidget {
                 filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: HColors.surface.withValues(alpha: .94),
+                    color: Colors.white.withValues(alpha: .62),
                     borderRadius: BorderRadius.circular(42),
                     border: Border.all(
                       color: Colors.white.withValues(alpha: .96),
