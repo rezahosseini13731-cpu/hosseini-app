@@ -88,7 +88,8 @@ void main() {
     expect(find.text('ونک'), findsNothing);
     expect(tester.widget<SegmentedButton<String>>(find.byKey(const Key('files-deal-filter'))).selected,
       contains('همه معاملات'));
-    expect(find.text('اداری'), findsNothing);
+    expect(find.byKey(const Key('files-filter-type')), findsNothing);
+    expect(find.byKey(const Key('files-filter-deal')), findsNothing);
   });
 
   testWidgets('clear filters does not leave stale text in the search field', (tester) async {
