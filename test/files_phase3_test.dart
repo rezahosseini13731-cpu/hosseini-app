@@ -56,6 +56,8 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('files-archive-toggle')));
     await tester.tap(find.byKey(const Key('files-archive-toggle')));
     await tester.pumpAndSettle();
+    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, 900));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('files-advanced-filters')));
     await tester.pumpAndSettle();
 
@@ -92,8 +94,9 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('files-clear-filters')));
     await tester.tap(find.byKey(const Key('files-clear-filters')));
     await tester.pumpAndSettle();
+    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, 1200));
+    await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.byKey(const Key('files-search')));
     expect(tester.widget<TextField>(find.byKey(const Key('files-search'))).controller!.text, isEmpty);
     expect(find.text('مرتب‌سازی: متراژ'), findsNothing);
     expect(find.text('ونک'), findsNothing);
@@ -102,7 +105,8 @@ void main() {
     expect(find.byKey(const Key('files-filter-type')), findsNothing);
     expect(find.byKey(const Key('files-filter-deal')), findsNothing);
     expect(find.byKey(const Key('files-filter-status')), findsNothing);
-    await tester.ensureVisible(find.byKey(const Key('files-archive-toggle')));
+    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, -1200));
+    await tester.pumpAndSettle();
     expect(tester.widget<SegmentedButton<bool>>(find.byKey(const Key('files-archive-toggle'))).selected,
       contains(true));
   });
