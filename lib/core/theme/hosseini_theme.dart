@@ -29,6 +29,7 @@ abstract final class HColors {
   static const chipOverlay = Color(0x4D000000);
   static const chipBorder = Color(0x6BFFFFFF);
   static const cardShadow = Color(0x12325080);
+  static const cardTopHighlight = Color(0xB3FFFFFF);
   static const dockShadow = Color(0x29000000);
   static const createShadow = Color(0x591F6F8B);
   static const createHighlight = Color(0x59FFFFFF);
