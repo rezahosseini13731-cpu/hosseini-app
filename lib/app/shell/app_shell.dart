@@ -184,7 +184,7 @@ class _AppShellState extends State<AppShell> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
             child: SizedBox(
-              height: 64,
+              height: 60,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -225,7 +225,7 @@ class _AssistantOrbButton extends StatelessWidget {
             customBorder: const CircleBorder(),
             child: const Padding(
               padding: EdgeInsets.all(2),
-              child: HosseiniOrb(size: 58),
+              child: HosseiniOrb(size: 60),
             ),
           ),
         ),
