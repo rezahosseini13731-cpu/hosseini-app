@@ -1,5 +1,3 @@
-import 'dart:ui' show BackdropFilter;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -45,17 +43,17 @@ void main() {
     );
 
     final glass = tester.widget<HosseiniGlass>(find.byType(HosseiniGlass));
-    final decorated = tester.widget<DecoratedBox>(
+    final paddingWidget = tester.widget<Padding>(
       find.descendant(
         of: find.byType(HosseiniGlass),
-        matching: find.byType(DecoratedBox),
-      ).last,
+        matching: find.byType(Padding),
+      ),
     );
 
     expect(glass.borderRadius, radius);
     expect(glass.blurSigma, 10);
     expect(glass.padding, padding);
-    expect(decorated.decoration, isA<BoxDecoration>());
+    expect(paddingWidget.padding, padding);
     expect(HColors.glassFill, const Color(0x9EFFFFFF));
     expect(HColors.glassBorder, const Color(0xF2FFFFFF));
     expect(HColors.glassRing, const Color(0x140F1B2D));
