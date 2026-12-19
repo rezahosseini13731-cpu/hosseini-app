@@ -29,6 +29,8 @@ abstract final class HColors {
   static const chipBorder = Color(0x6BFFFFFF);
   static const cardShadow = Color(0x12325080);
   static const dockShadow = Color(0x29000000);
+  static const createShadow = Color(0x591F6F8B);
+  static const createHighlight = Color(0x59FFFFFF);
   static const photoShadeStart = Color(0x610A1423);
   static const photoPlaceholderStart = Color(0xFFDCE4EA);
   static const photoPlaceholderEnd = Color(0xFFBFCBD4);
