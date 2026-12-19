@@ -90,6 +90,30 @@ void main() {
     expect(toggle.selected, {false});
   });
 
+  testWidgets('archive toggle preserves the selected category', (tester) async {
+    await pumpFiles(tester);
+
+    await tester.tap(find.byKey(const Key('files-category-مسکونی')));
+    await tester.pumpAndSettle();
+
+    final archiveToggle = find.byKey(const Key('files-archive-toggle'));
+    await tester.ensureVisible(archiveToggle);
+    await tester.tap(find.text('بایگانی همه املاک'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('بایگانی مسکونی'), findsOneWidget);
+    expect(tester.widget<SegmentedButton<bool>>(archiveToggle).selected, {true});
+
+    await tester.ensureVisible(find.byKey(const Key('files-filter-archive')));
+    await tester.tap(find.descendant(
+      of: find.byKey(const Key('files-filter-archive')),
+      matching: find.byIcon(Icons.cancel),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('فایل‌های فعال مسکونی'), findsOneWidget);
+  });
+
   testWidgets('Files Phase 1 has no layout overflow at 360/390px and 1.3 text scale', (tester) async {
     for (final width in [360.0, 390.0]) {
       await pumpFiles(tester, width: width, textScale: 1.3);
