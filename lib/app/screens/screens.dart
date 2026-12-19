@@ -182,6 +182,9 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                 border: Border.all(color: HColors.outline),
                 boxShadow: const [BoxShadow(color: HColors.cardShadow, blurRadius: 18, offset: Offset(0, 6))],
               ),
+              foregroundDecoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: HColors.cardTopHighlight, width: 1)),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               child: Column(children: [
                 for (var i = 0; i < tasks.length; i++) ...[
@@ -401,6 +404,9 @@ class _ActiveListingCardState extends State<_ActiveListingCard> {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: HColors.outline),
                   boxShadow: const [BoxShadow(color: HColors.cardShadow, blurRadius: 12, offset: Offset(0, 3))],
+                ),
+                foregroundDecoration: const BoxDecoration(
+                  border: Border(top: BorderSide(color: HColors.cardTopHighlight, width: 1)),
                 ),
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
