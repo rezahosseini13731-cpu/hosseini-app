@@ -124,7 +124,10 @@ void main() {
     expect(find.byType(AppShell), findsOneWidget);
     expect(find.byKey(const Key('home-daily-quote')), findsOneWidget);
     expect(find.text('برنامه‌های امروز'), findsOneWidget);
-    expect(find.text('پیگیری‌های مهم'), findsOneWidget);
+    expect(find.text('پیگیری‌های مهم'), findsNothing);
+    expect(find.text('مشتریان اخیر'), findsNothing);
+    expect(find.text('مشتریان نیازمند توجه'), findsNothing);
+    expect(find.text('جستجوی فایل، مشتری، محله'), findsOneWidget);
     expect(find.text('آگهی‌های فعال'), findsOneWidget);
     expect(find.byKey(const Key('nav-destination-home')), findsOneWidget);
     expect(find.byKey(const Key('nav-create-action')), findsOneWidget);
@@ -142,20 +145,12 @@ void main() {
     await pumpDashboard(tester);
     await tester.pumpAndSettle();
     expect(find.text('برنامه‌های امروز'), findsOneWidget);
-    expect(find.text('پیگیری‌های مهم'), findsOneWidget);
+    expect(find.text('پیگیری‌های مهم'), findsNothing);
+    expect(find.text('مشتریان اخیر'), findsNothing);
+    expect(find.text('مشتریان نیازمند توجه'), findsNothing);
     expect(find.text('آگهی‌های فعال'), findsOneWidget);
     expect(find.text('فایل‌های اخیر'), findsNothing);
-
-    // The lower dashboard sections are intentionally below the initial viewport.
-    // Scroll them into view before asserting their empty states.
-    await tester.dragUntilVisible(
-      find.text('مشتریان نیازمند توجه'),
-      find.byType(Scrollable).first,
-      const Offset(0, -280),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('مشتریان نیازمند توجه'), findsOneWidget);
-    expect(find.text('۱۲۸'), findsNothing);
+    expect(find.text('جستجوی فایل، مشتری، محله'), findsOneWidget);
     expect(find.text('روز کاری خوبی داشته باشید'), findsNothing);
   });
 
