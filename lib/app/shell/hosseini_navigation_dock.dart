@@ -154,7 +154,7 @@ class _DockDestination extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = selected ? HColors.ink : HColors.muted;
+    final foreground = selected ? HColors.ink : HColors.dockIconMuted;
 
     return Semantics(
       button: true,
