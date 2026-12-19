@@ -242,7 +242,11 @@ class _CreateDockAction extends StatelessWidget {
                   child: const SizedBox(
                     width: 44,
                     height: 44,
-                    child: Center(child: Icon(Icons.add_rounded, color: HColors.onPhoto, size: 24)),
+                    child: Stack(fit: StackFit.expand, children: [
+                      Positioned(top: 1, left: 12, right: 12,
+                        child: Container(height: 1, color: HColors.createHighlight)),
+                      const Center(child: Icon(Icons.add_rounded, color: HColors.onPhoto, size: 24)),
+                    ]),
                   ),
                 ),
               ),
