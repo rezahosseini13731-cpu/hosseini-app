@@ -727,34 +727,101 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
 
   void advanced() {
     showModalBottomSheet<void>(
-      context: context, showDragHandle: true,
-      builder: (sheet) => StatefulBuilder(builder: (context, update) => SafeArea(
-        child: Padding(padding: const EdgeInsets.all(20), child: Column(
-          mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Text('فیلترهای پیشرفته', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 12),
-            const Text('مرتب‌سازی'),
-            Wrap(spacing: 7, runSpacing: 6, children: ['جدیدترین','آخرین به‌روزرسانی','قیمت','متراژ'].map((v) =>
-              ChoiceChip(label: Text(v), selected: sortBy == v, onSelected: (_) {
-                update(() => sortBy = v); setState(() {});
-              })).toList()),
-            const SizedBox(height: 10),
-            const Text('وضعیت پرونده ملک'),
-            Wrap(spacing: 7, runSpacing: 6, children: [
-              'همه وضعیت‌ها','فعال','متوقف','فروخته‌شده','اجاره‌رفته','ناموجود','بایگانی',
-            ].map((v) => ChoiceChip(label: Text(v), selected: statusFilter == v,
-              onSelected: (_) { update(() => statusFilter = v); setState(() {}); })).toList()),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('جست‌وجو فقط در محدوده فیلترهای انتخاب‌شده'),
-              value: searchWithinFilters,
-              onChanged: (v) { update(() => searchWithinFilters = v); setState(() {}); },
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => StatefulBuilder(
+        builder: (context, update) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('فیلترهای پیشرفته',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 12),
+                const Text('وضعیت پرونده ملک'),
+                Wrap(
+                  spacing: 7,
+                  runSpacing: 6,
+                  children: [
+                    'همه وضعیت‌ها', 'فعال', 'متوقف', 'فروخته‌شده',
+                    'اجاره‌رفته', 'ناموجود', 'بایگانی',
+                  ].map((value) => ChoiceChip(
+                    label: Text(value),
+                    selected: statusFilter == value,
+                    onSelected: (_) {
+                      update(() => statusFilter = value);
+                      setState(() {});
+                    },
+                  )).toList(),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('جست‌وجو فقط در محدوده فیلترهای انتخاب‌شده'),
+                  value: searchWithinFilters,
+                  onChanged: (value) {
+                    update(() => searchWithinFilters = value);
+                    setState(() {});
+                  },
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(sheet),
+                  child: const Text('اعمال'),
+                ),
+              ],
             ),
-            FilledButton(onPressed: () => Navigator.pop(sheet), child: const Text('اعمال')),
-          ],
-        )),
-      )),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void openSortSheet() {
+    const options = <String>[
+      'جدیدترین', 'آخرین به‌روزرسانی', 'قیمت', 'متراژ',
+    ];
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: false,
+      builder: (sheet) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+          child: HosseiniGlass(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+            borderRadius: BorderRadius.circular(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('مرتب‌سازی پرونده‌ها',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                for (final option in options)
+                  ListTile(
+                    key: Key('files-sort-option-$option'),
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(option == 'آخرین به‌روزرسانی'
+                      ? 'آخرین ویرایش' : option),
+                    trailing: Icon(
+                      sortBy == option
+                        ? Icons.radio_button_checked_rounded
+                        : Icons.radio_button_off_rounded,
+                      color: sortBy == option ? HColors.primary : HColors.muted,
+                      size: 20,
+                    ),
+                    onTap: () {
+                      setState(() => sortBy = option);
+                      Navigator.pop(sheet);
+                    },
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -965,6 +1032,13 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                 ? (archiveView ? 'بایگانی فایل‌ها' : 'نتایج فایل‌های فعال')
                 : (archiveView ? 'بایگانی $typeFilter' : 'فایل‌های فعال $typeFilter'),
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))),
+            IconButton(
+              key: const Key('files-sort'),
+              tooltip: 'مرتب‌سازی',
+              visualDensity: VisualDensity.compact,
+              onPressed: openSortSheet,
+              icon: const Icon(Icons.sort_rounded, size: 20),
+            ),
             SegmentedButton<bool>(
               key: const Key('files-view-mode'),
               showSelectedIcon: false,
@@ -1010,7 +1084,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                 onDeleted: () => setState(() => query = ''),
               ),
               if (sortBy != 'جدیدترین') InputChip(
-                label: Text('مرتب‌سازی: $sortBy'),
+                label: Text('مرتب‌سازی: ${sortBy == 'آخرین به‌روزرسانی' ? 'آخرین ویرایش' : sortBy}'),
                 onDeleted: () => setState(() => sortBy = 'جدیدترین'),
               ),
             ],
@@ -1087,135 +1161,212 @@ class _PropertyDraftList extends StatelessWidget {
 }
 
 class _PropertyFileTile extends StatelessWidget {
-  const _PropertyFileTile({required this.property, required this.cardView,
-    required this.selectedDeal, required this.propertyIds});
+  const _PropertyFileTile({
+    required this.property,
+    required this.cardView,
+    required this.selectedDeal,
+    required this.propertyIds,
+  });
+
   final PropertyRecord property;
   final bool cardView;
   final String selectedDeal;
   final List<int> propertyIds;
 
-  @override Widget build(BuildContext context) {
+  Widget _propertyImage({required double size, required double height, required double radius}) {
+    final p = property;
+    final cover = DemoRecords.instance.coverFor(p.id);
+    Widget fallback() => Container(
+      color: HColors.teal.withValues(alpha: .12),
+      alignment: Alignment.center,
+      child: const Icon(Icons.apartment_rounded, color: HColors.teal, size: 28),
+    );
+    Widget image = cover == null
+      ? fallback()
+      : Image.file(
+          File(cover.path),
+          width: size,
+          height: height,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => fallback(),
+        );
+    if (p.status == 'بایگانی') {
+      image = ColorFiltered(
+        colorFilter: const ColorFilter.matrix(<double>[
+          .55, .55, .55, 0, 0,
+          .55, .55, .55, 0, 0,
+          .55, .55, .55, 0, 0,
+          0, 0, 0, 1, 0,
+        ]),
+        child: image,
+      );
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: SizedBox(
+        width: size,
+        height: height,
+        child: image,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final p = property;
     final linkedOffers = DemoRecords.instance.offersFor(p.id);
     final shownOffers = selectedDeal == 'همه معاملات'
-        ? linkedOffers
-        : linkedOffers.where((offer) => offer.deal == selectedDeal).toList();
-    final dealLabel = shownOffers.map((offer) => offer.deal).toSet().join(' و ');
-    final priceLabel = shownOffers.length == 1
+      ? linkedOffers
+      : linkedOffers.where((offer) => offer.deal == selectedDeal).toList();
+    final dealLabel = shownOffers.isEmpty
+      ? 'بدون معامله'
+      : shownOffers.map((offer) => offer.deal).toSet().join(' و ');
+    final priceLabel = shownOffers.isEmpty
+      ? 'قیمت ثبت نشده'
+      : shownOffers.length == 1
         ? shownOffers.first.price
         : '${shownOffers.length} پیشنهاد معامله';
+
     return Card(
-      margin: const EdgeInsets.only(bottom: 10), clipBehavior: Clip.antiAlias,
+      margin: const EdgeInsets.only(bottom: 10),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) =>
-          PropertyDetailScreen(id: p.id, propertyIds: propertyIds))),
-        child: cardView ? SizedBox(
-          key: Key('property-card-${p.id}'),
-          height: 268,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: Hero(
-                  tag: 'property-image-${p.id}',
-                  child: Container(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topRight, end: Alignment.bottomLeft,
-                        colors: [HColors.secondary, HColors.accent],
-                      ),
-                    ),
-                    child: Stack(fit: StackFit.expand, children: [
-                      if (DemoRecords.instance.coverFor(p.id) case final cover?)
-                        Image.file(File(cover.path), fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-                      Positioned(left: 12, top: 12, child: DecoratedBox(
-                        decoration: BoxDecoration(color: Colors.black45, borderRadius: BorderRadius.circular(18)),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                          child: Text(p.status, style: const TextStyle(color: Colors.white, fontSize: 10)),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => PropertyDetailScreen(id: p.id, propertyIds: propertyIds),
+        )),
+        child: cardView
+          ? SizedBox(
+              key: Key('property-card-${p.id}'),
+              height: 178,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Hero(
+                          tag: 'property-image-${p.id}',
+                          child: _propertyImage(size: double.infinity, height: 104, radius: 0),
                         ),
-                      )),
-                      if (p.status == 'بایگانی')
-                        Positioned(right: 8, top: 5, child: IconButton(
-                          key: Key('property-unarchive-${p.id}'),
-                          tooltip: 'بازگرداندن به فایل‌های فعال',
-                          style: IconButton.styleFrom(backgroundColor: Colors.black54, foregroundColor: Colors.white),
-                          onPressed: () {
-                            DemoRecords.instance.updateProperty(p.copyWith(status: 'فعال'));
-                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                              content: Text('پرونده بایگانی‌شده فعال شد؛ وضعیت پیشنهادهای معامله تغییر نکرد.'),
-                            ));
-                          },
-                          icon: const Icon(Icons.unarchive_outlined),
-                        )),
-                    ]),
+                        const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Colors.transparent, Colors.black26],
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          left: 10,
+                          top: 9,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: Colors.black54,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              child: Text(p.status,
+                                style: const TextStyle(color: Colors.white, fontSize: 9)),
+                            ),
+                          ),
+                        ),
+                        if (p.status == 'بایگانی')
+                          Positioned(
+                            right: 4,
+                            top: 1,
+                            child: IconButton(
+                              key: Key('property-unarchive-${p.id}'),
+                              tooltip: 'بازگرداندن به فایل‌های فعال',
+                              style: IconButton.styleFrom(
+                                backgroundColor: Colors.black54,
+                                foregroundColor: Colors.white,
+                              ),
+                              onPressed: () {
+                                DemoRecords.instance.updateProperty(p.copyWith(status: 'فعال'));
+                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                                  content: Text('پرونده بایگانی‌شده فعال شد؛ وضعیت پیشنهادهای معامله تغییر نکرد.'),
+                                ));
+                              },
+                              icon: const Icon(Icons.unarchive_outlined, size: 19),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-              ),
-              Positioned(
-                left: 12, right: 12, bottom: 10,
-                child: Container(
-                  key: Key('property-card-plaque-${p.id}'),
-                  padding: const EdgeInsets.fromLTRB(13, 12, 13, 12),
-                  decoration: BoxDecoration(
+                  Container(
+                    height: 74,
+                    width: double.infinity,
+                    padding: const EdgeInsets.fromLTRB(12, 7, 12, 7),
                     color: HColors.surface,
-                    borderRadius: BorderRadius.circular(17),
-                    border: Border.all(color: HColors.primary.withValues(alpha: .24)),
-                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .10), blurRadius: 14, offset: const Offset(0, 4))],
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(p.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                        const SizedBox(height: 3),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text('${p.type} · ${p.neighborhood}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: HColors.muted, fontSize: 9)),
+                            ),
+                            Text('${p.size} متر',
+                              style: const TextStyle(color: HColors.muted, fontSize: 9)),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Text(dealLabel,
+                              style: const TextStyle(color: HColors.teal, fontSize: 9)),
+                            const Spacer(),
+                            Flexible(
+                              child: Text(priceLabel,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.end,
+                                style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700)),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    Text(p.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-                    const SizedBox(height: 5),
-                    Row(children: [
-                      Expanded(child: Text(p.neighborhood, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: HColors.muted, fontSize: 10))),
-                      Text('${p.size} متر', style: const TextStyle(color: HColors.muted, fontSize: 10)),
-                    ]),
-                    const SizedBox(height: 5),
-                    Row(children: [
-                      Text(dealLabel, style: const TextStyle(color: HColors.teal, fontSize: 10)),
-                      const Spacer(),
-                      Flexible(child: Text(priceLabel, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.end,
-                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800))),
-                    ]),
-                  ]),
-                ),
+                ],
               ),
-            ],
-          ),
-        ): ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-          leading: Builder(builder: (context) {
-            final cover = DemoRecords.instance.coverFor(p.id);
-            return ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(
-              width: 48, height: 48,
-              child: cover == null
-                ? Container(color: HColors.teal.withValues(alpha: .11),
-                    child: const Icon(Icons.apartment_rounded, color: HColors.teal))
-                : Image.file(File(cover.path), fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      color: HColors.teal.withValues(alpha: .11),
-                      child: const Icon(Icons.apartment_rounded, color: HColors.teal))),
-            ));
-          }),
-          title: Text(p.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
-          subtitle: Text('${p.type} · ${p.neighborhood} · ${p.size} متر\n${priceLabel}',
-            style: const TextStyle(fontSize: 10, height: 1.7)),
-          isThreeLine: true, trailing: p.status == 'بایگانی'
-            ? IconButton(
-                tooltip: 'بازگرداندن به فایل‌های فعال',
-                onPressed: () {
-                  DemoRecords.instance.updateProperty(p.copyWith(status: 'فعال'));
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                    content: Text('پرونده فعال شد؛ وضعیت پیشنهادهای معامله تغییر نکرد.'),
-                  ));
-                },
-                icon: const Icon(Icons.unarchive_outlined),
-              )
-            : const Icon(Icons.chevron_left_rounded, color: HColors.muted),
-        ),
+            )
+          : ListTile(
+              key: Key('property-list-row-${p.id}'),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+              leading: _propertyImage(size: 54, height: 54, radius: 12),
+              title: Text(p.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+              subtitle: Text('${p.type} · ${p.neighborhood} · ${p.size} متر\n${dealLabel} · ${priceLabel}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 10, height: 1.55)),
+              isThreeLine: true,
+              trailing: p.status == 'بایگانی'
+                ? IconButton(
+                    tooltip: 'بازگرداندن به فایل‌های فعال',
+                    onPressed: () {
+                      DemoRecords.instance.updateProperty(p.copyWith(status: 'فعال'));
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                        content: Text('پرونده فعال شد؛ وضعیت پیشنهادهای معامله تغییر نکرد.'),
+                      ));
+                    },
+                    icon: const Icon(Icons.unarchive_outlined),
+                  )
+                : const Icon(Icons.chevron_left_rounded, color: HColors.muted),
+            ),
       ),
     );
   }
