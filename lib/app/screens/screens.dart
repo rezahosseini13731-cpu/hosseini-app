@@ -491,8 +491,13 @@ class _DailyPlanEmpty extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 76),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
+          gradient: HColors.cardGradient,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: HColors.outline),
+          boxShadow: const [BoxShadow(color: HColors.cardShadow, blurRadius: 18, offset: Offset(0, 6))],
+        ),
+        foregroundDecoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: HColors.cardTopHighlight, width: 1)),
         ),
         child: Row(children: [
           const _HomeIconChip(icon: Icons.calendar_month_outlined),
