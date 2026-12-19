@@ -15,7 +15,7 @@ void main() {
     expect(theme.colorScheme.surface, const Color(0xFFFFFFFF));
     expect(theme.cardTheme.color, const Color(0xFFFFFFFF));
     expect(theme.inputDecorationTheme.fillColor, const Color(0xFFFFFFFF));
-    expect(theme.fontFamily, 'Vazirmatn');
+    expect(theme.textTheme.bodyMedium?.fontFamily, 'Vazirmatn');
   });
 
   testWidgets('application does not select an unapproved system dark theme', (tester) async {
