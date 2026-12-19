@@ -233,13 +233,17 @@ class _HomeDateButton extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.white.withValues(alpha: .66),
+  Widget build(BuildContext context) => ClipRRect(
     borderRadius: BorderRadius.circular(24),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(24),
-      child: Container(
+    child: BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+      child: Material(
+        color: Colors.white.withValues(alpha: .62),
+        borderRadius: BorderRadius.circular(24),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(24),
+          child: Container(
         constraints: const BoxConstraints(minHeight: 44),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
@@ -255,6 +259,8 @@ class _HomeDateButton extends StatelessWidget {
             Text(date, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, height: 1.1)),
           ]),
         ]),
+          ),
+        ),
       ),
     ),
   );
