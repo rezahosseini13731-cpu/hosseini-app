@@ -114,6 +114,11 @@ void main() {
     await tester.tap(find.byKey(const Key('files-clear-filters')));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('files-search')),
+      300,
+      scrollable: find.byKey(const Key('files-screen')),
+    );
     expect(tester.widget<TextField>(find.byKey(const Key('files-search'))).controller!.text, isEmpty);
     expect(find.text('مرتب‌سازی: متراژ'), findsNothing);
     expect(find.text('ونک'), findsNothing);
@@ -122,6 +127,11 @@ void main() {
     expect(find.byKey(const Key('files-filter-type')), findsNothing);
     expect(find.byKey(const Key('files-filter-deal')), findsNothing);
     expect(find.byKey(const Key('files-filter-status')), findsNothing);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('files-archive-toggle')),
+      300,
+      scrollable: find.byKey(const Key('files-screen')),
+    );
     expect(tester.widget<SegmentedButton<bool>>(find.byKey(const Key('files-archive-toggle'))).selected,
       contains(true));
   });
