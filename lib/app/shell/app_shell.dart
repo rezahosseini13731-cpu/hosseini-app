@@ -61,7 +61,7 @@ class _AppShellState extends State<AppShell> {
                   const SizedBox(height: 8),
                   Row(children: [
                     const Expanded(child: Text('ایجاد مورد جدید',
-                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500))),
                     IconButton(
                       key: const Key('create-panel-close'),
                       tooltip: 'بستن پنل',
@@ -168,14 +168,19 @@ class _AppShellState extends State<AppShell> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
+        extendBody: true,
         appBar: index == 0 ? null : AppBar(title: Text(titles[index])),
         body: SafeArea(
-          child: SizedBox.expand(
-            child: IndexedStack(
+          bottom: false,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: index == 0 ? 0 : 84),
+            child: SizedBox.expand(
+              child: IndexedStack(
               key: const Key('app-main-pages'),
               sizing: StackFit.expand,
               index: index,
               children: pages,
+              ),
             ),
           ),
         ),
@@ -222,7 +227,7 @@ class _AssistantOrbButton extends StatelessWidget {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
         child: Material(
-          color: Colors.white.withValues(alpha: .62),
+          color: HColors.glassFill,
           shape: const CircleBorder(),
           child: InkWell(
             onTap: onTap,
@@ -232,10 +237,10 @@ class _AssistantOrbButton extends StatelessWidget {
               height: 60,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white.withValues(alpha: .95)),
-                boxShadow: [BoxShadow(color: HColors.ink.withValues(alpha: .12), blurRadius: 18, offset: const Offset(0, 6))],
+                border: Border.all(color: HColors.glassBorder),
+                boxShadow: const [],
               ),
-              child: const Center(child: HosseiniOrb(size: 48)),
+              child: const Center(child: HosseiniOrb(size: 48, flat: true)),
             ),
           ),
         ),
@@ -268,7 +273,7 @@ class _CreateGridAction extends StatelessWidget {
           const SizedBox(height: 5),
           Text(title, textAlign: TextAlign.center, maxLines: 1, softWrap: false,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500)),
         ]),
       ),
     ),
