@@ -56,6 +56,11 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('files-archive-toggle')));
     await tester.tap(find.byKey(const Key('files-archive-toggle')));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('files-advanced-filters')),
+      300,
+      scrollable: find.byKey(const Key('files-screen')),
+    );
     await tester.tap(find.byKey(const Key('files-advanced-filters')));
     await tester.pumpAndSettle();
 
@@ -68,24 +73,44 @@ void main() {
   testWidgets('clear filters resets query and selections but preserves archive view', (tester) async {
     await pumpFilesPhase3(tester);
 
-    await tester.ensureVisible(find.byKey(const Key('files-archive-toggle')));
-    await tester.tap(find.byKey(const Key('files-archive-toggle')));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('files-search')));
     await tester.enterText(find.byKey(const Key('files-search')), 'ونک');
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('فروش'),
+      250,
+      scrollable: find.byKey(const Key('files-screen')),
+    );
     await tester.tap(find.text('فروش'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('files-category-اداری')));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('files-category-اداری')),
+      300,
+      scrollable: find.byKey(const Key('files-screen')),
+    );
     await tester.tap(find.byKey(const Key('files-category-اداری')));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('files-sort')));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('files-sort')),
+      300,
+      scrollable: find.byKey(const Key('files-screen')),
+    );
     await tester.tap(find.byKey(const Key('files-sort')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('files-sort-option-متراژ')));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('files-archive-toggle')),
+      300,
+      scrollable: find.byKey(const Key('files-screen')),
+    );
+    await tester.tap(find.byKey(const Key('files-archive-toggle')));
+    await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.byKey(const Key('files-clear-filters')));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('files-clear-filters')),
+      300,
+      scrollable: find.byKey(const Key('files-screen')),
+    );
     await tester.tap(find.byKey(const Key('files-clear-filters')));
     await tester.pumpAndSettle();
 
@@ -116,6 +141,11 @@ void main() {
   testWidgets('advanced filter sheet stays within narrow layouts', (tester) async {
     for (final width in [360.0, 390.0]) {
       await pumpFilesPhase3(tester, width: width, textScale: 1.3);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('files-advanced-filters')),
+        300,
+        scrollable: find.byKey(const Key('files-screen')),
+      );
       await tester.tap(find.byKey(const Key('files-advanced-filters')));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull,
