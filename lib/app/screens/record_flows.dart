@@ -1140,6 +1140,11 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                 label: Text(statusFilter),
                 onDeleted: () => setState(() => statusFilter = 'همه وضعیت‌ها'),
               ),
+              if (query.isNotEmpty && searchWithinFilters) InputChip(
+                key: const Key('files-filter-search-scope'),
+                label: const Text('جست‌وجو در فیلترها'),
+                onDeleted: () => setState(() => searchWithinFilters = false),
+              ),
               if (query.isNotEmpty) InputChip(
                 key: const Key('files-filter-query'),
                 label: Text('جست‌وجو: $query'),
