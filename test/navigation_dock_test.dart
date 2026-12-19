@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hosseini_app/app/shell/hosseini_navigation_dock.dart';
 
 void main() {
-  testWidgets('renders the three destinations and the centered create action',
+  testWidgets('renders four destinations and the centered create action',
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -23,8 +23,8 @@ void main() {
     expect(find.byTooltip('خانه'), findsOneWidget);
     expect(find.byTooltip('فایل‌ها'), findsOneWidget);
     expect(find.byTooltip('مشتری‌ها'), findsOneWidget);
+    expect(find.byTooltip('پیگیری‌ها'), findsOneWidget);
     expect(find.text('مشتری‌ها'), findsNothing);
-    expect(find.byTooltip('پیگیری‌ها'), findsNothing);
     expect(find.byKey(const Key('nav-create-action')), findsOneWidget);
     expect(find.byType(HosseiniNavigationDock), findsOneWidget);
   });
@@ -51,6 +51,10 @@ void main() {
 
     await tester.tap(find.byKey(const Key('nav-destination-files')));
     expect(selected, 1);
+    expect(createPressed, isFalse);
+
+    await tester.tap(find.byKey(const Key('nav-destination-followups')));
+    expect(selected, 3);
     expect(createPressed, isFalse);
 
     await tester.tap(find.byKey(const Key('nav-create-action')));

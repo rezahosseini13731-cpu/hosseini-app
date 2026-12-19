@@ -204,14 +204,19 @@ void main() {
     expect(find.byKey(Key('active-listing-$secondId')), findsOneWidget);
   });
 
-  testWidgets('five-position navigation opens the files screen', (tester) async {
+  testWidgets('five-position navigation opens files and follow-ups destinations', (tester) async {
     await pumpAppShell(tester);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('nav-destination-people')), findsOneWidget);
+    expect(find.byKey(const Key('nav-destination-followups')), findsOneWidget);
     expect(find.byTooltip('فایل‌ها'), findsOneWidget);
+    expect(find.byTooltip('پیگیری‌ها'), findsOneWidget);
     await tester.tap(find.byKey(const Key('nav-destination-files')));
     await tester.pumpAndSettle();
     expect(find.text('فایل‌ها'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('nav-destination-followups')));
+    await tester.pumpAndSettle();
+    expect(find.text('پیگیری‌ها'), findsOneWidget);
   });
 
   testWidgets('files workspace shows all categories, filters, and both layouts', (tester) async {
@@ -475,8 +480,14 @@ void main() {
     expect(find.text('ثبت ملک'), findsOneWidget);
     expect(find.text('ثبت مشتری'), findsOneWidget);
     expect(find.text('ثبت بازدید'), findsOneWidget);
-    expect(find.text('ثبت پیگیری'), findsNothing);
+    expect(find.text('ثبت پیگیری'), findsOneWidget);
     expect(find.text('یادداشت سریع'), findsOneWidget);
+    await tester.tap(find.text('ثبت پیگیری'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('quick-followup-title')), findsOneWidget);
+    expect(find.text('ثبت پیگیری'), findsWidgets);
+    await tester.tap(find.byTooltip('بازگشت و نگه‌داری پیش‌نویس'));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('property wizard validates and adds an in-memory record', (tester) async {
