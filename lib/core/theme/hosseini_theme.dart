@@ -47,7 +47,7 @@ abstract final class HColors {
   static const orbSheenSoft = Color(0x06FFFFFF);
   static const orbGlow = Color(0x3D78C6FF);
   static const orbInnerAccent = Color(0x1F78C6FF);
-  static const LinearGradient canvasGradient = RadialGradient(
+  static const RadialGradient canvasGradient = RadialGradient(
     center: Alignment.topCenter, radius: 1.25,
     colors: [Color(0xFFFBFCFE), Color(0xFFF1F4F7), Color(0xFFE9EEF3)],
     stops: [0, .55, 1],
