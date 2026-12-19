@@ -2195,3 +2195,68 @@ Run `50147673803` completed successfully against code commit `3fe304e3f6f6c53c95
 This confirms the automated baseline only. Native device behavior, backend integration, durable encrypted data, sync/conflict handling, and full owner visual acceptance are still separate verification tasks. GitHub emitted a non-blocking Node.js 20 deprecation warning for the pinned checkout/upload actions; record as technical debt for a future controlled workflow update.
 
 No APK/IPA was created. PR #1 remains Draft/open/unmerged. The only change on `main` is the manual CI source-selection workflow; no product code was merged. Database, backup, FastAPI backend, schema/migrations, production secrets, release and deployment settings were not changed.
+
+---
+
+## 2026-12-19 — Project handoff update: Vazirmatn font and latest CI result
+
+This section supersedes any earlier statement that the latest CI run was still in progress. It records the repository state checked on 2026-12-19 and must be read together with the historical Version 3 records above.
+
+### Repository and branch snapshot
+
+- Repository: `rezahosseini13731-cpu/hosseini-app` (private).
+- Working branch: `work/foundation-hardening`.
+- Latest checked branch commit: `814e1bdc2455b903c17b1d7e1bc1eb94e623ce58`.
+- Commit message: `Add Vazirmatn fonts to Flutter assets`.
+- PR #1 remains open, Draft, and unmerged. No product code was merged into `main`.
+- This update changes documentation only; it does not authorize merge, release, deployment, or APK/IPA creation.
+
+### Vazirmatn font addition
+
+The following font/license assets are present in the working branch:
+
+- `assets/fonts/Vazirmatn-Regular.ttf`
+- `assets/fonts/Vazirmatn-Medium.ttf`
+- `assets/fonts/OFL.txt`
+
+The Flutter font family `Vazirmatn` is declared in `pubspec.yaml` with Regular weight 400 and Medium weight 500. The existing `logo.png` asset declaration was retained. The existing `pubspec.lock` was not changed by this font commit. The font asset/configuration change is **IMPLEMENTED (repository evidence)**; its successful Flutter static analysis and runtime rendering are not yet verified.
+
+### Latest GitHub Actions result
+
+Workflow: `Flutter CI`  
+Run: [50465707335 — run #924](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/50465707335)  
+Source commit: `814e1bdc2455b903c17b1d7e1bc1eb94e623ce58`  
+Event: push to `work/foundation-hardening`.
+
+Observed job steps:
+
+| Stage | Result |
+|---|---|
+| Checkout source | PASS |
+| Install Flutter 3.50.2 | PASS |
+| Verify committed dependency lockfile using enforced lockfile workflow | PASS |
+| Upload verified lockfile artifact | PASS |
+| Generate temporary Android/iOS scaffolding and launcher icons | PASS |
+| Static analysis | **FAIL** |
+| Regression tests | SKIPPED because static analysis failed |
+| Overall workflow | **FAILURE** |
+
+**Important correction to the earlier status:** the previously recorded run `50147673803` remains a valid historical green baseline for its own source commit (`3fe304e3f6f6c53c95e011c6c7502b792960e3ae`), with static analysis passing and 85 tests passing. It does not verify the later font commit. The latest run on `814e1bd...` failed at static analysis, and no regression tests ran on that commit. The exact analyzer diagnostic must be read from the failed job log before deciding whether the issue is font configuration, another source issue, or an environment/tooling issue. Do not guess the cause or mark this commit VERIFIED.
+
+### Required next steps
+
+1. Inspect the complete log/diagnostic for the failed Static analysis step in run `50465707335`.
+2. Determine the precise cause and make the smallest justified correction on `work/foundation-hardening`; do not weaken or remove tests to conceal a defect.
+3. Re-run the existing CI workflow against the updated branch head. Require static analysis and the full regression suite to pass before marking the font increment verified.
+4. Confirm the font actually renders Persian text correctly in the app UI during a later authorized visual/device check; CI alone does not establish visual correctness.
+5. Update this handoff and the relevant implementation checklist with the new commit and exact CI evidence after the next run.
+
+### Unchanged approval and safety boundaries
+
+- No APK/IPA has been built as part of this font increment.
+- Do not build an APK/IPA without separate explicit owner approval.
+- PR #1 remains Draft/open/unmerged; do not merge without separate explicit approval.
+- No release, publish, or deployment is authorized.
+- Do not modify the reference database `hosseini_ai.db`, its backup, schema, migrations, FastAPI/backend, production settings, secrets, or credentials.
+- `pubspec.lock` must remain controlled; continue using the enforced-lockfile check and do not regenerate or alter it without a justified, reviewed dependency change.
+- The prototype remains unsuitable for real confidential customer/property data until secure persistence, backend authorization, encryption, synchronization, and conflict handling are implemented and verified.
