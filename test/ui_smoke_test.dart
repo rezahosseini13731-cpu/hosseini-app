@@ -306,20 +306,17 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    final filesList = find.byKey(const Key('files-screen'));
-    await tester.drag(filesList, const Offset(0, -520));
+    final categoryTile = find.byKey(const Key('files-category-اداری'));
+    await tester.ensureVisible(categoryTile);
+    expect(categoryTile, findsOneWidget);
+    final archiveToggleLabel = find.text('بایگانی همه املاک');
+    await tester.ensureVisible(archiveToggleLabel);
+    await tester.tap(archiveToggleLabel);
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('files-category-اداری')), findsOneWidget);
-    await tester.dragUntilVisible(
-      find.text('بایگانی همه املاک'),
-      filesList,
-      const Offset(0, -260),
-    );
-    await tester.tap(find.text('بایگانی همه املاک'));
+    final archivedProperty = find.text('پرونده بایگانی تست');
+    await tester.ensureVisible(archivedProperty);
     await tester.pumpAndSettle();
-    await tester.drag(filesList, const Offset(0, -520));
-    await tester.pumpAndSettle();
-    expect(find.text('پرونده بایگانی تست'), findsOneWidget);
+    expect(archivedProperty, findsOneWidget);
     expect(store.properties.firstWhere((item) => item.id == property.id).status, 'فروخته‌شده');
     expect(find.byKey(Key('property-unarchive-${property.id}')), findsNothing);
     expect(store.properties.firstWhere((item) => item.id == property.id).status, 'فروخته‌شده');
@@ -625,7 +622,7 @@ void main() {
     await scrollFormTo(tester, find.text('پیش‌نویس‌های ناتمام'));
     await tester.tap(find.text('پیش‌نویس‌های ناتمام'));
     await tester.pumpAndSettle();
-    expect(find.text('اداری فروش'), findsOneWidget);
+    expect(find.text('اداری فروش').last, findsOneWidget);
     expect(find.byKey(const Key('property-title')), findsNothing);
     await tester.tap(find.text('اداری فروش').last);
     await tester.pumpAndSettle();

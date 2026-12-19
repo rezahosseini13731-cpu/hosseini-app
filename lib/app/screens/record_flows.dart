@@ -918,17 +918,17 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                     selected: selected,
                     label: '$type، ${counts[type]} فایل',
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 5),
+                      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           if (type == 'همه')
                             Icon(Icons.grid_view_rounded,
-                              color: selected ? HColors.primary : HColors.icon, size: 18)
+                              color: selected ? HColors.primary : HColors.icon, size: 16)
                           else
                             Icon(icons[type],
-                              color: selected ? HColors.primary : HColors.icon, size: 18),
-                          const SizedBox(height: 2),
+                              color: selected ? HColors.primary : HColors.icon, size: 16),
+                          const SizedBox(height: 1),
                           Text(type, maxLines: 1, overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: selected ? HColors.primary : HColors.ink,
@@ -983,6 +983,11 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
               if (archiveView) InputChip(
                 key: const Key('files-filter-archive'),
                 label: const Text('بایگانی همه املاک'),
+                deleteIcon: const Icon(
+                  Icons.close_rounded,
+                  size: 18,
+                  key: Key('files-filter-archive-delete'),
+                ),
                 onDeleted: () => setState(() {
                   archiveView = false;
                   statusFilter = 'همه وضعیت‌ها';

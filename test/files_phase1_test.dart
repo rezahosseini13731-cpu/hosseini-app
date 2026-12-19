@@ -79,10 +79,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('files-filter-archive')), findsOneWidget);
-    await tester.tap(find.descendant(
-      of: find.byKey(const Key('files-filter-archive')),
-      matching: find.byIcon(Icons.cancel),
-    ));
+    await tester.tap(find.byKey(const Key('files-filter-archive-delete')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('files-filter-archive')), findsNothing);
@@ -105,10 +102,7 @@ void main() {
     expect(tester.widget<SegmentedButton<bool>>(archiveToggle).selected, {true});
 
     await tester.ensureVisible(find.byKey(const Key('files-filter-archive')));
-    await tester.tap(find.descendant(
-      of: find.byKey(const Key('files-filter-archive')),
-      matching: find.byIcon(Icons.cancel),
-    ));
+    await tester.tap(find.byKey(const Key('files-filter-archive-delete')));
     await tester.pumpAndSettle();
 
     expect(find.text('فایل‌های فعال مسکونی'), findsOneWidget);
