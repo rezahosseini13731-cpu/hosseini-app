@@ -956,7 +956,6 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
             selected: {archiveView},
             onSelectionChanged: (value) => setState(() {
               archiveView = value.first;
-              typeFilter = 'همه';
               statusFilter = 'همه وضعیت‌ها';
             }),
           ),
@@ -986,7 +985,6 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                 label: const Text('بایگانی همه املاک'),
                 onDeleted: () => setState(() {
                   archiveView = false;
-                  typeFilter = 'همه';
                   statusFilter = 'همه وضعیت‌ها';
                 }),
               ),
