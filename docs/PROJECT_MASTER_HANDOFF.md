@@ -1,12 +1,12 @@
 # HOSSEINI REAL ESTATE — Project Master Handoff
 
 **Document status:** Owner-requested project entry point; maintained as a living handoff.  
-**Snapshot date:** 2026-12-19 (latest font commit CI failed at static analysis; see the dated update below)  
+**Snapshot date:** 2026-12-19 (latest verified CI run #933 passed; see the dated update below)  
 **Repository:** `rezahosseini13731-cpu/hosseini-app`  
 **Working branch:** `work/foundation-hardening`  
 **Current pull request:** [#1 — Foundation hardening and CI preparation](https://github.com/rezahosseini13731-cpu/hosseini-app/pull/1)  
 **PR state at last check:** Open, Draft, not merged.  
-**Last repository snapshot checked:** 2026-12-19; latest checked branch commit: `814e1bdc2455b903c17b1d7e1bc1eb94e623ce58`; latest CI run: `50465707335` (FAILURE at static analysis; regression tests skipped). The earlier green run `50147673803` is historical for its own commit only.  
+**Last repository snapshot checked:** 2026-12-19; latest verified branch commit: `ed8e79da0bbcccfb5d1b4acb2d0da2968d4081fc`; latest CI run: `50470627355` (run #933, SUCCESS; static analysis passed and 92 regression tests passed).  
 **Important:** This document is a product and project handoff, not a claim that every approved requirement is implemented or that the current source has just passed a complete engineering audit.
 
 ---
@@ -2260,3 +2260,35 @@ Observed job steps:
 - Do not modify the reference database `hosseini_ai.db`, its backup, schema, migrations, FastAPI/backend, production settings, secrets, or credentials.
 - `pubspec.lock` must remain controlled; continue using the enforced-lockfile check and do not regenerate or alter it without a justified, reviewed dependency change.
 - The prototype remains unsuitable for real confidential customer/property data until secure persistence, backend authorization, encryption, synchronization, and conflict handling are implemented and verified.
+
+
+## 2026-12-19 — Latest foundation hardening verification (CI run #933)
+
+The follow-up fixes for the failures found in run #931 are committed on `work/foundation-hardening` and the complete automated workflow has passed.
+
+### Verified source and CI evidence
+
+- Latest verified source commit: `ed8e79da0bbcccfb5d1b4acb2d0da2968d4081fc` — `Prevent dashboard header overflow on narrow screens`.
+- Preceding test-alignment commit: `3579b97f546c232a9c3f6f55338ca2ae999488d7` — `Align smoke tests with current dashboard and navigation labels`.
+- Workflow: [Flutter CI run #933](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/50470627355), run ID `50470627355`.
+- Overall result: **SUCCESS**.
+- Flutter 3.50.2 setup: PASS.
+- Enforced dependency lockfile verification and artifact upload: PASS.
+- Temporary Android/iOS scaffolding and launcher icon generation: PASS.
+- Static analysis: PASS.
+- Regression suite: **92 tests passed**.
+
+### Failures diagnosed and corrections
+
+Run #931 had three failing widget tests: an outdated expected follow-up tooltip, a hard-coded daily-quote expectation that no longer matched the current quote selection, and a real 75-pixel right-side overflow in the dashboard header at 360-pixel width with 1.3 text scaling. The test expectations were aligned with the current UI behavior, and the dashboard brand/date header was constrained to avoid narrow-screen overflow. The next complete run (#933) passed all 92 tests.
+
+Run #932 was automatically cancelled after the subsequent source commit triggered a newer workflow run. It is not the final verification result.
+
+### Current repository and approval boundaries
+
+- Working branch: `work/foundation-hardening`.
+- PR #1 status at verification: open, Draft, not merged.
+- This is automated CI verification of the recorded source commit, not full product acceptance, security certification, or proof of native behavior on physical Android/iOS devices.
+- No APK/IPA build, merge, release, publish, or deployment was performed.
+- No FastAPI/backend, reference database, backup, schema, migrations, production secrets, or credentials were changed.
+- Keep all existing owner-approval boundaries in force.
