@@ -215,21 +215,33 @@ class _AssistantOrbButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        key: const Key('assistant-entry-button'),
-        button: true,
-        label: 'دستیار هوشمند',
+    key: const Key('assistant-entry-button'),
+    button: true,
+    label: 'دستیار هوشمند',
+    child: ClipOval(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
         child: Material(
-          color: Colors.transparent,
+          color: Colors.white.withValues(alpha: .62),
+          shape: const CircleBorder(),
           child: InkWell(
             onTap: onTap,
             customBorder: const CircleBorder(),
-            child: const Padding(
-              padding: EdgeInsets.all(2),
-              child: HosseiniOrb(size: 60),
+            child: Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white.withValues(alpha: .95)),
+                boxShadow: [BoxShadow(color: HColors.ink.withValues(alpha: .12), blurRadius: 18, offset: const Offset(0, 6))],
+              ),
+              child: const Center(child: HosseiniOrb(size: 48)),
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _CreateGridAction extends StatelessWidget {
