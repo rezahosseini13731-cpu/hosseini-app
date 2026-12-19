@@ -614,6 +614,7 @@ void main() {
     await scrollFormTo(tester, find.byKey(const Key('property-save-draft')));
     await tester.tap(find.byKey(const Key('property-save-draft')));
     await tester.pumpAndSettle();
+    final savedDraftId = DemoRecords.instance.propertyDrafts.first.id;
 
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('property-form-scroll')), findsNothing,
@@ -628,7 +629,7 @@ void main() {
     // composer is popped. Let its normal display duration finish before tapping.
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
-    final draftRow = find.byKey(const Key('property-draft-1'));
+    final draftRow = find.byKey(Key('property-draft-$savedDraftId'));
     expect(draftRow, findsOneWidget);
     await tester.ensureVisible(draftRow);
     await tester.tap(draftRow);
