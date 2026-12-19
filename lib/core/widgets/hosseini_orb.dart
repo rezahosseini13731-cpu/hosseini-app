@@ -4,11 +4,19 @@ import '../theme/hosseini_theme.dart';
 
 /// Shared HOSSEINI identity for the launch screen and assistant entry point.
 class HosseiniOrb extends StatelessWidget {
-  const HosseiniOrb({super.key, this.size = 64});
+  const HosseiniOrb({super.key, this.size = 64, this.flat = false});
   final double size;
+  final bool flat;
 
   @override
   Widget build(BuildContext context) {
+    if (flat) {
+      return SizedBox(
+        width: size,
+        height: size,
+        child: Image.asset('logo.png', fit: BoxFit.contain),
+      );
+    }
     return Container(
       width: size,
       height: size,
