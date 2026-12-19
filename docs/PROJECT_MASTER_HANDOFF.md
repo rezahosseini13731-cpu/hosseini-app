@@ -1,12 +1,12 @@
 # HOSSEINI REAL ESTATE — Project Master Handoff
 
 **Document status:** Owner-requested project entry point; maintained as a living handoff.  
-**Snapshot date:** 2026-12-17 (CI green on 2026-12-17)  
+**Snapshot date:** 2026-12-19 (latest font commit CI failed at static analysis; see the dated update below)  
 **Repository:** `rezahosseini13731-cpu/hosseini-app`  
 **Working branch:** `work/foundation-hardening`  
 **Current pull request:** [#1 — Foundation hardening and CI preparation](https://github.com/rezahosseini13731-cpu/hosseini-app/pull/1)  
 **PR state at last check:** Open, Draft, not merged.  
-**Last repository snapshot checked:** 2026-12-17; latest verified product-code commit: `3fe304e3f6f6c53c95e011c6c7502b792960e3ae`; latest final CI run: `50147673803` (SUCCESS, 85 tests passed).  
+**Last repository snapshot checked:** 2026-12-19; latest checked branch commit: `814e1bdc2455b903c17b1d7e1bc1eb94e623ce58`; latest CI run: `50465707335` (FAILURE at static analysis; regression tests skipped). The earlier green run `50147673803` is historical for its own commit only.  
 **Important:** This document is a product and project handoff, not a claim that every approved requirement is implemented or that the current source has just passed a complete engineering audit.
 
 ---
