@@ -948,7 +948,10 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                   prefixIconConstraints: const BoxConstraints(minWidth: 34, minHeight: 44),
                   suffixIcon: query.isEmpty ? null : IconButton(
                     tooltip: 'پاک‌کردن جست‌وجو',
-                    onPressed: () => setState(() => query = ''),
+                    onPressed: () => setState(() {
+                      query = '';
+                      searchController.clear();
+                    }),
                     icon: const Icon(Icons.close_rounded, size: 18),
                     constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                     padding: EdgeInsets.zero,
