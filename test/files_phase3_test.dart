@@ -29,7 +29,7 @@ Future<void> scrollFilesTo(WidgetTester tester, Finder target) async {
   final filesScrollable = find.descendant(
     of: find.byKey(const Key('files-screen')),
     matching: find.byType(Scrollable),
-  );
+  ).first;
   await tester.scrollUntilVisible(
     target,
     280,
