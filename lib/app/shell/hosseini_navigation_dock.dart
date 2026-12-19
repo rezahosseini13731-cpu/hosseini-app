@@ -239,7 +239,7 @@ class _CreateDockAction extends StatelessWidget {
                   key: const Key('nav-create-action'),
                   onTap: onPressed,
                   customBorder: const CircleBorder(),
-                  child: const SizedBox(
+                  child: SizedBox(
                     width: 44,
                     height: 44,
                     child: Stack(fit: StackFit.expand, children: [
