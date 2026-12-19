@@ -112,7 +112,7 @@ void main() {
     await tester.tap(find.byKey(const Key('files-sort-option-متراژ')));
     await tester.pumpAndSettle();
     await scrollFilesTo(tester, find.byKey(const Key('files-archive-toggle')));
-    await tester.tap(find.byKey(const Key('files-archive-toggle')));
+    await tester.tap(find.text('بایگانی همه املاک'));
     await tester.pumpAndSettle();
 
     await scrollFilesTo(tester, find.byKey(const Key('files-clear-filters')));
