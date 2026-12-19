@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -363,11 +364,11 @@ class _ActiveListingCardState extends State<_ActiveListingCard> {
             ),
             Positioned(
               top: 9, right: 9,
-              child: _ListingGlassChip(text: '${widget.property.neighborhood} · ${widget.property.size} متر'),
+              child: _ListingGlassChip(text: 'فعال', showDot: true),
             ),
             Positioned(
               top: 9, left: 9,
-              child: _ListingGlassChip(text: 'فعال', showDot: true),
+              child: _ListingGlassChip(text: '${widget.property.neighborhood} · ${widget.property.size} متر'),
             ),
             Positioned(
               left: 8, right: 8, bottom: 8,
