@@ -628,10 +628,10 @@ void main() {
     // composer is popped. Let its normal display duration finish before tapping.
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
-    final draftTitle = find.text('اداری فروش').last;
-    expect(draftTitle, findsOneWidget);
-    await tester.ensureVisible(draftTitle);
-    await tester.tap(draftTitle);
+    final draftRow = find.byKey(const Key('property-draft-1'));
+    expect(draftRow, findsOneWidget);
+    await tester.ensureVisible(draftRow);
+    await tester.tap(draftRow);
     await tester.pumpAndSettle();
     expect(find.byType(PropertyFormScreen), findsOneWidget);
     expect(find.text('دسته‌بندی'), findsOneWidget);
