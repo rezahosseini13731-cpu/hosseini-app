@@ -1127,10 +1127,12 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                 }),
               ),
               if (dealFilter != 'همه معاملات') InputChip(
+                key: const Key('files-filter-deal'),
                 label: Text(dealFilter),
                 onDeleted: () => setState(() => dealFilter = 'همه معاملات'),
               ),
               if (typeFilter != 'همه') InputChip(
+                key: const Key('files-filter-type'),
                 label: Text(typeFilter),
                 onDeleted: () => setState(() => typeFilter = 'همه'),
               ),
@@ -1141,6 +1143,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
               if (query.isNotEmpty) InputChip(
                 key: const Key('files-filter-query'),
                 label: Text('جست‌وجو: $query'),
+                deleteIcon: const Icon(Icons.close_rounded, key: Key('files-filter-query-delete')),
                 onDeleted: () => setState(() {
                   query = '';
                   searchController.clear();
