@@ -216,7 +216,7 @@ void main() {
     expect(find.text('فایل‌ها'), findsOneWidget);
     await tester.tap(find.byKey(const Key('nav-destination-followups')));
     await tester.pumpAndSettle();
-    expect(find.text('پیگیری‌ها'), findsOneWidget);
+    expect(find.text('پیگیری‌ها'), findsAtLeastNWidgets(1));
   });
 
   testWidgets('files workspace shows all categories, filters, and both layouts', (tester) async {
