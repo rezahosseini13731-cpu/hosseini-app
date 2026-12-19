@@ -2294,6 +2294,17 @@ Run #932 was automatically cancelled after the subsequent source commit triggere
 - Keep all existing owner-approval boundaries in force.
 
 
+## 2026-12-19 — Next-chat continuity entry point and CI run #937
+
+**Start here in any new ChatGPT/Codex conversation:** read [`docs/NEXT_CHAT_START_HERE.md`](NEXT_CHAT_START_HERE.md) first, then read this master handoff for full product decisions and history.
+
+- Current branch head at this snapshot: `371f9943b1dabf0e2f82dfb1b143e0f45fa0d78d`.
+- Latest CI: [run #937](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/50475842990), source commit `371f9943b1dabf0e2f82dfb1b143e0f45fa0d78d`, **SUCCESS**. Flutter setup, enforced lockfile verification, temporary platform scaffolding, static analysis, and regression test step all passed.
+- Run #936 also passed on implementation/test commit `b6684af8e7d5ab6f4d2b076a9ad9a38f59c963d9`; run #937 verifies the subsequent documentation-only commit.
+- PR #1 remains Open / Draft / Unmerged. Do not merge.
+- No APK/IPA, release, publish, or deployment was performed.
+- The next-chat entry point records a repeatable GitHub-first resume procedure, current verified state, remaining UI audit items, and hard approval boundaries. The document-only commit that adds it will trigger another CI run; verify that run before calling this documentation snapshot fully verified.
+
 ## 2026-12-19 — Follow-ups navigation and Create action: CI run #936 passed
 
 The owner-approved UI increment adding an independent Follow-ups destination and a Create (+) action for registering a follow-up is now verified by the complete automated workflow.
