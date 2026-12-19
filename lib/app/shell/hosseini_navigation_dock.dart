@@ -54,29 +54,21 @@ class HosseiniNavigationDock extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(42),
               boxShadow: [
-                BoxShadow(
-                  color: HColors.ink.withValues(alpha: .10),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
-                ),
-                BoxShadow(
-                  color: HColors.primary.withValues(alpha: .16),
-                  blurRadius: 18,
-                  offset: const Offset(0, 3),
-                ),
+                BoxShadow(color: HColors.dockShadow, blurRadius: 26, offset: Offset(0, 10)),
+                BoxShadow(color: HColors.glassRing, blurRadius: 0, spreadRadius: .5),
               ],
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(42),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: .62),
+                    color: HColors.glassFill,
                     borderRadius: BorderRadius.circular(42),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: .96),
-                      width: 1.1,
+                      color: HColors.glassBorder,
+                      width: 1,
                     ),
                   ),
                   child: Padding(
@@ -182,15 +174,14 @@ class _DockDestination extends StatelessWidget {
                 curve: Curves.easeOutCubic,
                 margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
                 decoration: BoxDecoration(
-                  color: selected
-                      ? Colors.white.withValues(alpha: .78)
-                      : Colors.transparent,
+                  color: selected ? HColors.activePillFill : Colors.transparent,
                   borderRadius: BorderRadius.circular(28),
-                  border: selected
-                      ? Border.all(
-                          color: HColors.primary.withValues(alpha: .42),
-                        )
-                      : null,
+                  border: selected ? Border.all(color: HColors.activePillBorder) : null,
+                  gradient: selected ? const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [HColors.activePillHighlight, HColors.activePillFill],
+                  ) : null,
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -235,24 +226,23 @@ class _CreateDockAction extends StatelessWidget {
           label: 'ثبت مورد جدید',
           child: Tooltip(
             message: 'ثبت مورد جدید',
-            child: Material(
-              color: HColors.primary,
-              elevation: 3,
-              shape: const CircleBorder(),
-              shadowColor: HColors.primary.withValues(alpha: .32),
-              child: InkWell(
-                key: const Key('nav-create-action'),
-                onTap: onPressed,
-                customBorder: const CircleBorder(),
-                child: SizedBox(
-                  width: 44,
-                  height: 44,
-                  child: const Center(
-                    child: Icon(
-                      Icons.add_rounded,
-                      color: HColors.ink,
-                      size: 30,
-                    ),
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: HColors.primaryGradient,
+                boxShadow: [BoxShadow(color: HColors.createShadow, blurRadius: 12, offset: Offset(0, 5))],
+              ),
+              child: Material(
+                color: Colors.transparent,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  key: const Key('nav-create-action'),
+                  onTap: onPressed,
+                  customBorder: const CircleBorder(),
+                  child: const SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Center(child: Icon(Icons.add_rounded, color: HColors.onPhoto, size: 24)),
                   ),
                 ),
               ),
