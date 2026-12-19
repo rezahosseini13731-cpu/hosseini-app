@@ -45,6 +45,7 @@ class JalaliDate {
   }
 
   String get formatted => '${_digits(day)} ${_monthNames[month - 1]} ${_digits(year)}';
+  String get dayMonth => '${_digits(day)} ${_monthNames[month - 1]}';
 
   static const _monthNames = [
     'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
