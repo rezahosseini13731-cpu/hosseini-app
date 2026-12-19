@@ -656,7 +656,14 @@ class PropertiesScreen extends StatefulWidget {
 
 class _PropertiesScreenState extends State<PropertiesScreen> {
   String query = '', dealFilter = 'همه معاملات', typeFilter = 'همه', statusFilter = 'همه وضعیت‌ها', sortBy = 'جدیدترین';
+  final TextEditingController searchController = TextEditingController();
   bool cardView = true, searchWithinFilters = false, archiveView = false;
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
 
   static const icons = <String, IconData>{
     'اداری': Icons.business_center_outlined, 'مسکونی': Icons.home_outlined,
@@ -726,55 +733,100 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
   }
 
   void advanced() {
+    var draftStatus = statusFilter;
+    var draftSearchWithinFilters = searchWithinFilters;
+    final statusOptions = archiveView
+        ? const ['همه وضعیت‌ها', 'متوقف', 'فروخته‌شده', 'اجاره‌رفته', 'بایگانی']
+        : const ['همه وضعیت‌ها', 'فعال', 'ناموجود'];
+
     showModalBottomSheet<void>(
       context: context,
-      showDragHandle: true,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
       builder: (sheet) => StatefulBuilder(
         builder: (context, update) => SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text('فیلترهای پیشرفته',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 12),
-                const Text('وضعیت پرونده ملک'),
-                Wrap(
-                  spacing: 7,
-                  runSpacing: 6,
-                  children: [
-                    'همه وضعیت‌ها', 'فعال', 'متوقف', 'فروخته‌شده',
-                    'اجاره‌رفته', 'ناموجود', 'بایگانی',
-                  ].map((value) => ChoiceChip(
-                    label: Text(value),
-                    selected: statusFilter == value,
-                    onSelected: (_) {
-                      update(() => statusFilter = value);
-                      setState(() {});
-                    },
-                  )).toList(),
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('جست‌وجو فقط در محدوده فیلترهای انتخاب‌شده'),
-                  value: searchWithinFilters,
-                  onChanged: (value) {
-                    update(() => searchWithinFilters = value);
-                    setState(() {});
-                  },
-                ),
-                FilledButton(
-                  onPressed: () => Navigator.pop(sheet),
-                  child: const Text('اعمال'),
-                ),
-              ],
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+            child: HosseiniGlass(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+              borderRadius: BorderRadius.circular(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text('فیلترهای پیشرفته',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 5),
+                  Text(archiveView ? 'فیلتر وضعیت در بایگانی' : 'فیلتر وضعیت فایل‌های فعال',
+                    style: const TextStyle(fontSize: 11, color: HColors.muted)),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 7,
+                    runSpacing: 6,
+                    children: statusOptions.map((value) => ChoiceChip(
+                      key: Key('files-status-option-$value'),
+                      label: Text(value),
+                      selected: draftStatus == value,
+                      onSelected: (_) => update(() => draftStatus = value),
+                    )).toList(),
+                  ),
+                  const SizedBox(height: 8),
+                  SwitchListTile(
+                    key: const Key('files-search-within-filters'),
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('جست‌وجو فقط در محدوده فیلترهای انتخاب‌شده',
+                      style: TextStyle(fontSize: 12)),
+                    value: draftSearchWithinFilters,
+                    onChanged: (value) => update(() => draftSearchWithinFilters = value),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    TextButton(
+                      key: const Key('files-filter-cancel'),
+                      onPressed: () => Navigator.pop(sheet),
+                      child: const Text('انصراف'),
+                    ),
+                    const Spacer(),
+                    TextButton(
+                      key: const Key('files-filter-reset-draft'),
+                      onPressed: () => update(() {
+                        draftStatus = 'همه وضعیت‌ها';
+                        draftSearchWithinFilters = false;
+                      }),
+                      child: const Text('بازنشانی'),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      key: const Key('files-filter-apply'),
+                      onPressed: () {
+                        setState(() {
+                          statusFilter = draftStatus;
+                          searchWithinFilters = draftSearchWithinFilters;
+                        });
+                        Navigator.pop(sheet);
+                      },
+                      child: const Text('اعمال فیلترها'),
+                    ),
+                  ]),
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  void clearFilters() {
+    setState(() {
+      query = '';
+      searchController.clear();
+      dealFilter = 'همه معاملات';
+      typeFilter = 'همه';
+      statusFilter = 'همه وضعیت‌ها';
+      sortBy = 'جدیدترین';
+      searchWithinFilters = false;
+    });
   }
 
   void openSortSheet() {
@@ -881,6 +933,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
               height: 44,
               child: TextField(
                 key: const Key('files-search'),
+                controller: searchController,
                 onChanged: (v) => setState(() => query = v),
                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400),
                 decoration: InputDecoration(
@@ -1083,13 +1136,24 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                 onDeleted: () => setState(() => statusFilter = 'همه وضعیت‌ها'),
               ),
               if (query.isNotEmpty) InputChip(
+                key: const Key('files-filter-query'),
                 label: Text('جست‌وجو: $query'),
-                onDeleted: () => setState(() => query = ''),
+                onDeleted: () => setState(() {
+                  query = '';
+                  searchController.clear();
+                }),
               ),
               if (sortBy != 'جدیدترین') InputChip(
                 label: Text('مرتب‌سازی: ${sortBy == 'آخرین به‌روزرسانی' ? 'آخرین ویرایش' : sortBy}'),
                 onDeleted: () => setState(() => sortBy = 'جدیدترین'),
               ),
+              if (active || query.isNotEmpty)
+                ActionChip(
+                  key: const Key('files-clear-filters'),
+                  avatar: const Icon(Icons.filter_alt_off_rounded, size: 16),
+                  label: const Text('پاک‌کردن فیلترها'),
+                  onPressed: clearFilters,
+                ),
             ],
           ),
           const SizedBox(height: 8),
