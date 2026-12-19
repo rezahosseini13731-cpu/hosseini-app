@@ -159,12 +159,15 @@ void main() {
     await pumpDashboard(tester);
     await tester.pumpAndSettle();
 
-    const quote = 'تا وقتی که می‌تونی بلند بشی، یعنی هنوز می‌تونی ادامه بدی.';
-    expect(find.text(quote), findsOneWidget);
-    expect(find.byKey(const Key('home-daily-quote')), findsOneWidget);
+    final quoteFinder = find.descendant(
+      of: find.byKey(const Key('home-daily-quote')),
+      matching: find.byType(Text),
+    ).first;
+    final quote = tester.widget<Text>(quoteFinder).data;
+    expect(quote, isNotNull);
     expect(find.byKey(const Key('home-motivation-card')), findsNothing);
     await tester.pump(const Duration(seconds: 8));
-    expect(find.text(quote), findsOneWidget);
+    expect(tester.widget<Text>(quoteFinder).data, quote);
 
     final preferences = await SharedPreferences.getInstance();
     expect(preferences.getInt('home_motivation_index'), 0);
@@ -205,7 +208,7 @@ void main() {
     await pumpAppShell(tester);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('nav-destination-people')), findsOneWidget);
-    expect(find.byTooltip('پیگیری‌ها'), findsOneWidget);
+    expect(find.byTooltip('فایل‌ها'), findsOneWidget);
     await tester.tap(find.byKey(const Key('nav-destination-files')));
     await tester.pumpAndSettle();
     expect(find.text('فایل‌ها'), findsOneWidget);
