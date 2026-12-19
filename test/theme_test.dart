@@ -5,16 +5,17 @@ import 'package:hosseini_app/app/hosseini_app.dart';
 import 'package:hosseini_app/core/theme/hosseini_theme.dart';
 
 void main() {
-  test('light theme uses the owner-provided icy palette', () {
+  test('light theme uses Cool Mist petrol tokens and Vazirmatn', () {
     final theme = HosseiniTheme.light;
 
     expect(theme.brightness, Brightness.light);
-    expect(theme.scaffoldBackgroundColor, const Color(0xFFF5FBFF));
-    expect(theme.colorScheme.primary, const Color(0xFF78C6FF));
-    expect(theme.colorScheme.secondary, const Color(0xFF9DD7FF));
-    expect(theme.colorScheme.surface, const Color(0xFFEAF7FF));
-    expect(theme.cardTheme.color, const Color(0xFFEAF7FF));
-    expect(theme.inputDecorationTheme.fillColor, const Color(0xFFEAF7FF));
+    expect(theme.scaffoldBackgroundColor, const Color(0xFFF1F4F7));
+    expect(theme.colorScheme.primary, const Color(0xFF1F6F8B));
+    expect(theme.colorScheme.secondary, const Color(0xFF2A8099));
+    expect(theme.colorScheme.surface, const Color(0xFFFFFFFF));
+    expect(theme.cardTheme.color, const Color(0xFFFFFFFF));
+    expect(theme.inputDecorationTheme.fillColor, const Color(0xFFFFFFFF));
+    expect(theme.fontFamily, 'Vazirmatn');
   });
 
   testWidgets('application does not select an unapproved system dark theme', (tester) async {
