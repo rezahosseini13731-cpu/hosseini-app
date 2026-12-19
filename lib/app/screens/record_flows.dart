@@ -771,43 +771,49 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                     )).toList(),
                   ),
                   const SizedBox(height: 8),
-                  SwitchListTile(
-                    key: const Key('files-search-within-filters'),
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('جست‌وجو فقط در محدوده فیلترهای انتخاب‌شده',
-                      style: TextStyle(fontSize: 12)),
-                    value: draftSearchWithinFilters,
-                    onChanged: (value) => update(() => draftSearchWithinFilters = value),
+                  Material(
+                    color: Colors.transparent,
+                    child: SwitchListTile(
+                      key: const Key('files-search-within-filters'),
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('جست‌وجو فقط در محدوده فیلترهای انتخاب‌شده',
+                        style: TextStyle(fontSize: 12)),
+                      value: draftSearchWithinFilters,
+                      onChanged: (value) => update(() => draftSearchWithinFilters = value),
+                    ),
                   ),
                   const SizedBox(height: 8),
-                  Row(children: [
-                    TextButton(
-                      key: const Key('files-filter-cancel'),
-                      onPressed: () => Navigator.pop(sheet),
-                      child: const Text('انصراف'),
-                    ),
-                    const Spacer(),
-                    TextButton(
-                      key: const Key('files-filter-reset-draft'),
-                      onPressed: () => update(() {
-                        draftStatus = 'همه وضعیت‌ها';
-                        draftSearchWithinFilters = false;
-                      }),
-                      child: const Text('بازنشانی'),
-                    ),
-                    const SizedBox(width: 8),
-                    FilledButton(
-                      key: const Key('files-filter-apply'),
-                      onPressed: () {
-                        setState(() {
-                          statusFilter = draftStatus;
-                          searchWithinFilters = draftSearchWithinFilters;
-                        });
-                        Navigator.pop(sheet);
-                      },
-                      child: const Text('اعمال فیلترها'),
-                    ),
-                  ]),
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    runSpacing: 4,
+                    spacing: 6,
+                    children: [
+                      TextButton(
+                        key: const Key('files-filter-cancel'),
+                        onPressed: () => Navigator.pop(sheet),
+                        child: const Text('انصراف'),
+                      ),
+                      TextButton(
+                        key: const Key('files-filter-reset-draft'),
+                        onPressed: () => update(() {
+                          draftStatus = 'همه وضعیت‌ها';
+                          draftSearchWithinFilters = false;
+                        }),
+                        child: const Text('بازنشانی'),
+                      ),
+                      FilledButton(
+                        key: const Key('files-filter-apply'),
+                        onPressed: () {
+                          setState(() {
+                            statusFilter = draftStatus;
+                            searchWithinFilters = draftSearchWithinFilters;
+                          });
+                          Navigator.pop(sheet);
+                        },
+                        child: const Text('اعمال فیلترها'),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
