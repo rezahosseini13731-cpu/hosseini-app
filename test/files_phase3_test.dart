@@ -56,7 +56,6 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('files-archive-toggle')));
     await tester.tap(find.byKey(const Key('files-archive-toggle')));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('files-advanced-filters')));
     await tester.tap(find.byKey(const Key('files-advanced-filters')));
     await tester.pumpAndSettle();
 
@@ -71,8 +70,12 @@ void main() {
 
     await tester.enterText(find.byKey(const Key('files-search')), 'ونک');
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('فروش'));
-    await tester.tap(find.text('فروش'));
+    final saleSegment = find.descendant(
+      of: find.byKey(const Key('files-deal-filter')),
+      matching: find.text('فروش'),
+    );
+    expect(saleSegment, findsOneWidget);
+    await tester.tap(saleSegment);
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('files-category-اداری')));
     await tester.tap(find.byKey(const Key('files-category-اداری')));
