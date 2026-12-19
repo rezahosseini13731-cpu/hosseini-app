@@ -12,6 +12,7 @@ abstract final class HColors {
   static const canvas = Color(0xFFF1F4F7);
   static const ink = Color(0xFF0F1B2D);
   static const muted = Color(0xFF7A8698);
+  static const dockIconMuted = Color(0xFF6B7789);
   static const placeholder = Color(0xFF9AA6B6);
   static const iconChip = Color(0xFFE9EEF4);
   static const icon = Color(0xFF44546A);
