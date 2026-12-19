@@ -4,23 +4,50 @@ import 'package:flutter/material.dart';
 /// Owner-provided icy-blue palette for the approved light theme.
 /// Semantic status colors and the dark palette remain intentionally unfinalized.
 abstract final class HColors {
-  static const primary = Color(0xFF78C6FF);
-  static const secondary = Color(0xFF9DD7FF);
-  static const accent = Color(0xFFBCE7FF);
-  static const outline = Color(0xFFD6F0FF);
-  static const surface = Color(0xFFEAF7FF);
-  static const canvas = Color(0xFFF5FBFF);
-
-  static const ink = Color(0xFF24313A);
-  static const muted = Color(0xFF637987);
-
-  /// Kept for the protected photographic property-hero gradient only.
+  static const primary = Color(0xFF1F6F8B);
+  static const secondary = Color(0xFF2A8099);
+  static const accent = Color(0xFFE9EEF4);
+  static const outline = Color(0xFFE4E9F0);
+  static const surface = Color(0xFFFFFFFF);
+  static const canvas = Color(0xFFF1F4F7);
+  static const ink = Color(0xFF0F1B2D);
+  static const muted = Color(0xFF7A8698);
+  static const placeholder = Color(0xFF9AA6B6);
+  static const iconChip = Color(0xFFE9EEF4);
+  static const icon = Color(0xFF44546A);
+  static const gold = Color(0xFFA08650);
+  static const success = Color(0xFF5FE0A5);
+  static const favorite = Color(0xFFB84E5B);
+  static const onPhoto = Color(0xFFFFFFFF);
+  static const glassFill = Color(0x9EFFFFFF);
+  static const glassBorder = Color(0xF2FFFFFF);
+  static const glassRing = Color(0x140F1B2D);
+  static const activePillFill = Color(0x386E7D94);
+  static const activePillBorder = Color(0xCCFFFFFF);
+  static const activePillHighlight = Color(0x26FFFFFF);
+  static const chipOverlay = Color(0x4D000000);
+  static const chipBorder = Color(0x6BFFFFFF);
+  static const cardShadow = Color(0x12325080);
+  static const dockShadow = Color(0x29000000);
+  static const photoShadeStart = Color(0x610A1423);
+  static const photoPlaceholderStart = Color(0xFFDCE4EA);
+  static const photoPlaceholderEnd = Color(0xFFBFCBD4);
+  static const photoPlaceholderIcon = Color(0xFF8797A5);
+  static const LinearGradient canvasGradient = RadialGradient(
+    center: Alignment.topCenter, radius: 1.25,
+    colors: [Color(0xFFFBFCFE), Color(0xFFF1F4F7), Color(0xFFE9EEF3)],
+    stops: [0, .55, 1],
+  );
+  static const LinearGradient cardGradient = LinearGradient(
+    begin: Alignment.topCenter, end: Alignment.bottomCenter,
+    colors: [Color(0xFFFFFFFF), Color(0xFFFAFBFD)],
+  );
+  static const LinearGradient primaryGradient = LinearGradient(
+    begin: Alignment.topCenter, end: Alignment.bottomCenter,
+    colors: [Color(0xFF2A8099), Color(0xFF1F6F8B)],
+  );
   static const midnight = Color(0xFF17232D);
-
-  /// Compatibility aliases for existing screen code. They are neutral,
-  /// readable foregrounds until semantic status tokens receive owner approval.
-  static const teal = ink;
-  static const gold = ink;
+  static const teal = primary;
 }
 
 abstract final class HosseiniTheme {
@@ -31,7 +58,7 @@ abstract final class HosseiniTheme {
       seedColor: HColors.primary,
       brightness: Brightness.light,
       primary: HColors.primary,
-      onPrimary: HColors.ink,
+      onPrimary: HColors.onPhoto,
       secondary: HColors.secondary,
       onSecondary: HColors.ink,
       surface: HColors.surface,
@@ -47,6 +74,7 @@ abstract final class HosseiniTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'Vazirmatn',
       brightness: Brightness.light,
       colorScheme: scheme,
       scaffoldBackgroundColor: HColors.canvas,
@@ -68,7 +96,7 @@ abstract final class HosseiniTheme {
         titleTextStyle: TextStyle(
           color: HColors.ink,
           fontSize: 17,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w500,
           letterSpacing: .2,
         ),
       ),
@@ -150,6 +178,7 @@ abstract final class HosseiniTheme {
       ),
       iconTheme: const IconThemeData(color: HColors.ink),
       textTheme: ThemeData.light().textTheme.apply(
+        fontFamily: 'Vazirmatn',
         bodyColor: HColors.ink,
         displayColor: HColors.ink,
       ),
