@@ -71,12 +71,15 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('files-archive-toggle')));
     await tester.tap(find.byKey(const Key('files-archive-toggle')));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('files-search')));
     await tester.enterText(find.byKey(const Key('files-search')), 'ونک');
     await tester.pumpAndSettle();
     await tester.tap(find.text('فروش'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('files-category-اداری')));
     await tester.tap(find.byKey(const Key('files-category-اداری')));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('files-sort')));
     await tester.tap(find.byKey(const Key('files-sort')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('files-sort-option-متراژ')));
