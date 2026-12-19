@@ -1137,6 +1137,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                 onDeleted: () => setState(() => typeFilter = 'همه'),
               ),
               if (statusFilter != 'همه وضعیت‌ها') InputChip(
+                key: const Key('files-filter-status'),
                 label: Text(statusFilter),
                 onDeleted: () => setState(() => statusFilter = 'همه وضعیت‌ها'),
               ),
