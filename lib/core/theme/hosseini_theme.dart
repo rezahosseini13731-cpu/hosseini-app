@@ -1,8 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-/// Owner-provided icy-blue palette for the approved light theme.
-/// Semantic status colors and the dark palette remain intentionally unfinalized.
+/// Owner-approved Cool Mist light palette.
+/// Dark theme remains deferred until the owner approves a dark palette.
 abstract final class HColors {
   static const primary = Color(0xFF1F6F8B);
   static const secondary = Color(0xFF2A8099);
@@ -99,6 +99,7 @@ abstract final class HosseiniTheme {
           color: HColors.ink,
           fontSize: 17,
           fontWeight: FontWeight.w500,
+          fontFamily: 'Vazirmatn',
           letterSpacing: .2,
         ),
       ),
@@ -144,7 +145,7 @@ abstract final class HosseiniTheme {
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: HColors.primary,
-        foregroundColor: HColors.ink,
+        foregroundColor: HColors.onPhoto,
         elevation: 3,
         shape: const CircleBorder(),
       ),
@@ -167,7 +168,7 @@ abstract final class HosseiniTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: HColors.primary,
-          foregroundColor: HColors.ink,
+          foregroundColor: HColors.onPhoto,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
       ),
