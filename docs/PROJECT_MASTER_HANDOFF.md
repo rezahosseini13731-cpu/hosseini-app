@@ -2292,3 +2292,38 @@ Run #932 was automatically cancelled after the subsequent source commit triggere
 - No APK/IPA build, merge, release, publish, or deployment was performed.
 - No FastAPI/backend, reference database, backup, schema, migrations, production secrets, or credentials were changed.
 - Keep all existing owner-approval boundaries in force.
+
+
+## 2026-12-19 — Follow-ups navigation and Create action: CI run #936 passed
+
+The owner-approved UI increment adding an independent Follow-ups destination and a Create (+) action for registering a follow-up is now verified by the complete automated workflow.
+
+### Source and verification evidence
+
+- Implementation commit: `95a3a0f494eff20629b9ce77f8fd0113cdfe209c` — `Add follow-ups destination and create action`.
+- Corrective test commit: `b6684af8e7d5ab6f4d2b076a9ad9a38f59c963d9` — `Fix follow-ups navigation smoke test expectation`.
+- Workflow: [Flutter CI run #936](https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/50475461766), run ID `50475461766`.
+- Tested source commit: `b6684af8e7d5ab6f4d2b076a9ad9a38f59c963d9`.
+- Overall workflow: **SUCCESS**.
+- Flutter 3.50.2 setup: PASS.
+- Enforced dependency lockfile verification and verified artifact upload: PASS.
+- Temporary Android/iOS scaffolding and launcher icon generation: PASS.
+- Static analysis: PASS.
+- Regression tests: PASS (the workflow reports the test step successful; consult its log for the exact test count if needed).
+
+### Failure and correction
+
+Run #935 failed because the Follow-ups destination title appeared in more than one visible UI location, while the smoke test incorrectly expected exactly one matching text widget. The test was corrected to assert that at least one matching title is present, while retaining the separate tooltip and destination-navigation assertions. No test was removed and no product behavior was weakened. Run #936 then passed all workflow steps.
+
+### Implemented UI scope
+
+- Added the independent «پیگیری‌ها» destination to the bottom navigation dock.
+- Added «ثبت پیگیری» to the Create (+) panel and connected it to the existing quick follow-up composer.
+- Updated navigation and UI smoke tests to cover the destination and the Create action/form path.
+
+### Current boundaries
+
+- PR #1 remains open, Draft, and unmerged.
+- No APK/IPA was built. No release, publish, or deployment occurred.
+- No FastAPI/backend, `hosseini_ai.db`, backup, schema, migrations, production settings, secrets, or credentials were changed.
+- CI success verifies the automated checks only; it is not full product acceptance, native-device verification, security certification, or production readiness.
