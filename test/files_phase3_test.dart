@@ -122,13 +122,16 @@ void main() {
     expect(searchController.text, isEmpty);
     expect(find.text('مرتب‌سازی: متراژ'), findsNothing);
     expect(find.text('ونک'), findsNothing);
-    await scrollFilesTo(tester, find.byKey(const Key('files-deal-filter')));
+    // The deal selector is near the top. Drag the primary list directly back
+    // instead of asking scrollUntilVisible to resolve a lazy child after reset.
+    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, 900));
+    await tester.pumpAndSettle();
     expect(tester.widget<SegmentedButton<String>>(find.byKey(const Key('files-deal-filter'))).selected,
       contains('همه معاملات'));
     expect(find.byKey(const Key('files-filter-type')), findsNothing);
     expect(find.byKey(const Key('files-filter-deal')), findsNothing);
     expect(find.byKey(const Key('files-filter-status')), findsNothing);
-    await scrollFilesTo(tester, find.byKey(const Key('files-archive-toggle')));
+    await tester.ensureVisible(find.byKey(const Key('files-archive-toggle')));
     expect(
       tester.widget<SegmentedButton<bool>>(
         find.byKey(const Key('files-archive-toggle')),
