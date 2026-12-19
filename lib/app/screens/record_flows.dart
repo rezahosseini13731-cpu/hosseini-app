@@ -1173,7 +1173,7 @@ class _PropertyFileTile extends StatelessWidget {
   final String selectedDeal;
   final List<int> propertyIds;
 
-  Widget _propertyImage({required double size, required double height, required double radius}) {
+  Widget _propertyImage({required double? size, required double height, required double radius, Key? key}) {
     final p = property;
     final cover = DemoRecords.instance.coverFor(p.id);
     Widget fallback() => Container(
@@ -1202,6 +1202,7 @@ class _PropertyFileTile extends StatelessWidget {
       );
     }
     return ClipRRect(
+      key: key,
       borderRadius: BorderRadius.circular(radius),
       child: SizedBox(
         width: size,
@@ -1246,7 +1247,7 @@ class _PropertyFileTile extends StatelessWidget {
                       children: [
                         Hero(
                           tag: 'property-image-${p.id}',
-                          child: _propertyImage(size: double.infinity, height: 104, radius: 0),
+                          child: _propertyImage(size: null, height: 104, radius: 0),
                         ),
                         const DecoratedBox(
                           decoration: BoxDecoration(
@@ -1344,7 +1345,10 @@ class _PropertyFileTile extends StatelessWidget {
           : ListTile(
               key: Key('property-list-row-${p.id}'),
               contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-              leading: _propertyImage(size: 54, height: 54, radius: 12),
+              leading: _propertyImage(
+                size: 54, height: 54, radius: 12,
+                key: Key('property-thumbnail-${p.id}'),
+              ),
               title: Text(p.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
