@@ -6,6 +6,8 @@ import 'package:hosseini_app/core/theme/hosseini_theme.dart';
 Future<void> pumpFiles(WidgetTester tester, {double width = 400, double textScale = 1}) async {
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(MaterialApp(
     theme: HosseiniTheme.light,
     home: MediaQuery(
@@ -94,7 +96,5 @@ void main() {
       expect(tester.takeException(), isNull,
         reason: 'Unexpected Files layout exception at width $width and text scale 1.3');
     }
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
   });
 }
