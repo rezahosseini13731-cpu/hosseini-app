@@ -9,6 +9,12 @@ void main() {
     expect(date.day, 24);
   });
 
+  test('formats Jalali day and month without including the year', () {
+    final date = JalaliDate.fromGregorian(DateTime(2026, 12, 18));
+    expect(date.dayMonth, '۲۷ آذر');
+    expect(date.dayMonth, isNot(contains('۱۴۰۵')));
+  });
+
   test('maps weekday names to Persian office-calendar labels', () {
     expect(persianWeekday(DateTime(2026, 12, 15)), 'سه‌شنبه');
   });
