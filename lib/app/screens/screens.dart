@@ -144,7 +144,8 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
               children: [
                 Text(
                   message.headline,
-                  textAlign: TextAlign.start,
+                  textAlign: TextAlign.right,
+                  textDirection: TextDirection.rtl,
                   style: TextStyle(
                     fontSize: 13,
                     height: 1.9,
@@ -162,7 +163,8 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                 const SizedBox(height: 3),
                 Text(
                   message.source,
-                  textAlign: TextAlign.start,
+                  textAlign: TextAlign.right,
+                  textDirection: TextDirection.rtl,
                   style: const TextStyle(fontSize: 10, height: 1.2, fontWeight: FontWeight.w400, color: HColors.muted),
                 ),
               ],
