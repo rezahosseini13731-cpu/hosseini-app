@@ -24,6 +24,21 @@ Future<void> pumpFilesPhase3(WidgetTester tester, {double width = 400, double te
   await tester.pumpAndSettle();
 }
 
+
+Future<void> scrollFilesTo(WidgetTester tester, Finder target) async {
+  final filesScrollable = find.descendant(
+    of: find.byKey(const Key('files-screen')),
+    matching: find.byType(Scrollable),
+  );
+  await tester.scrollUntilVisible(
+    target,
+    280,
+    scrollable: filesScrollable,
+    maxScrolls: 12,
+  );
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('advanced filters are staged until Apply and discarded by Cancel', (tester) async {
     await pumpFilesPhase3(tester);
@@ -53,11 +68,16 @@ void main() {
   testWidgets('archived filter options match archive context', (tester) async {
     await pumpFilesPhase3(tester);
 
-    await tester.ensureVisible(find.byKey(const Key('files-archive-toggle')));
+    await scrollFilesTo(tester, find.byKey(const Key('files-archive-toggle')));
     await tester.tap(find.byKey(const Key('files-archive-toggle')));
     await tester.pumpAndSettle();
-    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, 900));
-    await tester.pumpAndSettle();
+    expect(
+      tester.widget<SegmentedButton<bool>>(
+        find.byKey(const Key('files-archive-toggle')),
+      ).selected,
+      contains(true),
+    );
+    await scrollFilesTo(tester, find.byKey(const Key('files-advanced-filters')));
     await tester.tap(find.byKey(const Key('files-advanced-filters')));
     await tester.pumpAndSettle();
 
@@ -79,23 +99,22 @@ void main() {
     expect(saleSegment, findsOneWidget);
     await tester.tap(saleSegment);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('files-category-اداری')));
+    await scrollFilesTo(tester, find.byKey(const Key('files-category-اداری')));
     await tester.tap(find.byKey(const Key('files-category-اداری')));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('files-sort')));
+    await scrollFilesTo(tester, find.byKey(const Key('files-sort')));
     await tester.tap(find.byKey(const Key('files-sort')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('files-sort-option-متراژ')));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('files-archive-toggle')));
+    await scrollFilesTo(tester, find.byKey(const Key('files-archive-toggle')));
     await tester.tap(find.byKey(const Key('files-archive-toggle')));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.byKey(const Key('files-clear-filters')));
+    await scrollFilesTo(tester, find.byKey(const Key('files-clear-filters')));
     await tester.tap(find.byKey(const Key('files-clear-filters')));
     await tester.pumpAndSettle();
-    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, 1200));
-    await tester.pumpAndSettle();
+    await scrollFilesTo(tester, find.byKey(const Key('files-search')));
 
     expect(tester.widget<TextField>(find.byKey(const Key('files-search'))).controller!.text, isEmpty);
     expect(find.text('مرتب‌سازی: متراژ'), findsNothing);
@@ -105,10 +124,13 @@ void main() {
     expect(find.byKey(const Key('files-filter-type')), findsNothing);
     expect(find.byKey(const Key('files-filter-deal')), findsNothing);
     expect(find.byKey(const Key('files-filter-status')), findsNothing);
-    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, -1200));
-    await tester.pumpAndSettle();
-    expect(tester.widget<SegmentedButton<bool>>(find.byKey(const Key('files-archive-toggle'))).selected,
-      contains(true));
+    await scrollFilesTo(tester, find.byKey(const Key('files-archive-toggle')));
+    expect(
+      tester.widget<SegmentedButton<bool>>(
+        find.byKey(const Key('files-archive-toggle')),
+      ).selected,
+      contains(true),
+    );
   });
 
   testWidgets('clear filters does not leave stale text in the search field', (tester) async {
