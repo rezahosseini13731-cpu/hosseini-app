@@ -28,18 +28,18 @@ class HosseiniOrb extends StatelessWidget {
           radius: .95,
           colors: [
             Colors.white,
-            HColors.canvas,
-            HColors.accent,
+            HColors.orbLaunchCanvas,
+            HColors.orbLaunchAccent,
           ],
           stops: [0, .62, 1],
         ),
         border: Border.all(
-          color: Colors.white.withValues(alpha: .94),
+          color: HColors.orbBorder,
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: HColors.primary.withValues(alpha: .24),
+            color: HColors.orbGlow,
             blurRadius: size * .24,
             spreadRadius: size * .015,
             offset: Offset(0, size * .07),
@@ -52,14 +52,14 @@ class HosseiniOrb extends StatelessWidget {
           DecoratedBox(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: .38)),
+              border: Border.all(color: HColors.orbInnerBorder),
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Colors.white.withValues(alpha: .56),
-                  Colors.white.withValues(alpha: .025),
-                  HColors.primary.withValues(alpha: .12),
+                  HColors.orbSheenStrong,
+                  HColors.orbSheenSoft,
+                  HColors.orbInnerAccent,
                 ],
               ),
             ),
