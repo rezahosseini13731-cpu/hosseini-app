@@ -92,6 +92,7 @@ void main() {
 
   testWidgets('clear filters resets query and selections but preserves archive view', (tester) async {
     await pumpFilesPhase3(tester);
+    final searchController = tester.widget<TextField>(find.byKey(const Key('files-search'))).controller!;
 
     await tester.enterText(find.byKey(const Key('files-search')), 'ونک');
     await tester.pumpAndSettle();
@@ -118,7 +119,7 @@ void main() {
     await tester.tap(find.byKey(const Key('files-clear-filters')));
     await tester.pumpAndSettle();
 
-    expect(tester.widget<TextField>(find.byKey(const Key('files-search'))).controller!.text, isEmpty);
+    expect(searchController.text, isEmpty);
     expect(find.text('مرتب‌سازی: متراژ'), findsNothing);
     expect(find.text('ونک'), findsNothing);
     expect(tester.widget<SegmentedButton<String>>(find.byKey(const Key('files-deal-filter'))).selected,
