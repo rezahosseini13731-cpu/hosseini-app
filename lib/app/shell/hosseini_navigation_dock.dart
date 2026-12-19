@@ -49,7 +49,7 @@ class HosseiniNavigationDock extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 520),
         child: SizedBox(
-          height: 64,
+          height: 60,
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(42),
@@ -176,7 +176,7 @@ class _DockDestination extends StatelessWidget {
             onTap: onTap,
             borderRadius: BorderRadius.circular(28),
             child: SizedBox(
-              height: 50,
+              height: 48,
               child: AnimatedContainer(
                 duration: duration,
                 curve: Curves.easeOutCubic,
@@ -228,7 +228,7 @@ class _CreateDockAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 58,
+      width: 52,
       child: Center(
         child: Semantics(
           button: true,
@@ -245,8 +245,8 @@ class _CreateDockAction extends StatelessWidget {
                 onTap: onPressed,
                 customBorder: const CircleBorder(),
                 child: SizedBox(
-                  width: 50,
-                  height: 50,
+                  width: 44,
+                  height: 44,
                   child: const Center(
                     child: Icon(
                       Icons.add_rounded,
