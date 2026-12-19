@@ -766,6 +766,11 @@ void main() {
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
     expect(scaffold.extendBody, isTrue);
     expect(find.byKey(const Key('nav-create-action')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('nav-create-action')));
+    await tester.pumpAndSettle();
+    expect(find.text('ایجاد مورد جدید'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('create-panel-close')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('assistant-entry-button')));
     await tester.pumpAndSettle();
     expect(find.text('HOSSEINI AI'), findsOneWidget);
