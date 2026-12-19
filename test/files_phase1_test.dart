@@ -38,7 +38,12 @@ void main() {
       expect(find.byKey(Key('files-category-$category')), findsOneWidget);
     }
 
-    expect(find.byKey(const Key('files-category-grid')).evaluate().length, 1);
+    final grid = tester.widget<GridView>(find.byKey(const Key('files-category-grid')));
+    final delegate = grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
+    expect(delegate.crossAxisCount, 4);
+    expect(delegate.crossAxisSpacing, 8);
+    expect(delegate.mainAxisSpacing, 8);
+    expect(delegate.mainAxisExtent, 62);
     expect(tester.getSize(find.byKey(const Key('files-search'))).height, 44);
     expect(tester.getSize(find.byKey(const Key('files-deal-filter'))).height, 36);
     expect(tester.getSize(find.byKey(const Key('files-category-همه'))).height, 62);
@@ -61,6 +66,26 @@ void main() {
     await tester.tap(find.byTooltip('پاک‌کردن جست‌وجو'));
     await tester.pumpAndSettle();
     expect(find.text('جست‌وجو: ونک'), findsNothing);
+  });
+
+  testWidgets('archive mode is represented by a removable active filter chip', (tester) async {
+    await pumpFiles(tester);
+
+    final archiveToggle = find.byKey(const Key('files-archive-toggle'));
+    await tester.ensureVisible(archiveToggle);
+    await tester.tap(find.text('بایگانی همه املاک'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('files-filter-archive')), findsOneWidget);
+    await tester.tap(find.descendant(
+      of: find.byKey(const Key('files-filter-archive')),
+      matching: find.byIcon(Icons.cancel),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('files-filter-archive')), findsNothing);
+    final toggle = tester.widget<SegmentedButton<bool>>(archiveToggle);
+    expect(toggle.selected, {false});
   });
 
   testWidgets('Files Phase 1 has no layout overflow at 360/390px and 1.3 text scale', (tester) async {
