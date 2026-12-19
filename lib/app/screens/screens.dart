@@ -100,52 +100,41 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     final message = _messages[_messageIndex];
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 112),
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 112),
       children: [
         Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.asset('logo.png', width: 40, height: 40, fit: BoxFit.contain),
-            ),
-            const SizedBox(width: 10),
-            const Text('HOSSEINI', textDirection: TextDirection.ltr,
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1.6)),
-            const Spacer(),
-            SizedBox(
-              width: 116,
-              child: InkWell(
-                onTap: widget.onOpenFollowUps,
-                borderRadius: BorderRadius.circular(14),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(persianWeekday(tehranNow), maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 10, color: HColors.muted)),
-                      Text(jalali.formatted, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
-                    ],
-                  ),
+            ClipOval(
+              child: Image.asset(
+                'logo.png',
+                width: 34,
+                height: 34,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const CircleAvatar(
+                  radius: 17,
+                  child: Text('H', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
                 ),
               ),
             ),
-            const SizedBox(width: 3),
-            IconButton(
-              tooltip: 'تقویم و پیگیری‌ها',
-              onPressed: widget.onOpenFollowUps,
-              icon: const Icon(Icons.calendar_month_outlined, size: 18, color: HColors.muted),
-              visualDensity: VisualDensity.compact,
-              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-              padding: EdgeInsets.zero,
+            const SizedBox(width: 9),
+            const Text(
+              'HOSSEINI',
+              textDirection: TextDirection.ltr,
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, letterSpacing: 2),
+            ),
+            const Spacer(),
+            _HomeDateButton(
+              weekday: persianWeekday(tehranNow),
+              date: jalali.formatted,
+              onTap: widget.onOpenFollowUps,
             ),
           ],
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 14),
+        const _HomeSearchBar(),
         Padding(
           key: const Key('home-daily-quote'),
-          padding: const EdgeInsets.only(top: 16, left: 3, right: 3),
+          padding: const EdgeInsets.only(top: 18, left: 2, right: 2),
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 260),
             child: Column(
@@ -154,31 +143,26 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
               children: [
                 Text(
                   message.headline,
-                  textAlign: TextAlign.right,
+                  textAlign: TextAlign.start,
                   style: TextStyle(
                     fontSize: 13,
-                    height: 1.65,
-                    fontWeight: FontWeight.w500,
-                    color: Theme.of(context).colorScheme.onSurface,
+                    height: 1.9,
+                    fontWeight: FontWeight.w400,
+                    color: HColors.muted,
                     shadows: [
                       Shadow(
-                        color: Colors.black.withValues(alpha: .12),
-                        blurRadius: 3,
+                        color: Colors.black.withValues(alpha: .08),
+                        blurRadius: 2,
                         offset: const Offset(0, 1),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 3),
                 Text(
                   message.source,
-                  textAlign: TextAlign.left,
-                  style: const TextStyle(
-                    fontSize: 9,
-                    height: 1.2,
-                    fontWeight: FontWeight.w400,
-                    color: HColors.muted,
-                  ),
+                  textAlign: TextAlign.start,
+                  style: const TextStyle(fontSize: 10, height: 1.2, fontWeight: FontWeight.w400, color: HColors.muted),
                 ),
               ],
             ),
@@ -193,84 +177,109 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                 .where((task) => !['انجام‌شده', 'ردشده / لغوشده'].contains(task.status))
                 .toList();
             if (tasks.isEmpty) return _DailyPlanEmpty(onTap: widget.onOpenFollowUps);
-            return Column(children: [
-              for (final task in tasks)
-                Card(
-                  margin: const EdgeInsets.only(bottom: 9),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 76),
-                    child: ListTile(
-                    dense: false,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    leading: const Icon(Icons.event_note_outlined, color: HColors.teal),
-                    title: Text(task.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: Text(task.status),
-                    trailing: const Icon(Icons.chevron_left_rounded),
+            return Container(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              child: Column(children: [
+                for (var i = 0; i < tasks.length; i++) ...[
+                  if (i > 0) const Divider(height: 1),
+                  ListTile(
+                    minLeadingWidth: 36,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+                    leading: const _HomeIconChip(icon: Icons.event_note_outlined),
+                    title: Text(task.title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                    subtitle: Text(task.status, style: const TextStyle(fontSize: 11, color: HColors.muted)),
+                    trailing: const Icon(Icons.chevron_left_rounded, size: 20, color: HColors.muted),
                     onTap: widget.onOpenFollowUps,
-                    ),
                   ),
-                ),
-            ]);
+                ],
+              ]),
+            );
           },
         ),
-        const SizedBox(height: 44),
+        const SizedBox(height: 28),
         const SectionHeading(title: 'آگهی‌های فعال'),
         _ActiveListings(),
-        const SizedBox(height: 44),
+        const SizedBox(height: 24),
       ],
     );
   }
 }
 
-class _ImportantFollowUps extends StatelessWidget {
-  const _ImportantFollowUps({required this.now, this.onOpen});
-  final DateTime now;
-  final VoidCallback? onOpen;
+class _HomeDateButton extends StatelessWidget {
+  const _HomeDateButton({required this.weekday, required this.date, this.onTap});
+  final String weekday;
+  final String date;
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: FollowUpRecords.instance,
-    builder: (context, _) {
-      final nowUtc = now.toUtc();
-      final rows = FollowUpRecords.instance.tasks.where((task) =>
-        !['انجام‌شده', 'ردشده / لغوشده'].contains(task.status) &&
-        !task.dueAt.isAfter(nowUtc.add(const Duration(hours: 24)))).toList()
-        ..sort((a, b) => a.dueAt.compareTo(b.dueAt));
-      if (rows.isEmpty) {
-        return const _CompactEmpty(
-          icon: Icons.notifications_none_rounded,
-          message: 'پیگیری سررسیدشده یا موعددارِ ۲۴ ساعت آینده وجود ندارد.',
-        );
-      }
-      return Column(children: [
-        for (final task in rows.take(3))
-          Card(
-            margin: const EdgeInsets.only(bottom: 9),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 76),
-              child: ListTile(
-              dense: false,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              leading: Icon(
-                task.dueAt.isBefore(nowUtc) ? Icons.warning_amber_rounded : Icons.event_available_outlined,
-                color: task.dueAt.isBefore(nowUtc) ? Colors.orange : HColors.teal,
-              ),
-              title: Text(task.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: Text(
-                '${task.dueAt.isBefore(nowUtc) ? 'سررسید گذشته' : 'موعد نزدیک'} · ${JalaliDate.fromGregorian(tehranBusinessDateTime(task.dueAt)).formatted}',
-                style: const TextStyle(fontSize: 11, color: HColors.muted),
-              ),
-              trailing: const Icon(Icons.chevron_left_rounded),
-              onTap: onOpen,
-              ),
-            ),
-          ),
-      ]);
-    },
+  Widget build(BuildContext context) => Material(
+    color: Colors.white.withValues(alpha: .66),
+    borderRadius: BorderRadius.circular(24),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(24),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: Colors.white.withValues(alpha: .95)),
+          boxShadow: [BoxShadow(color: HColors.ink.withValues(alpha: .08), blurRadius: 14, offset: const Offset(0, 5))],
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.calendar_month_outlined, size: 17, color: HColors.muted),
+          const SizedBox(width: 6),
+          Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Text(weekday, style: const TextStyle(fontSize: 9, color: HColors.muted, height: 1.1)),
+            Text(date, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, height: 1.1)),
+          ]),
+        ]),
+      ),
+    ),
   );
 }
 
+class _HomeSearchBar extends StatelessWidget {
+  const _HomeSearchBar();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 44,
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: const Color(0xFFE4E9F0), width: 1),
+      boxShadow: const [BoxShadow(color: Color(0x12325080), blurRadius: 18, offset: Offset(0, 6))],
+    ),
+    child: Row(children: [
+      const Icon(Icons.search_rounded, size: 18, color: HColors.muted),
+      const SizedBox(width: 9),
+      const Expanded(child: Text('جستجوی فایل، مشتری، محله',
+        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: Color(0xFF9AA6B6)),
+        maxLines: 1, overflow: TextOverflow.ellipsis)),
+      const SizedBox(width: 8),
+      const Icon(Icons.tune_rounded, size: 18, color: HColors.muted),
+    ]),
+  );
+}
+
+class _HomeIconChip extends StatelessWidget {
+  const _HomeIconChip({required this.icon});
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 36,
+    height: 36,
+    decoration: BoxDecoration(color: const Color(0xFFE9EEF4), shape: BoxShape.circle),
+    child: Icon(icon, size: 18, color: const Color(0xFF44546A)),
+  );
+} 
 class _ActiveListings extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
@@ -281,81 +290,25 @@ class _ActiveListings extends StatelessWidget {
         ..sort((a, b) => (b.updatedAt ?? b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(b.id))
           .compareTo(a.updatedAt ?? a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(a.id)));
       if (rows.isEmpty) {
-        return const _CompactEmpty(
-          icon: Icons.campaign_outlined,
-          message: 'آگهی فعال برای نمایش وجود ندارد.',
-        );
+        return const _CompactEmpty(icon: Icons.campaign_outlined, message: 'آگهی فعال برای نمایش وجود ندارد.');
       }
       return SizedBox(
         key: const Key('home-active-listings'),
-        height: 174,
+        height: 178,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
+          reverse: false,
+          padding: EdgeInsets.zero,
           itemCount: rows.length,
           separatorBuilder: (_, __) => const SizedBox(width: 10),
           itemBuilder: (context, index) {
             final property = rows[index];
             final cover = DemoRecords.instance.coverFor(property.id);
             final offer = DemoRecords.instance.primaryOfferFor(property.id);
-            return SizedBox(
-              width: 252,
-              child: Card(
-                clipBehavior: Clip.antiAlias,
-                margin: EdgeInsets.zero,
-                child: InkWell(
-                  key: Key('active-listing-${property.id}'),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => PropertyDetailScreen(id: property.id),
-                  )),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      if (cover != null)
-                        Image.file(File(cover.path), key: Key('home-active-photo-${property.id}'), fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const ColoredBox(color: HColors.secondary))
-                      else
-                        const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topRight, end: Alignment.bottomLeft,
-                              colors: [HColors.secondary, HColors.accent],
-                            ),
-                          ),
-                          child: Center(child: Icon(Icons.apartment_rounded, size: 58, color: Colors.white38)),
-                        ),
-                      Positioned(left: 9, top: 9, child: DecoratedBox(
-                        decoration: BoxDecoration(color: Colors.black45, borderRadius: BorderRadius.circular(16)),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          child: Text(property.status, style: const TextStyle(color: Colors.white, fontSize: 9)),
-                        ),
-                      )),
-                      Positioned(left: 8, right: 8, bottom: 7, child: Container(
-                        key: Key('home-active-plaque-${property.id}'),
-                        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                        decoration: BoxDecoration(
-                          color: HColors.surface.withValues(alpha: .97),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: HColors.primary.withValues(alpha: .22)),
-                          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .10), blurRadius: 10)],
-                        ),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                          Text(property.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 11)),
-                          const SizedBox(height: 3),
-                          Text('${property.neighborhood} · ${property.size} متر',
-                            maxLines: 1, overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 9, color: HColors.muted)),
-                          const SizedBox(height: 3),
-                          Text(offer?.price ?? 'قیمت ثبت نشده',
-                            maxLines: 1, overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800)),
-                        ]),
-                      )),
-                    ],
-                  ),
-                ),
-              ),
+            return _ActiveListingCard(
+              property: property,
+              coverPath: cover?.path,
+              price: offer?.price,
             );
           },
         ),
@@ -364,103 +317,166 @@ class _ActiveListings extends StatelessWidget {
   );
 }
 
-class _CustomersNeedingAttention extends StatelessWidget {
-  const _CustomersNeedingAttention({required this.now});
-  final DateTime now;
+class _ActiveListingCard extends StatefulWidget {
+  const _ActiveListingCard({required this.property, required this.coverPath, required this.price});
+  final dynamic property;
+  final String? coverPath;
+  final String? price;
 
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: DemoRecords.instance,
-    builder: (context, _) => AnimatedBuilder(
-      animation: CustomerRecords.instance,
-      builder: (context, _) => AnimatedBuilder(
-        animation: FollowUpRecords.instance,
-        builder: (context, _) {
-          final horizon = now.toUtc().add(const Duration(hours: 48));
-          final people = DemoRecords.instance.people.where((person) {
-            if (!person.roles.contains('مشتری')) return false;
-            final profile = CustomerRecords.instance.profileFor(person.id);
-            final hasNearTask = FollowUpRecords.instance.tasks.any((task) =>
-              task.personId == person.id &&
-              !['انجام‌شده', 'ردشده / لغوشده'].contains(task.status) &&
-              !task.dueAt.isAfter(horizon));
-            return profile.priority != 'عادی' || hasNearTask;
-          }).toList()
-            ..sort((a, b) {
-              final pa = CustomerRecords.instance.profileFor(a.id).priority;
-              final pb = CustomerRecords.instance.profileFor(b.id).priority;
-              final rank = {'فوری': 0, 'مهم': 1, 'عادی': 2};
-              return (rank[pa] ?? 2).compareTo(rank[pb] ?? 2);
-            });
-          if (people.isEmpty) {
-            return const _CompactEmpty(icon: Icons.people_outline_rounded,
-              message: 'مشتری با اولویت مهم/فوری یا پیگیری نزدیک ثبت نشده است.');
-          }
-          return Column(children: [
-            for (final person in people.take(3))
-              Card(
-                margin: const EdgeInsets.only(bottom: 7),
-                child: ListTile(
-                  dense: true,
-                  leading: const CircleAvatar(
-                    backgroundColor: Color(0x1F78C6FF),
-                    child: Icon(Icons.person_outline_rounded, color: HColors.teal),
-                  ),
-                  title: Text(person.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text(
-                    '${CustomerRecords.instance.profileFor(person.id).priority} · ${CustomerRecords.instance.profileFor(person.id).stage}',
-                    style: const TextStyle(fontSize: 11, color: HColors.muted),
-                  ),
-                  trailing: const Icon(Icons.chevron_left_rounded),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => PersonProfileScreen(id: person.id),
-                  )),
-                ),
+  State<_ActiveListingCard> createState() => _ActiveListingCardState();
+}
+
+class _ActiveListingCardState extends State<_ActiveListingCard> {
+  bool _favorite = false;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 238,
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: Material(
+        color: HColors.surface,
+        child: InkWell(
+          key: Key('active-listing-${widget.property.id}'),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => PropertyDetailScreen(id: widget.property.id),
+          )),
+          child: Stack(fit: StackFit.expand, children: [
+            if (widget.coverPath != null)
+              Image.file(File(widget.coverPath!), fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE9EEF4)))
+            else
+              const DecoratedBox(
+                decoration: BoxDecoration(gradient: LinearGradient(
+                  begin: Alignment.topRight, end: Alignment.bottomLeft,
+                  colors: [Color(0xFFDCE4EA), Color(0xFFBFCBD4)],
+                )),
+                child: Center(child: Icon(Icons.apartment_rounded, size: 52, color: Color(0xFF8797A5))),
               ),
-          ]);
-        },
+            const DecoratedBox(
+              decoration: BoxDecoration(gradient: LinearGradient(
+                begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                colors: [Color(0x610A1423), Colors.transparent],
+                stops: [0, .34],
+              )),
+            ),
+            Positioned(
+              top: 9, right: 9,
+              child: _ListingGlassChip(text: '${widget.property.neighborhood} · ${widget.property.size} متر'),
+            ),
+            Positioned(
+              top: 9, left: 9,
+              child: _ListingGlassChip(text: 'فعال', showDot: true),
+            ),
+            Positioned(
+              left: 8, right: 8, bottom: 8,
+              child: Container(
+                key: Key('home-active-plaque-${widget.property.id}'),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .12), blurRadius: 12, offset: const Offset(0, 3))],
+                ),
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Expanded(child: Text(widget.property.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF0F1B2D)))),
+                    const SizedBox(width: 5),
+                    Material(
+                      color: Colors.white.withValues(alpha: .9),
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => setState(() => _favorite = !_favorite),
+                        child: SizedBox(width: 28, height: 28, child: Icon(
+                          _favorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                          size: 16, color: _favorite ? const Color(0xFFB84E5B) : const Color(0xFF7A8698),
+                        )),
+                      ),
+                    ),
+                  ]),
+                  const SizedBox(height: 2),
+                  Text(widget.price?.trim().isNotEmpty == true ? widget.price! : 'قیمت توافقی',
+                    maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Color(0xFF0F1B2D))),
+                ]),
+              ),
+            ),
+          ]),
+        ),
       ),
     ),
   );
 }
 
+class _ListingGlassChip extends StatelessWidget {
+  const _ListingGlassChip({required this.text, this.showDot = false});
+  final String text;
+  final bool showDot;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(18),
+    child: BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 150, minHeight: 28),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: .30),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.white.withValues(alpha: .42), width: .7),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (showDot) ...[
+            Container(width: 6, height: 6, decoration: const BoxDecoration(color: Color(0xFF5FE0A5), shape: BoxShape.circle)),
+            const SizedBox(width: 5),
+          ],
+          Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 10, color: Colors.white, fontWeight: FontWeight.w400))),
+        ]),
+      ),
+    ),
+  );
+}
+ 
 class _DailyPlanEmpty extends StatelessWidget {
   const _DailyPlanEmpty({this.onTap});
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
-        child: Container(
-          padding: const EdgeInsets.all(17),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: HColors.primary.withValues(alpha: .18)),
-          ),
-          child: Row(
-            children: [
-              const HosseiniOrb(size: 58),
-              const SizedBox(width: 14),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('برنامه‌ای برای امروز ثبت نشده',
-                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-                    SizedBox(height: 5),
-                    Text('قرار یا پیگیری بعدی را ثبت کن.',
-                      style: TextStyle(color: HColors.muted, fontSize: 11)),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_left_rounded, color: HColors.muted),
-            ],
-          ),
+  Widget build(BuildContext context) => Material(
+    color: Theme.of(context).colorScheme.surface,
+    borderRadius: BorderRadius.circular(20),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 76),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFE4E9F0)),
         ),
-      );
+        child: Row(children: [
+          const _HomeIconChip(icon: Icons.calendar_month_outlined),
+          const SizedBox(width: 12),
+          const Expanded(child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('برنامه‌ای برای امروز ثبت نشده', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+              SizedBox(height: 4),
+              Text('قرار یا پیگیری بعدی را ثبت کن.', style: TextStyle(fontSize: 11, color: HColors.muted)),
+            ],
+          )),
+          const Icon(Icons.chevron_left_rounded, size: 20, color: HColors.muted),
+        ]),
+      ),
+    ),
+  );
 }
 
 class _CompactEmpty extends StatelessWidget {
