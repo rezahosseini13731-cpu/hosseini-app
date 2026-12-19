@@ -238,7 +238,6 @@ class _AssistantOrbButton extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(color: HColors.glassBorder),
-                boxShadow: const [],
               ),
               child: const Center(child: HosseiniOrb(size: 48, flat: true)),
             ),
