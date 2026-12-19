@@ -8,11 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/theme/hosseini_theme.dart';
 import '../../core/utils/jalali_date.dart';
 import '../../core/widgets/hosseini_orb.dart';
-import '../../core/widgets/section_heading.dart';
 import 'follow_up_flows.dart' show FollowUpRecords;
 import 'record_flows.dart' show DemoRecords, PropertyDetailScreen;
-import 'customer_flows.dart' show CustomerRecords;
-import 'person_profile_screen.dart' show PersonProfileScreen;
 
 export 'record_flows.dart' show PropertiesScreen;
 export 'customer_flows.dart' show CustomersScreen, CustomerDetailScreen, CustomerRecords;
