@@ -69,7 +69,10 @@ void main() {
     await pumpFilesPhase3(tester);
 
     await scrollFilesTo(tester, find.byKey(const Key('files-archive-toggle')));
-    await tester.tap(find.byKey(const Key('files-archive-toggle')));
+    await tester.tap(find.descendant(
+      of: find.byKey(const Key('files-archive-toggle')),
+      matching: find.text('بایگانی همه املاک'),
+    ));
     await tester.pumpAndSettle();
     expect(
       tester.widget<SegmentedButton<bool>>(
@@ -114,7 +117,6 @@ void main() {
     await scrollFilesTo(tester, find.byKey(const Key('files-clear-filters')));
     await tester.tap(find.byKey(const Key('files-clear-filters')));
     await tester.pumpAndSettle();
-    await scrollFilesTo(tester, find.byKey(const Key('files-search')));
 
     expect(tester.widget<TextField>(find.byKey(const Key('files-search'))).controller!.text, isEmpty);
     expect(find.text('مرتب‌سازی: متراژ'), findsNothing);
