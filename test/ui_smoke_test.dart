@@ -624,6 +624,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('اداری فروش').last, findsOneWidget);
     expect(find.byKey(const Key('property-title')), findsNothing);
+    // The save-draft SnackBar can cover the lower part of the list after the
+    // composer is popped. Let its normal display duration finish before tapping.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('اداری فروش').last);
     await tester.pumpAndSettle();
     expect(find.text('دسته‌بندی'), findsOneWidget);
