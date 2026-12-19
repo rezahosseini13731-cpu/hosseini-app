@@ -1064,6 +1064,7 @@ class _PropertyDraftList extends StatelessWidget {
           children: [
             for (final draft in drafts)
               ListTile(
+                key: Key('property-draft-${draft.id}'),
                 dense: true,
                 leading: const Icon(Icons.edit_note_rounded, color: HColors.teal),
                 title: Text(draft.values['title']?.trim().isNotEmpty == true
