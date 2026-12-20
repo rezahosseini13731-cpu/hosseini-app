@@ -1,4 +1,4 @@
-name: Build APK
+name: Build Android Debug APK
 
 on:
   workflow_dispatch:
@@ -9,27 +9,28 @@ on:
         type: boolean
         default: false
       source_ref:
-        description: "Approved source branch to build"
+        description: "Approved source branch to validate and build"
         required: true
         type: choice
         options:
-          - work/foundation-hardening
-        default: work/foundation-hardening
+          - work/offer-archive-followup-20261220
+        default: work/offer-archive-followup-20261220
 
 permissions:
   contents: read
 
 concurrency:
-  group: debug-apk-${{ github.ref }}
+  group: hosseini-debug-apk-${{ inputs.source_ref }}
   cancel-in-progress: true
 
 jobs:
   build:
     name: Validate source and build Android Debug APK
+    if: inputs.build_approved == true && inputs.source_ref == 'work/offer-archive-followup-20261220'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Require explicit owner approval and approved branch
+      - name: Require explicit owner approval and approved source
         env:
           BUILD_APPROVED: ${{ inputs.build_approved }}
           SOURCE_REF: ${{ inputs.source_ref }}
@@ -38,7 +39,7 @@ jobs:
             echo "::error::Owner approval is required before creating an APK."
             exit 1
           fi
-          if [ "$SOURCE_REF" != "work/foundation-hardening" ]; then
+          if [ "$SOURCE_REF" != "work/offer-archive-followup-20261220" ]; then
             echo "::error::Only the reviewed working branch may be built."
             exit 1
           fi
@@ -61,20 +62,29 @@ jobs:
           flutter pub get --enforce-lockfile
 
       - name: Static analysis
-        # Keep analyzer infos visible in the log; fail on warnings and errors.
         run: flutter analyze --no-fatal-infos
 
-      - name: Run tests
+      - name: Run regression tests
         run: flutter test
 
-      - name: Generate Android project files
+      - name: Generate Android project files and configure native integrations
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"
           flutter create --platforms=android --project-name hosseini_app .
           python3 tool/configure_platform_scaffolding.py
-          sed -i 's/android:label="[^"]*"/android:label="HOSSEINI"/' android/app/src/main/AndroidManifest.xml
+          cat > "$RUNNER_TEMP/flutter_launcher_icons_android.yaml" <<'EOF'
+          flutter_launcher_icons:
+            android: true
+            ios: false
+            image_path: "logo.png"
+            adaptive_icon_background: "#F5FBFF"
+            adaptive_icon_foreground: "logo.png"
+            min_sdk_android: 21
+          EOF
+          dart run flutter_launcher_icons -f "$RUNNER_TEMP/flutter_launcher_icons_android.yaml"
+          rm -f test/widget_test.dart
 
-      - name: Build debug APK
+      - name: Build Android debug APK
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"
           flutter build apk --debug
@@ -84,11 +94,12 @@ jobs:
         with:
           name: hosseini-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
           retention-days: 7
 
-      - name: Upload generated dependency lockfile
+      - name: Upload verified dependency lockfile
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: hosseini-pubspec-lock
+          name: hosseini-pubspec-lock-verified
           path: pubspec.lock
           retention-days: 7
