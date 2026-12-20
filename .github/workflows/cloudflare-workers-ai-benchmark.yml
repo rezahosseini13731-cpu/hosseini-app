@@ -5,6 +5,7 @@ on:
     branches:
       - feat/cloudflare-workers-ai-benchmark-20261221
       - fix/cloudflare-evaluator-argument-errors-20261221
+      - fix/cloudflare-property-id-and-type-extraction-20261221
     paths:
       - '.github/workflows/cloudflare-workers-ai-benchmark.yml'
       - 'sandbox/groq-live-test/cloudflare_compare.py'
