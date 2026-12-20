@@ -1374,7 +1374,7 @@ The owner approved a restrained animation for the existing HOSSEINI logo on the 
 
 - Preserve the existing `logo.png` artwork, proportions, colors and composition; do not redraw or replace it.
 - Do not animate immediately. If startup is still pending after approximately 2 seconds, gently vary logo brightness/opacity in a breathing rhythm (approximately 90%–100%, around a 2.8-second cycle).
-- The logo must never blink fully off, disappear, flash rapidly, or imply an error.
+- The logo must never blink fully off, disappear, flash rapidly, or imply an error. After the breathing threshold, an occasional low-intensity light sweep may pass over the logo approximately every 6 seconds; it must remain restrained and stop with the breathing effect.
 - Stop the breathing immediately when startup work and logo precaching are complete; transition to the home screen without an artificial minimum splash duration.
 - Reduced-motion and accessible-navigation preferences disable the breathing animation.
 - No spinner, progress bar, new text, new border, or new dependency is introduced.
