@@ -1,12 +1,27 @@
 # HOSSEINI AI — Architecture and Reference Project Review
 
 **Date:** 2026-12-20  
-**Status:** Research and architecture proposal — NOT OWNER-APPROVED for implementation  
+**Status:** OWNER-APPROVED ARCHITECTURE BASELINE (2026-12-20) — implementation is NOT authorized by this approval  
 **Product:** HOSSEINI REAL ESTATE (Flutter Android/iOS + intended FastAPI backend)  
 **Repository baseline:** \`work/home-files-ui-refinements-20261220\`  
 **Scope:** Read-only product/document review, public reference research, and proposed architecture. No application, API, backend, database, migration, provider, infrastructure, or build changes are authorized by this document.
 
 ---
+
+
+## Owner approval record — 2026-12-20
+
+The Owner explicitly approved the proposed HOSSEINI AI architecture and its stated limitations in the conversation on 2026-12-20. This approval adopts the following as the product's architecture baseline:
+
+- One central HOSSEINI AI identity and orchestrator; the six functional areas remain modular tool groups, not six independent agents or model instances.
+- Persian natural-language interpretation into validated typed criteria, followed by authorized structured tools, deterministic domain rules, and source-grounded answers.
+- Narrow backend tools only; no direct model access to the database, unrestricted SQL, or authority to bypass server-side authorization.
+- Matching remains deterministic and evidence-based: required criteria determine eligibility; unknown remains unknown; no unvalidated numeric score or fixed ranking weights.
+- Drafting is separate from execution. Sensitive actions require explicit Owner approval and backend revalidation.
+- The customer-facing experience uses the same core with a separate server-enforced capability scope.
+- Initial development direction is read-first and synthetic-data-first. Provider/model selection, business-data transfer, exact tool allowlists, autonomous write permissions, customer action matrix, budgets, and evaluation thresholds remain open for separate decisions.
+
+**Approval boundary:** This is approval of the architecture and its constraints only. It does not authorize application/source-code changes, API or FastAPI changes, database/schema/migration changes, provider selection or connection, external transfer of business data, infrastructure purchases, builds/APK/IPA, merge, release, or deployment. Those require separate explicit authorization after their own readiness and security reviews.
 
 ## 1. Executive conclusion
 
