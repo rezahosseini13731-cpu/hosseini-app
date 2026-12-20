@@ -1035,3 +1035,14 @@ Implemented in the Flutter prototype:
 This note records implementation status only. It does not change the protected hero/gallery design decisions or approve a new interaction outside the existing property workflow.
 
 Known gaps remain: durable media/storage, video, customer portal intake, live matching, dedicated offer detail route, map/3D/LiDAR/floor-plan features, device validation and production backend/security.
+
+
+## Launch screen — owner-approved delayed-load logo breathing (2026-12-20)
+
+Preserve the current HOSSEINI logo asset and the simple launch-screen composition. When actual app startup remains pending beyond approximately 2 seconds, the logo may gently breathe through a restrained brightness/opacity variation (target range 90%–100%, approximately 2.8 seconds per cycle). It must never disappear, blink fully off, flash rapidly, or look like an error indicator.
+
+The breathing effect is conditional on real startup work still being pending. It stops as soon as startup and logo precaching are complete, and the app transitions to Home without a fixed minimum display duration. Respect both system reduced-motion and accessible-navigation preferences by disabling the breathing effect. Keep the existing logo pre-cache behavior. Do not add a spinner, progress indicator, text, frame/border, or dependency.
+
+The launch screen supports an optional local startup-initialization future. The current prototype does not yet have a substantial asynchronous startup task connected by default; do not invent artificial work to force the animation to appear. Wire real local initialization into this hook when such work exists.
+
+**Implementation status:** Implemented on the dedicated launch-screen branch with widget tests. Device-level Android/iOS cold-start validation remains outstanding. This does not authorize APK/IPA builds, merge, release, deployment, or backend/data changes.
