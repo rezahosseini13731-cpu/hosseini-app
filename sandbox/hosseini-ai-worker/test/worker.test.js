@@ -63,6 +63,43 @@ test("chat endpoint rejects oversized messages before model invocation", async (
   assert.equal(response.status, 413);
 });
 
+test("streaming request body cap rejects oversized bodies without Content-Length", async () => {
+  const chunks = [
+    new TextEncoder().encode('{"message":"'),
+    new TextEncoder().encode("x".repeat(5000)),
+    new TextEncoder().encode('"}'),
+  ];
+  const body = new ReadableStream({
+    start(controller) {
+      for (const chunk of chunks) controller.enqueue(chunk);
+      controller.close();
+    },
+  });
+  const request = new Request("https://test.invalid/v1/chat", {
+    method: "POST",
+    headers: {
+      authorization: "Bearer test-owner-token",
+      "content-type": "application/json",
+    },
+    body,
+    duplex: "half",
+  });
+  assert.equal(request.headers.get("content-length"), null);
+  const response = await handleRequest(request, makeEnv());
+  assert.equal(response.status, 413);
+  assert.deepEqual(await response.json(), { error: "request_too_large" });
+});
+
+test("Worker does not expose wildcard browser CORS access", async () => {
+  const response = await handleRequest(
+    new Request("https://test.invalid/v1/chat", { method: "OPTIONS" }),
+    makeEnv(),
+  );
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("access-control-allow-origin"), null);
+  assert.equal(response.headers.get("access-control-allow-headers"), null);
+});
+
 test("daily request allowance blocks after the configured cap", async () => {
   const values = new Map();
   const env = makeEnv({
@@ -163,7 +200,7 @@ test("model structured output drives deterministic customer matching with pass a
         person_name: null,
         person_role: null,
         customer_name: "نازنین رضایی",
-        required_features: [],
+        required_features: ["elevator"],
         clarification_question: null,
       }),
     }), { status: 200, headers: { "content-type": "application/json" } });
@@ -176,7 +213,26 @@ test("model structured output drives deterministic customer matching with pass a
   const payload = await response.json();
   assert.equal(payload.intent, "matching");
   assert.deepEqual(payload.records.map((item) => item.eligibility), ["pass", "unknown"]);
+  assert.equal(payload.records[0].checks.find((check) => check.criterion === "پارکینگ").state, "pass");
+  assert.equal(payload.records[0].checks.find((check) => check.criterion === "آسانسور").state, "pass");
   assert.equal(payload.records[1].checks.find((check) => check.criterion === "پارکینگ").state, "unknown");
+  assert.equal(payload.records[1].checks.find((check) => check.criterion === "آسانسور").state, "pass");
+});
+
+test("matching evaluates all requested features and leaves unsupported or missing data unknown", () => {
+  const request = { ...CUSTOMER_REQUESTS[0], requiredFeatures: ["parking", "elevator", "storage"] };
+  const known = evaluateMatch(request, PROPERTIES[0]);
+  const unknown = evaluateMatch(request, PROPERTIES[1]);
+  const parking = known.checks.find((check) => check.criterion === "پارکینگ");
+  const elevator = known.checks.find((check) => check.criterion === "آسانسور");
+  const storage = known.checks.find((check) => check.criterion === "انباری");
+  assert.equal(parking.state, "pass");
+  assert.equal(elevator.state, "pass");
+  assert.equal(storage.state, "unknown");
+
+  const unknownParking = unknown.checks.find((check) => check.criterion === "پارکینگ");
+  assert.equal(unknownParking.state, "unknown");
+  assert.equal(unknown.eligibility, "unknown");
 });
 
 test("matching keeps unknown parking separate from pass and fail", () => {
