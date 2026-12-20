@@ -278,3 +278,12 @@ The Owner approved external transmission of synthetic-only prompts/test data. Th
 - CI run #1040 was pending at documentation time. Do not claim test success until completed.
 
 WP1-T remains incomplete until code review, CI, resource setup, live synthetic-only model test, and security verification pass. WP1-P remains a separate mandatory production gate. No production code, DB, schema, migration, real-data access, APK build, merge, or deployment was authorized by this status note.
+
+
+## 11. WP1-T hardening status — 2026-12-20
+
+The synthetic test Worker now normalizes Persian and Arabic-Indic digits before screening common Iranian mobile numbers. Tests cover both forms. The guard remains incomplete PII detection; real names, addresses, prices, documents, contact details, and all real business/customer data remain prohibited in prompts.
+
+Provider retention is documented: `store: false` does not disable default abuse-monitoring retention (up to 30 days). Synthetic-only data is therefore mandatory.
+
+Worker mocked-provider tests passed on commit `fe0b6516a60d97650a9c7e8079f904e3c44753d1`. Flutter static analysis passed on that run, but Flutter regression tests were cancelled when a later push superseded the run. CI for the latest branch head is pending. WP1-T is not complete until current CI, review, live synthetic-only model evaluation, and security verification pass. WP1-P remains separate and mandatory for real data.
