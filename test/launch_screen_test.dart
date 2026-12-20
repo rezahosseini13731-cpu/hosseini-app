@@ -7,13 +7,15 @@ import 'package:hosseini_app/app/screens/launch_screen.dart';
 import 'package:hosseini_app/app/shell/app_shell.dart';
 
 Future<void> pumpUntilLogoReady(WidgetTester tester) async {
-  final launchContext = tester.element(find.byType(LaunchScreen));
-  // Asset decoding uses the real image codec; warm the same cache entry before
-  // advancing fake time so the widget's own precache completion is deterministic.
-  await tester.runAsync(() async {
-    await precacheImage(const AssetImage('logo.png'), launchContext);
-  });
-  await tester.pumpAndSettle(const Duration(milliseconds: 1));
+  // Advance in small slices until the asset decoder completes, then flush the
+  // ready-state rebuild at zero fake time so the launch timer starts at t=0.
+  for (var attempt = 0;
+      attempt < 100 && find.byType(Image).evaluate().isEmpty;
+      attempt++) {
+    await tester.pump(const Duration(milliseconds: 10));
+    await tester.pump();
+    await tester.pump();
+  }
   expect(find.byType(Image), findsOneWidget);
 }
 
