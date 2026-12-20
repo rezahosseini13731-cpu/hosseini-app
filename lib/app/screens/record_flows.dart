@@ -823,18 +823,17 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
   }
 
   bool _belongsInCurrentArchiveView(PropertyRecord property) {
-    const archivedPropertyStatuses = {'فروخته‌شده', 'اجاره‌رفته', 'متوقف', 'بایگانی'};
+    const archivedStatuses = {'فروخته‌شده', 'اجاره‌رفته', 'متوقف', 'بایگانی'};
     final linked = DemoRecords.instance.offersFor(property.id);
     final relevant = _offersInCurrentDealFilter(property);
     if (relevant.isEmpty) {
-      return linked.isEmpty &&
-          archivedPropertyStatuses.contains(property.status) == archiveView;
+      return linked.isEmpty && archivedStatuses.contains(property.status) == archiveView;
     }
-    // Once a property has offers, its file placement is determined only by
-    // the selected offer type(s), never by the property's independent status.
+    // The archive view groups inactive and completed offers without merging
+    // their distinct business statuses. Placement is still offer-level.
     return archiveView
-        ? relevant.any((offer) => offer.status == 'بایگانی')
-        : relevant.any((offer) => offer.status != 'بایگانی');
+        ? relevant.any((offer) => archivedStatuses.contains(offer.status))
+        : relevant.any((offer) => !archivedStatuses.contains(offer.status));
   }
 
   bool _matchesStatusFilter(PropertyRecord property) {
@@ -846,10 +845,11 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
   }
 
   String priceFor(PropertyRecord property) {
+    const archivedStatuses = {'فروخته‌شده', 'اجاره‌رفته', 'متوقف', 'بایگانی'};
     final selected = _offersInCurrentDealFilter(property)
         .where((offer) => archiveView
-            ? offer.status == 'بایگانی'
-            : offer.status != 'بایگانی')
+            ? archivedStatuses.contains(offer.status)
+            : !archivedStatuses.contains(offer.status))
         .toList(growable: false);
     return selected.isEmpty ? '' : selected.first.price;
   }
