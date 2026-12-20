@@ -102,7 +102,7 @@ For a common percentage whole, validate the total against the agreed 100% (or an
 
 If the agreement uses an unusual alternative basis (such as monetary value or a separately negotiated entitlement), record that basis explicitly rather than forcing it into the customary percentage model.
 
-### 4.2 Validation principles
+### 4.4 Validation principles
 
 - Store the agreed values as entered, with precision and units explicitly defined in the later technical contract.
 - If the chosen basis is a percentage of one common whole, validate the total against 100% (or the explicitly declared total) and show any missing remainder as incomplete; never auto-normalize.
@@ -112,7 +112,7 @@ If the agreement uses an unusual alternative basis (such as monetary value or a 
 - Keep owner-side allocation distinct from each owner's distribution within that side.
 - Changes to an allocation after agreement execution require a dated revision/change record and appropriate approval evidence; do not overwrite the old value.
 
-### 4.3 Units and common areas
+### 4.5 Units and common areas
 
 The detailed schedule may eventually need:
 - unit identifier / floor / building block;
