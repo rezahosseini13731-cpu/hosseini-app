@@ -28,6 +28,8 @@ class IndependentComparisonTests(unittest.TestCase):
     def test_dated_cost_rates_and_estimator(self):
         self.assertAlmostEqual(b.estimate_cost_usd("Groq",1_000_000,1_000_000),0.53)
         self.assertAlmostEqual(b.estimate_cost_usd("Cloudflare",1_000_000,1_000_000),0.4605)
+        self.assertEqual(b.PRICE_PER_MILLION["Groq"],{"input":0.17,"output":0.36})
+        self.assertEqual(b.PRICE_PER_MILLION["Cloudflare"],{"input":0.0605,"output":0.40})
     def test_provider_ids_and_endpoints(self):
         self.assertEqual(b.PROVIDERS["Groq"]["model"],"openai/gpt-oss-20b")
         self.assertEqual(b.PROVIDERS["Cloudflare"]["model"],"@cf/zai-org/glm-4.7-flash")
