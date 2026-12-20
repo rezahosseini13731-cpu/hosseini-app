@@ -271,7 +271,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('home-date-button')));
     await tester.pumpAndSettle();
-    expect(find.text('پیگیری‌ها'), findsOneWidget);
+    expect(find.byKey(const Key('follow-ups-screen')), findsOneWidget);
+    // The destination AppBar and the page section heading intentionally share this label.
+    expect(find.text('پیگیری‌ها'), findsNWidgets(2));
   });
 
   testWidgets('files workspace shows all categories, filters, and both layouts', (tester) async {
