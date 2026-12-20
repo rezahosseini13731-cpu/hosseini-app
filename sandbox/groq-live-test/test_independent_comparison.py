@@ -19,10 +19,15 @@ class IndependentComparisonTests(unittest.TestCase):
         x=next(x for x in b.CASES if x["id"]=="C03")
         self.assertEqual(x["fa_expected"],{"name":"سارا"})
         self.assertEqual(x["en_expected"],{"name":"Sara"})
-    def test_followup_contains_history(self):
+    def test_followup_contains_language_matched_history(self):
         x=next(x for x in b.CASES if x["id"]=="C07")
         self.assertEqual(len(x["fa_messages"]),3)
         self.assertEqual(len(x["en_messages"]),3)
+        self.assertIn("متوجه شدم",x["fa_messages"][1]["content"])
+        self.assertIn("Understood",x["en_messages"][1]["content"])
+    def test_dated_cost_rates_and_estimator(self):
+        self.assertAlmostEqual(b.estimate_cost_usd("Groq",1_000_000,1_000_000),0.53)
+        self.assertAlmostEqual(b.estimate_cost_usd("Cloudflare",1_000_000,1_000_000),0.4605)
     def test_provider_ids_and_endpoints(self):
         self.assertEqual(b.PROVIDERS["Groq"]["model"],"openai/gpt-oss-20b")
         self.assertEqual(b.PROVIDERS["Cloudflare"]["model"],"@cf/zai-org/glm-4.7-flash")
