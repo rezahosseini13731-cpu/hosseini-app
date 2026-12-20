@@ -485,6 +485,9 @@ class DemoRecords extends ChangeNotifier {
     _validateOffer(deal: value.deal, price: value.price, status: value.status);
     final previous = offers[index];
     if (previous == value) return;
+    if (previous.status == 'بایگانی' && value.status != 'بایگانی') {
+      value = value.copyWith(clearArchiveMetadata: true);
+    }
     _offerUndoStates.putIfAbsent(value.id, () => <OfferRecord>[]).add(previous);
     offers[index] = value;
     _recordOfferActivity(value.id, 'پیشنهاد ویرایش شد',
@@ -2679,9 +2682,12 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
   late String deal = widget.existing?.deal ?? 'فروش';
   late String status = widget.existing?.status ?? 'فعال';
 
-  List<String> get statuses => deal == 'فروش'
-      ? ['فعال', 'متوقف', 'فروخته‌شده', 'ناموجود', 'بایگانی']
-      : ['فعال', 'متوقف', 'اجاره‌رفته', 'ناموجود', 'بایگانی'];
+  List<String> get statuses => [
+    ...(deal == 'فروش'
+        ? ['فعال', 'متوقف', 'فروخته‌شده', 'ناموجود']
+        : ['فعال', 'متوقف', 'اجاره‌رفته', 'ناموجود']),
+    if (widget.existing?.status == 'بایگانی') 'بایگانی',
+  ];
 
   @override
   void dispose() {
@@ -2744,8 +2750,11 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
             key: const Key('offer-status'),
             initialValue: status,
             decoration: const InputDecoration(labelText: 'وضعیت این پیشنهاد'),
-            items: statuses.map((value) =>
-              DropdownMenuItem(value: value, child: Text(value))).toList(),
+            items: statuses.map((value) => DropdownMenuItem(
+              value: value,
+              enabled: value != 'بایگانی' || widget.existing?.status == 'بایگانی',
+              child: Text(value),
+            )).toList(),
             onChanged: (value) => setState(() => status = value ?? status),
           ),
           const SizedBox(height: 22),
