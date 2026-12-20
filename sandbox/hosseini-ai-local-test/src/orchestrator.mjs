@@ -1,5 +1,7 @@
-import { parseMessage } from "./parser.mjs";
+import { createModelAdapter } from "./model-adapter.mjs";
 import { executeTool } from "./tools.mjs";
+
+const modelAdapter = createModelAdapter("mock");
 
 const DENY_BY_DEFAULT_CONTEXT = Object.freeze({
   environment: "synthetic",
@@ -39,7 +41,7 @@ function formatToolAnswer(tool, data) {
 }
 
 export function handleMessage(message, context = DENY_BY_DEFAULT_CONTEXT) {
-  const parsed = parseMessage(message);
+  const parsed = modelAdapter.parse(message);
 
   if (parsed.intent === "general_chat") {
     return response("ok", parsed.intent, "سلام! آماده‌ام با فایل‌های ساختگی آزمایش را شروع کنیم.");
