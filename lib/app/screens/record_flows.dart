@@ -837,6 +837,14 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
         : relevant.any((offer) => offer.status != 'بایگانی');
   }
 
+  bool _matchesStatusFilter(PropertyRecord property) {
+    if (statusFilter == 'همه وضعیت‌ها') return true;
+    final relevant = _offersInCurrentDealFilter(property);
+    return relevant.isEmpty
+        ? property.status == statusFilter
+        : relevant.any((offer) => offer.status == statusFilter);
+  }
+
   String priceFor(PropertyRecord property) {
     final selected = _offersInCurrentDealFilter(property)
         .where((offer) => archiveView
@@ -853,7 +861,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
       return global ? matches(p) :
         (dealFilter == 'همه معاملات' || DemoRecords.instance.offersFor(p.id).any((offer) => offer.deal == dealFilter)) &&
         (typeFilter == 'همه' || p.type == typeFilter) &&
-        (statusFilter == 'همه وضعیت‌ها' || p.status == statusFilter) &&
+        _matchesStatusFilter(p) &&
         (query.trim().isEmpty || matches(p));
     }).toList();
     if (sortBy == 'قیمت') {
@@ -1037,7 +1045,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
         if (globalSearch) return matches(p);
         return (dealFilter == 'همه معاملات' ||
                 DemoRecords.instance.offersFor(p.id).any((offer) => offer.deal == dealFilter)) &&
-            (statusFilter == 'همه وضعیت‌ها' || p.status == statusFilter) &&
+            _matchesStatusFilter(p) &&
             (query.trim().isEmpty || matches(p));
       }).toList(growable: false);
       final counts = <String, int>{
