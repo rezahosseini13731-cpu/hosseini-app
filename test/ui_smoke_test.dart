@@ -116,7 +116,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const HosseiniApp());
+    await tester.pumpWidget(const HosseiniApp(showLaunch: false));
     await tester.pumpAndSettle();
 
     final pageFinder = find.byKey(const Key('app-main-pages'));
@@ -131,6 +131,48 @@ void main() {
     expect(find.text('آگهی‌های فعال'), findsOneWidget);
     expect(find.byKey(const Key('nav-destination-home')), findsOneWidget);
     expect(find.byKey(const Key('nav-create-action')), findsOneWidget);
+  });
+
+  testWidgets('dashboard header and assistant use the unframed mascot asset', (tester) async {
+    await pumpAppShell(tester);
+
+    final header = find.byKey(const Key('home-brand-avatar'));
+    expect(header, findsOneWidget);
+    final headerImage = tester.widget<Image>(
+      find.byKey(const Key('home-brand-logo')),
+    );
+    expect(headerImage.width, 44);
+    expect(headerImage.height, 44);
+    expect(headerImage.fit, BoxFit.contain);
+    expect(headerImage.filterQuality, FilterQuality.high);
+
+    final assistant = find.byKey(const Key('assistant-entry-button'));
+    expect(assistant, findsOneWidget);
+    final assistantImage = tester.widget<Image>(
+      find.byKey(const Key('assistant-mascot-image')),
+    );
+    expect(assistantImage.width, 54);
+    expect(assistantImage.height, 54);
+    expect(assistantImage.fit, BoxFit.contain);
+    expect(assistantImage.filterQuality, FilterQuality.high);
+
+    for (final surface in [header, assistant]) {
+      expect(find.descendant(of: surface, matching: find.byType(ClipOval)), findsNothing);
+      expect(find.descendant(of: surface, matching: find.byType(CircleAvatar)), findsNothing);
+      final decorations = tester.widgetList<DecoratedBox>(
+        find.descendant(of: surface, matching: find.byType(DecoratedBox)),
+      );
+      expect(
+        decorations.where((item) =>
+          item.decoration is BoxDecoration &&
+          (item.decoration as BoxDecoration).shape == BoxShape.circle),
+        isEmpty,
+      );
+    }
+
+    await tester.tap(assistant);
+    await tester.pumpAndSettle();
+    expect(find.text('HOSSEINI AI'), findsOneWidget);
   });
 
   testWidgets('Persian Material localizations are available', (tester) async {
@@ -781,7 +823,7 @@ void main() {
       reason: 'Saving an edit must return to the property detail, not discard its route.');
   });
 
-  testWidgets('assistant orb remains tappable with content extended behind the dock', (tester) async {
+  testWidgets('assistant mascot remains tappable with content extended behind the dock', (tester) async {
     await pumpAppShell(tester);
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
     expect(scaffold.extendBody, isTrue);
