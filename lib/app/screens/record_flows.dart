@@ -806,20 +806,34 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
     ].join(' ').toLowerCase().contains(query.trim().toLowerCase());
   }
 
-  String priceFor(PropertyRecord p) {
-    final linked = DemoRecords.instance.offersFor(p.id);
-    final selected = dealFilter == 'همه معاملات'
+  List<OfferRecord> _offersInCurrentDealFilter(PropertyRecord property) {
+    final linked = DemoRecords.instance.offersFor(property.id);
+    return dealFilter == 'همه معاملات'
         ? linked
-        : linked.where((offer) => offer.deal == dealFilter).toList();
+        : linked.where((offer) => offer.deal == dealFilter).toList(growable: false);
+  }
+
+  bool _belongsInCurrentArchiveView(PropertyRecord property) {
+    const archivedPropertyStatuses = {'فروخته‌شده', 'اجاره‌رفته', 'متوقف', 'بایگانی'};
+    final linked = DemoRecords.instance.offersFor(property.id);
+    final relevant = _offersInCurrentDealFilter(property);
+    final propertyArchived = archivedPropertyStatuses.contains(property.status);
+    if (relevant.isEmpty) return linked.isEmpty && (propertyArchived == archiveView);
+    if (archiveView) return propertyArchived || relevant.any((offer) => offer.status == 'بایگانی');
+    return !propertyArchived && relevant.any((offer) => offer.status != 'بایگانی');
+  }
+
+  String priceFor(PropertyRecord p) {
+    final selected = _offersInCurrentDealFilter(p)
+        .where((offer) => archiveView ? offer.status == 'بایگانی' : offer.status != 'بایگانی')
+        .toList(growable: false);
     return selected.isEmpty ? '' : selected.first.price;
   }
 
   List<PropertyRecord> results(List<PropertyRecord> all) {
     final global = query.trim().isNotEmpty && !searchWithinFilters;
-    const archivedStatuses = {'فروخته‌شده', 'اجاره‌رفته', 'متوقف', 'بایگانی'};
     final found = all.where((p) {
-      final isArchived = archivedStatuses.contains(p.status);
-      if (isArchived != archiveView) return false;
+      if (!_belongsInCurrentArchiveView(p)) return false;
       return global ? matches(p) :
         (dealFilter == 'همه معاملات' || DemoRecords.instance.offersFor(p.id).any((offer) => offer.deal == dealFilter)) &&
         (typeFilter == 'همه' || p.type == typeFilter) &&
@@ -999,13 +1013,11 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
     builder: (context, _) {
       final all = DemoRecords.instance.properties;
       final rows = results(all);
-      const archivedStatuses = {'فروخته‌شده', 'اجاره‌رفته', 'متوقف', 'بایگانی'};
       final globalSearch = query.trim().isNotEmpty && !searchWithinFilters;
-      // Category counts use the same search/filter rules as the result list,
+      // Category counts use the same offer-level archive scope as the result list,
       // but intentionally omit the selected category so every tile stays useful.
       final categoryBase = all.where((p) {
-        final isArchived = archivedStatuses.contains(p.status);
-        if (isArchived != archiveView) return false;
+        if (!_belongsInCurrentArchiveView(p)) return false;
         if (globalSearch) return matches(p);
         return (dealFilter == 'همه معاملات' ||
                 DemoRecords.instance.offersFor(p.id).any((offer) => offer.deal == dealFilter)) &&
@@ -1191,7 +1203,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
             showSelectedIcon: false,
             segments: const [
               ButtonSegment(value: false, label: Text('فایل‌های فعال')),
-              ButtonSegment(value: true, label: Text('بایگانی همه املاک')),
+              ButtonSegment(value: true, label: Text('بایگانی پیشنهادها')),
             ],
             selected: {archiveView},
             onSelectionChanged: (value) => setState(() {
@@ -1229,7 +1241,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
             children: [
               if (archiveView) InputChip(
                 key: const Key('files-filter-archive'),
-                label: const Text('بایگانی همه املاک'),
+                label: const Text('بایگانی پیشنهادها و پرونده‌های قدیمی'),
                 deleteIcon: const Icon(
                   Icons.close_rounded,
                   size: 18,
@@ -2311,6 +2323,9 @@ class _PropertyGalleryScreenState extends State<_PropertyGalleryScreen> {
   );
 }
 
+String _offerFaDigits(int value) => value.toString().replaceAllMapped(
+  RegExp(r'\\d'), (match) => '۰۱۲۳۴۵۶۷۸۹'[int.parse(match.group(0)!)]);
+
 String _formatOfferArchiveDate(DateTime date) =>
     JalaliDate.fromGregorian(date).formatted;
 
@@ -2368,7 +2383,7 @@ class _OfferArchiveJalaliDateDialogState extends State<_OfferArchiveJalaliDateDi
       content: SizedBox(width: 320, child: Column(mainAxisSize: MainAxisSize.min, children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           IconButton(tooltip: 'ماه قبل', onPressed: () => _moveMonth(-1), icon: const Icon(Icons.chevron_left)),
-          Text('${_offerJalaliMonths[month - 1]} ${JalaliDate.fromGregorian(DateTime(year + 621, 3, 15)).year == year ? year : year}',
+          Text('${_offerJalaliMonths[month - 1]} ${_offerFaDigits(year)}',
             style: const TextStyle(fontWeight: FontWeight.w700)),
           IconButton(tooltip: 'ماه بعد', onPressed: () => _moveMonth(1), icon: const Icon(Icons.chevron_right)),
         ]),
@@ -2397,7 +2412,7 @@ class _OfferArchiveJalaliDateDialogState extends State<_OfferArchiveJalaliDateDi
                 shape: const CircleBorder(),
               ),
               onPressed: !inMonth || disabled ? null : () => Navigator.pop(context, normalized),
-              child: Text(j.day.toString()),
+              child: Text(_offerFaDigits(j.day)),
             );
           },
         )),
