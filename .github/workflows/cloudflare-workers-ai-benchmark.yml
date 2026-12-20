@@ -1,0 +1,66 @@
+name: HOSSEINI AI — Cloudflare Workers AI Synthetic Benchmark
+
+on:
+  push:
+    branches:
+      - feat/cloudflare-workers-ai-benchmark-20261221
+    paths:
+      - '.github/workflows/cloudflare-workers-ai-benchmark.yml'
+      - 'sandbox/groq-live-test/cloudflare_compare.py'
+      - 'sandbox/groq-live-test/test_cloudflare_compare.py'
+  workflow_dispatch:
+    inputs:
+      run_cloudflare_comparison:
+        description: "Run 20 matched Persian/English pairs (maximum 40 API calls)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hosseini-cloudflare-workers-ai-benchmark
+  cancel-in-progress: false
+
+jobs:
+  offline-validation:
+    name: Validate Cloudflare harness without API calls
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Run offline tests
+        run: python3 -m unittest sandbox/groq-live-test/test_cloudflare_compare.py -v
+
+  cloudflare-live:
+    name: Run bounded Cloudflare Workers AI comparison
+    if: github.event_name == 'workflow_dispatch' && inputs.run_cloudflare_comparison == true
+    needs: offline-validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Require secrets without displaying them
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::CLOUDFLARE_API_TOKEN is missing"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::CLOUDFLARE_ACCOUNT_ID is missing"; exit 1; }
+      - name: Run synthetic paired comparison
+        run: python3 sandbox/groq-live-test/cloudflare_compare.py
+      - name: Upload sanitized synthetic results
+        if: always() && hashFiles('cloudflare-language-comparison-results.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: hosseini-cloudflare-language-comparison
+          path: cloudflare-language-comparison-results.json
+          retention-days: 7
+          if-no-files-found: error
