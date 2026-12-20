@@ -102,8 +102,8 @@ def provider_error_detail(exc: urllib.error.HTTPError) -> str:
   detail=" ".join(str(x) for x in (code,message) if x)
  except Exception:
   detail=""
- detail=re.sub(r"(?i)bearer\\s+[A-Za-z0-9._-]+","Bearer [REDACTED]",detail)
- detail=re.sub(r"(?i)(api[_ -]?key|authorization)(\\s*[:=]\\s*)[^\\s,;]+",r"\\1\\2[REDACTED]",detail)
+ detail=re.sub(r"(?i)bearer\s+[A-Za-z0-9._-]+","Bearer [REDACTED]",detail)
+ detail=re.sub(r"(?i)(api[_ -]?key|authorization)(\s*[:=]\s*)[^\s,;]+",r"\1\2[REDACTED]",detail)
  detail=re.sub(r"sk-[A-Za-z0-9_-]{8,}","[REDACTED]",detail)
  return detail[:180] or "provider_error_body_unavailable"
 
