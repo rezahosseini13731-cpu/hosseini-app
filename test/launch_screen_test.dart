@@ -77,6 +77,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1));
     expect(find.byType(AppShell), findsOneWidget);
     await tester.pump(LaunchTiming.fadeOut);
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey<String>('launch-splash')), findsNothing);
     expect(find.byKey(const Key('app-main-pages')), findsOneWidget);
   });
