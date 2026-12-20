@@ -2777,3 +2777,14 @@ For latest AI branch head `c0ba9e1fe52d8059edf3052472412f70cfd4209d`:
 - Code commits: `ace38077912e27c5b79c7cdc706a87bc403f7ced` (endpoint restriction), `08c8e7beeb780b3297db85c42ddd805c6f57d411` (allowlist tests), `26554aefb722d3cc546b8e4a29270f4f0672fefc` (README).
 - CI run #1051's Worker job passed, but the Flutter job was cancelled by the subsequent security-hardening push. Run #1052 was likewise superseded/cancelled. Latest full verification is run #1053 on head `08c8e7beeb780b3297db85c42ddd805c6f57d411`; it was queued at the time of this entry.
 - PR #6 remains Draft/Open and mergeable. No merge, deployment, provider request, payment, or APK build has occurred.
+
+
+---
+
+## 27. Prevent token forwarding through endpoint redirects — 2026-12-20
+
+- The Flutter HTTP client now disables automatic redirects on the request carrying the Owner test token. This complements the HTTPS `*.workers.dev` host allowlist and URL user-info rejection.
+- Code commit: `b953298339b3e8e7f0c7b7c7c5bfce719b921587`.
+- PR #6 updated to document this safeguard. Latest branch head at entry time: `b953298339b3e8e7f0c7b7c5bfce719b921587`.
+- CI run #1054 was superseded by this final hardening commit; a new run is required on the exact latest head. Worker test job passed in #1054; Flutter validation was still running when superseded.
+- No provider request, payment, account/secret creation, Cloudflare provisioning/deployment, APK build, merge, or release.
