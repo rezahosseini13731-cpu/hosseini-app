@@ -131,6 +131,7 @@ void main() {
     expect(find.text('آگهی‌های فعال'), findsOneWidget);
     expect(find.byKey(const Key('nav-destination-home')), findsOneWidget);
     expect(find.byKey(const Key('nav-create-action')), findsOneWidget);
+    expect(find.byTooltip('پیگیری‌ها'), findsNothing);
   });
 
   testWidgets('dashboard header and assistant use the unframed mascot asset', (tester) async {
@@ -253,17 +254,19 @@ void main() {
     expect(find.byKey(Key('active-listing-$secondId')), findsOneWidget);
   });
 
-  testWidgets('five-position navigation opens files and follow-ups destinations', (tester) async {
+  testWidgets('three-position navigation keeps follow-ups accessible from the home calendar', (tester) async {
     await pumpAppShell(tester);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('nav-destination-people')), findsOneWidget);
-    expect(find.byKey(const Key('nav-destination-followups')), findsOneWidget);
+    expect(find.byKey(const Key('nav-destination-followups')), findsNothing);
     expect(find.byTooltip('فایل‌ها'), findsOneWidget);
-    expect(find.byTooltip('پیگیری‌ها'), findsOneWidget);
+    expect(find.byTooltip('پیگیری‌ها'), findsNothing);
     await tester.tap(find.byKey(const Key('nav-destination-files')));
     await tester.pumpAndSettle();
     expect(find.text('فایل‌ها'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('nav-destination-followups')));
+    await tester.tap(find.byKey(const Key('nav-destination-home')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('home-date-button')));
     await tester.pumpAndSettle();
     expect(find.text('پیگیری‌ها'), findsAtLeastNWidgets(1));
   });
@@ -285,12 +288,18 @@ void main() {
     expect(find.text('همه معاملات'), findsOneWidget);
     expect(find.text('فروش'), findsWidgets);
     expect(find.text('اجاره'), findsWidgets);
+    expect(find.text('پرونده املاک'), findsNothing);
+    expect(find.text('جست‌وجو و مدیریت فایل‌ها'), findsNothing);
 
     await tester.tap(find.byKey(const Key('files-category-مسکونی')));
     await tester.pumpAndSettle();
     // The explicit fixture above must remain visible after changing card layout.
     expect(find.text('آگهی مسکونی تست'), findsOneWidget);
     expect(find.text('فایلی با این مشخصات پیدا نشد.'), findsNothing);
+    final propertyId = DemoRecords.instance.properties.firstWhere(
+      (item) => item.title == 'آگهی مسکونی تست',
+    ).id;
+    expect(find.byKey(Key('files-property-plaque-$propertyId')), findsOneWidget);
 
     await scrollFormTo(tester, find.byIcon(Icons.view_list_rounded));
     await tester.tap(find.byIcon(Icons.view_list_rounded));

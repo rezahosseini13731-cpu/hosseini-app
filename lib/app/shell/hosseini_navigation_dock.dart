@@ -36,11 +36,6 @@ class HosseiniNavigationDock extends StatelessWidget {
       icon: Icons.people_outline_rounded,
       selectedIcon: Icons.people_rounded,
     ),
-    _DockItemData(
-      label: 'پیگیری‌ها',
-      icon: Icons.event_note_outlined,
-      selectedIcon: Icons.event_note_rounded,
-    ),
   ];
 
   @override
@@ -125,8 +120,6 @@ class HosseiniNavigationDock extends StatelessWidget {
         return 'files';
       case 2:
         return 'people';
-      case 3:
-        return 'followups';
       default:
         throw RangeError.index(index, _items);
     }

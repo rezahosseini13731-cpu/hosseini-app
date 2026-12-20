@@ -195,17 +195,20 @@ class _AppShellState extends State<AppShell> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Transform.translate(
-                    offset: const Offset(-2, 0),
+                    offset: const Offset(-2, -4),
                     child: _AssistantButton(onTap: _openAssistant),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: HosseiniNavigationDock(
-                      selectedIndex: index,
-                      onDestinationSelected: (destination) {
-                        setState(() => index = destination);
-                      },
-                      onCreatePressed: _openCreateSheet,
+                    child: Transform.translate(
+                      offset: const Offset(0, -4),
+                      child: HosseiniNavigationDock(
+                        selectedIndex: index,
+                        onDestinationSelected: (destination) {
+                          setState(() => index = destination);
+                        },
+                        onCreatePressed: _openCreateSheet,
+                      ),
                     ),
                   ),
                 ],
