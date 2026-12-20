@@ -147,24 +147,28 @@ def evaluate(case: dict[str, Any], token: str, account_id: str, counter: list[in
         "normalizations_applied": [], "raw_passed": False, "passed": False,
         "raw_reasons": [], "reasons": [], "skipped": False,
     }
+    # Catch provider/request failures only. Evaluator programming errors must fail the
+    # workflow loudly instead of being misreported as model-quality failures.
     try:
         result = call_model(case["prompt"], token, account_id, counter)
-        name, raw_args = result["name"], result["arguments"]
-        row["actual_tool"] = name
-        row["raw_arguments"] = raw_args
-        if name != case["tool"]:
-            row["raw_reasons"].append("tool_selection_mismatch")
-            row["reasons"].append("tool_selection_mismatch")
-        raw_errors = argument_errors(raw_args, case["expected"])
-        row["raw_reasons"].extend(raw_errors)
-        normalized, applied = normalize_tool_arguments(name, raw_args)
-        row["actual_arguments"] = normalized
-        row["normalizations_applied"] = applied
-        row["reasons"].extend(normalized_argument_errors(normalized, case["expected"]))
-    except Exception as exc:
+    except RuntimeError as exc:
         message = str(exc)[:260]
         row["raw_reasons"].append(message)
         row["reasons"].append(message)
+        return row
+
+    name, raw_args = result["name"], result["arguments"]
+    row["actual_tool"] = name
+    row["raw_arguments"] = raw_args
+    if name != case["tool"]:
+        row["raw_reasons"].append("tool_selection_mismatch")
+        row["reasons"].append("tool_selection_mismatch")
+    raw_errors = base_argument_errors(raw_args, case["expected"])
+    row["raw_reasons"].extend(raw_errors)
+    normalized, applied = normalize_tool_arguments(name, raw_args)
+    row["actual_arguments"] = normalized
+    row["normalizations_applied"] = applied
+    row["reasons"].extend(normalized_argument_errors(normalized, case["expected"]))
     row["raw_passed"] = not row["raw_reasons"]
     row["passed"] = not row["reasons"]
     return row

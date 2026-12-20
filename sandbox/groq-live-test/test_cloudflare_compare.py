@@ -3,7 +3,9 @@ import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from cloudflare_compare import MODEL, MAX_API_CALLS, sanitize_error, skipped_case, normalize_tool_arguments, normalized_argument_errors
+from unittest.mock import patch
+
+from cloudflare_compare import MODEL, MAX_API_CALLS, sanitize_error, skipped_case, normalize_tool_arguments, normalized_argument_errors, evaluate
 from compare_languages import PAIRS
 
 class CloudflareBenchmarkTests(unittest.TestCase):
@@ -44,6 +46,24 @@ class CloudflareBenchmarkTests(unittest.TestCase):
     def test_real_location_misrecognition_is_not_hidden_by_aliases(self):
         actual, _ = normalize_tool_arguments("search_properties", {"location": "محمدیه"})
         self.assertEqual(normalized_argument_errors(actual, {"location": "محمودیه"}), ["argument_mismatch:location"])
+
+    def test_evaluate_scores_valid_model_arguments_without_name_error(self):
+        case = {"id": "FA03", "prompt": "synthetic", "tool": "search_people", "expected": {"name": "سارا"}}
+        model_result = {"name": "search_people", "arguments": {"name": "سارا"}}
+        with patch("cloudflare_compare.call_model", return_value=model_result):
+            row = evaluate(case, "unused", "unused", [0])
+        self.assertTrue(row["raw_passed"])
+        self.assertTrue(row["passed"])
+        self.assertEqual(row["reasons"], [])
+
+    def test_evaluate_does_not_hide_unexpected_evaluator_errors(self):
+        case = {"id": "FA03", "prompt": "synthetic", "tool": "search_people", "expected": {"name": "سارا"}}
+        model_result = {"name": "search_people", "arguments": {"name": "سارا"}}
+        with patch("cloudflare_compare.call_model", return_value=model_result), patch(
+            "cloudflare_compare.base_argument_errors", side_effect=NameError("simulated evaluator bug")
+        ):
+            with self.assertRaisesRegex(NameError, "simulated evaluator bug"):
+                evaluate(case, "unused", "unused", [0])
 
 if __name__ == "__main__":
     unittest.main()
