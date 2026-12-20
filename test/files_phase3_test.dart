@@ -255,4 +255,43 @@ void main() {
     expect(() => records.restorePausedProperty(1, 'فروخته‌شده'), throwsArgumentError);
     expect(() => records.restorePausedProperty(1, 'فعال'), throwsStateError);
   });
+
+  testWidgets('archive list and status filter follow the selected offer status', (tester) async {
+    final records = DemoRecords.instance;
+    records.addProperty(
+      const PropertyRecord(
+        id: 0,
+        title: 'Archive filter independence test',
+        type: 'اداری',
+        neighborhood: 'ونک',
+        size: '۱۲۰',
+        status: 'فعال',
+      ),
+      deal: 'فروش',
+      price: '۷۰ میلیارد تومان',
+    );
+    final property = records.properties.firstWhere(
+      (item) => item.title == 'Archive filter independence test');
+    final offer = records.offersFor(property.id).single;
+    records.archiveOffer(offer.id);
+
+    await pumpFilesPhase3(tester);
+    await scrollFilesTo(tester, find.text('بایگانی پیشنهادها'));
+    await tester.tap(find.text('بایگانی پیشنهادها'));
+    await tester.pumpAndSettle();
+
+    await scrollFilesTo(tester, find.text('Archive filter independence test'));
+    expect(find.text('Archive filter independence test'), findsWidgets);
+
+    await scrollFilesTo(tester, find.byKey(const Key('files-advanced-filters')));
+    await tester.tap(find.byKey(const Key('files-advanced-filters')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('files-status-option-بایگانی')));
+    await tester.tap(find.byKey(const Key('files-filter-apply')));
+    await tester.pumpAndSettle();
+
+    await scrollFilesTo(tester, find.text('Archive filter independence test'));
+    expect(find.text('Archive filter independence test'), findsWidgets);
+  });
+
 }
