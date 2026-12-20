@@ -45,7 +45,9 @@ Then use the returned `workers.dev` URL as the Flutter build-time endpoint:
 ## Limits and safety
 
 - The Worker accepts only `POST /v1/chat` and `GET /health`.
-- Request body is limited to 4 KiB; prompt length is limited to 1,200 characters.
+- Request body is streamed and capped at 4 KiB even when `Content-Length` is absent or inaccurate; prompt length is limited to 1,200 characters.
+- The Worker exposes no wildcard browser CORS policy. The supported client is the native Flutter app; browser-based cross-origin access is intentionally not enabled.
+- Required matching features are evaluated through a finite allowlist (parking, elevator, storage, and balcony/terrace aliases). Missing property data and unsupported feature names remain `unknown`; they are never treated as a pass.
 - Iranian mobile numbers (including Persian and Arabic-Indic digits) and email addresses are rejected to reduce accidental personal-data transfer. This is only a guardrail, not comprehensive PII detection; never enter real names, addresses, prices, documents, or other real business information.
 - The daily counter is capped at 40 requests per owner token using KV. KV counters are not atomic under concurrent requests; this is acceptable only for a low-volume, single-owner test lane and is not a production billing limiter.
 - Provider timeout is 15 seconds; output is capped at 500 tokens; Responses application-state storage is disabled with `store: false`. This does not disable default abuse-monitoring retention, which may retain API prompts/responses for up to 30 days. See https://developers.openai.com/api/docs/guides/your-data.
