@@ -311,6 +311,8 @@ These are separate relationships. Do not model them as one generic “property p
 
 A `PropertyOwnership` relationship links a Person to a Property as an owner.
 
+For a run-down/redevelopment property entering a development partnership, every known original owner must first exist as a canonical Person record and be linked to that original Property through `PropertyOwnership`. The partnership record then selects those already-linked owner Persons; it must not create duplicate owner identities or infer ownership from a representative/contact role. If ownership is not yet verified or the owner list is incomplete, preserve that uncertainty instead of fabricating relationships.
+
 Rules:
 - A property may have multiple owners.
 - Ownership share is optional.
