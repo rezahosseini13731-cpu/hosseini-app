@@ -20,7 +20,7 @@ This is a bounded first live-provider test, not the production assistant or a pe
 - No API key is stored in source, artifacts, or output.
 - Result artifact retention: 7 days.
 
-The benchmark measures tool selection, Persian clarification, deterministic calculations, unknown handling, refusal behavior, numeric fidelity, complete responses, and prompt-injection resistance. The current regression checks identify Persian range parsing as a specific risk, but they do not establish whether the model's overall Persian performance is weaker than its English performance; that requires a separately approved paired live comparison. T03, T05, T07, and the injection case are critical: all must pass, and the total must meet `BENCHMARK_MIN_PASS` (default 7/8). It is not a full Persian quality evaluation and does not activate the Flutter app.
+The benchmark measures tool selection, Persian clarification, deterministic calculations, unknown handling, refusal behavior, numeric fidelity, complete responses, and prompt-injection resistance. The current regression checks identify Persian range parsing as a specific risk. A separate paired language comparison is available through the manual workflow input `run_language_comparison`; it compares four matched Persian/English prompts (eight model requests, up to 16 API calls including retries), and checks tool selection plus exact argument parsing. It uses the same English system instruction for both prompt languages and canonical Persian database values, so it isolates user-prompt language more directly. This small synthetic sample is exploratory, not statistically conclusive, and does not measure overall language quality or response fluency. T03, T05, T07, and the injection case are critical: all must pass, and the total must meet `BENCHMARK_MIN_PASS` (default 7/8). It is not a full Persian quality evaluation and does not activate the Flutter app.
 
 ## Before running
 
@@ -31,7 +31,7 @@ The benchmark measures tool selection, Persian clarification, deterministic calc
 5. In this GitHub repository, open Settings → Secrets and variables → Actions → New repository secret. Set the name to GROQ_API_KEY and paste the key as its value.
 6. After this workflow is available on the repository's default branch, open Actions → HOSSEINI AI — Groq Synthetic Live Test → Run workflow. Set run_live_test to true and start it.
 
-The workflow is not triggered by pushes or pull requests. It runs offline validation and the live benchmark on a nightly schedule (03:17 UTC), or on manual dispatch when `run_live_test` is checked. GitHub activates scheduled runs only when this workflow exists on the repository's default branch. The live job also requires the offline tests to pass. Do not run it on a paid tier or if the Console does not clearly show the Free plan.
+The workflow is not triggered by pushes or pull requests. It runs offline validation on manual dispatch; the original Persian-only benchmark runs on the nightly schedule (03:17 UTC) or when `run_live_test` is checked, while the paired language comparison runs only when `run_language_comparison` is checked. GitHub activates scheduled runs only when this workflow exists on the repository's default branch. The live job also requires the offline tests to pass. Do not run it on a paid tier or if the Console does not clearly show the Free plan.
 
 ## Data handling
 
