@@ -132,6 +132,15 @@ Initial role examples explicitly present in the source documents:
 
 The exhaustive role catalogue, role-specific required fields, and role activation/deactivation lifecycle remain OPEN. Do not invent a deep role taxonomy for “Other people”.
 
+Additional approved identity and directory rules:
+- Creating a Person requires a non-empty, safely trimmed name and at least one genuine role. A whitespace-only or digits-only name is invalid.
+- Phone is optional for general Person creation. The distinct quick-customer creation flow requires full name and mobile number; do not generalize that requirement to every Person creation path.
+- The People directory has four role filters: Customers, Owners, Guards/Caretakers, and Other people. There is no “All people” filter; Customers is the default view. “Other people” is a catch-all, not a taxonomy to subdivide.
+- A person may appear in multiple role-based views, but every view opens the same canonical Person record.
+- A phone match is a warning/suggestion, not an automatic merge or universal creation block. If a number is intentionally shared, create a separate Person only after an explicit Owner choice; never silently merge or overwrite.
+- The Owner role/profile section is shown only when the person has an actual ownership relationship to a registered Property. Customer status does not imply Owner status.
+- Applicable role sections in the Person profile are independent accordions, all collapsed on first opening; only genuine roles are shown, and empty role sections are omitted.
+
 ### 4.3 ContactPoint and contact history
 
 **Status: APPROVED principles; detailed structure PROPOSED.**
@@ -170,7 +179,16 @@ The source documents approve or describe:
 - Customer requests/interests, sent property links, visits, negotiations, and follow-up history in the customer role section.
 - A quick-customer intake with full name and mobile required for that specific quick-create flow; optional budget range, desired area min/max, preferred areas, custom area, and company/occupation.
 
-Do not infer that the quick-create form's required fields are the universal minimum required fields for every Person creation path. Draft rules and required fields remain OPEN.
+Do not infer that the quick-create form's required fields are the universal minimum required fields for every Person creation path. General Person creation requires a non-empty name and at least one role; phone remains optional outside the quick-customer flow. Draft rules for other creation paths remain OPEN.
+
+The customer-information design scope is explicitly FROZEN by the Owner. Do not proactively expand or redesign its field catalogue. Its approved conceptual organization is:
+1. Purchase/rent need.
+2. Desired property characteristics.
+3. Budget and financial conditions.
+4. Preferred areas and priorities.
+5. Customer notes and constraints.
+
+The first need group has four approved core areas: transaction type (purchase, rent/lease, or both); need status (active or inactive/archived); purpose (residential use, investment, office use, commercial use, or other); and timing (immediate, within one month, one to three months, more than three months, or unknown). The selected property type controls which requirement fields are relevant; irrelevant fields must not appear as blank/disabled controls. Requirement fields are staff-entered and optional; missing/uncollected information remains unknown and must not block saving a customer profile. Exact customer-information expansion is prohibited unless the Owner explicitly asks to reopen it.
 
 **OPEN:** Final customer-stage vocabulary, priority model, profile field dictionary, and rules for draft/incomplete customer records.
 
@@ -192,7 +210,15 @@ Proposed conceptual fields:
 - optional notes
 - need lifecycle/status and timestamps
 
-The exact field dictionary, cardinality of each criterion, lifecycle, and which criteria are hard filters versus optional preferences require a separate matching/domain decision.
+The customer-information field scope above is frozen. The exact handling of multiple/changed needs, per-criterion validation and matching classification still requires a separate decision only where it is genuinely blocking; do not reopen the frozen customer field catalogue proactively.
+
+Approved need concepts:
+- transaction type: purchase, rent/lease, or both;
+- need status: active or inactive/archived;
+- purpose: residential use, investment, office use, commercial use, or other;
+- timing: immediate, within one month, one to three months, more than three months, or unknown;
+- property-specific requirement fields appear only when relevant to the selected property type and are staff-entered optional information.
+Unknown timing and missing facts remain explicit unknowns.
 
 Matching boundary already approved at product level:
 - Required filters determine eligibility.
@@ -240,7 +266,7 @@ Proposed common fields:
 
 The approved guided registration direction has six steps: category and transaction type; location; category-specific specifications; price/financial terms; owners/contacts/guard/viewing conditions; media/description/review/save.
 
-Incomplete records/drafts must be supported. The exact mandatory fields, category-specific dictionaries, and safe persistence mechanics are OPEN.
+Incomplete records/drafts must be supported, but a completely empty Property draft is rejected. A partial draft is accepted only when it contains at least one meaningful field or attachment. The exact mandatory fields for a valid partial draft, category-specific dictionaries, and safe persistence mechanics remain OPEN.
 
 ### 5.2 PropertyLocation
 
@@ -288,7 +314,9 @@ Rules:
 - A total above 100% is invalid.
 - A total below 100% means the ownership picture is incomplete; the remainder is unknown.
 - Never infer, auto-divide, normalize, or silently correct shares.
-- A primary property contact may be designated separately without deleting or hiding other owners.
+- One registered owner may be designated as the primary property contact while all other owners and ownership history remain visible.
+- Duplicate owner relationships for the same Person/Property pair are not allowed.
+- Participation intent is distinct from legal ownership; a person's intention to participate in a transaction must never create or imply an ownership relationship.
 
 Proposed fields:
 - property_id
@@ -298,6 +326,12 @@ Proposed fields:
 - relationship start/end or history references, if needed
 
 **OPEN:** Whether ownership changes require effective dates, evidence/attachments, explicit confirmation workflow, and a richer legal ownership representation. Do not assume the prototype's integer-percent field fully captures legal ownership.
+
+### 6.4 PropertyParticipation
+
+**Status: APPROVED distinction; exact model OPEN.**
+
+Participation intent is a separate concept from ownership. A person may express interest/intention to participate in a property transaction without being an owner. Do not store participation intent as an ownership share, do not create an ownership link from it, and do not infer legal authority from it. The exact participation states, evidence, and lifecycle remain OPEN.
 
 ### 6.2 PropertyRepresentation
 
@@ -371,6 +405,13 @@ Property status and Offer status must remain separate:
 - The latest Owner feedback requests one shared/global property archive; older per-category archive presentation is superseded.
 - Archive is reversible and preserves history; it is not deletion.
 
+**APPROVED property restore rule for a property whose current status is «متوقف»:** restoration requires an explicit destination choice:
+- «فعال» — return to active files with status فعال;
+- «ناموجود» — return to active files with status ناموجود;
+- «بایگانی» — move directly to the global archive without temporary activation.
+
+«فروخته‌شده» and «اجاره‌رفته» are not eligible for this paused-property restore operation. «ناموجود» remains distinct from archive and other lifecycle states. This rule does not authorize implementation changes in this task.
+
 **OPEN:** Full property-status and offer-status enumerations, legal/operational transition rules, and whether an offer can be reactivated after closure.
 
 ### 7.4 AdDraft
@@ -406,6 +447,8 @@ Important distinction from the owner feedback plan:
 - Those strings are descriptive notes only in that flow; they do not create, link, or mutate canonical Person/Property records.
 - Canonical relationship IDs must remain absent unless the owner explicitly selects/links the actual record through an approved flow.
 
+Both ordinary follow-up creation paths require a non-empty title and a future due date; an empty/invalid submission must not create a record. Free-text “person related” and “property related” values in the quick-follow-up composer are descriptive text only, not canonical links.
+
 Two reminder behaviors are approved and must not be conflated:
 1. **Standalone scheduled task:** title plus exact date/time; notification at that scheduled time; no CRM link required; not a confirmed appointment or visit.
 2. **Ordinary customer follow-up / office action:** due-day reminder at the start of the due day; appears in Home → برنامه روزانه; remains open until explicit completion; overdue items remain open.
@@ -429,6 +472,8 @@ Approved status principles:
 A customer viewing request is not a confirmed visit.
 
 - A request submitted through a shared property link begins as `در انتظار هماهنگی`.
+- Such a request must trigger a real push notification on the Owner's authorized Android/iOS phone, including when HOSSEINI is backgrounded/not open, subject to OS permission and connectivity. Tapping the push opens the exact request. Provider, retries/deduplication, lock-screen privacy, and multi-device behavior remain OPEN.
+- Push delivery, tapping, or dismissal never completes the underlying request/work item.
 - Owner coordination is required before it becomes a scheduled/confirmed visit.
 - Notification delivery or dismissal never completes the request.
 - A viewing request is an actionable incoming item, not an already confirmed appointment.
@@ -448,6 +493,7 @@ Proposed separation:
 Incoming match suggestions and customer viewing requests are not ordinary FollowUps until reviewed/converted.
 
 - System-generated match suggestions require Owner review before sharing; no automatic sending.
+- The incoming-item workflow remains a distinct authoritative concept even though the latest Owner feedback hides the visible «ورودی‌های جدید» section from the ordinary Follow-ups screen. Preserve incoming records and review history; a presentation change is not deletion.
 - Customer-submitted viewing requests require an actionable review/coordination path.
 - The latest Owner feedback removes the visible `ورودی‌های جدید` section from the ordinary Follow-ups screen but explicitly preserves underlying incoming records/history.
 - Do not delete incoming items to satisfy a UI presentation change.
@@ -545,6 +591,12 @@ The following invariants should become acceptance criteria when the Owner approv
 14. A match suggestion is not shared with a customer until the Owner explicitly approves sharing.
 15. Person, Property, Offer, FollowUp, Visit, and Audit histories retain their correct context and are not silently erased by UI filtering or archiving.
 16. A customer can retrieve only explicitly granted Property information through backend-enforced authorization.
+17. General Person creation requires a non-empty name and at least one role; phone is optional except in the specific quick-customer flow.
+18. The Owner role/profile section exists only when a real ownership relationship exists; customer status alone never implies ownership.
+19. Participation intent never creates or implies ownership.
+20. A completely empty Property draft is rejected; a partial draft requires at least one meaningful field or attachment.
+21. Paused-property restoration requires the explicit Owner-selected destination (active, unavailable, or archive); sold/rented properties are not eligible.
+22. A customer viewing request generates an Owner push alert, but notification delivery/dismissal never completes the request.
 17. AI-generated actions operate through typed, authorized tools and cannot bypass Owner approval gates.
 18. Offline synchronization never silently overwrites conflicting server/local changes.
 
@@ -614,6 +666,7 @@ No schema or implementation should proceed while a required decision remains unr
 ## 15. Recommended approval sequence
 
 1. **Approve or revise entity boundaries:** Person, Property, Offer, CustomerNeed, FollowUp, ViewingRequest, Visit.
+   - Customer information fields are already marked FROZEN in the Master Handoff; do not reopen or expand them unless the Owner explicitly requests it.
 2. **Approve relationship semantics:** Person roles, ownership, representation, property contacts, and customer needs.
 3. **Approve lifecycle separation:** Property vs Offer, Customer stage vs Need state, FollowUp vs Visit/Request, and archive vs deletion.
 4. **Approve typed field catalogues:** common Property fields, seven category-specific dictionaries, Offer financial terms, CustomerNeed criteria, and contact identifiers.
