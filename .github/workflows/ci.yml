@@ -13,11 +13,13 @@ on:
           - work/offer-archive-followup-20261220
           - work/home-files-ui-refinements-20261220
           - work/hosseini-ai-test-lane-20261220
+          - feat/cloudflare-agent-core-20261221
           - main
         default: work/hosseini-ai-test-lane-20261220
   pull_request:
     branches:
       - main
+      - work/hosseini-ai-test-lane-20261220
   push:
     branches:
       - work/foundation-hardening
@@ -26,6 +28,7 @@ on:
       - work/offer-archive-followup-20261220
       - work/home-files-ui-refinements-20261220
       - work/hosseini-ai-test-lane-20261220
+      - feat/cloudflare-agent-core-20261221
 
 permissions:
   contents: read
