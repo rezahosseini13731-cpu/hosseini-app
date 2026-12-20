@@ -6,7 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       run_live_test:
-        description: "Run the bounded live Groq test using synthetic fixtures only"
+        description: "Run the bounded Persian-only Groq benchmark using synthetic fixtures"
+        required: true
+        type: boolean
+        default: false
+      run_language_comparison:
+        description: "Run the paired Persian/English tool-parsing comparison (up to 16 API calls)"
         required: true
         type: boolean
         default: false
@@ -58,5 +63,35 @@ jobs:
         with:
           name: hosseini-groq-synthetic-benchmark
           path: groq-benchmark-results.json
+          if-no-files-found: error
+          retention-days: 7
+
+  language-comparison:
+    name: Compare Persian and English tool parsing
+    if: github.event_name == 'workflow_dispatch' && inputs.run_language_comparison == true
+    needs: offline-validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Require API secret without exposing it
+        run: |
+          if [ -z "$GROQ_API_KEY" ]; then
+            echo "::error::Repository secret GROQ_API_KEY is missing."
+            exit 1
+          fi
+      - name: Run paired synthetic language comparison
+        run: python3 sandbox/groq-live-test/compare_languages.py
+      - name: Upload paired comparison results
+        if: always() && hashFiles('groq-language-comparison-results.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: hosseini-groq-language-comparison
+          path: groq-language-comparison-results.json
           if-no-files-found: error
           retention-days: 7
