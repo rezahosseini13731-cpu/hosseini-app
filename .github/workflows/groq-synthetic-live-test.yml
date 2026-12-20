@@ -11,7 +11,7 @@ on:
         type: boolean
         default: false
       run_language_comparison:
-        description: "Run the paired Persian/English tool-parsing comparison (up to 16 API calls)"
+        description: "Run the paired Persian/English tool-parsing comparison (20 pairs; up to 80 API calls)"
         required: true
         type: boolean
         default: false
