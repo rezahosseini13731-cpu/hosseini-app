@@ -58,4 +58,29 @@ class PairedLanguageBenchmarkTests(unittest.TestCase):
  def test_missing_expected_argument_is_reported(self):
   self.assertIn("missing_argument:name",b.argument_errors({},{"name":"سارا"}))
 
+
+ def test_office_type_aliases_cover_persian_model_variants(self):
+  self.assertEqual(b.normalize_tool_arguments("search_properties",{"type":"دفتر"})[0]["type"],"اداری")
+  self.assertEqual(b.normalize_tool_arguments("search_properties",{"type":"دفتر اداری"})[0]["type"],"اداری")
+
+ def test_rate_limit_failure_is_detected(self):
+  self.assertTrue(b.is_rate_limit_failure({"reasons":["http_429_retry_exhausted"]}))
+  self.assertFalse(b.is_rate_limit_failure({"reasons":["argument_mismatch:type"]}))
+
+ def test_rate_limit_skips_are_explicit_and_not_passes(self):
+  case={"id":"EN02","prompt":"synthetic","tool":"search_properties","expected":{}}
+  row=b.skipped_case(case)
+  self.assertFalse(row["passed"])
+  self.assertEqual(row["reasons"],["skipped_after_provider_rate_limit"])
+
+ def test_provider_error_message_is_short_and_redacted(self):
+  import io
+  import urllib.error
+  body=b'{"error":{"code":"bad_request","message":"Authorization: Bearer sk-abcdefghijk12345 invalid parameter"}}'
+  exc=urllib.error.HTTPError("https://example.invalid",400,"Bad Request",{},io.BytesIO(body))
+  detail=b.provider_error_detail(exc)
+  self.assertIn("bad_request",detail)
+  self.assertIn("[REDACTED]",detail)
+  self.assertNotIn("abcdefghijk12345",detail)
+
 if __name__=="__main__": unittest.main()
