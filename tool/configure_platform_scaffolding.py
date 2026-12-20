@@ -127,7 +127,7 @@ def _configure_android(root: Path, color_hex: str) -> None:
     v31_styles = resources / "values-v31/styles.xml"
     _ensure_style(v31_styles, base_parent, splash_items)
 
-    night_styles = values / "values-night/styles.xml"
+    night_styles = resources / "values-night/styles.xml"
     if night_styles.is_file():
         night_parent = _launch_theme_parent(night_styles)
         _ensure_style(
