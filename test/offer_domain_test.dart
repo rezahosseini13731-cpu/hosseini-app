@@ -47,6 +47,7 @@ void main() {
     records.setOfferArchiveFollowUpDate(sale.id, dateOnly);
     final archivedSale = records.offers.firstWhere((offer) => offer.id == sale.id);
     expect(archivedSale.archiveFollowUpDate, dateOnly);
+    expect(records.archiveFollowUpsForDay(dateOnly).map((offer) => offer.id), contains(sale.id));
     expect(archivedSale.statusBeforeArchive, 'فعال');
     expect(records.offerHistoryFor(sale.id).any((event) =>
       event.action == 'تاریخ پیگیری بایگانی ثبت شد'), isTrue);
@@ -60,6 +61,7 @@ void main() {
     final reactivated = records.offers.firstWhere((offer) => offer.id == sale.id);
     expect(reactivated.status, 'فعال');
     expect(reactivated.archiveFollowUpDate, isNull);
+    expect(records.archiveFollowUpsForDay(dateOnly), isEmpty);
     expect(reactivated.archivedAt, isNull);
     expect(records.offers.firstWhere((offer) => offer.id == rent.id).status, 'فعال');
 
