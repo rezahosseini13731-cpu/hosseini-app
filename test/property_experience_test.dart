@@ -101,7 +101,7 @@ void main() {
       home: Scaffold(body: PropertiesScreen()),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('files-archive-toggle')));
+    await tester.tap(find.text('بایگانی پیشنهادها'));
     await tester.pumpAndSettle();
     expect(find.text('Archive filter independence test'), findsWidgets);
 
