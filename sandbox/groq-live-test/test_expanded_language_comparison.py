@@ -48,10 +48,23 @@ class ExpandedPairedBenchmarkTests(unittest.TestCase):
         self.assertEqual(c.MAX_API_CALLS, 80)
 
     def test_unknown_values_are_not_guessed(self):
-        raw = {"location": "Zomorrodabad", "type": "boutique"}
+        raw = {"location": "Neverland", "type": "boutique"}
         actual, applied = c.normalize_tool_arguments("search_properties", raw)
         self.assertEqual(actual, raw)
         self.assertEqual(applied, [])
+
+    def test_unknown_person_name_is_not_transliterated(self):
+        raw = {"name": "Unknown Person"}
+        actual, applied = c.normalize_tool_arguments("search_people", raw)
+        self.assertEqual(actual, raw)
+        self.assertEqual(applied, [])
+
+    def test_system_prompt_does_not_leak_case_specific_entity_mappings(self):
+        prompt = c.SYSTEM_PROMPT.casefold()
+        for leaked_hint in ("vanak=", "jordan=", "sara=", "nima=", "arman=", "mahmoudieh="):
+            self.assertNotIn(leaked_hint, prompt)
+        self.assertIn("preserve the spelling supplied by the user", prompt)
+        self.assertIn("preserve unknown locations", prompt)
 
 if __name__ == "__main__":
     unittest.main()
