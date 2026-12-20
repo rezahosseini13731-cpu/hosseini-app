@@ -103,6 +103,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('بایگانی پیشنهادها'));
     await tester.pumpAndSettle();
+    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, -1400));
+    await tester.pumpAndSettle();
     expect(find.text('Archive filter independence test'), findsWidgets);
 
     await tester.tap(find.byKey(const Key('files-advanced-filters')));
