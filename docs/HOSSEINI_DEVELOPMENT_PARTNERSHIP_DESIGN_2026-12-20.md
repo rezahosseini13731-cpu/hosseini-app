@@ -167,46 +167,28 @@ Each milestone should distinguish:
 
 A target date is not a guaranteed completion date. Late or missing milestones must be visible without silently changing the contract's original dates.
 
-## 7. Documents, revisions, and audit
+## 7. Agreement document
 
-- Attach the signed agreement, annexes, approved plans, allocation schedules, permits, official correspondence, handover records, and change orders as protected document references.
-- Mark document status clearly: draft, under review, signed/executed, superseded, or cancelled (proposed vocabulary).
-- Record who uploaded or changed each item and when.
-- Preserve prior agreement versions and allocation schedules. A new version must not erase the old one.
-- Record party approvals/signatures only when supported by a captured evidence process; a typed name or file upload alone must not be represented as verified digital signature.
-- Access to contracts and personal/financial documents must be restricted by server-side authorization and audited. Customer-facing property sharing must not expose partnership documents unless separately and explicitly granted.
+- Allow an optional agreement/document attachment and optional notes in the first version.
+- Do not build document-signature verification, complex version control, annex workflows, or approval routing in this increment.
+- Protect attached agreements as sensitive business documents; customer-facing sharing must not expose them.
 
-## 8. Proposed lifecycle (requires Owner approval)
+## 8. Status
 
-A possible operational lifecycle is:
-1. `پیش‌نویس` — file started; incomplete details allowed.
-2. `در حال مذاکره` — parties/terms being discussed; not yet executed.
-3. `در انتظار امضا` — final draft awaiting required signatures.
-4. `فعال` — agreement execution/effective conditions have been verified by an authorized user.
-5. `در حال اجرا` — construction/project work underway.
-6. `آماده تحویل` — contractual delivery conditions are being checked.
-7. `تحویل‌شده` — delivery recorded with date and evidence.
-8. `متوقف` — project paused under a recorded reason.
-9. `فسخ‌شده / خاتمه‌یافته` — agreement ended; exact distinctions and authority require legal/business review.
-10. `تکمیل‌شده` — project obligations recorded as complete.
+A detailed partnership lifecycle is not part of this first-version scope. Do not introduce a large status list now. The exact record-status behavior can follow the existing app-wide draft/archive conventions when the wider domain design reaches that stage.
 
-This is a proposal, not an approved status enum. A draft, negotiation, or unsigned agreement must never be presented as an active executed contract. “Completed” should not erase the project's history or make the original Property disappear.
+## 9. Simple user workflow
 
-## 9. Suggested user workflow
+1. Open an existing Property file for the run-down property.
+2. Choose «ثبت مشارکت در ساخت».
+3. Select the participating original owner(s) from the owners already registered on that Property.
+4. Select/register the developer as a Person or Organization/company.
+5. Enter the owner-side and developer-side agreed percentages.
+6. If applicable, enter the single total بلاعوض amount.
+7. Optionally add notes or attach the agreement document.
+8. Save the partnership record linked to the original Property.
 
-1. Open an existing Property file.
-2. Choose **«ایجاد پرونده مشارکت در ساخت»**.
-3. Review the current registered owners and select the owner-side parties.
-4. Add/select the developer party and any separately authorized representatives.
-5. Enter agreement summary, dates, and allocation basis.
-6. Enter owner-side and developer-side allocations; add per-owner split only when agreed.
-7. Add detailed unit/area schedule if the contract includes one.
-8. Record obligations, milestones, and delivery terms.
-9. Attach draft/signed agreement and annexes, clearly marking their status.
-10. Review missing or inconsistent terms and save as draft.
-11. Only an authorized Owner action may mark the agreement executed/active, subject to the final authority and evidence policy.
-
-The file should be reachable from the Property detail screen through a distinct “مشارکت در ساخت” section. It should not appear as an ordinary sale/rent offer and must not alter PropertyOwnership.
+The partnership record is separate from the property's legal ownership and from ordinary sale/rent Offers.
 
 ## 10. Relationship with property and post-completion records
 
