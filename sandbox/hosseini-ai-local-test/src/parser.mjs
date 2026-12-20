@@ -89,12 +89,12 @@ export function parseMessage(message) {
   const idMatch = text.match(/ملک\s*(101|102|103|104|105|106|999)/);
   if (idMatch) {
     const propertyId = `PR-${idMatch[1]}`;
-    const arguments = { propertyId };
-    if (text.includes("فایل فعال")) arguments.activeOnly = true;
+    const toolArgs = { propertyId };
+    if (text.includes("فایل فعال")) toolArgs.activeOnly = true;
     return {
       intent: "property_search",
       tool: "search_properties",
-      arguments,
+      arguments: toolArgs,
     };
   }
 
