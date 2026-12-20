@@ -35,6 +35,17 @@ void main() {
     expect(find.text('رهن ۸ میلیارد · اجاره ۸۰ میلیون'), findsOneWidget);
   });
 
+  testWidgets('files screen removes the redundant title panel and uses home-style listing plaques', (tester) async {
+    await pumpFiles(tester);
+
+    expect(find.text('پرونده املاک'), findsNothing);
+    expect(find.text('جست‌وجو و مدیریت فایل‌ها'), findsNothing);
+    final plaque = find.byKey(const Key('property-card-plaque-4'));
+    await tester.ensureVisible(plaque);
+    expect(plaque, findsOneWidget);
+    expect(find.byKey(const Key('files-search')), findsOneWidget);
+  });
+
   testWidgets('list view uses 54px property thumbnails and retains offer details', (tester) async {
     await pumpFiles(tester);
 
