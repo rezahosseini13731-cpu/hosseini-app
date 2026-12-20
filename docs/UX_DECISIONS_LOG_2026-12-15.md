@@ -1377,3 +1377,20 @@ The implementation does not change the approved person/customer/follow-up archit
 - **Accessibility/performance:** Respect the operating-system reduced-motion preference. In reduced-motion mode, use static or near-static state changes without essential information being conveyed by motion alone. Keep animation lightweight and avoid unnecessary continuous rendering.
 - **Still OPEN / proposed for review:** Exact facial poses, animation durations/curves, transition matrix, success hold/fade behavior, error/cancel indication, audio-mouth synchronization, implementation technique and final component dimensions. These require a separate design pass before implementation.
 - **Authorization boundary:** This approves the gentle motion language only. It does not authorize image generation, asset production, Figma edits, Flutter code, tests, builds, merge, release or deployment.
+
+## 2026-12-20 — Owner approval: delayed-load launch-logo breathing
+
+The owner approved a restrained animation for the existing HOSSEINI logo on the Flutter launch screen.
+
+- Preserve the existing `logo.png` artwork, proportions, colors and composition; do not redraw or replace it.
+- Do not animate immediately. If startup is still pending after approximately 2 seconds, gently vary logo brightness/opacity in a breathing rhythm (approximately 90%–100%, around a 2.8-second cycle).
+- The logo must never blink fully off, disappear, flash rapidly, or imply an error. After the breathing threshold, an occasional low-intensity light sweep may pass over the logo approximately every 6 seconds; it must remain restrained and stop with the breathing effect.
+- Stop the breathing immediately when startup work and logo precaching are complete; transition to the home screen without an artificial minimum splash duration.
+- Reduced-motion and accessible-navigation preferences disable the breathing animation.
+- No spinner, progress bar, new text, new border, or new dependency is introduced.
+- The launch screen may wait only for actual startup work and the existing logo precache. Do not insert a fake delay merely to show animation.
+- The current prototype has no substantial asynchronous startup task wired by default. The launch screen now exposes an optional local initialization hook; the breathing effect appears only when real startup work is connected and takes longer than the threshold. Do not fabricate loading work to demonstrate it.
+
+**Implementation authorization:** The owner explicitly authorized implementation on the existing dedicated launch-screen branch, including focused tests and documentation. This does not authorize APK/IPA creation, PR merge, release, deployment, backend/API/database/migration changes, new dependencies, or modifications to `main`.
+
+**Validation boundary:** Automated widget tests can verify threshold, pulse range, immediate exit after readiness, precache ordering and reduced-motion behavior. Real cold-start timing and visual quality still require device verification on Android and iOS.

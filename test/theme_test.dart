@@ -19,7 +19,7 @@ void main() {
   });
 
   testWidgets('application does not select an unapproved system dark theme', (tester) async {
-    await tester.pumpWidget(const HosseiniApp());
+    await tester.pumpWidget(const HosseiniApp(showLaunch: false));
 
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.themeMode, ThemeMode.light);

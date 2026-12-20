@@ -4,7 +4,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/hosseini_theme.dart';
-import '../../core/widgets/hosseini_orb.dart';
 import 'hosseini_navigation_dock.dart';
 import '../screens/record_flows.dart' show PropertyFormScreen;
 import '../screens/customer_flows.dart' show QuickCustomerFormScreen;
@@ -195,7 +194,10 @@ class _AppShellState extends State<AppShell> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  _AssistantOrbButton(onTap: _openAssistant),
+                  Transform.translate(
+                    offset: const Offset(-2, 0),
+                    child: _AssistantButton(onTap: _openAssistant),
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: HosseiniNavigationDock(
@@ -216,38 +218,60 @@ class _AppShellState extends State<AppShell> {
   }
 }
 
-class _AssistantOrbButton extends StatelessWidget {
-  const _AssistantOrbButton({required this.onTap});
+const bool _kAssistantShowsGlassBackdrop = false;
+
+class _AssistantButton extends StatelessWidget {
+  const _AssistantButton({required this.onTap});
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    key: const Key('assistant-entry-button'),
-    button: true,
-    label: 'دستیار هوشمند',
-    child: ClipOval(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: Material(
-          color: HColors.glassFill,
-          shape: const CircleBorder(),
-          child: InkWell(
+  Widget build(BuildContext context) => Tooltip(
+        message: 'دستیار هوشمند',
+        child: Semantics(
+          key: const Key('assistant-entry-button'),
+          button: true,
+          label: 'دستیار هوشمند',
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: onTap,
-            customBorder: const CircleBorder(),
-            child: Container(
+            child: SizedBox(
               width: 60,
               height: 60,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: HColors.glassBorder),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  if (_kAssistantShowsGlassBackdrop)
+                    ClipOval(
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                        child: Material(
+                          color: HColors.glassFill,
+                          shape: const CircleBorder(),
+                          child: Container(
+                            width: 60,
+                            height: 60,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: HColors.glassBorder),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  Image.asset(
+                    'logo.png',
+                    key: const Key('assistant-mascot-image'),
+                    width: 54,
+                    height: 54,
+                    fit: BoxFit.contain,
+                    filterQuality: FilterQuality.high,
+                  ),
+                ],
               ),
-              child: const Center(child: HosseiniOrb(size: 48, flat: true)),
             ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
 class _CreateGridAction extends StatelessWidget {
