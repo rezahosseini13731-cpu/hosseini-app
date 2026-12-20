@@ -21,6 +21,14 @@ class PairedLanguageBenchmarkTests(unittest.TestCase):
   self.assertNotIn("update_property",names)
   self.assertNotIn("delete_property",names)
 
+ def test_property_type_schema_uses_canonical_values(self):
+  props=next(tool for tool in b.TOOLS if tool["function"]["name"]=="search_properties")["function"]["parameters"]["properties"]
+  self.assertEqual(props["type"]["enum"],["اداری","تجاری","مسکونی"])
+
+ def test_system_prompt_requires_explicit_property_type_extraction(self):
+  self.assertIn("always include it in the `type` argument",b.SYSTEM_PROMPT)
+  self.assertIn("دفتر اداری to اداری",b.SYSTEM_PROMPT)
+
  def test_parses_valid_tool_call(self):
   payload={"choices":[{"message":{"tool_calls":[{"function":{"name":"search_properties","arguments":"{\"area_min\":100,\"area_max\":130}"}}]}}]}
   name,args,error=b.parse_tool_call(payload)
