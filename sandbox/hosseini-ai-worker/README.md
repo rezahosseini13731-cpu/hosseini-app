@@ -31,7 +31,7 @@ npx wrangler secret put OPENAI_API_KEY
 npx wrangler secret put OWNER_TEST_TOKEN
 ```
 
-The owner test token is a separate access credential. Enter it manually in the app during the test; it is not compiled into the APK or persisted by the app.
+The owner test token is a separate access credential. Enter it manually in the app during the test; it is not compiled into the APK or persisted by the app. The Flutter client accepts only HTTPS endpoints under `*.workers.dev` and rejects arbitrary hosts/user-info to reduce accidental token disclosure.
 
 Deploy only after explicit Owner approval:
 
