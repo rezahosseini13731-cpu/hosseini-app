@@ -146,6 +146,8 @@ class SyntheticHarnessTests(unittest.TestCase):
   passed,reasons=b.score_case(case,["search_properties"],"ملکی پیدا نشد.",None,[result],"stop")
   self.assertFalse(passed)
   self.assertIn("returned_property_not_reported",reasons)
+  passed,reasons=b.score_case(case,["search_properties"],"متأسف، هیچ ملکی مطابق با مشخصات شما در دسترس نیست.",None,[{"properties":[]}],"stop")
+  self.assertTrue(passed,reasons)
 
  def test_parking_unknown_requires_candidate_id_and_uncertainty(self):
   case={"expected_tools":["search_properties"],"check":"parking_unknown"}
