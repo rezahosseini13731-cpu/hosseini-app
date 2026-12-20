@@ -2578,7 +2578,7 @@ Additional constraints:
 The owner approved and authorized implementation of a restrained breathing animation for the existing HOSSEINI launch logo.
 
 - Existing `logo.png` artwork remains unchanged.
-- If actual startup work is still pending after approximately 2 seconds, the logo gently varies between approximately 90% and 100% opacity, with a 2.8-second breathing cycle. It never switches fully off or flashes rapidly.
+- If actual startup work is still pending after approximately 2 seconds, the logo gently varies between approximately 90% and 100% opacity, with a 2.8-second breathing cycle. An occasional low-intensity light sweep passes over it approximately every 6 seconds while waiting. It never switches fully off or flashes rapidly.
 - The animation is disabled for reduced-motion and accessible-navigation preferences.
 - The splash exits as soon as logo precaching and startup initialization complete; no artificial minimum display duration remains.
 - An optional local startup-initialization hook is available. The current prototype does not yet connect substantial asynchronous startup work by default, so the breathing effect will activate only when real local startup work is wired and exceeds the threshold. No fake delay was added.
