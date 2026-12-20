@@ -2803,3 +2803,33 @@ For latest AI branch head `c0ba9e1fe52d8059edf3052472412f70cfd4209d`:
   - Flutter regression tests: **IN PROGRESS** at the time of this entry.
 - No final green status is claimed until regression tests and the overall run complete successfully.
 - PR #6 and PR #7 remain Draft/Open and mergeable. No merge, provider request, payment, Cloudflare provisioning/deployment, APK build, release, or production deployment.
+
+
+---
+
+## 29. Final CI and stacked-PR dependency review — 2026-12-20
+
+**Status: AI code branch CI #1055 PASS; endpoint hardening added; CI #1057 IN PROGRESS at this entry; no merge/build/deployment.**
+
+### AI branch and endpoint hardening
+- AI branch: `work/hosseini-ai-test-lane-20261220`; latest code head at this entry: `70bdb9e54a857d019bb2248f1cd7c8758397d3b9`; Draft PR #6 remains open and mergeable, based on PR #5.
+- CI run #1055 on preceding exact head `b953298339b3e8e7f0c7b7c7c5bfce719b921587` completed successfully. Both jobs passed: Flutter lockfile verification, native scaffolding checks/generation, static analysis, regression tests, and isolated mocked-provider Worker tests.
+- Final review found the app endpoint allowlist was too broad: any `*.workers.dev` host could receive the Owner test token. Tightened it to HTTPS hostnames beginning exactly `hosseini-ai-synthetic-test.` and ending `.workers.dev`, port 443 only, no user-info, path, query, or fragment. Automatic redirects remain disabled.
+- Added regression tests rejecting alternate Worker names, non-HTTPS, user-info, nonstandard ports, paths, queries, and fragments. Commits: `68bb1fcb43c641de48343e8eeb368cde52169811` and `70bdb9e54a857d019bb2248f1cd7c8758397d3b9`.
+- Updated PR #6 description to accurately describe the stricter endpoint boundary. CI run #1057 on the exact new head was queued; its independent Worker test job passed while Flutter lockfile verification was in progress. Do not mark the new head green until the full run finishes.
+
+### Stacked pull-request dependency review
+- PR #1 (`work/foundation-hardening` → `main`): Draft/Open, **mergeable=false**. It is the root blocker in the UI stack and must be reconciled with current `main` before any merge sequence. No automatic rebase/merge was attempted.
+- PR #3 (`work/launch-mascot-home-20261220` → PR #1): Draft/Open, mergeable=true.
+- PR #4 (`work/offer-archive-followup-20261220` → PR #3): Draft/Open, mergeable=true.
+- PR #5 (`work/home-files-ui-refinements-20261220` → PR #4): Draft/Open, mergeable=true.
+- PR #6 (`work/hosseini-ai-test-lane-20261220` → PR #5): Draft/Open, mergeable=true.
+- PR #7 (`work/ai-test-apk-workflow-20261220` → `main`): Draft/Open, mergeable=true; it changes only `.github/workflows/build-apk.yml`. It preserves the explicit `build_approved=true` guard and allows the AI branch as an optional source; no workflow dispatch occurred.
+- CI run #1041 on PR #7's branch failed at the committed dependency lockfile verification step (`flutter pub get --enforce-lockfile`). PR #7's diff contains only the APK workflow file, so this is not caused by a Flutter source/dependency change in PR #7. The failure remains an open CI-baseline issue; do not claim PR #7 CI is green.
+- PR #1's mergeability=false means the stack is **not ready for merge** even though PRs #3–#6 currently report mergeable=true against their immediate parent branches. Do not merge any part of the stack until the root dependency is reconciled and the full stack is revalidated.
+
+### Not done / safety boundary
+- No PR merge, rebase, force-push, release, APK build, workflow dispatch, Cloudflare account/KV provisioning, Worker deployment, provider API call, API-key creation, payment, or production deployment.
+- No real business data was used; no FastAPI/backend, DB, backup, schema, or migration was accessed or changed.
+- CI #1055 verifies the preceding AI head; CI #1057 must complete for the stricter endpoint allowlist head. Mocked-provider tests do not prove live provider connectivity.
+- Next: wait for #1057; investigate PR #7's lockfile check against its main-based source; resolve PR #1's base conflict only with a reviewed, non-destructive branch update; then report the exact merge/build/deploy approvals still required.
