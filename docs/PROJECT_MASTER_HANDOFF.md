@@ -2571,3 +2571,17 @@ Additional constraints:
 - **Next design stage:** Continue defining the allocation basis and whether unit-by-unit allocation belongs in the first release.
 - **Files changed:** Updated `docs/HOSSEINI_DEVELOPMENT_PARTNERSHIP_DESIGN_2026-12-20.md`, `docs/HOSSEINI_CANONICAL_DATA_DOMAIN_CONTRACT_DRAFT_2026-12-20.md`, and this Master Handoff.
 - **Not done:** No code, API implementation, database/schema/migration, protected DB/backup, workflow, secret, APK/IPA, release, deployment, merge, or PR was changed or executed.
+
+
+### 2026-12-20 — Owner instruction: use Master Handoff first and avoid premature detail
+
+- **Contributor/agent:** ChatGPT.
+- **Owner instruction:** Review and use `docs/PROJECT_MASTER_HANDOFF.md` before proposing project decisions. Reuse decisions already recorded there instead of asking the Owner to repeat them. Avoid over-specifying small details too early; advance with the smallest set of decisions needed for the current stage and defer low-value refinements until they become necessary.
+- **Master Handoff review:** Re-read the current handoff structure and its source-precedence, open-decision, safety, and mandatory session-record sections. Confirmed that explicit later Owner decisions supersede earlier proposals; this file is the project entry point, while the detailed UX log and UI/design documents remain the relevant detailed sources for their respective areas.
+- **Application to DevelopmentPartnership:** The existing master decisions already establish one canonical Person directory, multiple owners per Property, optional ownership shares that are never inferred, separation of ownership from representation, Property separate from Offer, Toman amounts, and preservation of unknown/incomplete information. The partnership feature must reuse these rules. The latest Owner decisions additionally allow the developer party to be either a Person or an Organization/company, require original owners to be selected through existing PropertyOwnership relationships, and limit بلاعوض to recording the agreed total amount only.
+- **Scope correction:** The previously recorded next-step suggestion to decide allocation basis and unit-by-unit allocation immediately is deferred. Do not ask for or design those details unless they are necessary for a concrete next implementation decision. Keep the current partnership design at the simple business level already approved.
+- **Working rule going forward:** Before asking a question, check whether the Master Handoff or a linked detailed source already answers it. Ask only one question when a genuine blocking decision remains. Prefer applying approved rules over expanding the specification.
+- **Files changed:** This Master Handoff only.
+- **Not done:** No product behavior beyond the stated scope was newly approved; no design/code/API/backend/database/schema/migration, workflow, secret, APK/IPA, release, deployment, merge, or PR was changed or executed.
+- **Exact next step:** Continue from the existing approved project decisions, keeping the DevelopmentPartnership first-version scope concise. Revisit deferred details only when a real workflow or implementation dependency requires them.
+- **Handoff verification:** Re-fetch this file after the write and verify this entry.
