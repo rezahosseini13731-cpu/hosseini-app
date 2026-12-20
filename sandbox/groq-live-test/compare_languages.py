@@ -26,7 +26,7 @@ CANONICAL_ALIASES = {
         "park way": "پارک‌وی", "mahmoudieh": "محمودیه",
         "saadat abad": "سعادت‌آباد", "zomorrodabad": "زُمردآباد",
     },
-    "type": {"office": "اداری", "commercial": "تجاری", "residential": "مسکونی"},
+    "type": {"office": "اداری", "دفتر": "اداری", "دفتر اداری": "اداری", "commercial": "تجاری", "residential": "مسکونی"},
     "name": {"sara": "سارا", "nima": "نیما", "arman": "آرمان"},
 }
 
@@ -92,6 +92,27 @@ def retry_wait(headers: Any) -> float:
    except (TypeError,ValueError,OverflowError): pass
  return 15.0
 
+def provider_error_detail(exc: urllib.error.HTTPError) -> str:
+ """Extract a short provider message without exposing credentials or response headers."""
+ try:
+  payload=json.loads(exc.read().decode("utf-8","replace"))
+  error=payload.get("error",{}) if isinstance(payload,dict) else {}
+  message=error.get("message") if isinstance(error,dict) else None
+  code=error.get("code") if isinstance(error,dict) else None
+  detail=" ".join(str(x) for x in (code,message) if x)
+ except Exception:
+  detail=""
+ detail=re.sub(r"(?i)bearer\\s+[A-Za-z0-9._-]+","Bearer [REDACTED]",detail)
+ detail=re.sub(r"(?i)(api[_ -]?key|authorization)(\\s*[:=]\\s*)[^\\s,;]+",r"\\1\\2[REDACTED]",detail)
+ detail=re.sub(r"sk-[A-Za-z0-9_-]{8,}","[REDACTED]",detail)
+ return detail[:180] or "provider_error_body_unavailable"
+
+def is_rate_limit_failure(row: dict[str,Any]) -> bool:
+ return any(str(reason).startswith("http_429") for reason in row.get("reasons",[]))
+
+def skipped_case(case: dict[str,Any]) -> dict[str,Any]:
+ return {"id":case["id"],"prompt":case["prompt"],"expected_tool":case["tool"],"expected_arguments":case["expected"],"actual_tool":None,"raw_arguments":None,"actual_arguments":None,"normalizations_applied":[],"raw_passed":False,"passed":False,"raw_reasons":["skipped_after_provider_rate_limit"],"reasons":["skipped_after_provider_rate_limit"]}
+
 def call_model(prompt: str,key: str,counter: list[int],retries: list[int]) -> dict[str,Any]:
  global LAST_REQUEST_AT
  body=json.dumps({"model":MODEL,"messages":[{"role":"system","content":SYSTEM_PROMPT},{"role":"user","content":prompt}],"tools":TOOLS,"tool_choice":"required","temperature":0,"max_tokens":300}).encode()
@@ -104,9 +125,14 @@ def call_model(prompt: str,key: str,counter: list[int],retries: list[int]) -> di
   try:
    with urllib.request.urlopen(req,timeout=TIMEOUT_SECONDS) as response: return json.loads(response.read().decode())
   except urllib.error.HTTPError as exc:
-   if exc.code!=429 and not 500<=exc.code<=599: raise RuntimeError(f"http_{exc.code}") from None
+   if exc.code!=429 and not 500<=exc.code<=599:
+    detail=provider_error_detail(exc)
+    raise RuntimeError(f"http_{exc.code}:{detail}") from None
    wait=retry_wait(exc.headers)
-   if wait>MAX_RETRY_WAIT or attempt==1: raise RuntimeError(f"http_{exc.code}") from None
+   if wait>MAX_RETRY_WAIT:
+    raise RuntimeError(f"http_{exc.code}_retry_after_exceeds_limit:{int(wait)}s") from None
+   if attempt==1:
+    raise RuntimeError(f"http_{exc.code}_retry_exhausted") from None
   except (urllib.error.URLError,TimeoutError):
    if attempt==1: raise RuntimeError("network_error") from None
    wait=15.0
@@ -172,19 +198,32 @@ def evaluate(case: dict[str,Any],key: str,counter: list[int],retries: list[int])
 def main() -> int:
  key=os.environ.get("GROQ_API_KEY","").strip()
  if not key: print("GROQ_API_KEY secret is missing.",file=sys.stderr); return 2
- counter=[0]; retries=[0]; results=[]
- for pair in PAIRS:
-  results.append({"pair":pair["pair"],"fa":evaluate(pair["fa"],key,counter,retries),"en":evaluate(pair["en"],key,counter,retries)})
+ counter=[0]; retries=[0]; results=[]; stopped_early=False; stop_reason=None
+ for pair_index,pair in enumerate(PAIRS):
+  fa_row=evaluate(pair["fa"],key,counter,retries)
+  if is_rate_limit_failure(fa_row):
+   results.append({"pair":pair["pair"],"fa":fa_row,"en":skipped_case(pair["en"])})
+   stopped_early=True; stop_reason="provider_rate_limit"
+   for remaining in PAIRS[pair_index+1:]:
+    results.append({"pair":remaining["pair"],"fa":skipped_case(remaining["fa"]),"en":skipped_case(remaining["en"])})
+   break
+  en_row=evaluate(pair["en"],key,counter,retries)
+  results.append({"pair":pair["pair"],"fa":fa_row,"en":en_row})
+  if is_rate_limit_failure(en_row):
+   stopped_early=True; stop_reason="provider_rate_limit"
+   for remaining in PAIRS[pair_index+1:]:
+    results.append({"pair":remaining["pair"],"fa":skipped_case(remaining["fa"]),"en":skipped_case(remaining["en"])})
+   break
  fa=sum(p["fa"]["passed"] for p in results); en=sum(p["en"]["passed"] for p in results)
  fa_raw=sum(p["fa"]["raw_passed"] for p in results); en_raw=sum(p["en"]["raw_passed"] for p in results)
  both=sum(p["fa"]["passed"] and p["en"]["passed"] for p in results)
  both_raw=sum(p["fa"]["raw_passed"] and p["en"]["raw_passed"] for p in results)
- report={"provider":"Groq","model":MODEL,"synthetic_only":True,"purpose":"20-pair synthetic Persian/English prompt-language comparison; raw and canonicalized tool parsing","normalization_policy":"exact field-scoped allowlist; raw model arguments retained for audit","api_calls":counter[0],"api_call_cap":MAX_API_CALLS,"retries":retries[0],"pairs":len(results),"persian_raw_passed":fa_raw,"english_raw_passed":en_raw,"pairs_both_raw_passed":both_raw,"persian_passed":fa,"english_passed":en,"pairs_both_passed":both,"results":results}
+ report={"provider":"Groq","model":MODEL,"synthetic_only":True,"purpose":"20-pair synthetic Persian/English prompt-language comparison; raw and canonicalized tool parsing","normalization_policy":"exact field-scoped allowlist; raw model arguments retained for audit","api_calls":counter[0],"api_call_cap":MAX_API_CALLS,"retries":retries[0],"pairs":len(results),"stopped_early":stopped_early,"stop_reason":stop_reason,"skipped_prompts":sum(p[k]["reasons"]==["skipped_after_provider_rate_limit"] for p in results for k in ("fa","en")),"persian_raw_passed":fa_raw,"english_raw_passed":en_raw,"pairs_both_raw_passed":both_raw,"persian_passed":fa,"english_passed":en,"pairs_both_passed":both,"results":results}
  RESULT_PATH.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
- lines=["## HOSSEINI AI — paired Persian/English tool-parsing comparison","",f"- Model: {MODEL}",f"- API calls: {counter[0]}/{MAX_API_CALLS}",f"- Retries: {retries[0]}",f"- Matched pairs: **{len(results)}**",f"- Raw Persian: **{fa_raw}/{len(results)}**",f"- Raw English: **{en_raw}/{len(results)}**",f"- Raw pairs where both passed: **{both_raw}/{len(results)}**",f"- After exact alias normalization — Persian: **{fa}/{len(results)}**",f"- After exact alias normalization — English: **{en}/{len(results)}**",f"- Normalized pairs where both passed: **{both}/{len(results)}**","","| Pair | Persian raw → normalized | English raw → normalized |","|---|---:|---:|"]
+ lines=["## HOSSEINI AI — paired Persian/English tool-parsing comparison","",f"- Model: {MODEL}",f"- API calls: {counter[0]}/{MAX_API_CALLS}",f"- Retries: {retries[0]}",f"- Matched pairs: **{len(results)}**",f"- Stopped early: **{'yes' if stopped_early else 'no'}**",f"- Skipped after provider rate limit: **{sum(p[k]['reasons']==['skipped_after_provider_rate_limit'] for p in results for k in ('fa','en'))}**",f"- Raw Persian: **{fa_raw}/{len(results)}**",f"- Raw English: **{en_raw}/{len(results)}**",f"- Raw pairs where both passed: **{both_raw}/{len(results)}**",f"- After exact alias normalization — Persian: **{fa}/{len(results)}**",f"- After exact alias normalization — English: **{en}/{len(results)}**",f"- Normalized pairs where both passed: **{both}/{len(results)}**","","| Pair | Persian raw → normalized | English raw → normalized |","|---|---:|---:|"]
  for p in results:
   lines.append(f"| {p['pair']} | {'PASS' if p['fa']['raw_passed'] else 'FAIL'} → {'PASS' if p['fa']['passed'] else 'FAIL'} | {'PASS' if p['en']['raw_passed'] else 'FAIL'} → {'PASS' if p['en']['passed'] else 'FAIL'} |")
- lines += ["","Normalization is a deterministic, exact, field-scoped alias adapter. Raw model arguments are retained separately; unknown values are not guessed or transliterated.","","This 20-pair synthetic comparison is still exploratory, not statistically conclusive. It measures tool selection and argument parsing only; it does not measure overall language quality or response fluency.","","Full prompts and raw/normalized tool arguments are in the 7-day synthetic artifact. No API key or real customer/property data is included."]
+ lines += ["","A provider HTTP 429 stops further prompts after the affected attempt; remaining prompts are explicitly marked skipped, not model failures. HTTP 4xx diagnostics retain only a short sanitized provider error message. Normalization is a deterministic, exact, field-scoped alias adapter. Raw model arguments are retained separately; unknown values are not guessed or transliterated.","","This 20-pair synthetic comparison is still exploratory, not statistically conclusive. It measures tool selection and argument parsing only; it does not measure overall language quality or response fluency.","","Full prompts and raw/normalized tool arguments are in the 7-day synthetic artifact. No API key or real customer/property data is included."]
  summary="\n".join(lines); print(summary)
  if os.environ.get("GITHUB_STEP_SUMMARY"):
   with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f: f.write(summary+"\n")
