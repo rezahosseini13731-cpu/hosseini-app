@@ -79,10 +79,17 @@ class HosseiniAiTestService {
 
   bool get isConfigured => endpoint.trim().isNotEmpty;
 
-  static bool isAllowedTestEndpoint(Uri uri) =>
-      uri.scheme == 'https' &&
-      uri.host.toLowerCase().endsWith('.workers.dev') &&
-      uri.userInfo.isEmpty;
+  static bool isAllowedTestEndpoint(Uri uri) {
+    final host = uri.host.toLowerCase();
+    return uri.scheme == 'https' &&
+        uri.port == 443 &&
+        host.startsWith('hosseini-ai-synthetic-test.') &&
+        host.endsWith('.workers.dev') &&
+        uri.userInfo.isEmpty &&
+        (uri.path.isEmpty || uri.path == '/') &&
+        uri.query.isEmpty &&
+        uri.fragment.isEmpty;
+  }
 
   Future<HosseiniAiTestReply> sendMessage(
     String message, {
@@ -93,7 +100,7 @@ class HosseiniAiTestService {
     }
     final baseUri = Uri.tryParse(endpoint.trim());
     if (baseUri == null || !isAllowedTestEndpoint(baseUri)) {
-      throw const HosseiniAiTestException('نشانی باید HTTPS و متعلق به سرویس آزمایشی Cloudflare Workers باشد.');
+      throw const HosseiniAiTestException('نشانی باید HTTPS و متعلق به Worker اختصاصی HOSSEINI باشد.');
     }
     if (ownerTestToken.trim().isEmpty) {
       throw const HosseiniAiTestException('کد دسترسی آزمایشی وارد نشده است.');
