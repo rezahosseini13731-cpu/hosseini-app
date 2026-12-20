@@ -1,9 +1,9 @@
 import { parseMessage } from "./parser.mjs";
 import { executeTool } from "./tools.mjs";
 
-const TEST_CONTEXT = Object.freeze({
+const DENY_BY_DEFAULT_CONTEXT = Object.freeze({
   environment: "synthetic",
-  ownerAuthenticated: true,
+  ownerAuthenticated: false,
 });
 
 function response(status, intent, answer, extra = {}) {
@@ -38,7 +38,7 @@ function formatToolAnswer(tool, data) {
   return "درخواست در محیط آزمایشی پشتیبانی نمی‌شود.";
 }
 
-export function handleMessage(message, context = TEST_CONTEXT) {
+export function handleMessage(message, context = DENY_BY_DEFAULT_CONTEXT) {
   const parsed = parseMessage(message);
 
   if (parsed.intent === "general_chat") {
