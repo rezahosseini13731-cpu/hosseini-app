@@ -2625,3 +2625,49 @@ Additional constraints:
 - **Files changed:** new parallel test-lane plan; remediation roadmap update; this Master Handoff entry only.
 - **Verification:** all three documents are fetched again after writing. Documentation-only; no Flutter/FastAPI/backend/API/DB/schema/migration/dependency/config/secret/infra changes, no tests/CI, no APK/IPA build, no provider connection, no merge/release/deployment.
 - **Next step:** first prepare the narrowly scoped WP1-T implementation proposal and obtain the missing Owner decision on synthetic-only provider use. Continue Track A independently. WP1-P remains required before any real-data AI access.
+
+
+---
+
+## 23. HOSSEINI AI synthetic test-lane implementation and provider preparation — 2026-12-20
+
+**Status: INITIAL WP1-T IMPLEMENTATION IN DRAFT PRs / NO DEPLOYMENT OR LIVE MODEL CALL.**
+
+### Owner direction
+- The Owner approved sending **synthetic-only** prompts/test data to an external AI provider for evaluation.
+- Real property, owner, customer, contact, and business data remain excluded.
+- The Owner directed that payments and purchases be postponed until preparation is complete.
+- This approval does not authorize API-key purchase/activation, provider calls, hosting purchase, Worker deployment, APK build, PR merge, release, or production deployment.
+
+### Provider and hosting research
+- Initial model candidate: OpenAI GPT-6 Luna. Standard short-context list price observed on 2026-12-20: $0.10 / 1M input tokens and $0.50 / 1M output tokens. Structured Outputs is supported by the Responses API. This is a first evaluation candidate, not final production provider approval.
+- Anthropic Claude Haiku 5.5 has the same $0.10 / $0.50 per MTok rate for prompts up to 100K tokens.
+- Google Gemini 3.8 Flash has a free tier for eligible access, but its free-tier prompts may be used to improve Google products; paid Standard rates are higher and scheduled to increase on 2027-01-01. It is not implemented in the current Worker.
+- Cloudflare Workers Free is the proposed test runtime instead of a rented VPS: published $0/month, 100,000 requests/day, and free KV allowance. Model token charges remain separate. No Cloudflare account or resource has been created.
+- Detailed provider comparison and references: `docs/HOSSEINI_AI_PROVIDER_AND_SANDBOX_PREPARATION_2026-12-20.md`.
+
+### Code increment
+- Dedicated branch: `work/hosseini-ai-test-lane-20261220`.
+- Draft PR #6: https://github.com/rezahosseini13731-cpu/hosseini-app/pull/6
+- Current code head at the time of this entry: `4403c9001e1890c1780fbec9f1d96ac167a69f10`.
+- Added separate test-only Cloudflare Worker under `sandbox/hosseini-ai-worker/`; it is not the existing FastAPI backend and has no path to the protected DB, backup, or real backend.
+- Model receives only the user's synthetic test prompt and returns typed intent/criteria. Synthetic fixture records stay inside the Worker; deterministic code performs bounded property search, people search, and pass/fail/unknown matching.
+- Added request size/prompt caps, phone/email rejection, `store: false`, server-side API key requirement, manually entered in-memory Owner test token, and a KV-based 40-request/day test counter. The KV counter is non-atomic under concurrency and is not production-grade.
+- Added interactive `AssistantScreen` with input/send, suggestions, test-only warning, and honest unconfigured state; added HTTPS client using build-time non-secret endpoint. Provider API key is never embedded in the APK.
+- Added Flutter screen tests and Node Worker tests with a mocked provider. Mock tests do not incur API charges.
+
+### APK workflow
+- Draft PR #7: https://github.com/rezahosseini13731-cpu/hosseini-app/pull/7
+- It preserves the previous APK source option, adds the AI test branch, and allows an optional non-secret HTTPS Worker endpoint as a Dart define.
+- The workflow still requires `build_approved=true`; no workflow dispatch or APK build has occurred.
+
+### CI and verification
+- CI run #1040 for AI branch commit `4403c9001e1890c1780fbec9f1d96ac167a69f10` was in progress at the time this entry was prepared. Lockfile verification, native scaffolding, and static analysis had completed successfully; Flutter regression tests were still running; Worker tests had not yet run.
+- Do not claim CI success until run #1040 completes with all relevant steps successful. If any test fails, fix and re-run before treating the branch as review-ready.
+- New provider/sandbox preparation doc, parallel test-lane plan, and remediation roadmap were updated. Re-fetch and verify all documentation after this Master Handoff write.
+
+### Not done / next steps
+- No API key, account, KV namespace, provider request, payment, Worker deployment, APK/IPA build, merge, release, or production deployment.
+- No production FastAPI/backend/API, DB, backup, schema, migration, or dependency changes.
+- Next: complete CI, review PR #6 and PR #7, then obtain explicit Owner approval before merging, provisioning Cloudflare resources, deploying the Worker, or dispatching an APK.
+- WP1-P production security remains mandatory before real-data or customer-facing AI access.
