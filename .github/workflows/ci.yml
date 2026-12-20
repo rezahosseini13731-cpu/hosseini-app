@@ -2,6 +2,19 @@ name: Flutter CI
 
 on:
   workflow_dispatch:
+    inputs:
+      source_branch:
+        description: "Branch to analyze and test"
+        required: true
+        type: choice
+        options:
+          - work/foundation-hardening
+          - work/launch-mascot-home-20261220
+          - work/offer-archive-followup-20261220
+          - work/home-files-ui-refinements-20261220
+          - work/hosseini-ai-test-lane-20261220
+          - main
+        default: work/foundation-hardening
   pull_request:
     branches:
       - main
@@ -11,12 +24,14 @@ on:
       - work/files-phase4-paused-restore-20261220
       - work/launch-mascot-home-20261220
       - work/offer-archive-followup-20261220
+      - work/home-files-ui-refinements-20261220
+      - work/hosseini-ai-test-lane-20261220
 
 permissions:
   contents: read
 
 concurrency:
-  group: flutter-ci-${{ github.ref }}
+  group: flutter-ci-${{ github.workflow }}-${{ github.event_name }}-${{ inputs.source_branch || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -24,9 +39,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Checkout source
+      - name: Checkout selected source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
+          ref: ${{ inputs.source_branch || github.sha }}
           persist-credentials: false
 
       - name: Install Flutter 3.50.2
