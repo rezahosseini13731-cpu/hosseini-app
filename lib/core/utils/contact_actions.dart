@@ -20,9 +20,7 @@ class ContactActions {
         output.write(char);
       } else if (char == '+' && output.isEmpty) {
         output.write(char);
-      } else if (char.trim().isEmpty || '().-'.contains(char)) {
-        continue;
-      } else {
+      } else if (!RegExp(r'[\s().-]').hasMatch(char)) {
         return '';
       }
     }
