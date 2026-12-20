@@ -194,7 +194,7 @@ function validToolArguments(toolName, args) {
   if (!args || typeof args !== "object" || Array.isArray(args)) return false;
   if (toolName === "search_properties") {
     if (!hasOnlyKeys(args, ["propertyId", "propertyType", "neighborhood", "transaction", "minArea", "maxArea", "maxPriceToman", "requiredFeatures", "activeOnly"])) return false;
-    if (args.propertyId !== undefined && (typeof args.propertyId !== "string" || !/^PR-\\d{3}$/.test(args.propertyId))) return false;
+    if (args.propertyId !== undefined && (typeof args.propertyId !== "string" || !/^PR-\d{3}$/.test(args.propertyId))) return false;
     if (args.propertyType !== undefined && !validText(args.propertyType, 30)) return false;
     if (args.neighborhood !== undefined && !validText(args.neighborhood, 50)) return false;
     if (args.transaction !== undefined && !["sale", "rent"].includes(args.transaction)) return false;
@@ -214,12 +214,12 @@ function validToolArguments(toolName, args) {
   }
   if (toolName === "calculate_price") {
     return hasOnlyKeys(args, ["propertyId", "operation"]) &&
-      typeof args.propertyId === "string" && /^PR-\\d{3}$/.test(args.propertyId) &&
+      typeof args.propertyId === "string" && /^PR-\d{3}$/.test(args.propertyId) &&
       ["unit_price", "total_price", "rent_terms"].includes(args.operation);
   }
   if (toolName === "evaluate_match") {
     return hasOnlyKeys(args, ["personId"]) &&
-      typeof args.personId === "string" && /^PE-20\\d$/.test(args.personId);
+      typeof args.personId === "string" && /^PE-20\d$/.test(args.personId);
   }
   return false;
 }
