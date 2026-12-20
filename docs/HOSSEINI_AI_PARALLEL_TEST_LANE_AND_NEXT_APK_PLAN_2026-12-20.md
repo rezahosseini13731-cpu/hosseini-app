@@ -160,3 +160,10 @@ Next: finish CI/review, then obtain explicit approval before merging either PR, 
 - Worker mocked-provider CI passed on commit `fe0b6516a60d97650a9c7e8079f904e3c44753d1`. The Flutter job passed static analysis but was cancelled during regression tests by a superseding push.
 - CI run #1046 for the current branch head `871c145f6f75e4fa6e6e4b1dc4a45978c9d187ee` was queued. Full Flutter regression status is pending.
 - No payment, provider call, resource provisioning, deployment, APK build, merge, or release occurred.
+
+
+## 11. Provider retention and synthetic-only guardrails — 2026-12-20
+
+The OpenAI API's current data-control documentation says API data is not used to train/improve models unless the customer opts in, but default abuse-monitoring logs may contain prompts/responses and may be retained for up to 30 days. Responses API `store: false` does not disable abuse-monitoring retention. See https://developers.openai.com/api/docs/guides/your-data.
+
+The Worker now rejects Iranian mobile numbers in Latin, Persian, and Arabic-Indic digits and email patterns. This detector is not comprehensive PII detection; the UI warning and Owner's synthetic-only discipline remain necessary. No live model call has been made.
