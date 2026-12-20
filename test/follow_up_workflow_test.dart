@@ -11,20 +11,6 @@ Future<void> _usePhoneViewport(WidgetTester tester) async {
   addTearDown(tester.view.resetDevicePixelRatio);
 }
 
-Future<void> _selectTomorrowAndConfirmTime(WidgetTester tester, Finder dateButton) async {
-  final tehranNow = DateTime.now().toUtc().add(const Duration(hours: 3, minutes: 30));
-  final tomorrow = DateTime(tehranNow.year, tehranNow.month, tehranNow.day).add(const Duration(days: 1));
-  await tester.ensureVisible(dateButton);
-  await tester.tap(dateButton);
-  await tester.pumpAndSettle();
-  await tester.tap(find.text(tomorrow.day.toString()).last);
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('OK').last);
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('OK').last);
-  await tester.pumpAndSettle();
-}
-
 void main() {
   testWidgets('Jalali calendar opens from its icon and supports month navigation', (tester) async {
     await _usePhoneViewport(tester);
