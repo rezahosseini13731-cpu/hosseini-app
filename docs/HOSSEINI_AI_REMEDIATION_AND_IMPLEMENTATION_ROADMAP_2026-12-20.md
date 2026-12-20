@@ -262,3 +262,19 @@ This does not waive production security gates. Follow the dedicated plan in `doc
 - **Actual model requirement:** a deterministic local simulator is not a real LLM test. A genuine model test requires Owner approval of a provider/model and synthetic-only data transfer, server-side credential storage, and an approved sandbox runtime. No provider, credential, hosting purchase, or deployment is assumed.
 - **APK source alignment:** the current manual workflow on `main` is restricted to `work/offer-archive-followup-20261220`, while later UI work is stacked in PR #5 on `work/home-files-ui-refinements-20261220`. Before the next APK, the workflow must be aligned to the exact reviewed source head intended for that build; do not silently use an older source or merge the PR stack.
 - **No APK was built and no code/backend/database/provider/infra changes were made by this documentation update.** Existing explicit build approval and production-data restrictions remain active.
+
+
+## 10. WP1-T implementation status — 2026-12-20
+
+The Owner approved external transmission of synthetic-only prompts/test data. The initial isolated implementation is in Draft PR #6 and is documented in `docs/HOSSEINI_AI_PROVIDER_AND_SANDBOX_PREPARATION_2026-12-20.md`.
+
+- Separate test-only Cloudflare Worker source; no assumed or modified FastAPI backend.
+- Synthetic-only fixtures; no protected DB or real business data access.
+- One-model structured intent parsing; deterministic bounded search and pass/fail/unknown matching.
+- Interactive Flutter assistant UI and HTTPS test client; no provider key in the APK.
+- Provider candidate: OpenAI GPT-6 Luna; no key, API call, payment, or final production provider decision.
+- Hosting candidate: Cloudflare Workers Free; no account, namespace, purchase, or deployment yet.
+- Draft PR #7 proposes manual APK workflow alignment and an optional non-secret endpoint input.
+- CI run #1040 was pending at documentation time. Do not claim test success until completed.
+
+WP1-T remains incomplete until code review, CI, resource setup, live synthetic-only model test, and security verification pass. WP1-P remains a separate mandatory production gate. No production code, DB, schema, migration, real-data access, APK build, merge, or deployment was authorized by this status note.
