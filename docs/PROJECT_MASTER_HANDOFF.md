@@ -2536,3 +2536,16 @@ Additional constraints:
 - **Open decisions:** Developer party type (Person/Organization), multiple developers, concurrent vs sequential projects per Property, supported allocation bases, unit-by-unit schedule needs, owner-side split representation, initial obligation/milestone catalogue, lifecycle statuses, evidence for execution/handover, cost tracking, and post-completion unit/title handling remain OPEN.
 - **Risk/limitation:** This is a business-domain product proposal, not legal advice, legal interpretation, or a ready-to-sign agreement template. Actual rights and enforceability depend on the signed agreement and qualified legal review.
 - **Exact next step:** Owner reviews the Section 13 questions in the new design document. After those decisions, revise the proposal and only then prepare a separate API/data-schema proposal. No implementation is authorized yet.
+
+
+### 2026-12-20 — Owner clarification: customary percentage allocation and بلاعوض
+
+- **Contributor/agent:** ChatGPT.
+- **Owner clarification:** In مشارکت در ساخت, the customary commercial allocation is a percentage split generally in favor of the original owner(s). A negotiated amount called «بلاعوض» may also be paid by the developer to the owner(s). Most other conditions are negotiated case by case.
+- **Design interpretation:** Keep the percentage split as the primary allocation summary for the completed project's agreed outcome. The 60/40 example remains illustrative only; it is not a hard-coded default or guaranteed market rule. Record the exact contractual meaning and any detailed unit/area schedule where the agreement specifies one.
+- **بلاعوض handling:** Add a separate cash-consideration term with amount, payer, recipients, recipient split where known, payment timing/installments, paid/outstanding status, and evidence references. Do not silently deduct it from the percentage allocation or assume equal distribution; the signed agreement governs.
+- **Flexible terms:** Keep structured fields for core comparison/reminders but allow custom clauses, exceptions, responsibilities, and negotiated conditions. Do not force every agreement into a rigid standard template.
+- **Files changed:** Updated `docs/HOSSEINI_DEVELOPMENT_PARTNERSHIP_DESIGN_2026-12-20.md` and the DevelopmentPartnership section in `docs/HOSSEINI_CANONICAL_DATA_DOMAIN_CONTRACT_DRAFT_2026-12-20.md`; appended this entry to `docs/PROJECT_MASTER_HANDOFF.md`.
+- **Not done:** Documentation only. No UI/Flutter, FastAPI/backend, API implementation, database/schema/migration, protected DB/backup, workflow, secret, APK/IPA, release, deployment, merge, or PR was changed or executed.
+- **Open decisions:** Exact contractual definition/denominator for the percentage, whether detailed unit allocation is required initially, how بلاعوض is distributed among multiple owners, whether payment tracking belongs in the first version, and how custom terms are represented remain open.
+- **Exact next step:** Owner clarifies whether بلاعوض should be tracked as a payment schedule in the partnership file or merely recorded as a contractual amount with attached evidence. No implementation is authorized.
