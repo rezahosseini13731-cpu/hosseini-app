@@ -1,0 +1,136 @@
+# HOSSEINI AI — Parallel Test Lane and Next APK Plan
+
+**Date:** 2026-12-20  
+**Status:** OWNER-DIRECTED PLAN / DOCUMENTATION ONLY  
+**Branch:** `research/hosseini-ai-tool-contracts-20261220`  
+**Purpose:** Keep ongoing Android UI testing unblocked while preparing a safe, genuinely testable HOSSEINI AI path.
+
+## 1. Owner direction
+
+The Owner clarified that the project is currently in a testing phase. UI testing through GitHub Actions debug APKs must continue and must not wait for production security/backend completion. The Owner also wants the next APK to allow testing HOSSEINI AI through the assistant entry already designed in the UI.
+
+This instruction changes sequencing: UI testing and isolated AI testing proceed as parallel tracks. It does **not** waive security requirements for real business data or production use.
+
+## 2. Current verified baseline
+
+### Mobile UI and assistant entry
+
+- The Flutter app already contains a separate HOSSEINI AI assistant entry in the app shell, identified by `assistant-entry-button`.
+- The current `AssistantScreen` in `lib/app/screens/screens.dart` is presentation-only: it shows the HOSSEINI AI identity and three suggested prompts, but no message input, send action, AI service, or executable assistant behavior.
+- The current screen explicitly says assistant connection, voice input, and action execution are not active.
+- The existing UI direction keeps the assistant entry separate from bottom navigation.
+
+### Current source and APK workflow
+
+- The repository's default branch is `main`; the APK workflow is manual and requires `build_approved=true`.
+- The current `main` APK workflow's approved source choice is `work/offer-archive-followup-20261220`.
+- The current UI work is stacked across Draft PRs: PR #1 (`work/foundation-hardening`), PR #3 (`work/launch-mascot-home-20261220`), PR #4 (`work/offer-archive-followup-20261220`), and PR #5 (`work/home-files-ui-refinements-20261220`). PRs #3–#5 are not merged.
+- PR #5 is based on PR #4 and contains later UI refinements. Therefore, the currently approved APK source choice does **not** yet point to the latest stacked UI head in PR #5.
+- Before the next APK, the build workflow must be deliberately aligned to the exact reviewed source head that contains the desired UI and AI test changes. Do not silently build an older branch or merge the PR stack.
+
+### Existing AI architecture decisions
+
+- One central HOSSEINI AI identity/orchestrator; no six independent model instances.
+- Initial capability scope remains property search, people (owner/customer) search, and property-to-customer-request matching with evidence-based explanations.
+- No direct model database/ORM access, unrestricted SQL, or authorization bypass.
+- Matching remains hard eligibility criteria plus explicit optional preferences, with per-condition pass/fail/unknown; no unvalidated numeric score or fixed conversion.
+- Provider/model selection and real-data transfer remain unapproved.
+
+## 3. Two parallel tracks
+
+### Track A — Keep mobile UI testing moving
+
+This track is independent of production backend/security completion.
+
+1. Continue Flutter CI, static analysis, regression tests, and device review.
+2. Keep the APK workflow manual, owner-approved, and limited to an exact reviewed source ref.
+3. Do not wait for production authentication, migrations, encrypted persistence, sync, or customer-share implementation before continuing visual/interaction testing.
+4. A debug APK remains a test artifact, not a production release.
+5. The next APK source must include the approved current UI stack (including PR #5 if the Owner wants that UI state) plus the separately reviewed AI test increment.
+
+### Track B — Isolated HOSSEINI AI test lane
+
+Create a separate test environment that cannot access the production/reference database or real business records.
+
+Required characteristics:
+- Synthetic-only properties, offers, people, and customer requests; authored specifically for testing.
+- No connection string, credentials, file path, network route, or fallback to `hosseini_ai.db`, its backup, or the current prototype's real-data source.
+- No real customer, owner, property, contact, price, negotiation, document, or media data sent to an AI provider.
+- Owner-only test access; no customer-facing access and no share-link behavior in this lane.
+- Strict allowlist of read-only test tools; no create/update/delete, external messaging, sharing, archive, or status-change operations.
+- Server-side secret storage for any model-provider credential. **Never compile an API key or provider secret into the APK, Flutter assets, source repository, or client configuration.**
+- Bounded requests, safe error responses, rate/cost limits, and redacted logs.
+- The test lane must be visibly labelled as a test environment and must not imply production readiness.
+
+The sandbox may use a separate disposable synthetic store or in-memory fixtures. It must not import or start the current FastAPI application if doing so could trigger its import-time schema creation or connect to a protected database.
+
+## 4. What the next AI test should cover
+
+Keep v1 narrow:
+1. Persian natural-language property search against synthetic records.
+2. People search against synthetic owners/customers, including shared-phone and duplicate-candidate cases.
+3. Property/Offer versus CustomerRequest matching with evidence and pass/fail/unknown explanations.
+
+The first useful test conversation should demonstrate:
+- a clear request parsed into typed criteria;
+- a clarification when a material field is ambiguous;
+- a bounded search returning synthetic records only;
+- a match explanation showing what passed, failed, or remains unknown;
+- a refusal when a prompt asks for hidden data, unrestricted SQL, or an unauthorized action.
+
+Follow-ups, customer messaging, voice, autonomous writes, and production customer sessions remain out of v1.
+
+## 5. Genuine model test versus local simulation
+
+These must not be confused:
+
+- A local deterministic simulator can test the Flutter chat flow, typed tool contracts, synthetic search/matching behavior, and error states. It is useful but **is not a real LLM/AI-provider test**.
+- A genuine model test requires a separately reachable sandbox service, a selected provider/model, server-side credentials, and approval for sending synthetic-only prompts/data to that provider.
+- A provider key must never be embedded in the APK. Direct APK-to-provider calls with a bundled key are prohibited.
+- No hosting purchase or production service deployment is authorized by this plan.
+
+Therefore, the actual-model test remains blocked only on the provider/sandbox decision—not on ongoing UI testing or APK creation generally.
+
+## 6. WP1 sequencing — do not make testing wait for production hardening
+
+Split the former broad WP1 into two explicit work lanes:
+
+**WP1-T — Test-lane safety (first, narrowly scoped):**
+- establish the isolated synthetic-only boundary;
+- confirm no route or credential can reach the protected DB or real backend;
+- define Owner-only access and read-only tool allowlist;
+- define server-side provider-secret handling if a real model is approved;
+- verify prompt-injection and cross-scope isolation using synthetic adversarial cases.
+
+**WP1-P — Production security foundation (separate production gate):**
+- authenticated actor/session and Owner/Staff/Customer authorization;
+- server-enforced customer-share scope and revocation;
+- durable audit and sensitive-action approval;
+- removal of import-time DDL and controlled migration/startup;
+- safe archive/trash lifecycle, bounded pagination, rate limits, and operational controls.
+
+WP1-P remains mandatory before real-data AI access or production onboarding. It must not block Track A UI testing or a properly isolated WP1-T synthetic AI test.
+
+## 7. Decisions still required before a real model can be exercised
+
+1. Which AI provider/model may be used for a synthetic-only test.
+2. Whether the Owner approves sending synthetic test prompts and synthetic records to that provider.
+3. Which already-approved hosting/runtime (if any) can host the isolated sandbox; no server or service is assumed available.
+4. Exact test credential issuance/revocation and access method.
+
+Until these are decided, do not choose a provider, create credentials, deploy a service, or claim that a real AI model is connected.
+
+## 8. Next implementation sequence
+
+1. Preserve and continue the current UI/APK testing track.
+2. Review the exact latest UI branch stack and align the manual APK workflow to a reviewed source ref when a build is requested.
+3. Implement a small, isolated synthetic AI test service and interactive AssistantScreen as a dedicated test-only increment; keep it separate from production FastAPI and protected data.
+4. Run Flutter tests plus sandbox contract/security tests using synthetic data.
+5. Once provider and synthetic-only transfer are explicitly approved, connect the sandbox service to the selected model and test it from the APK.
+6. Continue WP1-P production hardening independently; no production AI access until all required gates pass.
+
+No APK build is requested or triggered by this document. The next build still requires explicit Owner approval.
+
+## 9. Actions not authorized by this plan
+
+No production FastAPI/backend/API changes, database access or mutation, schema/migrations, real-data transfer, provider selection, credentials, hosting purchase, deployment, APK/IPA build, merge, release, or production onboarding are authorized by this plan alone.
