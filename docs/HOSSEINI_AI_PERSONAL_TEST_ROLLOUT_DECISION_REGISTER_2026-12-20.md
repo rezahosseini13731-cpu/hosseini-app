@@ -208,3 +208,33 @@ This is a documentation-only public-source review. No account was created, no te
 ### Updated next step
 
 Prepare the synthetic Persian benchmark and exact candidate model shortlist using current official capability tables. Do not create accounts, accept terms, add payment methods, create keys, or send live requests until the Owner explicitly approves a bounded test. No provider is selected by this preliminary research.
+
+## 13. Initial model shortlist for the synthetic benchmark (not selected)
+
+The shortlist is based on current public provider documentation, not on observed HOSSEINI benchmark results.
+
+| Provider / model ID | Current documented capabilities relevant to the test | Published free-tier reference | Important caveat |
+|---|---|---|---|
+| Google `gemini-3-flash-preview` | Function calling and Structured Outputs supported; multimodal input is available but not needed for v1 | Standard input/output currently listed as free of charge for this model | Preview model; unpaid-tier data may be used to improve Google products; EEA API-client terms may require Paid Services |
+| Groq `qwen/qwen3.8-27b` | Tool use, JSON Schema mode, reasoning; text/image input | Current published free table: 10 RPM, 100 RPD, 8K TPM, 200K TPD | Preview model; strict Structured Outputs cannot be combined with tool use in one request |
+| Groq `openai/gpt-oss-20b` | Tool use, JSON Schema mode, reasoning | Current published free table: 10 RPM, 100 RPD, 8K TPM, 200K TPD | Strict Structured Outputs cannot be combined with tool use in one request |
+
+### Pricing reference after free quotas
+
+Current model pages list Groq `qwen/qwen3.8-27b` at $0.80 per million input tokens and $4.00 per million output tokens, and `openai/gpt-oss-20b` at $0.17 per million input tokens and $0.36 per million output tokens. These are published token prices, not a forecast of the Owner's spend. The actual bill depends on prompt size, conversation history, tool definitions, output length, retries, and account plan.
+
+Gemini 3 Flash Preview's current page lists $0.50 per million text/image/video input tokens and $3.00 per million output tokens on the Paid tier; the page currently lists its Standard Free Tier input/output as free of charge. The free-tier data-use and regional eligibility caveats above still apply.
+
+Vendor-published tokens-per-second figures are not a substitute for end-to-end latency measured from the HOSSEINI adapter. Do not select a model based on headline speed or generic benchmark claims.
+
+### Proposed comparison run size
+
+The benchmark currently has 23 cases. Three repetitions per case means 69 requests per model before retries. This is within the published 100 requests/day reference for each of the two Groq model IDs, assuming the account receives those exact limits and no other traffic consumes quota. Schedule each model's run separately and record actual usage headers/Console values. Gemini's active model quota must be checked in AI Studio; do not assume the same daily limit.
+
+### Candidate status
+
+- **Groq Qwen 3.8 27B:** include as a candidate for synthetic-only testing.
+- **Groq GPT-OSS 20B:** include as a second Groq candidate for synthetic-only testing.
+- **Gemini 3 Flash Preview:** include only conditionally; verify regional/API-client eligibility and exact account quota first. If the EEA Paid Services restriction applies, exclude the Free tier and do not proceed without explicit paid-test approval.
+
+No model is ranked or selected. Persian quality and tool reliability remain unknown until the same benchmark is run under approved conditions.
