@@ -37,7 +37,9 @@ def sanitize_error(raw: str) -> str:
 def normalize_tool_arguments(tool_name: str | None, arguments: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     """Apply deterministic application-side canonicalization, preserving raw model output separately."""
     normalized, applied = base_normalize_tool_arguments(tool_name, arguments)
-    if tool_name == "search_properties":
+    # Property identifiers have the same PR-{number} contract in both
+    # property search and price calculation tools.
+    if tool_name in {"search_properties", "calculate_price"}:
         property_id = normalized.get("property_id")
         if isinstance(property_id, str):
             digits = property_id.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789"))
@@ -46,6 +48,7 @@ def normalize_tool_arguments(tool_name: str | None, arguments: dict[str, Any]) -
                 if canonical != property_id:
                     normalized["property_id"] = canonical
                     applied.append(f"property_id:{property_id}->{canonical}")
+    if tool_name == "search_properties":
         location = normalized.get("location")
         if isinstance(location, str):
             plain = "".join(ch for ch in unicodedata.normalize("NFD", location) if unicodedata.category(ch) != "Mn")
