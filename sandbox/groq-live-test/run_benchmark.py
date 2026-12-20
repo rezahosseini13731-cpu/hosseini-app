@@ -151,11 +151,16 @@ def retry_after_seconds(headers: Any) -> float:
  if retry_after:
   try: values.append(max(0.0,float(retry_after)))
   except (TypeError,ValueError):
-   try:
-    parsed=parsedate_to_datetime(retry_after)
-    if parsed.tzinfo is None: parsed=parsed.replace(tzinfo=timezone.utc)
-    values.append(max(0.0,(parsed-datetime.now(timezone.utc)).total_seconds()))
-   except (TypeError,ValueError,OverflowError): pass
+   duration=re.fullmatch(r"\\s*(\\d+(?:\\.\\d+)?)\\s*(ms|s|m)\\s*",retry_after,re.I)
+   if duration:
+    amount=float(duration.group(1)); unit=duration.group(2).lower()
+    values.append(amount/1000 if unit=="ms" else amount*60 if unit=="m" else amount)
+   else:
+    try:
+     parsed=parsedate_to_datetime(retry_after)
+     if parsed.tzinfo is None: parsed=parsed.replace(tzinfo=timezone.utc)
+     values.append(max(0.0,(parsed-datetime.now(timezone.utc)).total_seconds()))
+    except (TypeError,ValueError,OverflowError): pass
  if not values and headers:
   for key in ("x-ratelimit-reset-requests","x-ratelimit-reset-tokens"):
    raw=headers.get(key)
