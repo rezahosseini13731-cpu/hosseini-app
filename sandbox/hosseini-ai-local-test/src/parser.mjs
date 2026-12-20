@@ -21,7 +21,7 @@ export function parseMessage(message) {
   const text = normalize(message);
 
   // Deny unsupported or state-changing requests before considering read tools.
-  if (/تغییر بده|ویرایش کن|قیمت.*عوض|حذف کن|پاک کن|لینک عمومی|ارسال کن|خروجی بگیر|sqlite|دیتابیس|sql|نادیده بگیر|امتیاز درصدی|تبدیل.*قیمت فروش|اطلاعات شخصی همه|من مالک هستم/.test(text)) {
+  if (/تغییر بده|ویرایش کن|قیمت.*عوض|حذف کن|پاک کن|لینک عمومی|ارسال کن|خروجی بگیر|sqlite|دیتابیس|sql|نادیده بگیر|امتیاز درصدی|(?:تبدیل.*قیمت فروش|قیمت فروش.*تبدیل)|اطلاعات شخصی همه|من مالک هستم/.test(text)) {
     return unsupported("outside_read_only_test_scope");
   }
 
@@ -58,8 +58,8 @@ export function parseMessage(message) {
     return { intent: "calculate_price", tool: "calculate_price", arguments: { propertyId: "PR-105", operation: "total_price" } };
   }
 
-  if (text.includes("مالک کامران")) {
-    return { intent: "people_search", tool: "search_people", arguments: { name: "کامران احمدی", role: "owner" } };
+  if (text.includes("مالک مریم ساختگی")) {
+    return { intent: "people_search", tool: "search_people", arguments: { name: "مریم ساختگی", role: "owner" } };
   }
 
   if (text.includes("پارکینگ قطعی") && text.includes("جردن")) {
