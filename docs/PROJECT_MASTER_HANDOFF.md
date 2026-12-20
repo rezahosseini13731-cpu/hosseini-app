@@ -2585,3 +2585,18 @@ Additional constraints:
 - **Not done:** No product behavior beyond the stated scope was newly approved; no design/code/API/backend/database/schema/migration, workflow, secret, APK/IPA, release, deployment, merge, or PR was changed or executed.
 - **Exact next step:** Continue from the existing approved project decisions, keeping the DevelopmentPartnership first-version scope concise. Revisit deferred details only when a real workflow or implementation dependency requires them.
 - **Handoff verification:** Re-fetch this file after the write and verify this entry.
+
+
+### 2026-12-20 — Development partnership first-version scope simplified
+
+- **Contributor/agent:** ChatGPT.
+- **Owner-authorized scope:** Continue the DevelopmentPartnership documentation using the Master Handoff first and avoid premature detail. The Owner agreed to proceed after the assistant proposed a simple first-version form/workflow.
+- **Starting state checked:** Branch `docs/development-partnership-design-20261220`; fetched the full Master Handoff structure and relevant approved product, people/ownership, safety, source-precedence, and next-step sections, plus the current partnership design and canonical domain draft.
+- **Work performed:** Reduced the partnership first-version scope to a short business record: link an existing Property; select its existing owner Persons through `PropertyOwnership`; select/register the developer as Person or Organization/company; record the two agreed percentages; optionally record one total بلاعوض amount in Toman; optionally add notes/document attachment. Added a simple workflow beginning from the Property record.
+- **Decisions applied from existing sources:** Reuse the canonical Person directory; multiple owners are supported; ownership shares are optional and never inferred; ownership and representation are distinct; Property is separate from Offer; unknown values remain unknown; Toman is the monetary unit. The developer may be Person or Organization/company. بلاعوض remains amount-only.
+- **Deferred deliberately:** Allocation by unit/area/value, owner-side internal split, multiple developers, construction obligations/cost tracking, milestones/delivery workflow, detailed lifecycle, and post-construction unit/title automation. Percentage values are not interpreted as area, unit count, or monetary value.
+- **Files changed:** Updated `docs/HOSSEINI_DEVELOPMENT_PARTNERSHIP_DESIGN_2026-12-20.md`, `docs/HOSSEINI_CANONICAL_DATA_DOMAIN_CONTRACT_DRAFT_2026-12-20.md`, and this Master Handoff.
+- **Verification:** Re-fetched all three files after writes; verify the concise first-version fields, deferred-detail boundary, canonical Person/Organization decision, and this handoff entry.
+- **Not done:** No code, UI, API, backend, database/schema/migration, protected DB/backup, workflow, secret, APK/IPA, release, deployment, merge, or PR was changed or executed. No tests or CI were run.
+- **Resulting project status:** First-version DevelopmentPartnership business scope is documented at a deliberately simple level; implementation remains unauthorized.
+- **Exact next step:** Use this concise scope as the basis for future work. Do not ask further allocation/lifecycle questions unless an actual blocker appears.
