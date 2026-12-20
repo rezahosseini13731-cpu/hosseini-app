@@ -9,6 +9,7 @@ abstract final class LaunchTiming {
   static const fadeIn = Duration(milliseconds: 320);
   static const breathingDelay = Duration(seconds: 2);
   static const breathingCycle = Duration(milliseconds: 2800);
+  static const lightSweepCycle = Duration(seconds: 6);
   static const fadeOut = Duration(milliseconds: 180);
 }
 
@@ -45,6 +46,11 @@ class _LaunchScreenState extends State<LaunchScreen>
   late final AnimationController _breathingController = AnimationController(
     vsync: this,
     duration: LaunchTiming.breathingCycle,
+  );
+
+  late final AnimationController _lightSweepController = AnimationController(
+    vsync: this,
+    duration: LaunchTiming.lightSweepCycle,
   );
 
   Timer? _breathingTimer;
@@ -133,12 +139,14 @@ class _LaunchScreenState extends State<LaunchScreen>
       return;
     }
     _breathingController.repeat(reverse: true);
+    _lightSweepController.repeat();
   }
 
   void _maybeFinish() {
     if (!mounted || !_logoReady || !_startupReady || _showHome) return;
     _breathingTimer?.cancel();
     _breathingController.stop();
+    _lightSweepController.stop();
     setState(() => _showHome = true);
   }
 
@@ -147,6 +155,7 @@ class _LaunchScreenState extends State<LaunchScreen>
     _breathingTimer?.cancel();
     _fadeInController.dispose();
     _breathingController.dispose();
+    _lightSweepController.dispose();
     super.dispose();
   }
 
@@ -161,6 +170,7 @@ class _LaunchScreenState extends State<LaunchScreen>
                     animation: Listenable.merge([
                       _fadeInController,
                       _breathingController,
+                      _lightSweepController,
                     ]),
                     builder: (context, _) {
                       final fade = _reducedMotion
@@ -175,16 +185,38 @@ class _LaunchScreenState extends State<LaunchScreen>
                                     _breathingController.value,
                                   ))
                           : 1.0;
+                      final logo = Image.asset(
+                        'logo.png',
+                        width: 140,
+                        height: 140,
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.high,
+                      );
+                      final sweepPhase = _lightSweepController.value;
+                      final sweepStart = sweepPhase < 0.72
+                          ? -2.0
+                          : -2.0 + ((sweepPhase - 0.72) / 0.28 * 4.0);
+                      final sweptLogo = _lightSweepController.isAnimating
+                          ? ShaderMask(
+                              key: const ValueKey<String>('launch-logo-light-sweep'),
+                              blendMode: BlendMode.srcATop,
+                              shaderCallback: (bounds) => LinearGradient(
+                                begin: Alignment(sweepStart - 0.35, -1),
+                                end: Alignment(sweepStart + 0.35, 1),
+                                colors: [
+                                  Colors.transparent,
+                                  Colors.white.withValues(alpha: 0.14),
+                                  Colors.transparent,
+                                ],
+                                stops: const [0, 0.5, 1],
+                              ).createShader(bounds),
+                              child: logo,
+                            )
+                          : logo;
                       return Opacity(
                         key: const ValueKey<String>('launch-logo-opacity'),
                         opacity: fade * breath,
-                        child: Image.asset(
-                          'logo.png',
-                          width: 140,
-                          height: 140,
-                          fit: BoxFit.contain,
-                          filterQuality: FilterQuality.high,
-                        ),
+                        child: sweptLogo,
                       );
                     },
                   )
