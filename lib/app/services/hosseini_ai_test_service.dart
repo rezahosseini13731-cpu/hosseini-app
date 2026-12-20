@@ -139,7 +139,10 @@ class HosseiniAiTestService {
           'synthetic_data_only' => payload['message'] is String
               ? payload['message'] as String
               : 'فقط از اطلاعات ساختگی استفاده کن.',
-          'model_not_configured' => 'اتصال مدل هوش مصنوعی هنوز تنظیم نشده است.',
+          'model_not_configured' => 'تنظیمات اتصال مدل هوش مصنوعی کامل نیست.',
+          'provider_auth_failed' => 'دسترسی Worker به سرویس Cloudflare معتبر نیست؛ تنظیمات اتصال باید بررسی شود.',
+          'provider_rate_limited' => 'محدودیت درخواست Cloudflare فعال شده است؛ کمی بعد دوباره تلاش کن.',
+          'provider_rejected' => 'Cloudflare درخواست مدل را نپذیرفت؛ تنظیمات مدل باید بررسی شود.',
           'model_timeout' => 'پاسخ مدل بیش از حد طول کشید. دوباره تلاش کن.',
           _ => 'سرویس آزمایشی موقتاً در دسترس نیست. کد خطا: $code',
         };
