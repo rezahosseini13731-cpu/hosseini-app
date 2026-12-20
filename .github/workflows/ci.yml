@@ -9,6 +9,7 @@ on:
     branches:
       - work/foundation-hardening
       - work/files-phase4-paused-restore-20261220
+      - work/launch-mascot-home-20261220
 
 permissions:
   contents: read
@@ -44,6 +45,9 @@ jobs:
           name: hosseini-pubspec-lock-verified
           path: pubspec.lock
           retention-days: 7
+
+      - name: Test native platform scaffolding
+        run: python3 -m unittest discover -s tool/tests -p 'test_*.py'
 
       - name: Generate Android and iOS scaffolding and launcher icons
         run: |
