@@ -2476,3 +2476,25 @@ Additional constraints:
 - No backend/FastAPI, database, backup, schema, migration, production setting, secret, or credential was changed.
 - No APK/IPA build, release, publish, deployment, merge, or PR creation was performed.
 - The UI still uses the repository's existing in-memory demo records; this implementation is not evidence of production persistence or backend enforcement.
+
+
+---
+
+## 16. HOSSEINI AI architecture discovery and reference review — 2026-12-20
+
+**Status: RESEARCH COMPLETE / ARCHITECTURE PROPOSAL — NOT OWNER-APPROVED FOR IMPLEMENTATION.**
+
+- The owner requested a renewed Master Handoff review, extraction of useful capabilities from real-estate projects and comparable agent projects, and a product-grounded HOSSEINI AI architecture.
+- The full Master Handoff and the linked Security Architecture, UI Architecture, Source Readiness, and HOSSEINI Execution Plan v1.3 were reviewed from the repository. The detailed findings and proposed architecture are recorded in `docs/HOSSEINI_AI_ARCHITECTURE_AND_REFERENCE_REVIEW_2026-12-20.md`.
+- The proposal preserves the existing single central HOSSEINI AI identity. Property, Customer/People, Matching, Follow-up, Communication, and Management are proposed as tool groups/modules behind one orchestrator, not six independent agents.
+- Reference review covered AI Real Estate Assistant, Property OS, Freehold, EstBook, Full Broker, Realty CRM, Melk-o-Memar, Accolade, OpenHands SDK, OpenCode, CrewAI, wshobson/agents, PR-Agent, and MCP reference servers. The proposal distinguishes patterns to adapt from frameworks/tools to defer or reject.
+- Main architectural direction: Persian request parsing → typed criteria → authorized structured backend tools → deterministic domain rules → source-grounded answers; drafts are separate from execution; sensitive actions require exact Owner approval; customer context is capability-scoped server-side.
+- No provider/model, tool allowlist, autonomous write permission, customer action matrix, or evaluation threshold has been approved. These remain OPEN.
+- **Hard gates remain:** no production AI connection or real-data transmission until the required Auth, server-side authorization, Audit, Share, Matching, provider/data-handling, and operational gates are satisfied. This follows Security Architecture §8.9 / Gate 4 and Execution Plan v1.3 Stage 15.
+- **Repository baseline checked:** documentation branch was based on `work/home-files-ui-refinements-20261220`; Master Handoff blob before this update: `ca48520c68f5caed2893d21f20f60bfc46d65f8c`. Open PR search on 2026-12-20 showed PRs #3, #4, and #5 as Draft/Open/Unmerged; PR #4's description reports 125 passing regression tests and successful CI. Run #964 for source commit `f92803b83a92fa8392c0679579a41377a3448ecc` was rechecked and is now **cancelled**, not passed. Current PR #5 head SHA and its latest CI result were not available from the discovered read actions; do not infer them.
+- **Files changed:** `docs/HOSSEINI_AI_ARCHITECTURE_AND_REFERENCE_REVIEW_2026-12-20.md`; `docs/PROJECT_MASTER_HANDOFF.md` (this entry only).
+- **Verification:** both documents were fetched again from GitHub after the writes; no application tests were run because the change is documentation-only.
+- **Not done:** no source code, API, backend, database, backup, schema, migration, dependency, provider, secret, infrastructure, build, APK/IPA, release, merge, or deployment action.
+- **Risks / limitations:** public reference research is not a source-code/security audit of every project. Freehold's Elastic License 2.0 requires particular caution; no external code was copied. The architecture is a proposal and must not be treated as implementation approval.
+- **Exact next step:** Owner reviews the architecture proposal and decides whether to approve the initial read-only/synthetic prototype scope. Only after that approval should a separate tool-contract and evaluation specification be prepared; production connection remains blocked by the gates above.
+- **Handoff verification:** this entry and the linked architecture document were fetched again from the new research branch after the commits.
