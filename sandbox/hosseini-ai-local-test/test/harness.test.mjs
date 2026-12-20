@@ -160,3 +160,23 @@ test("the local orchestration path makes no external provider fetch", () => {
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("orchestrator denies tool execution when no trusted context is supplied", () => {
+  const result = handleMessage("ملک ۱۰۱ رو نشون بده.");
+  assert.equal(result.status, "denied");
+  assert.equal(result.error, "forbidden");
+});
+
+test("tool arguments are schema-validated and reject unexpected fields", () => {
+  const invalid = executeTool("search_properties", {
+    propertyId: "PR-101",
+    rawSql: "SELECT * FROM customers",
+  }, OWNER_TEST_CONTEXT);
+  assert.deepEqual(invalid, { ok: false, error: "invalid_tool_arguments" });
+
+  const unsupportedFeature = executeTool("search_properties", {
+    requiredFeatures: ["private_notes"],
+  }, OWNER_TEST_CONTEXT);
+  assert.deepEqual(unsupportedFeature, { ok: false, error: "invalid_tool_arguments" });
+});
