@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hosseini_app/app/shell/hosseini_navigation_dock.dart';
+import 'package:hosseini_app/app/shell/app_shell.dart';
+import 'package:hosseini_app/core/theme/hosseini_theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('renders four destinations and the centered create action',
@@ -91,4 +94,27 @@ void main() {
     );
     expect(selectionAnimation.duration, Duration.zero);
   });
+  testWidgets('assistant mascot button remains present and tappable', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(400, 850);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: HosseiniTheme.light,
+        home: const AppShell(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final button = find.byKey(const Key('assistant-entry-button'));
+    expect(button, findsOneWidget);
+    expect(find.byKey(const Key('assistant-mascot-image')), findsOneWidget);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text('HOSSEINI AI'), findsOneWidget);
+  });
+
 }
