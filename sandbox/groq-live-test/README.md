@@ -8,6 +8,8 @@ This is a bounded first live-provider test, not the production assistant or a pe
 - Fixed model: openai/gpt-oss-20b.
 - Eight Persian scenarios using fictional fixtures only.
 - Maximum 16 API requests per run; no automatic retries.
+- At least 7 seconds between request starts (conservative pacing for the observed 10 RPM account limit).
+- Synthetic tool arguments and results are recorded in the 7-day artifact to diagnose fixture/model mismatches.
 - Maximum 450 output tokens per request; 40-second request timeout.
 - Four allowlisted, read-only synthetic tools only.
 - No database, real records, external search, writes, deletes, messaging, sharing, or arbitrary SQL.
