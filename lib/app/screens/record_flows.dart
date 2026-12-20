@@ -1058,24 +1058,8 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
       final categories = ['همه', ...propertyTypes];
       return ListView(
         key: const Key('files-screen'),
-        padding: const EdgeInsets.fromLTRB(18, 8, 18, 112),
+        padding: const EdgeInsets.fromLTRB(18, 2, 18, 112),
         children: [
-          HosseiniGlass(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('پرونده املاک', style: TextStyle(
-                  color: HColors.ink, fontSize: 18, fontWeight: FontWeight.w500,
-                )),
-                SizedBox(height: 3),
-                Text('جست‌وجو و مدیریت فایل‌ها', style: TextStyle(
-                  color: HColors.muted, fontSize: 11, fontWeight: FontWeight.w400,
-                )),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
           const _PropertyDraftList(),
           HosseiniGlass(
             padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -1463,10 +1447,17 @@ class _PropertyFileTile extends StatelessWidget {
   Widget _propertyImage({required double? size, required double height, required double radius, Key? key}) {
     final p = property;
     final cover = DemoRecords.instance.coverFor(p.id);
-    Widget fallback() => Container(
-      color: HColors.teal.withValues(alpha: .12),
-      alignment: Alignment.center,
-      child: const Icon(Icons.apartment_rounded, color: HColors.teal, size: 28),
+    Widget fallback() => DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [HColors.photoPlaceholderStart, HColors.photoPlaceholderEnd],
+        ),
+      ),
+      child: const Center(
+        child: Icon(Icons.apartment_rounded, color: HColors.photoPlaceholderIcon, size: 52),
+      ),
     );
     Widget image = cover == null
       ? fallback()
@@ -1517,6 +1508,7 @@ class _PropertyFileTile extends StatelessWidget {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
@@ -1526,119 +1518,129 @@ class _PropertyFileTile extends StatelessWidget {
           ? SizedBox(
               key: Key('property-card-${p.id}'),
               height: 178,
-              child: Column(
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  Expanded(
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Hero(
-                          tag: 'property-image-${p.id}',
-                          child: _propertyImage(size: null, height: 104, radius: 0),
-                        ),
-                        const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [Colors.transparent, Colors.black26],
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          left: 10,
-                          top: 9,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: Colors.black54,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              child: Text(p.status,
-                                style: const TextStyle(color: Colors.white, fontSize: 9)),
-                            ),
-                          ),
-                        ),
-                        if (p.status == 'متوقف')
-                          Positioned(
-                            right: 4,
-                            top: 1,
-                            child: IconButton(
-                              key: Key('property-restore-paused-${p.id}'),
-                              tooltip: 'بازگردانی فایل متوقف‌شده',
-                              style: IconButton.styleFrom(
-                                backgroundColor: Colors.black54,
-                                foregroundColor: Colors.white,
-                              ),
-                              onPressed: () => _restorePausedProperty(context, p),
-                              icon: const Icon(Icons.settings_backup_restore_rounded, size: 19),
-                            ),
-                          )
-                        else if (p.status == 'بایگانی')
-                          Positioned(
-                            right: 4,
-                            top: 1,
-                            child: IconButton(
-                              key: Key('property-unarchive-${p.id}'),
-                              tooltip: 'بازگرداندن به فایل‌های فعال',
-                              style: IconButton.styleFrom(
-                                backgroundColor: Colors.black54,
-                                foregroundColor: Colors.white,
-                              ),
-                              onPressed: () {
-                                DemoRecords.instance.updateProperty(p.copyWith(status: 'فعال'));
-                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                                  content: Text('پرونده بایگانی‌شده فعال شد؛ وضعیت پیشنهادهای معامله تغییر نکرد.'),
-                                ));
-                              },
-                              icon: const Icon(Icons.unarchive_outlined, size: 19),
-                            ),
-                          ),
-                      ],
+                  Hero(
+                    tag: 'property-image-${p.id}',
+                    child: _propertyImage(size: null, height: 178, radius: 0),
+                  ),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [HColors.photoShadeStart, Colors.transparent, Colors.black38],
+                        stops: [0, .28, 1],
+                      ),
                     ),
                   ),
-                  Container(
-                    height: 74,
-                    width: double.infinity,
-                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-                    color: HColors.surface,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(p.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
-                        const SizedBox(height: 3),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text('${p.type} · ${p.neighborhood}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: HColors.muted, fontSize: 9)),
-                            ),
-                            Text('${p.size} متر',
-                              style: const TextStyle(color: HColors.muted, fontSize: 9)),
-                          ],
+                  PositionedDirectional(
+                    top: 9,
+                    start: 9,
+                    child: _PropertyGlassChip(text: p.status, showDot: p.status == 'فعال'),
+                  ),
+                  PositionedDirectional(
+                    top: 9,
+                    end: 9,
+                    child: _PropertyGlassChip(text: '${p.neighborhood} · ${p.size} متر'),
+                  ),
+                  if (p.status == 'متوقف')
+                    PositionedDirectional(
+                      top: 42,
+                      end: 8,
+                      child: IconButton(
+                        key: Key('property-restore-paused-${p.id}'),
+                        tooltip: 'بازگردانی فایل متوقف‌شده',
+                        style: IconButton.styleFrom(
+                          backgroundColor: HColors.chipOverlay,
+                          foregroundColor: HColors.onPhoto,
                         ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Text(dealLabel,
-                              style: const TextStyle(color: HColors.teal, fontSize: 9)),
-                            const Spacer(),
-                            Flexible(
-                              child: Text(priceLabel,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.end,
-                                style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700)),
-                            ),
-                          ],
+                        onPressed: () => _restorePausedProperty(context, p),
+                        icon: const Icon(Icons.settings_backup_restore_rounded, size: 19),
+                      ),
+                    )
+                  else if (p.status == 'بایگانی')
+                    PositionedDirectional(
+                      top: 42,
+                      end: 8,
+                      child: IconButton(
+                        key: Key('property-unarchive-${p.id}'),
+                        tooltip: 'بازگرداندن به فایل‌های فعال',
+                        style: IconButton.styleFrom(
+                          backgroundColor: HColors.chipOverlay,
+                          foregroundColor: HColors.onPhoto,
                         ),
-                      ],
+                        onPressed: () {
+                          DemoRecords.instance.updateProperty(p.copyWith(status: 'فعال'));
+                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                            content: Text('پرونده بایگانی‌شده فعال شد؛ وضعیت پیشنهادهای معامله تغییر نکرد.'),
+                          ));
+                        },
+                        icon: const Icon(Icons.unarchive_outlined, size: 19),
+                      ),
+                    ),
+                  Positioned(
+                    left: 8,
+                    right: 8,
+                    bottom: 8,
+                    child: Container(
+                      key: Key('property-card-plaque-${p.id}'),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                      decoration: BoxDecoration(
+                        gradient: HColors.cardGradient,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: HColors.outline),
+                        boxShadow: const [
+                          BoxShadow(color: HColors.cardShadow, blurRadius: 12, offset: Offset(0, 3)),
+                        ],
+                      ),
+                      foregroundDecoration: const BoxDecoration(
+                        border: Border(top: BorderSide(color: HColors.cardTopHighlight, width: 1)),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            p.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: HColors.ink),
+                          ),
+                          const SizedBox(height: 2),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${p.type} · ${p.neighborhood}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 9, color: HColors.muted),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Text('${p.size} متر', style: const TextStyle(fontSize: 9, color: HColors.muted)),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Row(
+                            children: [
+                              Text(dealLabel, style: const TextStyle(fontSize: 9, color: HColors.teal)),
+                              const Spacer(),
+                              Flexible(
+                                child: Text(
+                                  priceLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.end,
+                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: HColors.ink),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -1683,6 +1685,32 @@ class _PropertyFileTile extends StatelessWidget {
       ),
     );
   }
+}
+
+
+class _PropertyGlassChip extends StatelessWidget {
+  const _PropertyGlassChip({required this.text, this.showDot = false});
+  final String text;
+  final bool showDot;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(maxWidth: 160, minHeight: 28),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+    decoration: BoxDecoration(
+      color: HColors.chipOverlay,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: HColors.chipBorder, width: .7),
+    ),
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      if (showDot) ...[
+        Container(width: 6, height: 6, decoration: const BoxDecoration(color: HColors.success, shape: BoxShape.circle)),
+        const SizedBox(width: 5),
+      ],
+      Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 11, color: HColors.onPhoto, fontWeight: FontWeight.w400))),
+    ]),
+  );
 }
 
 class PeopleScreen extends StatefulWidget {

@@ -26,10 +26,30 @@ void main() {
     expect(find.byTooltip('خانه'), findsOneWidget);
     expect(find.byTooltip('فایل‌ها'), findsOneWidget);
     expect(find.byTooltip('مشتری‌ها'), findsOneWidget);
-    expect(find.byTooltip('پیگیری‌ها'), findsOneWidget);
+    expect(find.byTooltip('پیگیری‌ها'), findsNothing);
     expect(find.text('مشتری‌ها'), findsNothing);
     expect(find.byKey(const Key('nav-create-action')), findsOneWidget);
     expect(find.byType(HosseiniNavigationDock), findsOneWidget);
+  });
+
+  testWidgets('follow-up page index remains valid without a follow-ups dock icon', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            bottomNavigationBar: HosseiniNavigationDock(
+              selectedIndex: 3,
+              onDestinationSelected: (_) {},
+              onCreatePressed: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byTooltip('پیگیری‌ها'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('reports destination selection and create separately',
@@ -54,10 +74,6 @@ void main() {
 
     await tester.tap(find.byKey(const Key('nav-destination-files')));
     expect(selected, 1);
-    expect(createPressed, isFalse);
-
-    await tester.tap(find.byKey(const Key('nav-destination-followups')));
-    expect(selected, 3);
     expect(createPressed, isFalse);
 
     await tester.tap(find.byKey(const Key('nav-create-action')));

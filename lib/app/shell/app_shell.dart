@@ -188,7 +188,7 @@ class _AppShellState extends State<AppShell> {
         bottomNavigationBar: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 16),
             child: SizedBox(
               height: 60,
               child: Row(

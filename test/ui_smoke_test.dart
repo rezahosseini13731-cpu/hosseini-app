@@ -253,19 +253,26 @@ void main() {
     expect(find.byKey(Key('active-listing-$secondId')), findsOneWidget);
   });
 
-  testWidgets('five-position navigation opens files and follow-ups destinations', (tester) async {
+  testWidgets('four-position navigation opens files and keeps follow-ups reachable from home', (tester) async {
     await pumpAppShell(tester);
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('nav-destination-home')), findsOneWidget);
+    expect(find.byKey(const Key('nav-destination-files')), findsOneWidget);
     expect(find.byKey(const Key('nav-destination-people')), findsOneWidget);
-    expect(find.byKey(const Key('nav-destination-followups')), findsOneWidget);
+    expect(find.byKey(const Key('nav-destination-followups')), findsNothing);
     expect(find.byTooltip('فایل‌ها'), findsOneWidget);
-    expect(find.byTooltip('پیگیری‌ها'), findsOneWidget);
+    expect(find.byTooltip('پیگیری‌ها'), findsNothing);
+
     await tester.tap(find.byKey(const Key('nav-destination-files')));
     await tester.pumpAndSettle();
     expect(find.text('فایل‌ها'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('nav-destination-followups')));
+
+    await tester.tap(find.byKey(const Key('nav-destination-home')));
     await tester.pumpAndSettle();
-    expect(find.text('پیگیری‌ها'), findsAtLeastNWidgets(1));
+    await tester.tap(find.byKey(const Key('home-date-button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('follow-ups-screen')), findsOneWidget);
+    expect(find.text('پیگیری‌ها'), findsNWidgets(2));
   });
 
   testWidgets('files workspace shows all categories, filters, and both layouts', (tester) async {
