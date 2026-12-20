@@ -511,6 +511,22 @@ class DemoRecords extends ChangeNotifier {
     notifyListeners();
   }
 
+  void restorePausedProperty(int propertyId, String destination) {
+    const destinations = {'فعال', 'ناموجود', 'بایگانی'};
+    if (!destinations.contains(destination)) {
+      throw ArgumentError.value(destination, 'destination', 'Invalid restore destination');
+    }
+    final index = properties.indexWhere((property) => property.id == propertyId);
+    if (index < 0) throw ArgumentError.value(propertyId, 'propertyId', 'Property does not exist');
+    final previous = properties[index];
+    if (previous.status != 'متوقف') {
+      throw StateError('Only paused properties can use the paused restore flow');
+    }
+    properties[index] = previous.copyWith(status: destination);
+    _recordActivity(propertyId, 'پرونده متوقف بازگردانی شد', 'وضعیت: متوقف ← $destination');
+    notifyListeners();
+  }
+
   void setOwnerShares(int propertyId, List<OwnershipShare> shares) {
     if (!properties.any((property) => property.id == propertyId)) {
       throw ArgumentError.value(propertyId, 'propertyId', 'Property does not exist');
@@ -1245,6 +1261,64 @@ class _PropertyDraftList extends StatelessWidget {
   );
 }
 
+Future<void> _restorePausedProperty(BuildContext context, PropertyRecord property) async {
+  final destination = await showDialog<String>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      key: const Key('paused-restore-dialog'),
+      title: const Text('بازگردانی فایل متوقف‌شده'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text('مشخص کنید فایل با چه وضعیتی بازگردد:'),
+          const SizedBox(height: 12),
+          FilledButton.tonal(
+            key: const Key('paused-restore-option-فعال'),
+            onPressed: () => Navigator.of(dialogContext).pop('فعال'),
+            child: const Text('فعال'),
+          ),
+          const SizedBox(height: 6),
+          OutlinedButton(
+            key: const Key('paused-restore-option-ناموجود'),
+            onPressed: () => Navigator.of(dialogContext).pop('ناموجود'),
+            child: const Text('ناموجود'),
+          ),
+          const SizedBox(height: 6),
+          TextButton.icon(
+            key: const Key('paused-restore-option-بایگانی'),
+            onPressed: () => Navigator.of(dialogContext).pop('بایگانی'),
+            icon: const Icon(Icons.archive_outlined),
+            label: const Text('بایگانی'),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          key: const Key('paused-restore-cancel'),
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: const Text('انصراف'),
+        ),
+      ],
+    ),
+  );
+
+  if (destination == null || !context.mounted) return;
+  try {
+    DemoRecords.instance.restorePausedProperty(property.id, destination);
+    final message = destination == 'فعال'
+        ? 'پرونده به فهرست فعال بازگشت.'
+        : destination == 'ناموجود'
+            ? 'پرونده با وضعیت ناموجود به فهرست فعال بازگشت.'
+            : 'پرونده مستقیماً به بایگانی منتقل شد.';
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  } on StateError {
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      content: Text('وضعیت پرونده تغییر کرده است؛ فهرست را دوباره بررسی کنید.'),
+    ));
+  }
+}
+
 class _PropertyFileTile extends StatelessWidget {
   const _PropertyFileTile({
     required this.property,
@@ -1358,7 +1432,22 @@ class _PropertyFileTile extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (p.status == 'بایگانی')
+                        if (p.status == 'متوقف')
+                          Positioned(
+                            right: 4,
+                            top: 1,
+                            child: IconButton(
+                              key: Key('property-restore-paused-${p.id}'),
+                              tooltip: 'بازگردانی فایل متوقف‌شده',
+                              style: IconButton.styleFrom(
+                                backgroundColor: Colors.black54,
+                                foregroundColor: Colors.white,
+                              ),
+                              onPressed: () => _restorePausedProperty(context, p),
+                              icon: const Icon(Icons.settings_backup_restore_rounded, size: 19),
+                            ),
+                          )
+                        else if (p.status == 'بایگانی')
                           Positioned(
                             right: 4,
                             top: 1,
@@ -1443,18 +1532,25 @@ class _PropertyFileTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 10, height: 1.55)),
               isThreeLine: true,
-              trailing: p.status == 'بایگانی'
+              trailing: p.status == 'متوقف'
                 ? IconButton(
-                    tooltip: 'بازگرداندن به فایل‌های فعال',
-                    onPressed: () {
-                      DemoRecords.instance.updateProperty(p.copyWith(status: 'فعال'));
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                        content: Text('پرونده فعال شد؛ وضعیت پیشنهادهای معامله تغییر نکرد.'),
-                      ));
-                    },
-                    icon: const Icon(Icons.unarchive_outlined),
+                    key: Key('property-restore-paused-row-${p.id}'),
+                    tooltip: 'بازگردانی فایل متوقف‌شده',
+                    onPressed: () => _restorePausedProperty(context, p),
+                    icon: const Icon(Icons.settings_backup_restore_rounded),
                   )
-                : const Icon(Icons.chevron_left_rounded, color: HColors.muted),
+                : p.status == 'بایگانی'
+                    ? IconButton(
+                        tooltip: 'بازگرداندن به فایل‌های فعال',
+                        onPressed: () {
+                          DemoRecords.instance.updateProperty(p.copyWith(status: 'فعال'));
+                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                            content: Text('پرونده فعال شد؛ وضعیت پیشنهادهای معامله تغییر نکرد.'),
+                          ));
+                        },
+                        icon: const Icon(Icons.unarchive_outlined),
+                      )
+                    : const Icon(Icons.chevron_left_rounded, color: HColors.muted),
             ),
       ),
     );
@@ -1516,6 +1612,13 @@ class PropertyDetailScreen extends StatelessWidget {
       ];
       return Scaffold(
         appBar: AppBar(title: const Text('جزئیات ملک'), actions: [
+          if (p.status == 'متوقف')
+            IconButton(
+              key: const Key('property-detail-restore-paused'),
+              tooltip: 'بازگردانی فایل متوقف‌شده',
+              onPressed: () => _restorePausedProperty(context, p),
+              icon: const Icon(Icons.settings_backup_restore_rounded),
+            ),
           if (!['فروخته‌شده', 'اجاره‌رفته', 'متوقف', 'بایگانی'].contains(p.status))
             IconButton(
               key: const Key('property-archive-action'),
