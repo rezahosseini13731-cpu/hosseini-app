@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Configure generated mobile platform metadata, native launch surfaces and contact handoff."""
 from pathlib import Path
+import copy
 import plistlib
 import re
 import xml.etree.ElementTree as ET
@@ -47,11 +48,17 @@ def _ensure_style(
     path: Path,
     parent: str,
     items: dict[str, str],
+    base_style_path: Path | None = None,
 ) -> None:
     if path.is_file():
         resources = ET.parse(path).getroot()
     else:
         resources = ET.Element("resources")
+        if base_style_path is not None and base_style_path.is_file():
+            base_resources = ET.parse(base_style_path).getroot()
+            base_style = base_resources.find("./style[@name='LaunchTheme']")
+            if base_style is not None:
+                resources.append(copy.deepcopy(base_style))
     style = resources.find("./style[@name='LaunchTheme']")
     if style is None:
         style = ET.SubElement(
@@ -125,7 +132,7 @@ def _configure_android(root: Path, color_hex: str) -> None:
         "android:windowSplashScreenIconBackgroundColor": "@color/launch_background",
     }
     v31_styles = resources / "values-v31/styles.xml"
-    _ensure_style(v31_styles, base_parent, splash_items)
+    _ensure_style(v31_styles, base_parent, splash_items, base_styles)
 
     night_styles = resources / "values-night/styles.xml"
     if night_styles.is_file():
@@ -134,6 +141,7 @@ def _configure_android(root: Path, color_hex: str) -> None:
             resources / "values-night-v31/styles.xml",
             night_parent,
             splash_items,
+            night_styles,
         )
 
 
