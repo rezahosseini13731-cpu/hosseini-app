@@ -15,8 +15,10 @@ function makeEnv(overrides = {}) {
   const values = new Map();
   return {
     OWNER_TEST_TOKEN: "test-owner-token",
-    OPENAI_API_KEY: "test-api-key",
-    OPENAI_MODEL: "gpt-6-luna",
+    CLOUDFLARE_ACCOUNT_ID: "0123456789abcdef0123456789abcdef",
+    CLOUDFLARE_API_TOKEN: "test-cloudflare-token",
+    AI_PROVIDER: "cloudflare-workers-ai",
+    AI_MODEL: "@cf/zai-org/glm-4.7-flash",
     AI_TEST_LIMITS: {
       async get(key) { return values.get(key) ?? null; },
       async put(key, value) { values.set(key, value); },
@@ -25,11 +27,38 @@ function makeEnv(overrides = {}) {
   };
 }
 
+
+function installMockCloudflare(t, structuredOutput, assertRequest = () => {}) {
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+  globalThis.fetch = async (url, options) => {
+    assert.equal(
+      url,
+      "https://api.cloudflare.com/client/v4/accounts/0123456789abcdef0123456789abcdef/ai/v1/chat/completions",
+    );
+    assert.equal(options.headers.authorization, "Bearer test-cloudflare-token");
+    const requestBody = JSON.parse(options.body);
+    assert.equal(requestBody.model, "@cf/zai-org/glm-4.7-flash");
+    assert.equal(requestBody.stream, false);
+    assert.equal(requestBody.store, false);
+    assert.equal(requestBody.response_format.type, "json_schema");
+    assert.equal(requestBody.response_format.json_schema.name, "hosseini_request");
+    assertRequest(requestBody);
+    return new Response(JSON.stringify({
+      model: "@cf/zai-org/glm-4.7-flash",
+      choices: [{ message: { role: "assistant", content: JSON.stringify(structuredOutput) } }],
+    }), { status: 200, headers: { "content-type": "application/json" } });
+  };
+}
+
 test("health endpoint identifies the isolated synthetic environment", async () => {
   const response = await handleRequest(new Request("https://test.invalid/health"), makeEnv());
   assert.equal(response.status, 200);
   const payload = await response.json();
   assert.equal(payload.environment, "synthetic-only");
+  assert.equal(payload.provider, "cloudflare-workers-ai");
+  assert.equal(payload.model, "@cf/zai-org/glm-4.7-flash");
+  assert.equal(payload.provider_configured, true);
 });
 
 test("chat endpoint rejects missing or invalid owner token", async () => {
@@ -112,65 +141,51 @@ test("daily request allowance blocks after the configured cap", async () => {
   assert.equal(response.status, 429);
 });
 
-test("model structured output drives bounded synthetic property search", async (t) => {
-  const originalFetch = globalThis.fetch;
-  t.after(() => { globalThis.fetch = originalFetch; });
-  globalThis.fetch = async (_url, options) => {
-    const requestBody = JSON.parse(options.body);
-    assert.equal(requestBody.model, "gpt-6-luna");
-    assert.equal(requestBody.store, false);
-    assert.equal(requestBody.text.format.type, "json_schema");
-    return new Response(JSON.stringify({
-      status: "completed",
-      output_text: JSON.stringify({
-        intent: "property_search",
-        neighborhood: "ونک",
-        property_type: "اداری",
-        transaction: "sale",
-        min_area: 140,
-        max_area: 160,
-        max_price_toman: 80_000_000_000,
-        person_name: null,
-        person_role: null,
-        customer_name: null,
-        required_features: [],
-        clarification_question: null,
-      }),
-    }), { status: 200, headers: { "content-type": "application/json" } });
-  };
+test("Cloudflare structured output drives bounded synthetic property search", async (t) => {
+  installMockCloudflare(t, {
+    intent: "property_search",
+    neighborhood: "ونک",
+    property_type: "اداری",
+    transaction: "sale",
+    min_area: 140,
+    max_area: 160,
+    max_price_toman: 80_000_000_000,
+    person_name: null,
+    person_role: null,
+    customer_name: null,
+    required_features: [],
+    clarification_question: null,
+  }, (requestBody) => {
+    assert.equal(requestBody.messages.at(-1).content, "یک دفتر اداری در ونک می‌خواهم");
+    assert.equal(requestBody.max_completion_tokens, 500);
+  });
   const response = await handleRequest(makeRequest(), makeEnv());
   assert.equal(response.status, 200);
   const payload = await response.json();
   assert.equal(payload.mode, "real_model_synthetic");
+  assert.equal(payload.provider, "cloudflare-workers-ai");
+  assert.equal(payload.model, "@cf/zai-org/glm-4.7-flash");
   assert.equal(payload.records.length, 1);
   assert.equal(payload.records[0].id, "PROPERTY-TEST-001");
 });
 
-test("model structured output drives bounded synthetic people search", async (t) => {
-  const originalFetch = globalThis.fetch;
-  t.after(() => { globalThis.fetch = originalFetch; });
-  globalThis.fetch = async (_url, options) => {
-    const requestBody = JSON.parse(options.body);
-    assert.equal(requestBody.model, "gpt-6-luna");
-    assert.equal(requestBody.input.at(-1).content, "مالک کامران احمدی را پیدا کن");
-    return new Response(JSON.stringify({
-      status: "completed",
-      output_text: JSON.stringify({
-        intent: "people_search",
-        neighborhood: null,
-        property_type: null,
-        transaction: null,
-        min_area: null,
-        max_area: null,
-        max_price_toman: null,
-        person_name: "کامران احمدی",
-        person_role: "owner",
-        customer_name: null,
-        required_features: [],
-        clarification_question: null,
-      }),
-    }), { status: 200, headers: { "content-type": "application/json" } });
-  };
+test("Cloudflare structured output drives bounded synthetic people search", async (t) => {
+  installMockCloudflare(t, {
+    intent: "people_search",
+    neighborhood: null,
+    property_type: null,
+    transaction: null,
+    min_area: null,
+    max_area: null,
+    max_price_toman: null,
+    person_name: "کامران احمدی",
+    person_role: "owner",
+    customer_name: null,
+    required_features: [],
+    clarification_question: null,
+  }, (requestBody) => {
+    assert.equal(requestBody.messages.at(-1).content, "مالک کامران احمدی را پیدا کن");
+  });
   const response = await handleRequest(
     makeRequest("/v1/chat", { message: "مالک کامران احمدی را پیدا کن" }),
     makeEnv(),
@@ -181,30 +196,23 @@ test("model structured output drives bounded synthetic people search", async (t)
   assert.deepEqual(payload.records.map((person) => person.id), ["PERSON-TEST-002"]);
 });
 
-test("model structured output drives deterministic customer matching with pass and unknown evidence", async (t) => {
-  const originalFetch = globalThis.fetch;
-  t.after(() => { globalThis.fetch = originalFetch; });
-  globalThis.fetch = async (_url, options) => {
-    const requestBody = JSON.parse(options.body);
-    assert.equal(requestBody.input.at(-1).content, "نیاز مشتری ساختگی نازنین رضایی را با ملک‌ها تطبیق بده");
-    return new Response(JSON.stringify({
-      status: "completed",
-      output_text: JSON.stringify({
-        intent: "matching",
-        neighborhood: null,
-        property_type: null,
-        transaction: null,
-        min_area: null,
-        max_area: null,
-        max_price_toman: null,
-        person_name: null,
-        person_role: null,
-        customer_name: "نازنین رضایی",
-        required_features: ["elevator"],
-        clarification_question: null,
-      }),
-    }), { status: 200, headers: { "content-type": "application/json" } });
-  };
+test("Cloudflare structured output drives deterministic customer matching with pass and unknown evidence", async (t) => {
+  installMockCloudflare(t, {
+    intent: "matching",
+    neighborhood: null,
+    property_type: null,
+    transaction: null,
+    min_area: null,
+    max_area: null,
+    max_price_toman: null,
+    person_name: null,
+    person_role: null,
+    customer_name: "نازنین رضایی",
+    required_features: ["elevator"],
+    clarification_question: null,
+  }, (requestBody) => {
+    assert.equal(requestBody.messages.at(-1).content, "نیاز مشتری ساختگی نازنین رضایی را با ملک‌ها تطبیق بده");
+  });
   const response = await handleRequest(
     makeRequest("/v1/chat", { message: "نیاز مشتری ساختگی نازنین رضایی را با ملک‌ها تطبیق بده" }),
     makeEnv(),
@@ -217,6 +225,36 @@ test("model structured output drives deterministic customer matching with pass a
   assert.equal(payload.records[0].checks.find((check) => check.criterion === "آسانسور").state, "pass");
   assert.equal(payload.records[1].checks.find((check) => check.criterion === "پارکینگ").state, "unknown");
   assert.equal(payload.records[1].checks.find((check) => check.criterion === "آسانسور").state, "pass");
+});
+
+test("missing Cloudflare credentials fail closed without calling the provider", async (t) => {
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+  globalThis.fetch = async () => { throw new Error("provider must not be called"); };
+  const env = makeEnv({ CLOUDFLARE_API_TOKEN: undefined });
+  const response = await handleRequest(makeRequest(), env);
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "model_not_configured" });
+});
+
+test("Cloudflare rate limits are reported without exposing provider response details", async (t) => {
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+  globalThis.fetch = async () => new Response("sensitive provider detail test-cloudflare-token", { status: 429 });
+  const response = await handleRequest(makeRequest(), makeEnv());
+  assert.equal(response.status, 503);
+  const body = await response.text();
+  assert.equal(body, JSON.stringify({ error: "provider_rate_limited" }));
+  assert.equal(body.includes("test-cloudflare-token"), false);
+});
+
+test("Cloudflare authorization errors are sanitized", async (t) => {
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+  globalThis.fetch = async () => new Response("secret token rejected", { status: 403 });
+  const response = await handleRequest(makeRequest(), makeEnv());
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "provider_auth_failed" });
 });
 
 test("matching evaluates all requested features and leaves unsupported or missing data unknown", () => {
