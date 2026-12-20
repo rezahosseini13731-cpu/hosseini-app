@@ -181,12 +181,58 @@ export function evaluateMatch({ personId }) {
   };
 }
 
+function hasOnlyKeys(value, allowedKeys) {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+    && Object.keys(value).every((key) => allowedKeys.includes(key));
+}
+
+function validText(value, maxLength = 100) {
+  return typeof value === "string" && value.trim().length > 0 && value.length <= maxLength;
+}
+
+function validToolArguments(toolName, args) {
+  if (!args || typeof args !== "object" || Array.isArray(args)) return false;
+  if (toolName === "search_properties") {
+    if (!hasOnlyKeys(args, ["propertyId", "propertyType", "neighborhood", "transaction", "minArea", "maxArea", "maxPriceToman", "requiredFeatures", "activeOnly"])) return false;
+    if (args.propertyId !== undefined && (typeof args.propertyId !== "string" || !/^PR-\\d{3}$/.test(args.propertyId))) return false;
+    if (args.propertyType !== undefined && !validText(args.propertyType, 30)) return false;
+    if (args.neighborhood !== undefined && !validText(args.neighborhood, 50)) return false;
+    if (args.transaction !== undefined && !["sale", "rent"].includes(args.transaction)) return false;
+    for (const key of ["minArea", "maxArea", "maxPriceToman"]) {
+      if (args[key] !== undefined && (!Number.isFinite(args[key]) || args[key] < 0)) return false;
+    }
+    if (args.requiredFeatures !== undefined &&
+        (!Array.isArray(args.requiredFeatures) || args.requiredFeatures.length > 2 ||
+         args.requiredFeatures.some((item) => !["parking", "elevator"].includes(item)))) return false;
+    if (args.activeOnly !== undefined && args.activeOnly !== true) return false;
+    return true;
+  }
+  if (toolName === "search_people") {
+    return hasOnlyKeys(args, ["name", "role"]) &&
+      validText(args.name, 100) &&
+      (args.role === undefined || ["owner", "customer"].includes(args.role));
+  }
+  if (toolName === "calculate_price") {
+    return hasOnlyKeys(args, ["propertyId", "operation"]) &&
+      typeof args.propertyId === "string" && /^PR-\\d{3}$/.test(args.propertyId) &&
+      ["unit_price", "total_price", "rent_terms"].includes(args.operation);
+  }
+  if (toolName === "evaluate_match") {
+    return hasOnlyKeys(args, ["personId"]) &&
+      typeof args.personId === "string" && /^PE-20\\d$/.test(args.personId);
+  }
+  return false;
+}
+
 export function executeTool(toolName, args, context = {}) {
   if (!ALLOWED_TOOLS.has(toolName)) {
     return { ok: false, error: "tool_not_allowed" };
   }
   if (context.environment !== "synthetic" || context.ownerAuthenticated !== true) {
     return { ok: false, error: "forbidden" };
+  }
+  if (!validToolArguments(toolName, args)) {
+    return { ok: false, error: "invalid_tool_arguments" };
   }
 
   switch (toolName) {
