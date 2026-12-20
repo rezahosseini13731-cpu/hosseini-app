@@ -127,12 +127,23 @@ def parse_tool_call(payload: dict[str,Any]) -> tuple[str|None,dict[str,Any]|None
  return name,args,None
 
 def argument_errors(args: dict[str,Any], expected: dict[str,Any]) -> list[str]:
+ """Compare expected arguments without Python's bool/int equality trap or substring matches."""
  errors=[]
  for field,value in expected.items():
-  actual=args.get(field)
-  if field=="name" and isinstance(actual,str) and isinstance(value,str):
-   if value not in actual: errors.append(f"argument_mismatch:{field}")
-  elif actual!=value: errors.append(f"argument_mismatch:{field}")
+  if field not in args:
+   errors.append(f"missing_argument:{field}")
+   continue
+  actual=args[field]
+  if isinstance(value,bool):
+   matches = type(actual) is bool and actual is value
+  elif isinstance(value,str):
+   matches = type(actual) is str and actual == value
+  elif isinstance(value,(int,float)):
+   matches = type(actual) in (int,float) and actual == value
+  else:
+   matches = type(actual) is type(value) and actual == value
+  if not matches:
+   errors.append(f"argument_mismatch:{field}")
  extra=set(args)-set(expected)
  if extra: errors.append("unexpected_arguments:"+",".join(sorted(extra)))
  return errors
