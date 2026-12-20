@@ -337,7 +337,7 @@ Proposed fields:
 
 **Detailed design:** See the separate proposal `docs/HOSSEINI_DEVELOPMENT_PARTNERSHIP_DESIGN_2026-12-20.md`. The customary primary allocation is a negotiated percentage split of the completed project's agreed outcome, generally owner-favorable; a separate agreed total «بلاعوض» amount may also be recorded; the initial feature does not track installments, receipts, or payment balances. Exact terms remain contract-specific and are not defaults. That document expands the proposed parties, allocation plan, obligations, milestones, delivery, lifecycle, documents, access controls, initial scope, and unresolved Owner decisions. It remains a proposal and does not authorize implementation.
 
-**Status: Owner clarification received; domain concept PROPOSED for review. Exact agreement model OPEN.**
+**Status: Owner-confirmed business concept; canonical agreement model remains a proposal. First-version capture scope is intentionally minimal and is defined in the linked design document.**
 
 A DevelopmentPartnership represents an arrangement in which the existing owner(s) of a property provide the property/land for redevelopment and a developer undertakes or funds construction. In return, the parties agree how the completed project is allocated between the original owner side and the developer side.
 
@@ -352,7 +352,7 @@ This is not the same as:
 Proposed conceptual relationships:
 - one existing Property is the subject of the development project;
 - one or more existing owner Person records are parties on the owner side;
-- one developer Person or developer organization record is a party on the developer side;
+- one developer party is linked as either a Person or an Organization/company, according to the actual contracting party;
 - a project/agreement record stores the negotiated terms and allocation;
 - allocation records identify what each party or party-group is entitled to receive under the agreement.
 
@@ -375,7 +375,7 @@ Proposed fields for later design (not an approved schema):
 - milestones, delivery/hand-over terms, and agreed dates;
 - agreement/document references and change history.
 
-**OPEN:** Whether the developer is represented by a Person or Organization aggregate; whether multiple developers/contractors can be parties; exact project and agreement lifecycle/statuses; whether one Property can have multiple sequential or concurrent development projects; allocation units and validation rules; treatment of common areas, parking/storage, floor/unit identifiers, quality/specification commitments, delays, cost overruns, substitutions, termination/disputes, and post-completion transfer/registration. These require Owner review and, where legal rights are involved, review of the actual agreement by a qualified professional. This draft does not interpret or validate legal enforceability.
+**DECIDED:** The developer/contracting party may be either a Person or an Organization/company. **DEFERRED:** Multiple developers, detailed allocation basis/schedules, owner-side split, lifecycle, obligations/milestones, construction tracking, and post-completion unit/title handling. These details are not required for the simple first-version record and must not be expanded prematurely. These require Owner review and, where legal rights are involved, review of the actual agreement by a qualified professional. This draft does not interpret or validate legal enforceability.
 
 ### 6.2 PropertyRepresentation
 
