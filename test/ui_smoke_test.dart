@@ -357,7 +357,7 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, -1100));
+    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, -420));
     await tester.pumpAndSettle();
     final categoryTile = find.byKey(const Key('files-category-اداری'));
     await tester.ensureVisible(categoryTile);
