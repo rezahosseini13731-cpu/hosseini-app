@@ -75,8 +75,9 @@ jobs:
 
   language-comparison:
     name: Compare Persian and English tool parsing
-    if: github.event_name == 'workflow_dispatch' && inputs.run_language_comparison == true
-    needs: offline-validation
+    # Run after the Persian-only live suite so both online suites never hit Groq concurrently.
+    needs: [offline-validation, live-benchmark]
+    if: ${{ always() && needs.offline-validation.result == 'success' && (needs.live-benchmark.result == 'success' || needs.live-benchmark.result == 'skipped') && github.event_name == 'workflow_dispatch' && inputs.run_language_comparison == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
