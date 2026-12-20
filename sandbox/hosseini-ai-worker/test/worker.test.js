@@ -109,6 +109,76 @@ test("model structured output drives bounded synthetic property search", async (
   assert.equal(payload.records[0].id, "PROPERTY-TEST-001");
 });
 
+test("model structured output drives bounded synthetic people search", async (t) => {
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+  globalThis.fetch = async (_url, options) => {
+    const requestBody = JSON.parse(options.body);
+    assert.equal(requestBody.model, "gpt-6-luna");
+    assert.equal(requestBody.input.at(-1).content, "مالک کامران احمدی را پیدا کن");
+    return new Response(JSON.stringify({
+      status: "completed",
+      output_text: JSON.stringify({
+        intent: "people_search",
+        neighborhood: null,
+        property_type: null,
+        transaction: null,
+        min_area: null,
+        max_area: null,
+        max_price_toman: null,
+        person_name: "کامران احمدی",
+        person_role: "owner",
+        customer_name: null,
+        required_features: [],
+        clarification_question: null,
+      }),
+    }), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  const response = await handleRequest(
+    makeRequest("/v1/chat", { message: "مالک کامران احمدی را پیدا کن" }),
+    makeEnv(),
+  );
+  assert.equal(response.status, 200);
+  const payload = await response.json();
+  assert.equal(payload.intent, "people_search");
+  assert.deepEqual(payload.records.map((person) => person.id), ["PERSON-TEST-002"]);
+});
+
+test("model structured output drives deterministic customer matching with pass and unknown evidence", async (t) => {
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+  globalThis.fetch = async (_url, options) => {
+    const requestBody = JSON.parse(options.body);
+    assert.equal(requestBody.input.at(-1).content, "نیاز مشتری ساختگی نازنین رضایی را با ملک‌ها تطبیق بده");
+    return new Response(JSON.stringify({
+      status: "completed",
+      output_text: JSON.stringify({
+        intent: "matching",
+        neighborhood: null,
+        property_type: null,
+        transaction: null,
+        min_area: null,
+        max_area: null,
+        max_price_toman: null,
+        person_name: null,
+        person_role: null,
+        customer_name: "نازنین رضایی",
+        required_features: [],
+        clarification_question: null,
+      }),
+    }), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  const response = await handleRequest(
+    makeRequest("/v1/chat", { message: "نیاز مشتری ساختگی نازنین رضایی را با ملک‌ها تطبیق بده" }),
+    makeEnv(),
+  );
+  assert.equal(response.status, 200);
+  const payload = await response.json();
+  assert.equal(payload.intent, "matching");
+  assert.deepEqual(payload.records.map((item) => item.eligibility), ["pass", "unknown"]);
+  assert.equal(payload.records[1].checks.find((check) => check.criterion === "پارکینگ").state, "unknown");
+});
+
 test("matching keeps unknown parking separate from pass and fail", () => {
   const request = CUSTOMER_REQUESTS[0];
   const known = evaluateMatch(request, PROPERTIES[0]);
