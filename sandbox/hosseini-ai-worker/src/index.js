@@ -87,8 +87,8 @@ function looksLikePersonalContact(value) {
     const code = digit.charCodeAt(0);
     return String(code >= 0x06F0 && code <= 0x06F9 ? code - 0x06F0 : code - 0x0660);
   });
-  return /[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i.test(latinDigits)
-    || /(?:\\+?98|0)9[\\s-]*\\d[\\s-]*\\d[\\s-]*\\d[\\s-]*\\d[\\s-]*\\d[\\s-]*\\d[\\s-]*\\d[\\s-]*\\d[\\s-]*\\d/.test(latinDigits);
+  return /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(latinDigits)
+    || /(?:\+?98|0)9[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d/.test(latinDigits);
 }
 function validateIntent(value) {
   if (!value || typeof value !== "object") return false;
