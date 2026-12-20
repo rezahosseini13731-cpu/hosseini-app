@@ -226,59 +226,51 @@ The file should be reachable from the Property detail screen through a distinct 
 - Maintain immutable server-side audit events for changes, approvals, and document access as required by the approved security policy.
 - Offline edits must use conflict-aware sync; concurrent edits to allocation, parties, or contract status must never silently overwrite one another.
 
-## 12. Initial scope recommendation
+## 12. First-version scope — intentionally simple
 
-For a first usable version, prioritize:
-1. Link the partnership file to one existing Property.
-2. Select one or more existing owner Persons.
-3. Record the developer party as either an existing Person or an Organization/company record, according to the real contracting party.
-4. Record agreement date, current proposed status, allocation basis, and owner-side/developer-side share.
-5. Record each owner's split within the owner side when explicitly agreed.
-6. Add notes/obligations and target delivery date.
-7. Attach agreement and annex documents with clear draft/signed status.
-8. Preserve changes and audit history.
+The first version should support only the core business record for a development partnership:
 
-Defer detailed construction accounting, contractor procurement, progress billing, automated legal interpretation, automatic unit/property generation, and title transfer automation.
+1. **Property:** link one existing Property record for the run-down property. Do not duplicate its details.
+2. **Original owners:** select the relevant existing owner Persons already linked to the Property through `PropertyOwnership`. Do not create duplicate people or infer missing owners/shares.
+3. **Developer:** select or register the contracting party as either a Person or an Organization/company.
+4. **Agreed percentage:** record the owner-side percentage and developer-side percentage exactly as agreed. Do not prefill a customary ratio or calculate unit/area/value allocations from these percentages.
+5. **بلاعوض:** optionally record the single agreed total amount in Toman. No installments, payment status, receipts, or balance tracking.
+6. **Agreement details:** optional free-text notes and an optional agreement/document attachment.
 
-## 13. Owner decisions still needed
+The percentage is a summary of the parties' agreement only. Until a later approved design defines its basis, the app must not interpret it as a specific number of units, square meters, or monetary value. The split among multiple original owners is also deferred; it must not be guessed.
 
-1. Can one Property have multiple concurrent DevelopmentPartnership files, or only sequential projects?
-2. **DECIDED:** The developer party may be either a Person or an Organization/company.
-3. Can there be multiple developers/co-developers in the initial version?
-4. Confirm the customary percentage split's exact contractual denominator/definition and how exceptions are recorded; when is a detailed unit/area schedule required?
-5. Is a percentage summary plus attached signed allocation schedule sufficient initially, or must the app support unit-by-unit allocation entry from day one?
-6. How should the system record multiple owners' split of the owner-side entitlement?
-7. Which obligation categories and milestone fields are essential for the first release?
-8. Which lifecycle statuses and transitions should be approved?
-9. What evidence is required before marking an agreement signed/executed or recording handover?
-10. The initial feature records only the agreed بلاعوض amount. If payment tracking is ever needed, it must be a separately approved finance scope.
+## 13. Deferred details — not required to move forward now
 
-12. How should the developer party be represented? **DECIDED:** either a Person or an Organization/company, depending on the contracting party.
-13. How are original owners of a redevelopment/ مشارکت property registered? **EXISTING CANONICAL RULE:** register each owner as a Person and link each to the original Property through `PropertyOwnership`; the partnership file selects from those existing relationships and does not create duplicate owner records.
-11. How should post-construction units and verified title transfers connect to Property and PropertyOwnership?
+Keep these out of the first-version design unless a concrete workflow later requires them:
 
-## 14. MVP data-capture boundary — next design stage
+- detailed allocation by units, area, value, floors, parking, or storage;
+- splitting the owner-side entitlement among multiple owners;
+- multiple developers or co-developers;
+- construction obligations, cost categories, contractor management, and progress accounting;
+- milestones, delivery schedules, delay handling, and handover checklists;
+- detailed lifecycle/status transitions and legal execution rules;
+- automatic creation of post-construction units or title transfers;
+- payment tracking for بلاعوض.
 
-The next design stage should convert the agreed business concepts into a minimal field-by-field capture specification, without producing database tables or API schemas yet. Current confirmed capture groups are:
+These are deliberately deferred, not silently decided.
 
-1. **Property link:** select the existing Property record; do not duplicate its title/ownership data.
-2. **Parties:** select the original owner-side Persons already related to the Property through the canonical `PropertyOwnership` relationship; select the developer as either a Person or an Organization/company.
-3. **Percentage agreement:** record the owner-side percentage and developer-side percentage as agreed for the completed project; preserve the agreement wording/basis in notes or attachment. Do not default the percentages.
-4. **Owner-side split:** record each participating owner's allocation only when the parties have explicitly agreed it; no equal split or title-share inference.
-5. **بلاعوض:** one agreed total amount only; no payment ledger or installment workflow.
-6. **Key agreement information:** agreement date, current negotiation/execution status (exact lifecycle still OPEN), target delivery date if agreed.
-7. **Custom terms and documents:** free-form negotiated conditions plus agreement/annex attachments with draft vs signed/executed distinction.
-8. **Project tracking:** obligations and milestones should be minimal, configurable, and based on actual agreement terms; the exact first-release catalogue remains OPEN.
+## 14. Simple user workflow
 
-This is a capture-scope draft only. Exact field types, requiredness, validation, lifecycle, authorization, API and database design require later approval.
+1. Open the existing run-down Property record.
+2. Choose «ثبت مشارکت در ساخت».
+3. Select the participating original owner(s) from that property's registered owners.
+4. Select/register the developer as a Person or Organization/company.
+5. Enter the two agreed percentages.
+6. If applicable, enter the total بلاعوض amount.
+7. Add optional notes or attach the agreement.
+8. Save the partnership record linked to the original Property.
 
-## 15. Explicit non-goals and status
+The partnership record is separate from the property's legal ownership and from ordinary sale/rent Offers.
 
-- This document is a product/domain design proposal, not legal advice or a contract template.
-- It does not claim that any example percentage or clause is legally sufficient.
-- No database tables, ORM models, API endpoints, UI code, or migration instructions are approved here.
-- No real partnership/customer/property data is included.
-- No backend, database, backup, migration, workflow, secret, APK/IPA, release, deployment, merge, or PR was changed or executed.
-- All lifecycle, party, allocation, and evidence details remain proposals until the Owner explicitly approves them.
+## 15. Status and authorization boundary
 
-**Next step:** Continue with allocation basis and whether unit-by-unit allocation is required in the first version. Developer party type and original-owner registration follow the decisions recorded above.
+This document records the Owner-approved business scope for the next design increment. It is not a database schema, API contract, legal agreement template, or implementation authorization.
+
+No Flutter/UI code, FastAPI/backend code, API endpoint, database/schema/migration, workflow, secret, APK/IPA, release, deployment, merge, or PR change is authorized by this document.
+
+**Next step:** Keep this simple scope as the working product definition. Do not reopen deferred details unless they block a specific design or implementation decision.
