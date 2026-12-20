@@ -8,10 +8,17 @@ on:
       - '.github/workflows/independent-provider-benchmark.yml'
       - 'sandbox/groq-live-test/independent_comparison.py'
       - 'sandbox/groq-live-test/test_independent_comparison.py'
+  pull_request:
+    branches:
+      - feat/groq-20-paired-language-benchmark-20261220
+    paths:
+      - '.github/workflows/independent-provider-benchmark.yml'
+      - 'sandbox/groq-live-test/independent_comparison.py'
+      - 'sandbox/groq-live-test/test_independent_comparison.py'
   workflow_dispatch:
     inputs:
       run_live_comparison:
-        description: "Run 40 paired synthetic prompts per provider (80 API calls total)"
+        description: "Run 20 synthetic prompts per provider (40 API calls total)"
         required: true
         type: boolean
         default: false
