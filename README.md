@@ -36,6 +36,12 @@ The latest full verification is [GitHub Actions run 49468305107](https://github.
 
 The previous successful Android debug build was run against main, not the current UI work branch. No APK has been built from the current UI changes. iOS build validation remains outstanding. The committed dependency lockfile remains a pre-merge requirement.
 
+## Local HOSSEINI AI synthetic test harness
+
+A separate local-only harness is available at `sandbox/hosseini-ai-local-test`. It uses a deterministic mock parser and fictional fixtures to test the read-only tool boundary, calculations, matching evidence, and authorization checks. It is not an LLM quality test and does not connect to a provider, the Flutter app, FastAPI, or any database.
+
+Requires Node.js 20+. Run `npm test` from that directory; `npm run demo` starts the command-line demo; `npm start` starts a temporary HTTP service bound only to `127.0.0.1:8787`. The local service has no real authentication and must not be exposed to a LAN, tunnel, or public host. See the harness README for exact restrictions. No real business data may be entered.
+
 ## Repository safety
 
 1. Keep development on work/foundation-hardening and integrate only through a reviewed pull request.
