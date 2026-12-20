@@ -1,6 +1,13 @@
 name: HOSSEINI AI — Groq Synthetic Live Test
 
 on:
+  # Pushes on this isolated benchmark branch run offline validation only; live jobs remain manual.
+  push:
+    branches:
+      - feat/groq-20-paired-language-benchmark-20261220
+    paths:
+      - '.github/workflows/groq-synthetic-live-test.yml'
+      - 'sandbox/groq-live-test/**'
   schedule:
     - cron: '17 3 * * *'
   workflow_dispatch:
@@ -11,7 +18,7 @@ on:
         type: boolean
         default: false
       run_language_comparison:
-        description: "Run the paired Persian/English tool-parsing comparison (up to 16 API calls)"
+        description: "Run the paired Persian/English tool-parsing comparison (20 pairs; up to 80 API calls)"
         required: true
         type: boolean
         default: false
@@ -68,8 +75,9 @@ jobs:
 
   language-comparison:
     name: Compare Persian and English tool parsing
-    if: github.event_name == 'workflow_dispatch' && inputs.run_language_comparison == true
-    needs: offline-validation
+    # Run after the Persian-only live suite so both online suites never hit Groq concurrently.
+    needs: [offline-validation, live-benchmark]
+    if: ${{ always() && needs.offline-validation.result == 'success' && (needs.live-benchmark.result == 'success' || needs.live-benchmark.result == 'skipped') && github.event_name == 'workflow_dispatch' && inputs.run_language_comparison == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:

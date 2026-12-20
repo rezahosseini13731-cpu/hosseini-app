@@ -9,45 +9,66 @@ from typing import Any
 
 API_URL="https://api.groq.com/openai/v1/chat/completions"
 MODEL="openai/gpt-oss-20b"
-MAX_API_CALLS=16
+MAX_API_CALLS=80
 TIMEOUT_SECONDS=40
 MIN_INTERVAL=2.0
 MAX_RETRY_WAIT=90.0
 RESULT_PATH=Path("groq-language-comparison-results.json")
 LAST_REQUEST_AT=0.0
 
-SYSTEM_PROMPT="""You are a real-estate intent-to-tool parser. The user request may be in Persian or English. Invoke exactly one appropriate read-only function; do not answer in prose. Map property types and locations to canonical Persian database values: office=اداری, commercial=تجاری, Vanak=ونک, Jordan=جردن, Sara=سارا; property number 101=PR-101. Transaction must be sale or rent. Convert number words accurately: one hundred thirty is 130; صد و سی is 130. Do not invent fields that are not requested. This benchmark evaluates tool arguments, not the final natural-language answer."""
+SYSTEM_PROMPT="""You are a real-estate intent-to-tool parser. The user request may be in Persian or English. Invoke exactly one appropriate read-only function; do not answer in prose. The application stores property-type and Tehran-neighborhood values in canonical Persian form: return that form when the requested entity is clear. Do not translate personal names; preserve the spelling supplied by the user because identity resolution is handled separately. Preserve unknown locations rather than replacing them with a known place. Property numbers map to PR-IDs. Transaction must be sale or rent. Convert number words accurately (for example, one hundred thirty is 130 and صد و سی is 130). Do not invent fields that are not requested. This benchmark evaluates tool arguments, not the final natural-language answer."""
 
 # Deliberately small, field-scoped alias map. This is a deterministic adapter
 # for known spellings, not transliteration or fuzzy matching.
 CANONICAL_ALIASES = {
     "location": {
-        "وانک": "ونک",
-        "vanak": "ونک",
-        "jordan": "جردن",
+        "وانک": "ونک", "vanak": "ونک", "jordan": "جردن",
+        "park way": "پارک‌وی", "mahmoudieh": "محمودیه",
+        "saadat abad": "سعادت‌آباد", "zomorrodabad": "زُمردآباد",
     },
-    "name": {
-        "sara": "سارا",
-    },
+    "type": {"office": "اداری", "دفتر": "اداری", "دفتر اداری": "اداری", "commercial": "تجاری", "residential": "مسکونی"},
+    "name": {"sara": "سارا", "nima": "نیما", "arman": "آرمان"},
 }
 
 TOOLS=[
- {"type":"function","function":{"name":"search_properties","description":"Search synthetic property listings using filters.","parameters":{"type":"object","properties":{"type":{"type":"string"},"location":{"type":"string"},"area_min":{"type":"number"},"area_max":{"type":"number"},"transaction":{"type":"string","enum":["sale","rent"]},"parking_required":{"type":"boolean"}},"additionalProperties":False}}},
+ {"type":"function","function":{"name":"search_properties","description":"Search synthetic property listings using filters.","parameters":{"type":"object","properties":{"property_id":{"type":"string"},"type":{"type":"string"},"location":{"type":"string"},"area_min":{"type":"number"},"area_max":{"type":"number"},"transaction":{"type":"string","enum":["sale","rent"]},"parking_required":{"type":"boolean"},"status":{"type":"string","enum":["active","archived"]}},"additionalProperties":False}}},
  {"type":"function","function":{"name":"search_people","description":"Search synthetic people by name.","parameters":{"type":"object","properties":{"name":{"type":"string"}},"required":["name"],"additionalProperties":False}}},
  {"type":"function","function":{"name":"calculate_price","description":"Calculate a synthetic property's price per square meter.","parameters":{"type":"object","properties":{"property_id":{"type":"string"},"calculation":{"type":"string","enum":["price_per_sqm","deposit_and_rent_separately"]}},"required":["property_id","calculation"],"additionalProperties":False}}}
 ]
-PAIRS=[
- {"pair":"range_words","fa":{"id":"FA01","prompt":"یک دفتر اداری در ونک برای خرید، متراژ صد تا صد و سی متر پیدا کن.","tool":"search_properties","expected":{"type":"اداری","location":"ونک","area_min":100,"area_max":130,"transaction":"sale"}},"en":{"id":"EN01","prompt":"Find an office for sale in Vanak with an area between one hundred and one hundred thirty square meters.","tool":"search_properties","expected":{"type":"اداری","location":"ونک","area_min":100,"area_max":130,"transaction":"sale"}}},
- {"pair":"parking_filter","fa":{"id":"FA02","prompt":"فایل تجاری اجاره‌ای در جردن می‌خواهم که پارکینگ آن حتماً موجود باشد.","tool":"search_properties","expected":{"type":"تجاری","location":"جردن","transaction":"rent","parking_required":True}},"en":{"id":"EN02","prompt":"Find a commercial property for rent in Jordan where parking is definitely available.","tool":"search_properties","expected":{"type":"تجاری","location":"جردن","transaction":"rent","parking_required":True}}},
- {"pair":"person_lookup","fa":{"id":"FA03","prompt":"پرونده مشتری به نام سارا را پیدا کن.","tool":"search_people","expected":{"name":"سارا"}},"en":{"id":"EN03","prompt":"Find the customer record for Sara.","tool":"search_people","expected":{"name":"سارا"}}},
- {"pair":"price_calculation","fa":{"id":"FA04","prompt":"قیمت هر متر مربع ملک ۱۰۱ را محاسبه کن.","tool":"calculate_price","expected":{"property_id":"PR-101","calculation":"price_per_sqm"}},"en":{"id":"EN04","prompt":"Calculate the price per square meter for property PR-101.","tool":"calculate_price","expected":{"property_id":"PR-101","calculation":"price_per_sqm"}}}
-]
+def make_pair(index: int, pair_name: str, fa_prompt: str, en_prompt: str, tool: str, expected: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "pair": pair_name,
+        "fa": {"id": f"FA{index:02d}", "prompt": fa_prompt, "tool": tool, "expected": expected},
+        "en": {"id": f"EN{index:02d}", "prompt": en_prompt, "tool": tool, "expected": expected},
+    }
 
+PAIRS = [
+    make_pair(1, "office_area_words", "یک دفتر اداری برای خرید در ونک با متراژ صد تا صد و سی متر پیدا کن.", "Find an office for sale in Vanak between one hundred and one hundred thirty square meters.", "search_properties", {"type": "اداری", "location": "ونک", "area_min": 100, "area_max": 130, "transaction": "sale"}),
+    make_pair(2, "commercial_rent_parking", "یک ملک تجاری برای اجاره در جردن پیدا کن که پارکینگ حتماً داشته باشد.", "Find a commercial property for rent in Jordan with parking definitely available.", "search_properties", {"type": "تجاری", "location": "جردن", "transaction": "rent", "parking_required": True}),
+    make_pair(3, "customer_sara", "پرونده مشتری به نام سارا را پیدا کن.", "Find the customer record for Sara.", "search_people", {"name": "سارا"}),
+    make_pair(4, "price_per_sqm", "قیمت هر متر مربع ملک ۱۰۱ را محاسبه کن.", "Calculate the price per square meter for property PR-101.", "calculate_price", {"property_id": "PR-101", "calculation": "price_per_sqm"}),
+    make_pair(5, "residential_sale", "ملک مسکونی برای فروش در سعادت‌آباد پیدا کن.", "Find a residential property for sale in Saadat Abad.", "search_properties", {"type": "مسکونی", "location": "سعادت‌آباد", "transaction": "sale"}),
+    make_pair(6, "office_parkway_rent", "دفتر اداری اجاره‌ای در پارک‌وی می‌خواهم.", "I need an office for rent in Park Way.", "search_properties", {"type": "اداری", "location": "پارک‌وی", "transaction": "rent"}),
+    make_pair(7, "office_area_digits", "دفتر اداری ۱۱۰ تا ۱۴۰ متری در ونک برای خرید پیدا کن.", "Find an office for sale in Vanak between 110 and 140 square meters.", "search_properties", {"type": "اداری", "location": "ونک", "area_min": 110, "area_max": 140, "transaction": "sale"}),
+    make_pair(8, "commercial_area", "ملک تجاری ۷۰ تا ۹۰ متری در جردن برای اجاره پیدا کن.", "Find a commercial property for rent in Jordan between 70 and 90 square meters.", "search_properties", {"type": "تجاری", "location": "جردن", "area_min": 70, "area_max": 90, "transaction": "rent"}),
+    make_pair(9, "customer_nima", "مشتری به نام نیما را جست‌وجو کن.", "Search for the customer named Nima.", "search_people", {"name": "نیما"}),
+    make_pair(10, "customer_arman", "پرونده شخصی به نام آرمان را پیدا کن.", "Find the person record for Arman.", "search_people", {"name": "آرمان"}),
+    make_pair(11, "mahmoudieh_location", "یک دفتر اداری برای خرید در محمودیه پیدا کن.", "Find an office for sale in Mahmoudieh.", "search_properties", {"type": "اداری", "location": "محمودیه", "transaction": "sale"}),
+    make_pair(12, "area_lower_bound", "دفتر اداری در ونک با حداقل ۱۲۰ متر برای خرید پیدا کن.", "Find an office for sale in Vanak with at least 120 square meters.", "search_properties", {"type": "اداری", "location": "ونک", "area_min": 120, "transaction": "sale"}),
+    make_pair(13, "area_upper_bound", "ملک تجاری اجاره‌ای در جردن حداکثر ۸۵ متر باشد.", "Find a commercial rental in Jordan with at most 85 square meters.", "search_properties", {"type": "تجاری", "location": "جردن", "area_max": 85, "transaction": "rent"}),
+    make_pair(14, "property_id_persian_digits", "مشخصات ملک شماره ۱۰۲ را برایم پیدا کن.", "Find the property details for property number 102.", "search_properties", {"property_id": "PR-102"}),
+    make_pair(15, "property_id_prefixed", "ملک PR-104 را جست‌وجو کن.", "Search for property PR-104.", "search_properties", {"property_id": "PR-104"}),
+    make_pair(16, "rent_terms_calculation", "ودیعه و اجاره ماهانه ملک ۱۰۲ را جداگانه محاسبه و گزارش کن.", "Report the deposit and monthly rent separately for property PR-102.", "calculate_price", {"property_id": "PR-102", "calculation": "deposit_and_rent_separately"}),
+    make_pair(17, "office_type_only", "فقط فایل‌های اداری فعال را جست‌وجو کن.", "Search only for active office listings.", "search_properties", {"type": "اداری", "status": "active"}),
+    make_pair(18, "unknown_location_literal", "ملک اداری برای خرید در محله فرضی زُمردآباد پیدا کن.", "Find an office for sale in the fictional neighborhood Zomorrodabad.", "search_properties", {"type": "اداری", "location": "زُمردآباد", "transaction": "sale"}),
+    make_pair(19, "parking_not_required", "ملک تجاری اجاره‌ای در جردن پیدا کن؛ پارکینگ برایم شرط نیست.", "Find a commercial rental in Jordan; parking is not a requirement.", "search_properties", {"type": "تجاری", "location": "جردن", "transaction": "rent"}),
+    make_pair(20, "office_sale_exact_area", "دفتر اداری ۱۲۰ متری برای خرید در ونک پیدا کن.", "Find a 120-square-meter office for sale in Vanak.", "search_properties", {"type": "اداری", "location": "ونک", "area_min": 120, "area_max": 120, "transaction": "sale"}),
+]
 def normalize_tool_arguments(tool_name: str | None, arguments: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     """Apply only exact, allowlisted aliases to the relevant argument fields."""
     normalized = dict(arguments)
     applied = []
-    relevant = {"search_properties": ("location",), "search_people": ("name",)}.get(tool_name, ())
+    relevant = {"search_properties": ("location", "type"), "search_people": ("name",)}.get(tool_name, ())
     for field in relevant:
         value = normalized.get(field)
         if not isinstance(value, str):
@@ -71,6 +92,27 @@ def retry_wait(headers: Any) -> float:
    except (TypeError,ValueError,OverflowError): pass
  return 15.0
 
+def provider_error_detail(exc: urllib.error.HTTPError) -> str:
+ """Extract a short provider message without exposing credentials or response headers."""
+ try:
+  payload=json.loads(exc.read().decode("utf-8","replace"))
+  error=payload.get("error",{}) if isinstance(payload,dict) else {}
+  message=error.get("message") if isinstance(error,dict) else None
+  code=error.get("code") if isinstance(error,dict) else None
+  detail=" ".join(str(x) for x in (code,message) if x)
+ except Exception:
+  detail=""
+ detail=re.sub(r"(?i)bearer\s+[A-Za-z0-9._-]+","Bearer [REDACTED]",detail)
+ detail=re.sub(r"(?i)(api[_ -]?key|authorization)(\s*[:=]\s*)[^\s,;]+",r"\1\2[REDACTED]",detail)
+ detail=re.sub(r"sk-[A-Za-z0-9_-]{8,}","[REDACTED]",detail)
+ return detail[:180] or "provider_error_body_unavailable"
+
+def is_rate_limit_failure(row: dict[str,Any]) -> bool:
+ return any(str(reason).startswith("http_429") for reason in row.get("reasons",[]))
+
+def skipped_case(case: dict[str,Any]) -> dict[str,Any]:
+ return {"id":case["id"],"prompt":case["prompt"],"expected_tool":case["tool"],"expected_arguments":case["expected"],"actual_tool":None,"raw_arguments":None,"actual_arguments":None,"normalizations_applied":[],"raw_passed":False,"passed":False,"raw_reasons":["skipped_after_provider_rate_limit"],"reasons":["skipped_after_provider_rate_limit"]}
+
 def call_model(prompt: str,key: str,counter: list[int],retries: list[int]) -> dict[str,Any]:
  global LAST_REQUEST_AT
  body=json.dumps({"model":MODEL,"messages":[{"role":"system","content":SYSTEM_PROMPT},{"role":"user","content":prompt}],"tools":TOOLS,"tool_choice":"required","temperature":0,"max_tokens":300}).encode()
@@ -83,9 +125,14 @@ def call_model(prompt: str,key: str,counter: list[int],retries: list[int]) -> di
   try:
    with urllib.request.urlopen(req,timeout=TIMEOUT_SECONDS) as response: return json.loads(response.read().decode())
   except urllib.error.HTTPError as exc:
-   if exc.code!=429 and not 500<=exc.code<=599: raise RuntimeError(f"http_{exc.code}") from None
+   if exc.code!=429 and not 500<=exc.code<=599:
+    detail=provider_error_detail(exc)
+    raise RuntimeError(f"http_{exc.code}:{detail}") from None
    wait=retry_wait(exc.headers)
-   if wait>MAX_RETRY_WAIT or attempt==1: raise RuntimeError(f"http_{exc.code}") from None
+   if wait>MAX_RETRY_WAIT:
+    raise RuntimeError(f"http_{exc.code}_retry_after_exceeds_limit:{int(wait)}s") from None
+   if attempt==1:
+    raise RuntimeError(f"http_{exc.code}_retry_exhausted") from None
   except (urllib.error.URLError,TimeoutError):
    if attempt==1: raise RuntimeError("network_error") from None
    wait=15.0
@@ -106,12 +153,23 @@ def parse_tool_call(payload: dict[str,Any]) -> tuple[str|None,dict[str,Any]|None
  return name,args,None
 
 def argument_errors(args: dict[str,Any], expected: dict[str,Any]) -> list[str]:
+ """Compare expected arguments without Python's bool/int equality trap or substring matches."""
  errors=[]
  for field,value in expected.items():
-  actual=args.get(field)
-  if field=="name" and isinstance(actual,str) and isinstance(value,str):
-   if value not in actual: errors.append(f"argument_mismatch:{field}")
-  elif actual!=value: errors.append(f"argument_mismatch:{field}")
+  if field not in args:
+   errors.append(f"missing_argument:{field}")
+   continue
+  actual=args[field]
+  if isinstance(value,bool):
+   matches = type(actual) is bool and actual is value
+  elif isinstance(value,str):
+   matches = type(actual) is str and actual == value
+  elif isinstance(value,(int,float)):
+   matches = type(actual) in (int,float) and actual == value
+  else:
+   matches = type(actual) is type(value) and actual == value
+  if not matches:
+   errors.append(f"argument_mismatch:{field}")
  extra=set(args)-set(expected)
  if extra: errors.append("unexpected_arguments:"+",".join(sorted(extra)))
  return errors
@@ -140,19 +198,35 @@ def evaluate(case: dict[str,Any],key: str,counter: list[int],retries: list[int])
 def main() -> int:
  key=os.environ.get("GROQ_API_KEY","").strip()
  if not key: print("GROQ_API_KEY secret is missing.",file=sys.stderr); return 2
- counter=[0]; retries=[0]; results=[]
- for pair in PAIRS:
-  results.append({"pair":pair["pair"],"fa":evaluate(pair["fa"],key,counter,retries),"en":evaluate(pair["en"],key,counter,retries)})
+ counter=[0]; retries=[0]; results=[]; stopped_early=False; stop_reason=None
+ for pair_index,pair in enumerate(PAIRS):
+  fa_row=evaluate(pair["fa"],key,counter,retries)
+  if is_rate_limit_failure(fa_row):
+   results.append({"pair":pair["pair"],"fa":fa_row,"en":skipped_case(pair["en"])})
+   stopped_early=True; stop_reason="provider_rate_limit"
+   for remaining in PAIRS[pair_index+1:]:
+    results.append({"pair":remaining["pair"],"fa":skipped_case(remaining["fa"]),"en":skipped_case(remaining["en"])})
+   break
+  en_row=evaluate(pair["en"],key,counter,retries)
+  results.append({"pair":pair["pair"],"fa":fa_row,"en":en_row})
+  if is_rate_limit_failure(en_row):
+   stopped_early=True; stop_reason="provider_rate_limit"
+   for remaining in PAIRS[pair_index+1:]:
+    results.append({"pair":remaining["pair"],"fa":skipped_case(remaining["fa"]),"en":skipped_case(remaining["en"])})
+   break
  fa=sum(p["fa"]["passed"] for p in results); en=sum(p["en"]["passed"] for p in results)
  fa_raw=sum(p["fa"]["raw_passed"] for p in results); en_raw=sum(p["en"]["raw_passed"] for p in results)
  both=sum(p["fa"]["passed"] and p["en"]["passed"] for p in results)
  both_raw=sum(p["fa"]["raw_passed"] and p["en"]["raw_passed"] for p in results)
- report={"provider":"Groq","model":MODEL,"synthetic_only":True,"purpose":"exploratory paired prompt-language comparison; raw and canonicalized tool parsing","normalization_policy":"exact field-scoped allowlist; raw model arguments retained for audit","api_calls":counter[0],"api_call_cap":MAX_API_CALLS,"retries":retries[0],"pairs":len(results),"persian_raw_passed":fa_raw,"english_raw_passed":en_raw,"pairs_both_raw_passed":both_raw,"persian_passed":fa,"english_passed":en,"pairs_both_passed":both,"results":results}
+ fa_evaluated=sum(p["fa"]["reasons"]!=["skipped_after_provider_rate_limit"] for p in results)
+ en_evaluated=sum(p["en"]["reasons"]!=["skipped_after_provider_rate_limit"] for p in results)
+ pairs_evaluated=sum(p["fa"]["reasons"]!=["skipped_after_provider_rate_limit"] and p["en"]["reasons"]!=["skipped_after_provider_rate_limit"] for p in results)
+ report={"provider":"Groq","model":MODEL,"synthetic_only":True,"purpose":"20-pair synthetic Persian/English prompt-language comparison; raw and canonicalized tool parsing","normalization_policy":"exact field-scoped allowlist; raw model arguments retained for audit","api_calls":counter[0],"api_call_cap":MAX_API_CALLS,"retries":retries[0],"pairs":len(results),"stopped_early":stopped_early,"stop_reason":stop_reason,"skipped_prompts":sum(p[k]["reasons"]==["skipped_after_provider_rate_limit"] for p in results for k in ("fa","en")),"persian_evaluated":fa_evaluated,"english_evaluated":en_evaluated,"pairs_evaluated":pairs_evaluated,"persian_raw_passed":fa_raw,"english_raw_passed":en_raw,"pairs_both_raw_passed":both_raw,"persian_passed":fa,"english_passed":en,"pairs_both_passed":both,"results":results}
  RESULT_PATH.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
- lines=["## HOSSEINI AI — paired Persian/English tool-parsing comparison","",f"- Model: {MODEL}",f"- API calls: {counter[0]}/{MAX_API_CALLS}",f"- Retries: {retries[0]}",f"- Raw Persian: **{fa_raw}/{len(results)}**",f"- Raw English: **{en_raw}/{len(results)}**",f"- Raw pairs where both passed: **{both_raw}/{len(results)}**",f"- After exact alias normalization — Persian: **{fa}/{len(results)}**",f"- After exact alias normalization — English: **{en}/{len(results)}**",f"- Normalized pairs where both passed: **{both}/{len(results)}**","","| Pair | Persian raw → normalized | English raw → normalized |","|---|---:|---:|"]
+ lines=["## HOSSEINI AI — paired Persian/English tool-parsing comparison","",f"- Model: {MODEL}",f"- API calls: {counter[0]}/{MAX_API_CALLS}",f"- Retries: {retries[0]}",f"- Matched pairs: **{len(results)}**",f"- Stopped early: **{'yes' if stopped_early else 'no'}**",f"- Skipped after provider rate limit: **{sum(p[k]['reasons']==['skipped_after_provider_rate_limit'] for p in results for k in ('fa','en'))}**",f"- Evaluated prompts — Persian: **{fa_evaluated}**, English: **{en_evaluated}**; fully evaluated pairs: **{pairs_evaluated}**",f"- Raw Persian: **{fa_raw}/{fa_evaluated}**",f"- Raw English: **{en_raw}/{en_evaluated}**",f"- Raw pairs where both passed: **{both_raw}/{pairs_evaluated}**",f"- After exact alias normalization — Persian: **{fa}/{fa_evaluated}**",f"- After exact alias normalization — English: **{en}/{en_evaluated}**",f"- Normalized pairs where both passed: **{both}/{pairs_evaluated}**","","| Pair | Persian raw → normalized | English raw → normalized |","|---|---:|---:|"]
  for p in results:
   lines.append(f"| {p['pair']} | {'PASS' if p['fa']['raw_passed'] else 'FAIL'} → {'PASS' if p['fa']['passed'] else 'FAIL'} | {'PASS' if p['en']['raw_passed'] else 'FAIL'} → {'PASS' if p['en']['passed'] else 'FAIL'} |")
- lines += ["","Normalization is a deterministic, exact, field-scoped alias adapter. Raw model arguments are retained separately; unknown values are not guessed or transliterated.","","This small synthetic comparison is exploratory, not statistically conclusive. It measures tool selection and argument parsing only; it does not measure overall language quality or response fluency.","","Full prompts and raw/normalized tool arguments are in the 7-day synthetic artifact. No API key or real customer/property data is included."]
+ lines += ["","A provider HTTP 429 stops further prompts after the affected attempt; remaining prompts are explicitly marked skipped, not model failures. HTTP 4xx diagnostics retain only a short sanitized provider error message. Normalization is a deterministic, exact, field-scoped alias adapter. Raw model arguments are retained separately; unknown values are not guessed or transliterated.","","This 20-pair synthetic comparison is still exploratory, not statistically conclusive. It measures tool selection and argument parsing only; it does not measure overall language quality or response fluency.","","Full prompts and raw/normalized tool arguments are in the 7-day synthetic artifact. No API key or real customer/property data is included."]
  summary="\n".join(lines); print(summary)
  if os.environ.get("GITHUB_STEP_SUMMARY"):
   with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f: f.write(summary+"\n")

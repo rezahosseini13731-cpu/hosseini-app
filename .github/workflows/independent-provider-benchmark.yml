@@ -1,0 +1,75 @@
+name: HOSSEINI AI — Independent Groq vs Cloudflare Benchmark
+
+on:
+  push:
+    branches:
+      - feat/independent-groq-cloudflare-benchmark-20261221
+    paths:
+      - '.github/workflows/independent-provider-benchmark.yml'
+      - 'sandbox/groq-live-test/independent_comparison.py'
+      - 'sandbox/groq-live-test/test_independent_comparison.py'
+  pull_request:
+    branches:
+      - feat/groq-20-paired-language-benchmark-20261220
+    paths:
+      - '.github/workflows/independent-provider-benchmark.yml'
+      - 'sandbox/groq-live-test/independent_comparison.py'
+      - 'sandbox/groq-live-test/test_independent_comparison.py'
+  workflow_dispatch:
+    inputs:
+      run_live_comparison:
+        description: "Run 20 synthetic prompts per provider (40 API calls total)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hosseini-independent-provider-benchmark
+  cancel-in-progress: false
+
+jobs:
+  offline-validation:
+    name: Validate methodology and evaluator offline
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Run complete offline test suite
+        run: python3 -m unittest discover -s sandbox/groq-live-test -p 'test_*.py' -v
+
+  live-comparison:
+    name: Run paired Groq and Cloudflare comparison
+    if: github.event_name == 'workflow_dispatch' && inputs.run_live_comparison == true
+    needs: offline-validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify required secrets without displaying values
+        run: |
+          test -n "$GROQ_API_KEY" || { echo "::error::GROQ_API_KEY is missing"; exit 1; }
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::CLOUDFLARE_API_TOKEN is missing"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::CLOUDFLARE_ACCOUNT_ID is missing"; exit 1; }
+      - name: Run independent paired comparison
+        run: python3 sandbox/groq-live-test/independent_comparison.py
+      - name: Upload synthetic comparison report
+        if: always() && hashFiles('independent-provider-comparison.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: hosseini-independent-provider-comparison
+          path: independent-provider-comparison.json
+          retention-days: 7
+          if-no-files-found: error
