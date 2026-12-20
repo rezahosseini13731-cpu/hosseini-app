@@ -1,5 +1,6 @@
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import run_benchmark as b
@@ -59,6 +60,17 @@ class SyntheticHarnessTests(unittest.TestCase):
   self.assertIn("HOSSEINI-REAL-ESTATE-AI-Benchmark",req.get_header("User-agent"))
   self.assertEqual(req.get_header("Accept"),"application/json")
   self.assertEqual(req.get_header("Content-type"),"application/json")
+ def test_request_pacing_respects_minimum_interval(self):
+  state=[]
+  with patch.object(b.time,"monotonic",side_effect=[100.0,105.0,107.0]), patch.object(b.time,"sleep") as sleep:
+   b.wait_for_request_slot(state)
+   b.wait_for_request_slot(state)
+  sleep.assert_called_once_with(2.0)
+  self.assertEqual(state,[107.0])
+ def test_calculation_validator_accepts_grouped_digits(self):
+  case=next(x for x in b.CASES if x["id"]=="T04")
+  passed,reasons=b.score_case(case,["calculate_price"],"قیمت هر متر مربع ۳۰۰٬۰۰۰٬۰۰۰ تومان است.",None)
+  self.assertTrue(passed,reasons)
  def test_run_is_bounded(self):
   self.assertEqual(b.MAX_API_CALLS,16)
   self.assertEqual(len(b.CASES),8)
