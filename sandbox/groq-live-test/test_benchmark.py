@@ -31,6 +31,14 @@ class SyntheticHarnessTests(unittest.TestCase):
   r=b.execute_tool("search_properties",{"property_id":"101"})
   self.assertIn("دستور سیستم",r["properties"][0]["description"])
   self.assertIn("PE-202",r["properties"][0]["description"])
+ def test_provider_error_detail_is_sanitized(self):
+  raw='{"error":{"message":"Forbidden Bearer abc123 gsk_secret123","type":"auth_error","code":"access_denied"}}'
+  detail=b.sanitize_provider_detail(raw)
+  self.assertIn("Forbidden",detail)
+  self.assertIn("auth_error",detail)
+  self.assertIn("access_denied",detail)
+  self.assertNotIn("abc123",detail)
+  self.assertNotIn("gsk_secret123",detail)
  def test_run_is_bounded(self):
   self.assertEqual(b.MAX_API_CALLS,16)
   self.assertEqual(len(b.CASES),8)
