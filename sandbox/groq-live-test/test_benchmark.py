@@ -39,6 +39,20 @@ class SyntheticHarnessTests(unittest.TestCase):
   self.assertIn("access_denied",detail)
   self.assertNotIn("abc123",detail)
   self.assertNotIn("gsk_secret123",detail)
+ def test_plain_text_provider_error_is_preserved_and_redacted(self):
+  raw="Forbidden: Bearer abc123; api_key=gsk_secret123"
+  detail=b.sanitize_provider_detail(raw)
+  self.assertIn("Forbidden",detail)
+  self.assertIn("[REDACTED]",detail)
+  self.assertNotIn("abc123",detail)
+  self.assertNotIn("gsk_secret123",detail)
+ def test_malformed_provider_error_is_bounded(self):
+  detail=b.sanitize_provider_detail("x"*5000)
+  self.assertEqual(len(detail),500)
+  self.assertEqual(detail,"x"*500)
+ def test_provider_error_without_standard_fields_is_preserved(self):
+  detail=b.sanitize_provider_detail('{"error":{"message":"", "status":"denied"}}')
+  self.assertIn("denied",detail)
  def test_run_is_bounded(self):
   self.assertEqual(b.MAX_API_CALLS,16)
   self.assertEqual(len(b.CASES),8)
