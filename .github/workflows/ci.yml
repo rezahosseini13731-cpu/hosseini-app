@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - work/foundation-hardening
+      - work/files-phase4-paused-restore-20261220
 
 permissions:
   contents: read
