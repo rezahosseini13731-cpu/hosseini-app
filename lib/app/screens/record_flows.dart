@@ -2372,11 +2372,11 @@ class _OfferArchiveJalaliDateDialog extends StatefulWidget {
 }
 
 class _OfferArchiveJalaliDateDialogState extends State<_OfferArchiveJalaliDateDialog> {
-  late DateTime selected = widget.initial == null
-      ? tehranBusinessDateTime()
-      : widget.initial!;
-  late int year = JalaliDate.fromGregorian(selected).year;
-  late int month = JalaliDate.fromGregorian(selected).month;
+  late DateTime? selected = widget.initial;
+  late int year = JalaliDate.fromGregorian(
+      widget.initial ?? tehranBusinessDateTime()).year;
+  late int month = JalaliDate.fromGregorian(
+      widget.initial ?? tehranBusinessDateTime()).month;
 
   DateTime _firstDay() {
     var day = DateTime(year + 621, 3, 15);
@@ -2432,7 +2432,8 @@ class _OfferArchiveJalaliDateDialogState extends State<_OfferArchiveJalaliDateDi
             final inMonth = j.year == year && j.month == month;
             final normalized = DateTime(day.year, day.month, day.day);
             final disabled = normalized.isBefore(today);
-            final isSelected = normalized == DateTime(selected.year, selected.month, selected.day);
+            final isSelected = selected != null &&
+                normalized == DateTime(selected!.year, selected!.month, selected!.day);
             return TextButton(
               style: TextButton.styleFrom(
                 padding: EdgeInsets.zero,
