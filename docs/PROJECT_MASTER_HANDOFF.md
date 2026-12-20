@@ -2476,3 +2476,19 @@ Additional constraints:
 - No backend/FastAPI, database, backup, schema, migration, production setting, secret, or credential was changed.
 - No APK/IPA build, release, publish, deployment, merge, or PR creation was performed.
 - The UI still uses the repository's existing in-memory demo records; this implementation is not evidence of production persistence or backend enforcement.
+
+
+### 2026-12-20 — Draft canonical data domain contract
+
+- **Contributor/agent:** ChatGPT.
+- **Owner-authorized scope:** Prepare the next documentation-only design artifact: a canonical data-domain contract draft, using the three Owner-supplied documents and the previously completed read-only Flutter/legacy-backend comparison. No implementation was authorized.
+- **Starting state checked:** `work/foundation-hardening`, head `5dce09134daeed0fad8e892323bbe773b2775320`. Read `docs/PROJECT_MASTER_HANDOFF.md` (blob `ca48520c68f5caed2893d21f20f60bfc46d65f8c`), `docs/UI_ARCHITECTURE.md` (blob `883eb31a877e922408b671f53be665ca0241e5a5`), and `docs/OWNER_FEEDBACK_IMPLEMENTATION_PLAN_2026-12-17.md` (blob `a3111f6bf901615c2f332b92df919fd1e0274991`).
+- **Work performed:** Added `docs/HOSSEINI_CANONICAL_DATA_DOMAIN_CONTRACT_DRAFT_2026-12-20.md`. It defines proposed boundaries for Person, roles and contacts, CustomerProfile/CustomerNeed, Property and category-specific attributes, ownership, representation, property contacts, Offer/AdDraft, FollowUp, ViewingRequest/Visit, incoming work, activity, media, customer sharing, audit, and synchronization. It distinguishes approved decisions from proposals and open questions, and records cross-entity invariants and legacy-backend incompatibilities.
+- **Decisions confirmed/changed:** No new product decision was made. Existing approved constraints were preserved, including one canonical person with multiple roles, separate Property and Offer, seven distinct property categories, ownership separate from representation, optional integer ownership shares with no inferred remainder, shared phone numbers without automatic identity merge, explicit messenger verification, separate FollowUp/Visit/request lifecycles, and no score-based matching or fixed rent conversion. Unresolved field catalogues, statuses, authority rules, and technical schema choices remain OPEN.
+- **Files/artifacts changed:** `docs/HOSSEINI_CANONICAL_DATA_DOMAIN_CONTRACT_DRAFT_2026-12-20.md` — commit `2fb4e8bbe7816ed9c4acc11ae74aede7683d5cef`; this Master Handoff session record.
+- **Verification performed:** The three source documents were fetched from the specified branch. The new draft was committed to `work/foundation-hardening`; final fetch verification of both the draft and this updated handoff is required before reporting completion.
+- **Not done / limitations:** No Flutter/FastAPI source, API, database, protected reference DB, backup, migration, workflow, secret, APK/IPA, release, deployment, or PR merge was changed or executed. No automated tests or CI runs were run. The domain contract is a proposal, not Owner-approved schema.
+- **Risks, blockers, approvals needed:** Owner review is required before treating proposals as binding. Separate approval remains required for API/backend/database/migration implementation.
+- **Resulting project status:** A reviewable canonical domain-contract draft is available on the working branch. It does not change implementation readiness or production-data safety status.
+- **Exact next step:** Owner reviews entity boundaries and relationship semantics first; revise the draft only from explicit feedback. After domain decisions stabilize, prepare a separate versioned API-contract and database-schema proposal for review; do not implement without further authorization.
+- **Handoff verification:** Pending final fetch of the committed draft and updated Master Handoff.
