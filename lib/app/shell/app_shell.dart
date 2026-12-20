@@ -25,12 +25,6 @@ class _AppShellState extends State<AppShell> {
     ));
   }
 
-  void _showNotReady(String action) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$action هنوز گردش‌کار تأییدشده و کامل ندارد.')),
-    );
-  }
-
   Future<void> _openCreateSheet() async {
     if (!mounted) return;
     String? selectedAction;
@@ -83,10 +77,6 @@ class _AppShellState extends State<AppShell> {
                           onTap: () { selectedAction = 'customer'; Navigator.pop(sheetContext); }),
                         _CreateGridAction(icon: Icons.visibility_outlined, title: 'ثبت بازدید',
                           onTap: () { selectedAction = 'visit'; Navigator.pop(sheetContext); }),
-                        _CreateGridAction(icon: Icons.event_note_outlined, title: 'ثبت پیگیری',
-                          onTap: () { selectedAction = 'followup'; Navigator.pop(sheetContext); }),
-                        _CreateGridAction(icon: Icons.edit_note_rounded, title: 'یادداشت سریع',
-                          onTap: () { selectedAction = 'note'; Navigator.pop(sheetContext); }),
                       ],
                     ),
                   ),
@@ -145,16 +135,10 @@ class _AppShellState extends State<AppShell> {
       ));
       return;
     }
-    if (action == 'visit' || action == 'followup') {
+    if (action == 'visit') {
       setState(() => index = 3);
-      await showFollowUpTaskComposer(
-        context,
-        initialType: action == 'visit' ? 'بازدید' : 'یادآوری',
-      );
-      return;
+      await showFollowUpTaskComposer(context, initialType: 'بازدید');
     }
-    _showNotReady('یادداشت سریع');
-    _openCreateSheet();
   }
 
   @override
