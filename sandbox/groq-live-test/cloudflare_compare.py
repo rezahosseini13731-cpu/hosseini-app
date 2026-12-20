@@ -144,16 +144,16 @@ def main() -> int:
     for pair_index, pair in enumerate(PAIRS):
         fa_row = evaluate(pair["fa"], token, account_id, counter)
         results.append({"pair": pair["pair"], "fa": fa_row, "en": None})
-        if any(reason.startswith("http_429") or reason.startswith("http_403") or reason.startswith("http_401") for reason in fa_row["reasons"]):
+        if any(re.match(r"http_4\\d\\d", reason) for reason in fa_row["reasons"]):
             results[-1]["en"] = skipped_case(pair["en"])
             stopped_early = True
-            stop_reason = "provider_access_or_rate_limit_error"
+            stop_reason = "provider_http_4xx_error"
             for remaining in PAIRS[pair_index + 1:]:
                 results.append({"pair": remaining["pair"], "fa": skipped_case(remaining["fa"]), "en": skipped_case(remaining["en"])})
             break
         en_row = evaluate(pair["en"], token, account_id, counter)
         results[-1]["en"] = en_row
-        if any(reason.startswith("http_429") or reason.startswith("http_403") or reason.startswith("http_401") for reason in en_row["reasons"]):
+        if any(re.match(r"http_4\\d\\d", reason) for reason in en_row["reasons"]):
             stopped_early = True
             stop_reason = "provider_access_or_rate_limit_error"
             for remaining in PAIRS[pair_index + 1:]:
