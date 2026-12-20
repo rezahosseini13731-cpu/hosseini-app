@@ -2565,3 +2565,21 @@ Additional constraints:
 - **Next step:** prepare a concise remediation and tool-contract reconciliation proposal for Owner review. Do not implement backend security, canonical Person/Owner models, matching changes, API adapters, or provider connections without separate explicit approval.
 - **Supersedes §18 status:** the earlier statement that the source archive was unavailable applied before the Owner re-uploaded it. Work Package A is now completed against the first valid archive; the second archive remains unreadable as noted above.
 
+
+
+---
+
+## 20. HOSSEINI AI remediation and implementation roadmap — 2026-12-20
+
+**Status: DOCUMENTATION PROPOSAL CREATED / NO IMPLEMENTATION AUTHORIZED.**
+
+- **Owner instruction:** The Owner accepted preparation of a prioritized remediation plan following the completed static FastAPI source review.
+- **New document:** `docs/HOSSEINI_AI_REMEDIATION_AND_IMPLEMENTATION_ROADMAP_2026-12-20.md`.
+- **Roadmap order:** WP0 source/change-control baseline; WP1 backend safety and server-side authorization; WP2 canonical Person/Owner/ownership and customer-request domain; WP3 bounded typed read contracts; WP4 deterministic matching reconciliation; WP5 one central read-only HOSSEINI AI orchestrator; WP6 synthetic evaluation and hard safety gates; WP7 provider/model and cost decision only after evaluation.
+- **Selected v1 scope remains unchanged:** property search/retrieval, owner/customer search, and property-to-customer-request matching with evidence-based explanations.
+- **Critical gates:** no real-data AI access before authenticated actor, server-side authorization and customer-share scope enforcement; no safe startup/import while import-time `create_all` remains; no owner/person search until canonical Person/Owner relationships are designed and approved; no matching integration using the prototype's numeric scores/fixed multiplier.
+- **Provider decision intentionally postponed:** no model/provider selected, no credentials created, and no business data transferred.
+- **Immediate next proposed work:** documentation-only WP2/WP3 contract reconciliation. This does not authorize implementation. Any code/backend/security/schema/migration/provider/infra action requires separate explicit Owner approval.
+- **Files changed in this update:** new roadmap document and this Master Handoff entry only. No app/backend/API/database/schema/migration/dependency/configuration/secret/infrastructure file changed.
+- **Verification:** fetch the roadmap and updated Master Handoff after writes and record their current blob/commit values. No application tests, CI, database access, migration, APK/IPA, merge, release, or deployment were performed.
+- **Safety boundaries preserved:** protected `hosseini_ai.db` and backup remain untouched; no app import/startup or source execution; no synthetic fixtures or parser code created; no provider/model connection or real-data transfer.
