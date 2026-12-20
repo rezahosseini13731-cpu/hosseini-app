@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -6,20 +8,44 @@ import 'package:hosseini_app/app/hosseini_app.dart';
 import 'package:hosseini_app/app/screens/launch_screen.dart';
 import 'package:hosseini_app/app/shell/app_shell.dart';
 
-Future<void> pumpUntilLogoReady(WidgetTester tester) async {
-  // Flush cache-hit callbacks first; only advance fake time while the image is
-  // still loading, then build the ready state without advancing the launch timer.
-  for (var attempt = 0; attempt < 100; attempt++) {
-    await tester.pump();
-    await tester.pump();
-    if (find.byType(Image).evaluate().isNotEmpty) return;
-    await tester.pump(const Duration(milliseconds: 10));
+Future<void> pumpReadyLaunch(
+  WidgetTester tester, {
+  Duration duration = LaunchTiming.total,
+  MediaQueryData? media,
+}) async {
+  final precacheReady = Completer<void>();
+  ImageProvider<Object>? requestedProvider;
+  Widget home = LaunchScreen(
+    duration: duration,
+    precache: (provider, context) {
+      requestedProvider = provider;
+      return precacheReady.future;
+    },
+  );
+  if (media != null) {
+    home = MediaQuery(data: media, child: home);
   }
+
+  await tester.pumpWidget(MaterialApp(home: home));
+  expect(requestedProvider, isA<AssetImage>());
+  expect((requestedProvider! as AssetImage).assetName, 'logo.png');
+  expect(find.byType(Image), findsNothing);
+
+  precacheReady.complete();
+  await tester.pump();
+  await tester.pump();
   expect(find.byType(Image), findsOneWidget);
 }
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('HosseiniApp uses LaunchScreen on a cold start by default', (tester) async {
+    await tester.pumpWidget(const HosseiniApp());
+
+    expect(find.byType(LaunchScreen), findsOneWidget);
+    expect(find.byType(AppShell), findsNothing);
+  });
 
   testWidgets('cold launch shows only the centered mascot before home', (tester) async {
     tester.view.physicalSize = const Size(400, 850);
@@ -27,10 +53,8 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const HosseiniApp());
-    await pumpUntilLogoReady(tester);
+    await pumpReadyLaunch(tester);
 
-    expect(find.byType(Image), findsOneWidget);
     final logo = tester.widget<Image>(find.byType(Image));
     expect(logo.width, 140);
     expect(logo.height, 140);
@@ -43,9 +67,8 @@ void main() {
   });
 
   testWidgets('home appears after the full launch duration and fade transition', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: LaunchScreen()));
-    await pumpUntilLogoReady(tester);
-    await tester.pump(const Duration(milliseconds: 450));
+    await pumpReadyLaunch(tester);
+    await tester.pump(LaunchTiming.fadeIn);
 
     await tester.pump(const Duration(milliseconds: 1749));
     expect(find.byKey(const ValueKey<String>('launch-splash')), findsOneWidget);
@@ -53,7 +76,7 @@ void main() {
 
     await tester.pump(const Duration(milliseconds: 1));
     expect(find.byType(AppShell), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 280));
+    await tester.pump(LaunchTiming.fadeOut);
     expect(find.byKey(const ValueKey<String>('launch-splash')), findsNothing);
     expect(find.byKey(const Key('app-main-pages')), findsOneWidget);
   });
@@ -63,13 +86,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AppShell), findsOneWidget);
-    expect(find.byKey(const Key('launch-splash')), findsNothing);
+    expect(find.byType(LaunchScreen), findsNothing);
   });
 
   testWidgets('Android back is blocked while launch screen is visible', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: LaunchScreen()));
-    await pumpUntilLogoReady(tester);
-    await tester.pump(const Duration(milliseconds: 450));
+    await pumpReadyLaunch(tester);
+    await tester.pump(LaunchTiming.fadeIn);
 
     final popScope = tester.widget<PopScope>(find.byType(PopScope));
     expect(popScope.canPop, isFalse);
@@ -80,54 +102,53 @@ void main() {
   });
 
   testWidgets('reduced motion skips fades but preserves the total display time', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: MediaQuery(
-          data: MediaQueryData(disableAnimations: true),
-          child: LaunchScreen(),
-        ),
-      ),
+    await pumpReadyLaunch(
+      tester,
+      media: const MediaQueryData(disableAnimations: true),
     );
-    await pumpUntilLogoReady(tester);
 
-    await tester.pump(const Duration(milliseconds: 2198));
+    await tester.pump(const Duration(milliseconds: 2199));
     expect(find.byKey(const ValueKey<String>('launch-splash')), findsOneWidget);
     expect(find.byType(AppShell), findsNothing);
 
-    await tester.pump(const Duration(milliseconds: 2));
+    await tester.pump(const Duration(milliseconds: 1));
     expect(find.byType(AppShell), findsOneWidget);
     await tester.pump();
     expect(find.byKey(const ValueKey<String>('launch-splash')), findsNothing);
   });
 
   testWidgets('accessible navigation also disables launch animation', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: MediaQuery(
-          data: MediaQueryData(accessibleNavigation: true),
-          child: LaunchScreen(),
-        ),
-      ),
+    await pumpReadyLaunch(
+      tester,
+      media: const MediaQueryData(accessibleNavigation: true),
     );
-    await pumpUntilLogoReady(tester);
 
     final image = tester.widget<Image>(find.byType(Image));
     expect(image.width, 140);
-    await tester.pump(const Duration(milliseconds: 2200));
+    await tester.pump(LaunchTiming.total);
     expect(find.byType(AppShell), findsOneWidget);
   });
 
-  testWidgets('mascot asset is in the image cache before it is shown', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: LaunchScreen()));
-    await pumpUntilLogoReady(tester);
+  testWidgets('logo AssetImage is precached before the image widget is revealed', (tester) async {
+    final precacheReady = Completer<void>();
+    ImageProvider<Object>? requestedProvider;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LaunchScreen(
+          precache: (provider, context) {
+            requestedProvider = provider;
+            return precacheReady.future;
+          },
+        ),
+      ),
+    );
 
-    final launchContext = tester.element(
-      find.byKey(const ValueKey<String>('launch-splash')),
-    );
-    final assetKey = await const AssetImage('logo.png').obtainKey(
-      createLocalImageConfiguration(launchContext),
-    );
-    expect(tester.binding.imageCache.containsKey(assetKey), isTrue);
+    expect(requestedProvider, isA<AssetImage>());
+    expect((requestedProvider! as AssetImage).assetName, 'logo.png');
+    expect(find.byType(Image), findsNothing);
+
+    precacheReady.complete();
+    await tester.pump();
     expect(find.byType(Image), findsOneWidget);
   });
 }
