@@ -116,7 +116,7 @@ def sanitize_provider_detail(raw: str) -> str:
   elif isinstance(item,str): detail=item
   else: detail=""
  except (ValueError,TypeError): detail=""
- detail=re.sub(r"(?i)(bearer\s+)[^\s"'<>]+",r"\1[REDACTED]",detail)
+ detail=re.sub(r"(?i)(bearer\s+)\S+",r"\1[REDACTED]",detail)
  detail=re.sub(r"gsk_[A-Za-z0-9_-]+","[REDACTED]",detail)
  detail=re.sub(r"(?i)(api[_-]?key\s*[:=]\s*)[^\s,;]+",r"\1[REDACTED]",detail)
  return " ".join(detail.split())[:300]
