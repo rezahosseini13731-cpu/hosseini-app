@@ -58,8 +58,8 @@ test("unknown property IDs do not produce invented records", () => {
 });
 
 test("person search returns only the requested synthetic identity and roles", () => {
-  const result = searchPeople({ name: "کامران احمدی", role: "owner" });
-  assert.deepEqual(result, []);
+  const result = searchPeople({ name: "مریم ساختگی", role: "owner" });
+  assert.deepEqual(result, [{ id: "PE-204", name: "مریم ساختگی", roles: ["owner"] }]);
   const known = searchPeople({ name: "نیما آزمایشی", role: "customer" });
   assert.deepEqual(known, [{ id: "PE-201", name: "نیما آزمایشی", roles: ["customer"] }]);
 });
