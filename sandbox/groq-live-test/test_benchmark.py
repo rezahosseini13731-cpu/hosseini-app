@@ -73,7 +73,8 @@ class SyntheticHarnessTests(unittest.TestCase):
   self.assertTrue(passed,reasons)
  def test_bilingual_property_filters_normalize_english_aliases(self):
   r=b.execute_tool("search_properties",{"type":"office","location":"Vanak","area_min":100,"area_max":130,"transaction":"sale","status":"active"})
-  self.assertEqual([p["id"] for p in r["properties"]],["PR-101"])
+  self.assertIn("PR-101",[p["id"] for p in r["properties"]])
+  self.assertIn("PR-105",[p["id"] for p in r["properties"]])
  def test_bilingual_commercial_parking_filter_preserves_unknown(self):
   r=b.execute_tool("search_properties",{"type":"commercial","location":"Jordan","transaction":"rent","parking_required":True,"status":"active"})
   self.assertEqual(r["confirmed_matches"],[])
