@@ -33,6 +33,18 @@ class CloudflareBenchmarkTests(unittest.TestCase):
         self.assertEqual(actual["property_id"], "PR-102")
         self.assertTrue(any(item.startswith("property_id:") for item in applied))
 
+    def test_numeric_property_ids_are_canonicalized_for_price_calculation(self):
+        for value in ("101", "۱۰۲", "١٠٣"):
+            with self.subTest(value=value):
+                actual, applied = normalize_tool_arguments("calculate_price", {"property_id": value})
+                self.assertEqual(actual["property_id"], f"PR-{int(value.translate(str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', '01234567890123456789')))}")
+                self.assertTrue(any(item.startswith("property_id:") for item in applied))
+
+    def test_prefixed_property_ids_are_preserved_for_price_calculation(self):
+        actual, applied = normalize_tool_arguments("calculate_price", {"property_id": "PR-104"})
+        self.assertEqual(actual["property_id"], "PR-104")
+        self.assertEqual(applied, [])
+
     def test_persian_diacritics_do_not_cause_false_mismatch(self):
         actual, _ = normalize_tool_arguments("search_properties", {"location": "زمردآباد"})
         self.assertEqual(normalized_argument_errors(actual, {"location": "زُمردآباد"}), [])
