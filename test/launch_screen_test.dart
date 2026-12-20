@@ -6,6 +6,16 @@ import 'package:hosseini_app/app/hosseini_app.dart';
 import 'package:hosseini_app/app/screens/launch_screen.dart';
 import 'package:hosseini_app/app/shell/app_shell.dart';
 
+Future<void> pumpUntilLogoReady(WidgetTester tester) async {
+  for (var attempt = 0;
+      attempt < 10 && find.byType(Image).evaluate().isEmpty;
+      attempt++) {
+    await tester.pump();
+    await tester.idle();
+  }
+  expect(find.byType(Image), findsOneWidget);
+}
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -16,7 +26,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const MaterialApp(home: LaunchScreen()));
-    await tester.pumpAndSettle();
+    await pumpUntilLogoReady(tester);
 
     expect(find.byType(Image), findsOneWidget);
     final logo = tester.widget<Image>(find.byType(Image));
@@ -32,7 +42,8 @@ void main() {
 
   testWidgets('home appears after the full launch duration and fade transition', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: LaunchScreen()));
-    await tester.pumpAndSettle();
+    await pumpUntilLogoReady(tester);
+    await tester.pump(const Duration(milliseconds: 450));
 
     await tester.pump(const Duration(milliseconds: 1749));
     expect(find.byKey(const ValueKey<String>('launch-splash')), findsOneWidget);
@@ -55,7 +66,8 @@ void main() {
 
   testWidgets('Android back is blocked while launch screen is visible', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: LaunchScreen()));
-    await tester.pumpAndSettle();
+    await pumpUntilLogoReady(tester);
+    await tester.pump(const Duration(milliseconds: 450));
 
     final popScope = tester.widget<PopScope>(find.byType(PopScope));
     expect(popScope.canPop, isFalse);
@@ -74,7 +86,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpUntilLogoReady(tester);
 
     await tester.pump(const Duration(milliseconds: 2199));
     expect(find.byKey(const ValueKey<String>('launch-splash')), findsOneWidget);
@@ -95,7 +107,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpUntilLogoReady(tester);
 
     final image = tester.widget<Image>(find.byType(Image));
     expect(image.width, 140);
@@ -105,7 +117,7 @@ void main() {
 
   testWidgets('mascot asset is in the image cache before it is shown', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: LaunchScreen()));
-    await tester.pumpAndSettle();
+    await pumpUntilLogoReady(tester);
 
     final launchContext = tester.element(
       find.byKey(const ValueKey<String>('launch-splash')),
