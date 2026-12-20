@@ -39,3 +39,27 @@ jobs:
 
       - name: Run synthetic-only tests
         run: npm test --prefix sandbox/hosseini-ai-local-test
+
+      - name: Smoke-test loopback HTTP server
+        run: |
+          node sandbox/hosseini-ai-local-test/src/server.mjs > "$RUNNER_TEMP/hosseini-ai-local-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+
+          ready=false
+          for attempt in $(seq 1 20); do
+            if curl --silent --fail http://127.0.0.1:8787/health > "$RUNNER_TEMP/hosseini-ai-health.json"; then
+              ready=true
+              break
+            fi
+            sleep 0.25
+          done
+          test "$ready" = true
+          node -e "const fs=require('node:fs'); const h=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/hosseini-ai-health.json','utf8')); if(h.status!=='ok'||h.mode!=='local_synthetic_mock') process.exit(1)"
+
+          payload='{"message":"ملک ۱۰۱ رو نشون بده."}'
+          curl --silent --show-error --fail \
+            -H 'content-type: application/json' \
+            --data-binary "$payload" \
+            http://127.0.0.1:8787/v1/chat > "$RUNNER_TEMP/hosseini-ai-chat.json"
+          node -e "const fs=require('node:fs'); const r=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/hosseini-ai-chat.json','utf8')); if(r.status!=='ok'||r.intent!=='property_search'||r.records?.[0]?.id!=='PR-101') process.exit(1)"
