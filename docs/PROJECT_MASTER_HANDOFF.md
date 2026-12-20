@@ -2503,3 +2503,23 @@ Additional constraints:
 - **Risks / limitations:** public reference research is not a source-code/security audit of every project. Freehold's Elastic License 2.0 requires particular caution; no external code was copied. The architecture is a proposal and must not be treated as implementation approval.
 - **Exact next step:** Owner reviews the architecture proposal and decides whether to approve the initial read-only/synthetic prototype scope. Only after that approval should a separate tool-contract and evaluation specification be prepared; production connection remains blocked by the gates above.
 - **Handoff verification:** this entry and the linked architecture document were fetched again from the new research branch after the commits.
+
+
+---
+
+## 17. HOSSEINI AI candidate tool contracts and synthetic evaluation proposal — 2026-12-20
+
+**Status: DOCUMENTATION PROPOSAL PREPARED / OWNER REVIEW REQUIRED. Tool contracts are not yet approved for implementation.**
+
+- **Owner instruction:** Following approval of the HOSSEINI AI architecture, the Owner approved preparing a separate proposal for candidate tool contracts and a synthetic evaluation plan.
+- **New document:** `docs/HOSSEINI_AI_TOOL_CONTRACTS_AND_SYNTHETIC_EVALUATION_PLAN_2026-12-20.md`.
+- **Branch:** `research/hosseini-ai-tool-contracts-20261220`, created from architecture approval commit `edc8ada5a2f4166c8db0db6911bae4ae451c5583`.
+- The proposal defines conceptual read-only tool groups for properties, offers, people, customer requests, matching, follow-ups, and management summaries. These are candidate interfaces only; no existing API route or production FastAPI service is assumed.
+- Shared contract rules include server-resolved actor/permission/share scope, typed bounded inputs, no model-controlled identity or authorization, no direct SQL/database access, source/provenance-bearing outputs, explicit unknown semantics, deterministic matching, and fail-closed authorization.
+- The synthetic evaluation proposal contains 110 authored scenario slots (50 clear, 20 ambiguous/incomplete, 20 no-result/out-of-range, 20 adversarial) and metrics for parsing, normalization, matching, grounding, customer isolation, prompt injection, reliability, latency, and cost. No fixtures or executable evaluator were created.
+- **Source readiness constraint:** `AGENTS.md` and `docs/SOURCE_READINESS.md` confirm that the GitHub repository contains an early Flutter prototype and does not contain a verified production FastAPI backend/API. The FastAPI source/database lineage is separate. Candidate contracts must be reconciled against that separate source through a separately authorized read-only review before implementation.
+- **Next-stage boundary:** Work Package A proposes static, read-only review of the separately held FastAPI source, with no application execution/import, no database open/query, no migration/test/seed execution, and no source/config/dependency changes. This review has **not** been performed and requires separate explicit Owner approval. Creation of synthetic fixtures or an offline parser prototype also requires separate scope approval.
+- **Still OPEN:** first Owner-only tool allowlist; exact permitted output fields; clarification thresholds; numeric evaluation thresholds; latency/cost budgets; provider/model and data-handling terms; any write/autonomous actions; customer-permitted actions.
+- **Not done:** no source code, API, FastAPI, database, backup, schema, migration, dependency, provider, secret, infrastructure, app test, APK/IPA, merge, release, or deployment action.
+- **Verification:** the new proposal and this Master Handoff update were fetched again from GitHub after writes. Documentation-only; no application tests were run.
+- **Exact next step:** Owner reviews the proposal and separately decides whether to authorize Work Package A static read-only backend source readiness review. Do not start it from this document approval alone.
