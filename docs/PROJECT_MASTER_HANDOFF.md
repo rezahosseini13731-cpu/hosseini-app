@@ -2338,3 +2338,98 @@ Run #935 failed because the Follow-ups destination title appeared in more than o
 - No APK/IPA was built. No release, publish, or deployment occurred.
 - No FastAPI/backend, `hosseini_ai.db`, backup, schema, migrations, production settings, secrets, or credentials were changed.
 - CI success verifies the automated checks only; it is not full product acceptance, native-device verification, security certification, or production readiness.
+
+## 2026-12-20 — FILES workspace phases 0–3 and Phase 4 owner decision
+
+This entry extends the existing handoff in place. It does not create a separate project dossier, authorize Phase 4 implementation, or change the project's existing safety boundaries.
+
+### Scope and implementation sequence
+
+#### Phase 0 — read-only inspection and prerequisite decision
+
+- The Files workspace was first inspected in read-only mode. The review identified the existing Cool Mist HColors palette tokens, Petrol `#1F6F8B`, radial page gradient, white card treatment, border/shadow tokens, Vazirmatn weights 400/500, and glass color tokens.
+- No shared reusable glass helper existed at the time of inspection. The initial inspection instruction required stopping rather than creating one without approval.
+- The owner then explicitly approved preparing the Glass Helper independently before proceeding to Phase 1.
+- The approved property categories for this Files workspace are: همه، اداری، مسکونی، تجاری، مستغلات، ویلایی، زمین، کلنگی. مسکونی and کلنگی are independent categories.
+- Initial filter/view defaults recorded for the implementation: empty query; all deal/type/status filters; newest-first sort; card view; search-within-filters off; archive view off.
+- Archive statuses in the inspected implementation were فروخته‌شده، اجاره‌رفته، متوقف، بایگانی. The meaning of `ناموجود` remains distinct: it was present in record flows but was not part of the archive-status set.
+- The inspection also recorded existing limitations: incomplete category counts and no All count, three-column category grid, 268px cards, no long-press action, archive toggle resetting category selection, restore available only for بایگانی, and other remaining gold/heavy-weight styling in unrelated files. These were inspection findings, not all approved for immediate change.
+- Existing `updateProperty` activity text such as «مشخصات ملک ویرایش شد» is prototype activity behavior, not a server-side immutable audit log. No audit-log implementation or backend changes were authorized.
+
+#### Glass Helper prerequisite — approved and committed
+
+- Branch: `work/glass-helper-prerequisite-20261219`.
+- Added `lib/core/widgets/hosseini_glass.dart` and `test/hosseini_glass_test.dart`; no pre-existing files were modified in this prerequisite change.
+- The reusable `HosseiniGlass` widget provides a clipped rounded glass surface with BackdropFilter blur (default sigma 18), configurable radius (default 20) and padding, and the existing HColors glass fill/ring/border tokens.
+- Commit: `960d03f3c9d48423995f883687c11269e3e96a2e`.
+- The owner reported that the corresponding GitHub Actions run #939 passed. This is recorded as owner-reported CI evidence; do not imply an independent re-fetch of that run in this handoff update.
+
+#### Phase 1 — Files header, search and categories
+
+- Branch: `work/files-phase1-header-search-20261219`.
+- Updated the Files screen header to «پرونده املاک» with subtitle «جست‌وجو و مدیریت فایل‌ها», retained the existing property draft list, and added the compact search and deal-filter controls.
+- Added the eight category tiles (همه plus seven categories), category counts, archive toggle, result heading, card/list switch, and visible removable filter chips.
+- Preserved the existing global-search semantics when search-within-filters is off; archive scoping remains applied.
+- Fixed archive toggling/removing the archive chip so it preserves the selected category and resets only status.
+- Added focused regression coverage for header, search, deal filter, category selection/counts, chips, archive behavior, and compact-width/text-scale layouts.
+- The owner reported CI run #947 passed. The stable property-draft row key was added to make the test target deterministic; this was a test reliability correction, not evidence of a user-facing defect.
+
+#### Phase 2 — property cards, list rows and sorting
+
+- Branch: `work/files-phase2-cards-sort-20261219`, based on the verified Phase 1 branch head.
+- Added a dedicated glass-styled sort sheet with newest, last-updated, price and area options. The UI label «آخرین ویرایش» maps to the existing internal sort value; the internal comparator/value was preserved.
+- Reworked property cards to a 178px card layout with photo cover/fallback, status overlay, archived grayscale treatment, and concise property/offer information. List rows use a 54×54 thumbnail.
+- Offer information is derived from the existing offers for each property and respects the selected deal filter; no offer displays «قیمت ثبت نشده», one offer displays its price, and multiple offers display the number of offers.
+- Added tests for card/list presentation, offer information, sort-sheet selection/label and responsive layouts.
+- The first CI attempt exposed a card-content overflow and a Material ancestor issue in the sort sheet. A corrective commit reduced vertical padding while preserving the 178px card height and added the required Material wrapper.
+- Corrective commit: `d6a2a3e606bf88b53cb49f0818af51f1629e9cb8`. The owner reported that the rerun after this correction passed.
+
+#### Phase 3 — advanced filters and filter-state behavior
+
+- Branch: `work/files-phase3-advanced-filters-20261219`, based on the verified Phase 2 commit `d6a2a3e606bf88b53cb49f0818af51f1629e9cb8`.
+- Added a glass-styled advanced-filter sheet with staged local selections. Apply commits the staged choices; Cancel discards them.
+- Status options are contextual: active view offers همه وضعیت‌ها، فعال، ناموجود; archive view offers همه وضعیت‌ها، متوقف، فروخته‌شده، اجاره‌رفته، بایگانی. This preserves the existing business meanings rather than redefining statuses.
+- Added search-within-filters control, reset-draft behavior, active filter chips, and clear-filters behavior. Clearing resets query, deal/type/status, sort and search scope while preserving whether the user is in active or archive view.
+- Added a TextEditingController so clearing the query also clears the visible TextField value.
+- Added focused regression tests for apply/cancel, contextual statuses, chips, clear behavior and archive-view preservation.
+- Several intermediate CI failures were caused by lazy-list test visibility/scroll targeting and by a test tapping the whole archive segmented control rather than its explicit archive option. These were corrected in the test harness; the final correction targets «بایگانی همه املاک» explicitly.
+- Final verification: GitHub Actions run #962, run ID `50532506019`, source commit `3b1654e518edd0ab2b6661c70b3b51ac8643d01e`, overall SUCCESS. Static analysis passed; regression suite reported 108 passed / 0 failed; enforced lockfile check passed. Run: https://github.com/rezahosseini13731-cpu/hosseini-app/actions/runs/50532506019
+- This is automated verification of the tested branch commit only. It is not full product acceptance, native-device verification, security certification or production readiness.
+
+### Consolidated review findings still open
+
+The following points were identified during the Phase 1–3 review and are not silently treated as resolved:
+
+1. Restore is currently available only for status بایگانی. The meaning and permitted transition for متوقف are governed by the owner decision below; sold/rented records must not receive a generic restore action.
+2. The grayscale treatment is applied to بایگانی, not necessarily every status shown in the archive view. Whether all archived statuses should be visually desaturated remains an open visual acceptance point.
+3. Existing tests verify sort option selection and labels, but do not yet comprehensively prove actual property ordering by price and area.
+4. Search-within-filters needs a direct regression test contrasting global search behavior with scoped search behavior.
+5. The meaning and workflow consequences of ناموجود must remain distinct from archive statuses unless the owner explicitly changes that rule.
+
+### Owner-approved decision for the next increment — paused files
+
+**APPROVED (product decision only; implementation not yet authorized):** When the owner chooses to restore a property whose current status is «متوقف», the UI must require an explicit destination choice. It must not change status automatically.
+
+The destination choices are:
+
+- **فعال** — return the property to the active-files list with status فعال.
+- **ناموجود** — return it to the active-files list with status ناموجود.
+- **بایگانی** — move it directly to the archive with status بایگانی; do not temporarily activate it.
+
+Additional constraints:
+
+- The user must explicitly select one of these destinations before any status transition occurs.
+- «فروخته‌شده» and «اجاره‌رفته» are not eligible for this restore operation and must not be exposed as ordinary restore actions.
+- A separate «منتفی‌شده» destination is not required; the owner accepted ناموجود or بایگانی as sufficient alternatives.
+- This is an approved product rule, **not permission to implement Phase 4**. Do not edit application code, tests, workflows, branches, PRs or database/backend components for this next increment until the owner separately authorizes Phase 4.
+
+### Current handoff and repository boundaries
+
+- This update is being appended to the existing `docs/PROJECT_MASTER_HANDOFF.md` on `work/files-phase3-advanced-filters-20261219`; no parallel handoff document is intended.
+- The Phase 1–3 work remains on its phase branches. Do not assume it has been merged into `work/foundation-hardening`, PR #1, or `main`.
+- PR #1 must remain Draft/open/unmerged unless separately approved.
+- No APK/IPA build, merge, release, publish or deployment is authorized by this update.
+- Do not modify FastAPI/backend, `hosseini_ai.db`, its backup, schema, migrations, production settings, secrets or credentials.
+- Preserve the committed dependency lockfile and existing CI guardrails.
+- Before Phase 4, obtain separate explicit owner authorization and then work from the verified Phase 3 baseline. Do not implement from an unverified or stale branch head.
+
