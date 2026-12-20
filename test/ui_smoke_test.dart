@@ -527,22 +527,20 @@ void main() {
       containsAll(['نیاز مشتری ثبت شد', 'تغییر مرحله', 'تغییر اولویت']));
   });
 
-  testWidgets('central create action exposes remaining non-duplicate creation paths', (tester) async {
+  testWidgets('central create action exposes only property, customer and visit paths', (tester) async {
     await pumpAppShell(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('ثبت مورد جدید'));
     await tester.pumpAndSettle();
     expect(find.text('ایجاد مورد جدید'), findsOneWidget);
-    expect(find.text('ثبت سریع'), findsNothing);
     expect(find.text('ثبت ملک'), findsOneWidget);
     expect(find.text('ثبت مشتری'), findsOneWidget);
     expect(find.text('ثبت بازدید'), findsOneWidget);
-    expect(find.text('ثبت پیگیری'), findsOneWidget);
-    expect(find.text('یادداشت سریع'), findsOneWidget);
-    await tester.tap(find.text('ثبت پیگیری'));
+    expect(find.text('ثبت پیگیری'), findsNothing);
+    expect(find.text('یادداشت سریع'), findsNothing);
+    await tester.tap(find.text('ثبت بازدید'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('quick-followup-title')), findsOneWidget);
-    expect(find.text('ثبت پیگیری'), findsWidgets);
     await tester.tap(find.byTooltip('بازگشت و نگه‌داری پیش‌نویس'));
     await tester.pumpAndSettle();
   });
