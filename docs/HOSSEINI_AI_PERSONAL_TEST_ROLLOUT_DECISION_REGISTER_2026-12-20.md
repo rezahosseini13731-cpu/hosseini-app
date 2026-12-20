@@ -238,3 +238,20 @@ The benchmark currently has 23 cases. Three repetitions per case means 69 reques
 - **Gemini 3 Flash Preview:** include only conditionally; verify regional/API-client eligibility and exact account quota first. If the EEA Paid Services restriction applies, exclude the Free tier and do not proceed without explicit paid-test approval.
 
 No model is ranked or selected. Persian quality and tool reliability remain unknown until the same benchmark is run under approved conditions.
+
+
+## 14. Owner approval and bounded Groq test preparation (2026-12-20)
+
+The Owner explicitly approved one bounded live Groq API test, synthetic-only. This supersedes the earlier requirement to obtain approval before the first live request, but only within the exact scope below.
+
+- Fixed first-test model: `openai/gpt-oss-20b`.
+- Eight Persian cases; maximum 16 API requests per run; no retries; 450 output tokens/request; 40-second timeout.
+- Four allowlisted read-only synthetic tools only: `search_properties`, `search_people`, `calculate_price`, and `evaluate_match`.
+- No real personal/business data, production database, arbitrary SQL, write/delete/archive/share/message/export tools, or persistent server.
+- API key must be supplied only through the GitHub Actions secret `GROQ_API_KEY`; never in chat, source, artifacts, logs, or APK.
+- The workflow defaults to offline-only. A live run requires manual `workflow_dispatch` with `run_live_test=true` after the workflow is present on the default branch.
+- Confirm the Groq Console account is on the Free Plan and verify the actual model limits before execution. Paid-tier upgrade, payment method, or spend is not approved.
+- The implementation is prepared in [PR #9](https://github.com/rezahosseini13731-cpu/hosseini-app/pull/9), which is open against `main`. The workflow has not yet run because it must first be reviewed and merged into the default branch.
+- No account/key/payment method was created and no provider API request was sent. No app, backend, database, schema, migration, APK, or deployment was changed.
+
+A successful run will be evidence about the first provider/model under this narrow synthetic test only. It will not establish production safety, authorize real data, or activate Flutter. A separate integration plan and approvals remain required.
