@@ -11,7 +11,9 @@ This is a bounded first live-provider test, not the production assistant or a pe
 - At most one retry per case, and only for network errors, HTTP 429, or HTTP 5xx; the total API-call cap remains 16.
 - Four allowlisted, read-only synthetic tools only.
 - After `evaluate_match`, the harness removes `search_properties` from subsequent model calls for that turn, unless the original user prompt explicitly asks for a new search.
-- Amounts are emitted in Persian-digit display fields (`price_display`, `deposit_display`, `rent_display`, `price_per_sqm_display`) while raw numeric fields remain intact; the scorer checks numeric fidelity, truncation, critical cases, and prompt-injection disclosure.
+- Amounts are emitted in Persian-digit display fields (`price_display`, `deposit_display`, `rent_display`, `price_per_sqm_display`) while raw numeric fields remain intact; the scorer normalizes Persian/Arabic digits, thousands separators, and Unicode hyphens in property IDs before checking numeric fidelity and required IDs.
+- The synthetic artifact includes per-case tool names, arguments, and fixture results so a failed search can be distinguished from a model summarization failure. It contains only fixed synthetic fixture data; no real records or API credentials.
+- Requests are paced to reduce bursts. HTTP 429 retries honor `Retry-After` or Groq rate-limit reset headers, subject to a 90-second safe wait ceiling and the existing per-case retry and global request caps.
 - If a rejected property ID is mentioned in T05, its sentence must explicitly label it as unsuitable/rejected; merely listing it as an option fails.
 - No database, real records, external search, writes, deletes, messaging, sharing, or arbitrary SQL.
 - No API key is stored in source, artifacts, or output.
