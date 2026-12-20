@@ -2604,3 +2604,24 @@ Additional constraints:
 - **Verification:** the new document was fetched after creation (blob `5d749becea6e23bd723e0fa0d8a975c8d3731e9d`); the updated Master Handoff is fetched again after this write. Documentation-only; no application tests or CI were run.
 - **Not done:** no Flutter/FastAPI/backend/API/ORM code, database, schema, migration, fixtures, parser, evaluator, dependencies, configuration, secrets, provider, infrastructure, APK/IPA, merge, release, or deployment changes. Protected DB and backup were not opened or queried; no application code was executed.
 - **Next step:** Owner review of this domain and read-contract design. Any implementation package requires separate explicit approval; do not connect HOSSEINI AI to real business data before the existing security gates pass.
+
+
+---
+
+## 22. HOSSEINI AI parallel test lane and next APK — 2026-12-20
+
+**Status: OWNER DIRECTION RECORDED / TEST TRACKS SEPARATED / DOCUMENTATION ONLY.**
+
+- **Owner clarification:** The Owner confirmed that the project is in an active testing phase. APK-based UI testing must not be blocked by completion of production security work. The Owner wants the next APK to allow HOSSEINI AI testing through the assistant entry already present in the UI.
+- **Sequencing decision:** Continue two parallel tracks: (A) Flutter UI/CI/debug APK testing and (B) an isolated, synthetic-only HOSSEINI AI test lane. Production security remains mandatory before real-data or customer-facing AI access, but does not block Track A.
+- **Verified current UI state:** The app shell has the separate assistant entry `assistant-entry-button`; `AssistantScreen` in `lib/app/screens/screens.dart` is currently static, with suggested prompts but no message input, send action, or connected service. Its own message says connection, voice, and action execution are not active.
+- **Verified PR stack:** PR #1 `work/foundation-hardening` (Draft/Open); PR #3 `work/launch-mascot-home-20261220` based on PR #1; PR #4 `work/offer-archive-followup-20261220` based on PR #3; PR #5 `work/home-files-ui-refinements-20261220` based on PR #4. PRs remain unmerged. PR #5 is the latest UI head in this inspected stack.
+- **APK workflow mismatch:** The `main` branch's current manual APK workflow only offers `work/offer-archive-followup-20261220`; this does not point to the later PR #5 UI head. Before the next APK, align the workflow to the exact reviewed source head intended for that build. Do not silently build an older branch or merge the PR stack.
+- **New plan:** `docs/HOSSEINI_AI_PARALLEL_TEST_LANE_AND_NEXT_APK_PLAN_2026-12-20.md`.
+- **Roadmap update:** Section 9 added to `docs/HOSSEINI_AI_REMEDIATION_AND_IMPLEMENTATION_ROADMAP_2026-12-20.md`, splitting WP1 into WP1-T (isolated synthetic test-lane safety) and WP1-P (production security foundation).
+- **WP1-T requirements:** synthetic-only properties/offers/people/requests; no access path or fallback to `hosseini_ai.db`, its backup, or the real FastAPI source; Owner-only access; read-only allowlist; no writes/external messages/customer links; bounded requests and redacted logs; provider secrets remain server-side and never enter the APK.
+- **Actual AI distinction:** a local deterministic simulator can test UI and contracts but is not a genuine model test. A real model test still requires an Owner-approved provider/model, explicit approval for synthetic-only external data transfer, server-side credentials, and an approved sandbox runtime. No provider, hosting, credential, or deployment was selected or created.
+- **Scope remains v1:** property search, people search, and property-to-customer-request matching with evidence-based explanations. Voice, autonomous writes, communications, and production customer access remain out of scope.
+- **Files changed:** new parallel test-lane plan; remediation roadmap update; this Master Handoff entry only.
+- **Verification:** all three documents are fetched again after writing. Documentation-only; no Flutter/FastAPI/backend/API/DB/schema/migration/dependency/config/secret/infra changes, no tests/CI, no APK/IPA build, no provider connection, no merge/release/deployment.
+- **Next step:** first prepare the narrowly scoped WP1-T implementation proposal and obtain the missing Owner decision on synthetic-only provider use. Continue Track A independently. WP1-P remains required before any real-data AI access.
