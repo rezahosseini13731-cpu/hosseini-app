@@ -2327,7 +2327,7 @@ class _PropertyGalleryScreenState extends State<_PropertyGalleryScreen> {
 }
 
 String _offerFaDigits(int value) => value.toString().replaceAllMapped(
-  RegExp(r'\\d'), (match) => '۰۱۲۳۴۵۶۷۸۹'[int.parse(match.group(0)!)]);
+  RegExp(r'\d'), (match) => '۰۱۲۳۴۵۶۷۸۹'[int.parse(match.group(0)!)]);
 
 String _formatOfferArchiveDate(DateTime date) =>
     JalaliDate.fromGregorian(date).formatted;
