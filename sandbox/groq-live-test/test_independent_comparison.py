@@ -30,7 +30,7 @@ class IndependentComparisonTests(unittest.TestCase):
     def test_response_parser_rejects_multiple_calls(self):
         self.assertEqual(b.parse_response({"choices":[{"message":{"tool_calls":[{},{}]}}]})[2],"expected_exactly_one_tool_call")
     def test_response_parser_accepts_allowlisted_call(self):
-        p={"choices":[{"message":{"tool_calls":[{"function":{"name":"search_people","arguments":"{\\"name\\":\\"Sara\\"}"}}]}}]}
+        p={"choices":[{"message":{"tool_calls":[{"function":{"name":"search_people","arguments":'{"name":"Sara"}'}}]}}]}
         self.assertEqual(b.parse_response(p),("search_people",{"name":"Sara"},None))
     def test_no_semantic_aliases_in_normalizer(self):
         self.assertEqual(b.normalize_representation("office"),"office")
