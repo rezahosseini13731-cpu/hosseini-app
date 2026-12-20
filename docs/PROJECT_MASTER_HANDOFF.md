@@ -2682,3 +2682,16 @@ Additional constraints:
 - **Validation:** PR commit workflow run #1079 (Flutter CI, run ID `50633081744`) completed SUCCESS. PR metadata confirmed merged/closed. The main-branch APK workflow was fetched after merge and verified to contain the AI-test branch in its allowlist.
 - **Not done:** The APK workflow has not been dispatched; no APK artifact exists from this merge. No Worker deployment, API key/token creation, paid service, live provider request, production DB access, release, or deployment occurred. PRs other than #7 remain untouched and unmerged.
 - **Next:** The Owner must manually start `Build Android Debug APK` from GitHub Actions, choose `work/hosseini-ai-test-lane-20261220`, set `build_approved` to true, and leave the optional Worker URL blank unless a separately approved reachable test Worker endpoint exists. This chat's GitHub connector cannot dispatch the workflow, so the Owner must perform that manual action in GitHub.
+
+
+### 2026-12-20 — Owner approval: gentle HOSSEINI AI avatar motion language
+
+- **Owner-approved decision:** The five-state HOSSEINI AI avatar (idle/ready, listening, thinking, speaking, success) must animate softly, subtly, smoothly and pleasantly. Motion is purposeful and must not distract, feel childish/flashy, or delay work.
+- **Visual continuity:** One unchanged smiling 3D head identity across all states; use small natural eye/blink/brow/mouth reactions, gentle easing, quiet transitions and restrained glass/light accents. No alternate avatar identities.
+- **Truthful state mapping:** Listening, thinking, speaking and success animations may appear only when their corresponding runtime condition is true. Animation must never claim success before the underlying operation succeeds.
+- **Accessibility/performance:** Respect OS reduced-motion settings and keep the animation lightweight; state meaning must remain clear without motion.
+- **Still open:** Exact facial poses, timings/curves, transition matrix, success hold/fade, error/cancel treatment, speech synchronization, component dimensions and implementation technique. These are not approved yet and require a separate design review.
+- **Files updated:** `docs/UX_DECISIONS_LOG_2026-12-15.md`, `docs/APPROVED_UI_DESIGN_SPEC.md`, and this Master Handoff.
+- **Not done:** No image assets, Figma changes, Flutter code, tests, build, backend/API/database/migration changes, PR merge, release or deployment.
+- **Exact next step:** Prepare a concrete five-state facial-expression and transition proposal for Owner review; only after approval may implementation be separately authorized.
+- **Handoff verification:** Pending sequential post-write fetch and content/blob-SHA verification.
