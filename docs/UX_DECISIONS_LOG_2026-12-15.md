@@ -1366,3 +1366,21 @@ The implementation does not change the approved person/customer/follow-up archit
 - Adding/removing photos and choosing/changing the cover are performed from **ویرایش پرونده ملک** in a dedicated «مدیریت رسانه‌های ملک» section. The selected cover remains the image shown in the Property Detail hero and Files cards.
 - The album remains a viewing/browsing surface; it is not a second media-management entry point.
 - This decision supersedes the unresolved placement note in the 2026-12-17 Master Handoff audit. It does not authorize insecure persistence, media upload, or real-data use.
+
+
+## 2026-12-20 — Owner approval: delayed-load launch-logo breathing
+
+The owner approved a restrained animation for the existing HOSSEINI logo on the Flutter launch screen.
+
+- Preserve the existing `logo.png` artwork, proportions, colors and composition; do not redraw or replace it.
+- Do not animate immediately. If startup is still pending after approximately 2 seconds, gently vary logo brightness/opacity in a breathing rhythm (approximately 90%–100%, around a 2.8-second cycle).
+- The logo must never blink fully off, disappear, flash rapidly, or imply an error.
+- Stop the breathing immediately when startup work and logo precaching are complete; transition to the home screen without an artificial minimum splash duration.
+- Reduced-motion and accessible-navigation preferences disable the breathing animation.
+- No spinner, progress bar, new text, new border, or new dependency is introduced.
+- The launch screen may wait only for actual startup work and the existing logo precache. Do not insert a fake delay merely to show animation.
+- The current prototype has no substantial asynchronous startup task wired by default. The launch screen now exposes an optional local initialization hook; the breathing effect appears only when real startup work is connected and takes longer than the threshold. Do not fabricate loading work to demonstrate it.
+
+**Implementation authorization:** The owner explicitly authorized implementation on the existing dedicated launch-screen branch, including focused tests and documentation. This does not authorize APK/IPA creation, PR merge, release, deployment, backend/API/database/migration changes, new dependencies, or modifications to `main`.
+
+**Validation boundary:** Automated widget tests can verify threshold, pulse range, immediate exit after readiness, precache ordering and reduced-motion behavior. Real cold-start timing and visual quality still require device verification on Android and iOS.
