@@ -75,7 +75,7 @@ void main() {
 
     final archiveToggle = find.byKey(const Key('files-archive-toggle'));
     await tester.ensureVisible(archiveToggle);
-    await tester.tap(find.text('بایگانی همه املاک'));
+    await tester.tap(find.text('بایگانی پیشنهادها'));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('files-filter-archive')), findsOneWidget);
@@ -95,7 +95,7 @@ void main() {
 
     final archiveToggle = find.byKey(const Key('files-archive-toggle'));
     await tester.ensureVisible(archiveToggle);
-    await tester.tap(find.text('بایگانی همه املاک'));
+    await tester.tap(find.text('بایگانی پیشنهادها'));
     await tester.pumpAndSettle();
 
     expect(find.text('بایگانی مسکونی'), findsOneWidget);
