@@ -13,6 +13,7 @@ on:
           - work/offer-archive-followup-20261220
           - work/home-files-ui-refinements-20261220
           - work/hosseini-ai-test-lane-20261220
+          - work/ui-pdf-corrections-20261220
           - main
         default: work/foundation-hardening
   pull_request:
@@ -26,6 +27,7 @@ on:
       - work/offer-archive-followup-20261220
       - work/home-files-ui-refinements-20261220
       - work/hosseini-ai-test-lane-20261220
+      - work/ui-pdf-corrections-20261220
 
 permissions:
   contents: read
