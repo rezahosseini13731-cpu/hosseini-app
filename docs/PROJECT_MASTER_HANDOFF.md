@@ -2521,3 +2521,18 @@ Additional constraints:
 - **Not done:** Documentation only. No Flutter or FastAPI code, API contract implementation, database/schema/migration, protected DB/backup, workflow, secret, APK/IPA, release, deployment, merge, or PR was changed or executed. No legal interpretation of a real development agreement was performed.
 - **Open decisions:** Developer party representation (Person vs Organization), multiple developers, project lifecycle, one-vs-many projects per property, allocation basis/units, owner-side split, delivery milestones, common areas/parking/storage, and change/dispute/termination handling remain OPEN for Owner review.
 - **Exact next step:** Owner reviews the proposed DevelopmentPartnership boundary and then decides the minimum business fields needed to register and track a real مشارکت در ساخت agreement. No schema or implementation is authorized by this clarification alone.
+
+
+---
+
+### 2026-12-20 — Root PR conflict resolution: merge latest main into foundation-hardening
+
+- **Owner authorization:** The Owner explicitly approved resolving PR #1's merge conflict using a merge of latest `main` into `work/foundation-hardening`, with a backup branch first. This authorization did not include merging PR #1 into `main`, merging dependent PRs, building an APK, or deploying anything.
+- **Backup:** Created `backup/foundation-hardening-before-main-merge-20261220` at the exact pre-merge head `997acd4a62326bde415bea22cd5e30039b745e5c`.
+- **Source refs:** `main` was `59516aca01d1aa917f39ba8df353cf91468444b8`; `work/foundation-hardening` was `997acd4a62326bde415bea22cd5e30039b745e5c`.
+- **Merge commit:** `48f9751df231d7a8a97b5157e802244f43b7083e`, with both original commits as parents. Updated the branch by fast-forward with expected-head protection; no force push.
+- **Conflict reconciliation:** Kept current `main` versions of `.github/workflows/build-apk.yml` and `.github/workflows/ci.yml`, preserving the explicit `build_approved == true` guard and locked-dependency validation. Reconciled `lib/core/utils/contact_actions.dart` by keeping main's stricter phone normalization while preserving the branch's validated Telegram/Instagram opening helpers.
+- **Post-write verification:** Re-fetched all three files. The compare now reports `ahead_by=901`, `behind_by=0`, merge base equal to latest main `59516aca...`; PR #1 now reports mergeable=true. Backup branch existence was confirmed.
+- **CI:** Push-triggered Flutter CI run #1058 was queued and then entered `in_progress`; no pass/fail conclusion is recorded in this entry. Wait for its completion before calling the root branch validated.
+- **Not done:** PR #1 remains Draft/Open/Unmerged. No PR merge, dependent branch update, APK build, workflow dispatch, release, deployment, backend/API/DB/schema/migration change, or real-data access.
+- **Next:** Complete CI #1058; then update/reconcile the stacked child branches in order (#3 → #4 → #5 → #6) without force-push, verify PR #7's separate lockfile CI issue, and re-check the full stack. Keep all PRs unmerged pending separate Owner approval.
