@@ -104,6 +104,7 @@ class HosseiniAiTestService {
       final request = await client
           .postUrl(baseUri.resolve('/v1/chat'))
           .timeout(const Duration(seconds: 15));
+      request.followRedirects = false;
       request.headers
         ..set(HttpHeaders.contentTypeHeader, 'application/json; charset=utf-8')
         ..set(HttpHeaders.acceptHeader, 'application/json')
