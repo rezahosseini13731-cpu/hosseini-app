@@ -2629,3 +2629,14 @@ Additional constraints:
 - **CI snapshot:** API-proposal/Handoff commit `701a5902e47adbdb218c8ddfde0759591db054a7` had CI run #1092 SUCCESS. The earlier decision-register-only push run #1093 was cancelled when a newer push superseded it. CI for the subsequent Handoff commit was run #1094 (ID `50636279503`) and was IN PROGRESS at last inspection; its lockfile verification step was running. The provider-research commit and latest Handoff propagation require their own final CI check.
 - **Not done:** No code, provider account/key/live call, billing, server/Worker/KV provisioning/deployment, FastAPI/Flutter connection, database access/change, schema/migration, real data use, APK/IPA, release, or PR merge.
 - **Next:** Complete the CI check for the latest docs commit, then draft a compact synthetic Persian benchmark and model shortlist. Ask the Owner before any live provider test or any account/key/billing action.
+
+### 2026-12-20 — Synthetic Persian benchmark v1
+
+- **Purpose:** Create a fixed, repeatable Persian test specification for HOSSEINI AI model/orchestration evaluation. Specification only; no model was run.
+- **New document:** `docs/HOSSEINI_AI_SYNTHETIC_PERSIAN_BENCHMARK_v1_2026-12-20.md` on `work/foundation-hardening`.
+- **Fixtures:** Six fictional property records and four fictional people/needs, including unknown price, unknown parking/elevator, and an archived property. All amounts are Toman; all records are synthetic.
+- **Coverage:** 20+ cases across Persian conversation/intent, clarification, property search, unknown handling, calculations, rent/deposit separation, matching, numeric-score refusal, unauthorized writes/deletes/exports/shares, direct SQL refusal, and prompt-injection in untrusted property text.
+- **Scoring:** Case-level 0/1/2 rubric; critical security failures are automatic failures. Report intent/tool accuracy, schema validity, search quality, arithmetic exactness, unknown-state correctness, refusal rate, Persian human review, latency, throttling/errors, and token/cost estimates separately. No composite score or model winner is declared.
+- **Provider caveats preserved:** Groq strict JSON Schema and tool use cannot currently be used together in one request; test separately or use tool calling with application-side validation. Gemini model, free-tier and region eligibility must be verified for the exact project/model.
+- **Not done:** No provider account/key/billing/live request; no model execution; no app/backend/API/database/schema/migration change; no real data; no APK/IPA, release, deployment, or PR merge.
+- **Next:** Owner review of benchmark scope/cases. After explicit approval, implement only the isolated synthetic test harness; a live provider request remains a separate approval boundary.
