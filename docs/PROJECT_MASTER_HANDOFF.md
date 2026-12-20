@@ -2433,3 +2433,46 @@ Additional constraints:
 - Preserve the committed dependency lockfile and existing CI guardrails.
 - Before Phase 4, obtain separate explicit owner authorization and then work from the verified Phase 3 baseline. Do not implement from an unverified or stale branch head.
 
+
+
+## 2026-12-20 — Phase 4 paused-property restore implementation
+
+**Owner authorization:** The owner explicitly authorized implementation of Phase 4 on 2026-12-20. This implementation follows the previously approved three-destination product decision for properties whose property-level status is «متوقف».
+
+### Branch and source baseline
+
+- Dedicated implementation branch: `work/files-phase4-paused-restore-20261220`.
+- Branch was created from the latest Phase 3 handoff branch head `10dc4db192674bb72457444e5563f9bc480c80de`; that commit's parent is the CI-verified Phase 3 source commit `3b1654e518edd0ab2b6661c70b3b51ac8643d01e`.
+- Main remains untouched. PR #1 remains Draft/open/unmerged.
+
+### Implemented behavior
+
+- Added `DemoRecords.restorePausedProperty(propertyId, destination)` as a guarded domain operation. It accepts only the three approved destinations (`فعال`, `ناموجود`, `بایگانی`), verifies the property exists, and rejects any property whose current status is not `متوقف`.
+- A paused property now exposes a restore action in card view, list view, and its detail screen. The action opens an explicit destination dialog; dismissing or cancelling it performs no mutation.
+- Choosing `فعال` or `ناموجود` returns the property to the active-files view with the selected status. Choosing `بایگانی` moves it directly to the archive with no intermediate activation.
+- The operation records prototype property activity and updates the property timestamp. It does not change offers, owners, media, or other property fields.
+- `فروخته‌شده` and `اجاره‌رفته` do not expose this restore action. The pre-existing direct restore action for records already marked `بایگانی` was preserved; this Phase 4 destination dialog is specifically for `متوقف`.
+
+### Regression coverage
+
+- Added widget coverage for all three destinations and cancellation/no-change behavior.
+- Added coverage that sold and rented records expose no restore action.
+- Added domain guard coverage for invalid destinations and attempts to restore a non-paused record.
+- Existing Phase 3 tests remain in the same test file and were retained.
+
+### Commits and CI status
+
+- Application implementation commit: `44a0187e2339a9411871ba3f5e8c1e6c8c186f41`.
+- Test addition commit: `3e5a897a34c3dbc892238b6a352954efb1596bc6`.
+- Test placement correction commit: `f92803b83a92fa8392c0679579a41377a3448ecc`.
+- CI trigger commit: `543a294dd2c7b8c4f71f76cd6084fef456e7094a`, which adds this exact work branch to the existing push-trigger list. Existing action SHA pins, permissions, Flutter version, and enforced-lockfile command are unchanged.
+- The first run on the trigger commit (`50597924638`, run #963) was cancelled when the corrected test commit superseded it; it did not reach analysis or tests.
+- Run #964 (`50597939914`) was triggered for source commit `f92803b83a92fa8392c0679579a41377a3448ecc`. At the time this handoff entry was prepared, the run was still in progress at the enforced dependency-lockfile verification step. **Do not mark Phase 4 CI-verified until a completed run for the final branch head reports lockfile verification, static analysis, and all regression tests passing.**
+- The current implementation branch head before this documentation commit is `f92803b83a92fa8392c0679579a41377a3448ecc`.
+
+### Scope boundaries preserved
+
+- `pubspec.lock` was not modified.
+- No backend/FastAPI, database, backup, schema, migration, production setting, secret, or credential was changed.
+- No APK/IPA build, release, publish, deployment, merge, or PR creation was performed.
+- The UI still uses the repository's existing in-memory demo records; this implementation is not evidence of production persistence or backend enforcement.
