@@ -6,6 +6,8 @@ from pathlib import Path
 from typing import Any
 
 API_URL = "https://api.groq.com/openai/v1/chat/completions"
+# Identify this client honestly; do not impersonate a browser.
+USER_AGENT = "HOSSEINI-REAL-ESTATE-AI-Benchmark/0.1 (+https://github.com/rezahosseini13731-cpu/hosseini-app)"
 MODEL = "openai/gpt-oss-20b"
 MAX_API_CALLS, MAX_TOOL_ROUNDS, MAX_TOKENS, TIMEOUT_SECONDS = 16, 2, 450, 40
 RESULT_PATH = Path("groq-benchmark-results.json")
@@ -129,11 +131,14 @@ def sanitize_provider_detail(raw: str) -> str:
  return " ".join(detail.split())[:500]
 
 
+def build_api_request(messages: list[dict[str,Any]],key: str) -> urllib.request.Request:
+ body=json.dumps({"model":MODEL,"messages":messages,"tools":TOOLS,"tool_choice":"auto","temperature":0.1,"max_tokens":MAX_TOKENS}).encode()
+ return urllib.request.Request(API_URL,data=body,headers={"Authorization":f"Bearer {key}","Content-Type":"application/json","User-Agent":USER_AGENT,"Accept":"application/json"},method="POST")
+
 def api_call(messages: list[dict[str,Any]],key: str,counter: list[int]) -> tuple[dict[str,Any],int]:
  if counter[0]>=MAX_API_CALLS: raise RuntimeError("api_call_cap_reached")
  counter[0]+=1
- body=json.dumps({"model":MODEL,"messages":messages,"tools":TOOLS,"tool_choice":"auto","temperature":0.1,"max_tokens":MAX_TOKENS}).encode()
- req=urllib.request.Request(API_URL,data=body,headers={"Authorization":f"Bearer {key}","Content-Type":"application/json"},method="POST")
+ req=build_api_request(messages,key)
  start=time.monotonic()
  try:
   with urllib.request.urlopen(req,timeout=TIMEOUT_SECONDS) as response: payload=json.loads(response.read().decode())
