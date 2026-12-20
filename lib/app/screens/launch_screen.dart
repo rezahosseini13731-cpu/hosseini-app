@@ -6,9 +6,10 @@ import '../../core/theme/hosseini_theme.dart';
 import '../shell/app_shell.dart';
 
 abstract final class LaunchTiming {
-  static const fadeIn = Duration(milliseconds: 450);
-  static const total = Duration(milliseconds: 2200);
-  static const fadeOut = Duration(milliseconds: 280);
+  static const fadeIn = Duration(milliseconds: 320);
+  static const breathingDelay = Duration(seconds: 2);
+  static const breathingCycle = Duration(milliseconds: 2800);
+  static const fadeOut = Duration(milliseconds: 180);
 }
 
 typedef LaunchImagePrecache = Future<void> Function(
@@ -16,14 +17,18 @@ typedef LaunchImagePrecache = Future<void> Function(
   BuildContext context,
 );
 
+typedef LaunchInitializer = Future<void> Function();
+
 class LaunchScreen extends StatefulWidget {
   const LaunchScreen({
     super.key,
-    this.duration = LaunchTiming.total,
+    this.initialize,
     this.precache,
   });
 
-  final Duration duration;
+  /// Optional asynchronous app-startup work. The splash exits as soon as this
+  /// work and logo precaching are complete; it never imposes a minimum delay.
+  final LaunchInitializer? initialize;
   final LaunchImagePrecache? precache;
 
   @override
@@ -31,17 +36,52 @@ class LaunchScreen extends StatefulWidget {
 }
 
 class _LaunchScreenState extends State<LaunchScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _fadeInController = AnimationController(
     vsync: this,
     duration: LaunchTiming.fadeIn,
   );
 
-  Timer? _displayTimer;
+  late final AnimationController _breathingController = AnimationController(
+    vsync: this,
+    duration: LaunchTiming.breathingCycle,
+  );
+
+  Timer? _breathingTimer;
   bool _precacheStarted = false;
-  bool _ready = false;
+  bool _logoReady = false;
+  bool _startupReady = false;
+  bool _breathingThresholdPassed = false;
   bool _showHome = false;
   bool _reducedMotion = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _breathingTimer = Timer(LaunchTiming.breathingDelay, () {
+      _breathingThresholdPassed = true;
+      _maybeStartBreathing();
+    });
+    _runStartup();
+  }
+
+  Future<void> _runStartup() async {
+    try {
+      await (widget.initialize?.call() ?? Future<void>.value());
+    } catch (error, stackTrace) {
+      // Do not strand the owner on the splash screen. Report the startup
+      // failure and let AppShell's own error/recovery UI handle it.
+      FlutterError.reportError(FlutterErrorDetails(
+        exception: error,
+        stack: stackTrace,
+        library: 'HOSSEINI launch startup',
+      ));
+    }
+
+    if (!mounted) return;
+    _startupReady = true;
+    _maybeFinish();
+  }
 
   @override
   void didChangeDependencies() {
@@ -52,30 +92,61 @@ class _LaunchScreenState extends State<LaunchScreen>
     final media = MediaQuery.of(context);
     _reducedMotion = media.disableAnimations || media.accessibleNavigation;
 
-    // Preload before starting the logo animation so the mascot never pops in.
     final logoProvider = const AssetImage('logo.png');
     final preload = widget.precache ??
         (provider, imageContext) => precacheImage(provider, imageContext);
     preload(logoProvider, context).then((_) {
       if (!mounted) return;
-      setState(() => _ready = true);
+      setState(() => _logoReady = true);
       if (_reducedMotion) {
         _fadeInController.value = 1;
       } else {
         _fadeInController.forward();
       }
-      // The duration is the complete pre-transition display time, including
-      // the fade-in. This app currently has no separate startup task to await.
-      _displayTimer = Timer(widget.duration, () {
-        if (mounted) setState(() => _showHome = true);
-      });
+      _maybeStartBreathing();
+      _maybeFinish();
+    }).catchError((Object error, StackTrace stackTrace) {
+      FlutterError.reportError(FlutterErrorDetails(
+        exception: error,
+        stack: stackTrace,
+        library: 'HOSSEINI launch logo precache',
+      ));
+      if (!mounted) return;
+      setState(() => _logoReady = true);
+      if (_reducedMotion) {
+        _fadeInController.value = 1;
+      } else {
+        _fadeInController.forward();
+      }
+      _maybeStartBreathing();
+      _maybeFinish();
     });
+  }
+
+  void _maybeStartBreathing() {
+    if (!mounted ||
+        !_logoReady ||
+        _startupReady ||
+        !_breathingThresholdPassed ||
+        _reducedMotion ||
+        _breathingController.isAnimating) {
+      return;
+    }
+    _breathingController.repeat(reverse: true);
+  }
+
+  void _maybeFinish() {
+    if (!mounted || !_logoReady || !_startupReady || _showHome) return;
+    _breathingTimer?.cancel();
+    _breathingController.stop();
+    setState(() => _showHome = true);
   }
 
   @override
   void dispose() {
-    _displayTimer?.cancel();
+    _breathingTimer?.cancel();
     _fadeInController.dispose();
+    _breathingController.dispose();
     super.dispose();
   }
 
@@ -85,26 +156,34 @@ class _LaunchScreenState extends State<LaunchScreen>
         child: Scaffold(
           backgroundColor: HColors.canvas,
           body: Center(
-            child: _ready
+            child: _logoReady
                 ? AnimatedBuilder(
-                    animation: _fadeInController,
+                    animation: Listenable.merge([
+                      _fadeInController,
+                      _breathingController,
+                    ]),
                     builder: (context, _) {
-                      final progress = _reducedMotion
+                      final fade = _reducedMotion
                           ? 1.0
                           : Curves.easeOutCubic.transform(
                               _fadeInController.value,
                             );
+                      final breath = _breathingController.isAnimating
+                          ? 0.90 +
+                              (0.10 *
+                                  Curves.easeInOut.transform(
+                                    _breathingController.value,
+                                  ))
+                          : 1.0;
                       return Opacity(
-                        opacity: progress,
-                        child: Transform.scale(
-                          scale: _reducedMotion ? 1 : .96 + (.04 * progress),
-                          child: Image.asset(
-                            'logo.png',
-                            width: 140,
-                            height: 140,
-                            fit: BoxFit.contain,
-                            filterQuality: FilterQuality.high,
-                          ),
+                        key: const ValueKey<String>('launch-logo-opacity'),
+                        opacity: fade * breath,
+                        child: Image.asset(
+                          'logo.png',
+                          width: 140,
+                          height: 140,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.high,
                         ),
                       );
                     },
