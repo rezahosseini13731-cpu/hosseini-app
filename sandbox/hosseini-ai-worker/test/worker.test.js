@@ -1,0 +1,111 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { handleRequest, evaluateMatch } from "../src/index.js";
+import { PROPERTIES, CUSTOMER_REQUESTS } from "../src/fixtures.js";
+
+function makeRequest(path = "/v1/chat", body = { message: "یک دفتر اداری در ونک می‌خواهم" }, token = "test-owner-token") {
+  return new Request(`https://test.invalid${path}`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+function makeEnv(overrides = {}) {
+  const values = new Map();
+  return {
+    OWNER_TEST_TOKEN: "test-owner-token",
+    OPENAI_API_KEY: "test-api-key",
+    OPENAI_MODEL: "gpt-6-luna",
+    AI_TEST_LIMITS: {
+      async get(key) { return values.get(key) ?? null; },
+      async put(key, value) { values.set(key, value); },
+    },
+    ...overrides,
+  };
+}
+
+test("health endpoint identifies the isolated synthetic environment", async () => {
+  const response = await handleRequest(new Request("https://test.invalid/health"), makeEnv());
+  assert.equal(response.status, 200);
+  const payload = await response.json();
+  assert.equal(payload.environment, "synthetic-only");
+});
+
+test("chat endpoint rejects missing or invalid owner token", async () => {
+  const response = await handleRequest(makeRequest(), makeEnv(), {});
+  assert.equal(response.status, 401);
+});
+
+test("chat endpoint rejects Iranian mobile numbers and emails in test prompts", async () => {
+  const response = await handleRequest(
+    makeRequest("/v1/chat", { message: "شماره 09123456789 را جست‌وجو کن" }),
+    makeEnv(),
+  );
+  assert.equal(response.status, 422);
+});
+
+test("chat endpoint rejects oversized messages before model invocation", async () => {
+  const response = await handleRequest(
+    makeRequest("/v1/chat", { message: "الف".repeat(1300) }),
+    makeEnv(),
+  );
+  assert.equal(response.status, 400);
+});
+
+test("daily request allowance blocks after the configured cap", async () => {
+  const values = new Map();
+  const env = makeEnv({
+    AI_TEST_LIMITS: {
+      async get(key) { return values.get(key) ?? "40"; },
+      async put(key, value) { values.set(key, value); },
+    },
+  });
+  const response = await handleRequest(makeRequest(), env);
+  assert.equal(response.status, 429);
+});
+
+test("model structured output drives bounded synthetic property search", async (t) => {
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+  globalThis.fetch = async (_url, options) => {
+    const requestBody = JSON.parse(options.body);
+    assert.equal(requestBody.model, "gpt-6-luna");
+    assert.equal(requestBody.store, false);
+    assert.equal(requestBody.text.format.type, "json_schema");
+    return new Response(JSON.stringify({
+      status: "completed",
+      output_text: JSON.stringify({
+        intent: "property_search",
+        neighborhood: "ونک",
+        property_type: "اداری",
+        transaction: "sale",
+        min_area: 140,
+        max_area: 160,
+        max_price_toman: 80_000_000_000,
+        person_name: null,
+        person_role: null,
+        customer_name: null,
+        required_features: [],
+        clarification_question: null,
+      }),
+    }), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  const response = await handleRequest(makeRequest(), makeEnv());
+  assert.equal(response.status, 200);
+  const payload = await response.json();
+  assert.equal(payload.mode, "real_model_synthetic");
+  assert.equal(payload.records.length, 1);
+  assert.equal(payload.records[0].id, "PROPERTY-TEST-001");
+});
+
+test("matching keeps unknown parking separate from pass and fail", () => {
+  const request = CUSTOMER_REQUESTS[0];
+  const known = evaluateMatch(request, PROPERTIES[0]);
+  const unknown = evaluateMatch(request, PROPERTIES[1]);
+  const failed = evaluateMatch(request, PROPERTIES[2]);
+  assert.equal(known.eligibility, "pass");
+  assert.equal(unknown.eligibility, "unknown");
+  assert.equal(unknown.checks.find((check) => check.criterion === "پارکینگ").state, "unknown");
+  assert.equal(failed.eligibility, "fail");
+});
