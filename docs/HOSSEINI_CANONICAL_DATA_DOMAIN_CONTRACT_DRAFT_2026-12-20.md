@@ -320,7 +320,7 @@ Rules:
 - Never infer, auto-divide, normalize, or silently correct shares.
 - One registered owner may be designated as the primary property contact while all other owners and ownership history remain visible.
 - Duplicate owner relationships for the same Person/Property pair are not allowed.
-- Participation intent is distinct from legal ownership; a person's intention to participate in a transaction must never create or imply an ownership relationship.
+- A development partnership (مشارکت در ساخت) is a distinct project/agreement relationship between the existing property owner(s) and a developer. The developer's contractual allocation in the completed project is not property ownership and must not be stored as an ordinary PropertyOwnership share.
 
 Proposed fields:
 - property_id
@@ -331,11 +331,47 @@ Proposed fields:
 
 **OPEN:** Whether ownership changes require effective dates, evidence/attachments, explicit confirmation workflow, and a richer legal ownership representation. Do not assume the prototype's integer-percent field fully captures legal ownership.
 
-### 6.4 PropertyParticipation
+### 6.4 DevelopmentPartnership — مشارکت در ساخت
 
-**Status: APPROVED distinction; exact model OPEN.**
+**Status: Owner clarification received; domain concept PROPOSED for review. Exact agreement model OPEN.**
 
-Participation intent is a separate concept from ownership. A person may express interest/intention to participate in a property transaction without being an owner. Do not store participation intent as an ownership share, do not create an ownership link from it, and do not infer legal authority from it. The exact participation states, evidence, and lifecycle remain OPEN.
+A DevelopmentPartnership represents an arrangement in which the existing owner(s) of a property provide the property/land for redevelopment and a developer undertakes or funds construction. In return, the parties agree how the completed project is allocated between the original owner side and the developer side.
+
+Example supplied by the Owner: a redevelopment project on a run-down property may allocate 60% of the agreed completed project to the original owner(s) and 40% to the developer who funds/builds it. **60/40 is an illustrative deal example, not a system default, legal rule, or recommended ratio.** Every project's allocation must come from its own recorded agreement.
+
+This is not the same as:
+- PropertyOwnership: legal ownership of the existing property/land.
+- PropertyRepresentation: authority to represent an owner.
+- PropertyContact: a contact association.
+- an ordinary Offer: sale/rent terms for an existing property.
+
+Proposed conceptual relationships:
+- one existing Property is the subject of the development project;
+- one or more existing owner Person records are parties on the owner side;
+- one developer Person or developer organization record is a party on the developer side;
+- a project/agreement record stores the negotiated terms and allocation;
+- allocation records identify what each party or party-group is entitled to receive under the agreement.
+
+Important invariants:
+- The developer does not become an owner of the original property merely by entering the development agreement.
+- The developer's agreed share of the completed/buildable outcome must not be written into the original property's ownership-share percentages.
+- Existing ownership shares among multiple owners and their agreed allocation of the owner-side project entitlement are different facts. Do not assume the allocation among owners is equal or automatically proportional to their existing title shares; record the actual agreed distribution when known.
+- The total allocation must be validated against its declared basis and agreement. Do not assume that a percentage always means floor area: the contract may define allocation by built area, units, value, or another explicit basis. The basis must be recorded; it must never be guessed.
+- A 60% owner-side allocation does not by itself tell the system how that 60% is divided among two or more original owners.
+- Missing contract terms remain unknown; do not generate or infer a default percentage, unit list, schedule, or obligation.
+- Store the signed agreement and supporting documents as protected media/document references, with access and audit controls; do not treat an uploaded draft as an executed agreement.
+
+Proposed fields for later design (not an approved schema):
+- development_project_id and property_id;
+- owner-side party links and developer party link(s);
+- agreement status and key dates;
+- allocation basis (for example: built area, units, value, or explicitly defined alternative);
+- party allocation percentages/quantities and, where applicable, the owner-side split between original owners;
+- construction/development obligations and responsibility notes;
+- milestones, delivery/hand-over terms, and agreed dates;
+- agreement/document references and change history.
+
+**OPEN:** Whether the developer is represented by a Person or Organization aggregate; whether multiple developers/contractors can be parties; exact project and agreement lifecycle/statuses; whether one Property can have multiple sequential or concurrent development projects; allocation units and validation rules; treatment of common areas, parking/storage, floor/unit identifiers, quality/specification commitments, delays, cost overruns, substitutions, termination/disputes, and post-completion transfer/registration. These require Owner review and, where legal rights are involved, review of the actual agreement by a qualified professional. This draft does not interpret or validate legal enforceability.
 
 ### 6.2 PropertyRepresentation
 
@@ -597,7 +633,7 @@ The following invariants should become acceptance criteria when the Owner approv
 16. A customer can retrieve only explicitly granted Property information through backend-enforced authorization.
 17. General Person creation requires a non-empty name and at least one role; phone is optional except in the specific quick-customer flow.
 18. The Owner role/profile section exists only when a real ownership relationship exists; customer status alone never implies ownership.
-19. Participation intent never creates or implies ownership.
+19. A development-partnership agreement does not by itself create or imply that the developer owns a share of the original property; project allocation is kept separate from original-property ownership.
 20. A completely empty Property draft is rejected; a partial draft requires at least one meaningful field or attachment.
 21. Paused-property restoration requires the explicit Owner-selected destination (active, unavailable, or archive); sold/rented properties are not eligible.
 22. A customer viewing request generates an Owner push alert, but notification delivery/dismissal never completes the request.
