@@ -1,9 +1,9 @@
 import { PEOPLE, CUSTOMER_REQUESTS, PROPERTIES } from "./fixtures.js";
+import { createModelProvider, CLOUDFLARE_PROVIDER_ID, DEFAULT_CLOUDFLARE_MODEL } from "./model-provider.js";
 
 const MAX_BODY_BYTES = 4096;
 const MAX_MESSAGE_LENGTH = 1200;
 const MAX_DAILY_REQUESTS = 40;
-const MODEL_TIMEOUT_MS = 15_000;
 
 const nullableString = { anyOf: [{ type: "string" }, { type: "null" }] };
 const nullableNumber = { anyOf: [{ type: "number" }, { type: "null" }] };
@@ -156,56 +156,24 @@ async function consumeDailyAllowance(env, token) {
   }
 }
 
-function extractOutputText(payload) {
-  if (typeof payload?.output_text === "string" && payload.output_text.length) return payload.output_text;
-  for (const item of payload?.output || []) {
-    for (const part of item?.content || []) {
-      if (part?.type === "output_text" && typeof part.text === "string") return part.text;
-      if (part?.type === "refusal") throw new Error("MODEL_REFUSAL");
-    }
-  }
-  throw new Error("MODEL_OUTPUT_MISSING");
-}
-
 async function parseWithModel(message, env) {
-  if (!env.OPENAI_API_KEY) throw new Error("MODEL_NOT_CONFIGURED");
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), MODEL_TIMEOUT_MS);
+  const provider = createModelProvider(env);
+  const result = await provider.generateStructured({
+    messages: [
+      { role: "system", content: SYSTEM_INSTRUCTIONS },
+      { role: "user", content: message },
+    ],
+    schema: INTENT_SCHEMA,
+  });
+
+  let parsed;
   try {
-    const response = await fetch("https://api.openai.com/v1/responses", {
-      method: "POST",
-      signal: controller.signal,
-      headers: {
-        authorization: `Bearer ${env.OPENAI_API_KEY}`,
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({
-        model: env.OPENAI_MODEL || "gpt-6-luna",
-        store: false,
-        max_output_tokens: 500,
-        input: [
-          { role: "system", content: SYSTEM_INSTRUCTIONS },
-          { role: "user", content: message },
-        ],
-        text: {
-          format: {
-            type: "json_schema",
-            name: "hosseini_request",
-            strict: true,
-            schema: INTENT_SCHEMA,
-          },
-        },
-      }),
-    });
-    if (!response.ok) throw new Error("MODEL_PROVIDER_ERROR");
-    const payload = await response.json();
-    if (payload.status && payload.status !== "completed") throw new Error("MODEL_INCOMPLETE");
-    const parsed = JSON.parse(extractOutputText(payload));
-    if (!validateIntent(parsed)) throw new Error("MODEL_SCHEMA_INVALID");
-    return parsed;
-  } finally {
-    clearTimeout(timeout);
+    parsed = JSON.parse(result.content);
+  } catch {
+    throw new Error("MODEL_RESPONSE_INVALID");
   }
+  if (!validateIntent(parsed)) throw new Error("MODEL_SCHEMA_INVALID");
+  return { parsed, model: result.model, provider: provider.id };
 }
 
 function formatToman(value) {
@@ -399,7 +367,7 @@ export async function handleRequest(request, env) {
   const url = new URL(request.url);
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
   if (request.method === "GET" && url.pathname === "/health") {
-    return json({ ok: true, environment: "synthetic-only", provider_configured: Boolean(env.OPENAI_API_KEY) });
+    return json({ ok: true, environment: "synthetic-only", provider: env.AI_PROVIDER || CLOUDFLARE_PROVIDER_ID, model: env.AI_MODEL || DEFAULT_CLOUDFLARE_MODEL, provider_configured: Boolean(env.CLOUDFLARE_ACCOUNT_ID && env.CLOUDFLARE_API_TOKEN) });
   }
   if (request.method !== "POST" || url.pathname !== "/v1/chat") return json({ error: "not_found" }, 404);
 
@@ -436,17 +404,22 @@ export async function handleRequest(request, env) {
   }
 
   try {
-    const parsed = await parseWithModel(message, env);
-    return json(buildResult(parsed, env.OPENAI_MODEL || "gpt-6-luna"));
+    const modelResult = await parseWithModel(message, env);
+    return json({ ...buildResult(modelResult.parsed, modelResult.model), provider: modelResult.provider });
   } catch (error) {
     const reason = error?.message || "unknown";
-    if (reason === "MODEL_NOT_CONFIGURED") return json({ error: "model_not_configured" }, 503);
+    if (reason === "MODEL_NOT_CONFIGURED" || reason === "MODEL_CONFIGURATION_INVALID" || reason === "MODEL_PROVIDER_NOT_SUPPORTED") {
+      return json({ error: "model_not_configured" }, 503);
+    }
     if (reason === "MODEL_REFUSAL") return json({ error: "model_refused" }, 422);
-    if (reason === "MODEL_SCHEMA_INVALID" || reason === "MODEL_OUTPUT_MISSING" || reason === "MODEL_INCOMPLETE") {
+    if (reason === "MODEL_TIMEOUT") return json({ error: "model_timeout" }, 504);
+    if (reason === "MODEL_PROVIDER_AUTH_FAILED") return json({ error: "provider_auth_failed" }, 503);
+    if (reason === "MODEL_PROVIDER_RATE_LIMITED") return json({ error: "provider_rate_limited" }, 503);
+    if (reason === "MODEL_PROVIDER_REJECTED") return json({ error: "provider_rejected" }, 502);
+    if (reason === "MODEL_RESPONSE_INVALID" || reason === "MODEL_SCHEMA_INVALID" || reason === "MODEL_OUTPUT_MISSING") {
       return json({ error: "invalid_model_response" }, 502);
     }
-    if (error?.name === "AbortError") return json({ error: "model_timeout" }, 504);
-    return json({ error: "model_unavailable" }, 502);
+    return json({ error: "model_unavailable" }, 503);
   }
 }
 
