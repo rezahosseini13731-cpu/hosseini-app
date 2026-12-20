@@ -4,7 +4,7 @@ This is a **separate, test-only service**. It is not the maintained FastAPI back
 
 ## What it tests
 
-- Cloudflare Workers AI runs `@cf/zai-org/glm-4.7-flash) to parse Persian requests into a strict typed JSON contract.
+- Cloudflare Workers AI runs `@cf/zai-org/glm-4.7-flash` to parse Persian requests into a strict typed JSON contract.
 - The model provider is isolated behind `src/model-provider.js`; the orchestrator does not depend on a vendor-specific response format.
 - The Worker runs deterministic property search, people search, and matching against synthetic fixtures in `src/fixtures.js`.
 - Matching reports per-condition `pass`, `fail`, or `unknown`; it does not calculate a numeric score.
