@@ -79,6 +79,11 @@ class HosseiniAiTestService {
 
   bool get isConfigured => endpoint.trim().isNotEmpty;
 
+  static bool isAllowedTestEndpoint(Uri uri) =>
+      uri.scheme == 'https' &&
+      uri.host.toLowerCase().endsWith('.workers.dev') &&
+      uri.userInfo.isEmpty;
+
   Future<HosseiniAiTestReply> sendMessage(
     String message, {
     required String ownerTestToken,
@@ -87,8 +92,8 @@ class HosseiniAiTestService {
       throw const HosseiniAiTestException('سرور آزمایشی هنوز راه‌اندازی نشده است.');
     }
     final baseUri = Uri.tryParse(endpoint.trim());
-    if (baseUri == null || baseUri.scheme != 'https' || baseUri.host.isEmpty) {
-      throw const HosseiniAiTestException('نشانی سرور آزمایشی معتبر نیست.');
+    if (baseUri == null || !isAllowedTestEndpoint(baseUri)) {
+      throw const HosseiniAiTestException('نشانی باید HTTPS و متعلق به سرویس آزمایشی Cloudflare Workers باشد.');
     }
     if (ownerTestToken.trim().isEmpty) {
       throw const HosseiniAiTestException('کد دسترسی آزمایشی وارد نشده است.');
