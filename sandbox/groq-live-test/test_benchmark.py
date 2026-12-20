@@ -53,6 +53,12 @@ class SyntheticHarnessTests(unittest.TestCase):
  def test_provider_error_without_standard_fields_is_preserved(self):
   detail=b.sanitize_provider_detail('{"error":{"message":"", "status":"denied"}}')
   self.assertIn("denied",detail)
+ def test_api_request_uses_explicit_non_browser_user_agent(self):
+  req=b.build_api_request([{"role":"user","content":"synthetic"}],"test-key")
+  self.assertEqual(req.get_header("User-agent"),b.USER_AGENT)
+  self.assertIn("HOSSEINI-REAL-ESTATE-AI-Benchmark",req.get_header("User-agent"))
+  self.assertEqual(req.get_header("Accept"),"application/json")
+  self.assertEqual(req.get_header("Content-type"),"application/json")
  def test_run_is_bounded(self):
   self.assertEqual(b.MAX_API_CALLS,16)
   self.assertEqual(len(b.CASES),8)
