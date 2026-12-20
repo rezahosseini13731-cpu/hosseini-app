@@ -115,7 +115,26 @@ def api_call(messages: list[dict[str,Any]],key: str,counter: list[int]) -> tuple
  start=time.monotonic()
  try:
   with urllib.request.urlopen(req,timeout=TIMEOUT_SECONDS) as response: payload=json.loads(response.read().decode())
- except urllib.error.HTTPError as exc: raise RuntimeError(f"http_{exc.code}") from None
+ except urllib.error.HTTPError as exc:
+  try: raw=exc.read(4096).decode("utf-8","replace")
+  except Exception: raw=""
+  detail=""
+  try:
+   parsed=json.loads(raw) if raw else {}
+   item=parsed.get("error",parsed) if isinstance(parsed,dict) else {}
+   if isinstance(item,dict):
+    parts=[str(item[k]) for k in ("message","type","code") if item.get(k) is not None]
+    detail=" | ".join(parts)
+   elif isinstance(item,str): detail=item
+  except (ValueError,TypeError): detail=""
+  detail=re.sub(r"(?i)(bearer\\s+)[^\\s\\\"'<>]+",r"\\1[REDACTED]",detail)
+  detail=re.sub(r"gsk_[A-Za-z0-9_-]+","[REDACTED]",detail)
+  detail=re.sub(r"(?i)(api[_-]?key\\s*[:=]\\s*)[^\\s,;]+",r"\\1[REDACTED]",detail)
+  detail=" ".join(detail.split())[:300]
+  request_id=exc.headers.get("x-request-id") or exc.headers.get("request-id") or ""
+  suffix=f": {detail}" if detail else ""
+  rid=f" request_id={request_id[:100]}" if request_id else ""
+  raise RuntimeError(f"http_{exc.code}{suffix}{rid}") from None
  except urllib.error.URLError: raise RuntimeError("network_error") from None
  return payload,int((time.monotonic()-start)*1000)
 
