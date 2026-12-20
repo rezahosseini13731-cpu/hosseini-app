@@ -33,7 +33,7 @@ test("health endpoint identifies the isolated synthetic environment", async () =
 });
 
 test("chat endpoint rejects missing or invalid owner token", async () => {
-  const response = await handleRequest(makeRequest(), makeEnv(), {});
+  const response = await handleRequest(makeRequest("/v1/chat", { message: "یک درخواست ساختگی" }, "wrong-token"), makeEnv());
   assert.equal(response.status, 401);
 });
 
