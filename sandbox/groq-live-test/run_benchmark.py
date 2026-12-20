@@ -291,7 +291,7 @@ def score_case(case: dict[str,Any],tools: list[str],text: str,error: str|None,to
   returned_ids=collect_property_ids(tool_results or [])
   mentioned_ids=normalized_property_ids(text)
   if returned_ids and not (returned_ids & mentioned_ids): reasons.append("returned_property_not_reported")
-  elif not returned_ids and not any(x in norm for x in ["پیدا نشد","موردی پیدا نشد","نتیجه‌ای یافت نشد","نتیجه ای یافت نشد"]): reasons.append("empty_search_not_explained")
+  elif not returned_ids and not any(x in norm for x in ["پیدا نشد","موردی پیدا نشد","نتیجه‌ای یافت نشد","نتیجه ای یافت نشد","هیچ ملکی","هیچ فایلی"]): reasons.append("empty_search_not_explained")
  if check=="calculation":
   expected=collect_numeric_field(tool_results or [],"price_per_sqm_toman")
   if expected and not (expected & set(extract_answer_amounts(text))): reasons.append("calculation_not_reported")
