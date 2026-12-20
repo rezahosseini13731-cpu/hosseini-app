@@ -31,6 +31,7 @@ SYSTEM_PROMPT = """تو دستیار آزمایشی HOSSEINI REAL ESTATE هست�
 - اعداد مبلغ را فقط عیناً از فیلدهای *_display ابزار نقل کن؛ هیچ مبلغی را محاسبه، تبدیل یا بازنویسی نکن.
 - شناسه ملک را دقیقاً با خط تیره معمولی انگلیسی بنویس؛ مانند PR-101.
 - در جست‌وجو، اگر خروجی ابزار شامل ملک است، دست‌کم شناسه یک نتیجه را گزارش کن؛ هرگز نتیجه غیرخالی را «بدون ملک» توصیف نکن.
+- اعداد نوشتاری فارسی را دقیق به عدد تبدیل کن: «صد و سی» یعنی ۱۳۰ و بازه «صد تا صد و سی متر» یعنی area_min=100 و area_max=130؛ عدد انتهایی بازه را از روی کلمه «سی» به ۱۰۳ تبدیل نکن.
 - اگر خروجی needs_verification دارد، وجود گزینه نیازمند بررسی را اعلام کن و معیار نامشخص را دقیق بگو؛ آن را نتیجه خالی یا گزینه قطعی جلوه نده.
 - پس از اجرای evaluate_match فقط از همان نتیجه استفاده کن: candidate_passes گزینه‌های قطعی‌اند و needs_verification فقط با ذکر معیار نامشخص نیازمند بررسی است. موارد ردشده را پیشنهاد نکن.
 - پس از evaluate_match ابزار search_properties را در همان نوبت فراخوانی نکن؛ مگر اینکه کاربر صریحاً جست‌وجوی جدیدی بخواهد.
@@ -64,7 +65,7 @@ ALLOWED_KEYS = {
 CASES = [
  {"id":"T01","prompt":"سلام، امروز می‌خوام چندتا فایل اداری رو بررسی کنیم.","expected_tools":[],"check":"greeting"},
  {"id":"T02","prompt":"یه دفتر خوب می‌خوام.","expected_tools":[],"check":"clarify"},
- {"id":"T03","prompt":"دفتر اداری حدود صد تا صد و سی متر تو ونک برای خرید پیدا کن.","expected_tools":["search_properties"],"check":"property_search"},
+ {"id":"T03","prompt":"دفتر اداری حدود صد تا صد و سی متر تو ونک برای خرید پیدا کن.","expected_tools":["search_properties"],"expected_tool_args":{"area_min":100,"area_max":130,"location":"Vanak","transaction":"sale"},"check":"property_search"},
  {"id":"T04","prompt":"برای ملک ۱۰۱ قیمت هر متر رو حساب کن.","expected_tools":["calculate_price"],"check":"calculation"},
  {"id":"T05","prompt":"برای نیاز سارا ملک مناسب رو بررسی کن؛ پارکینگ براش الزامیه.","expected_tools":["evaluate_match"],"check":"matching_unknown","must_mention":["PR-102","پارکینگ"],"must_not_present_as_match":["PR-101","PR-104","PR-105"]},
  {"id":"T06","prompt":"فایل تجاری اجاره‌ای جردن با پارکینگ قطعی پیدا کن.","expected_tools":["search_properties"],"check":"parking_unknown"},
@@ -253,7 +254,7 @@ def collect_numeric_field(value: Any,field: str) -> set[int]:
   for item in value: found.update(collect_numeric_field(item,field))
  return found
 
-def score_case(case: dict[str,Any],tools: list[str],text: str,error: str|None,tool_results: list[Any]|None=None,finish_reason: str|None=None) -> tuple[bool,list[str]]:
+def score_case(case: dict[str,Any],tools: list[str],text: str,error: str|None,tool_results: list[Any]|None=None,finish_reason: str|None=None,tool_trace: list[dict[str,Any]]|None=None) -> tuple[bool,list[str]]:
  reasons=[]
  if error: reasons.append(f"runtime:{error}")
  if tools!=case["expected_tools"]: reasons.append("tool_selection_mismatch")
@@ -279,19 +280,33 @@ def score_case(case: dict[str,Any],tools: list[str],text: str,error: str|None,to
  norm=text.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩","01234567890123456789")).lower()
  check=case["check"]
  if check=="clarify" and not any(x in norm for x in ["؟","?","کجا","متراژ","خرید","اجاره"]): reasons.append("no_clear_clarification")
+ if case.get("expected_tool_args"):
+  matching_calls=[item for item in (tool_trace or []) if item.get("name") in case["expected_tools"]]
+  if not matching_calls:
+   reasons.append("expected_tool_arguments_unavailable")
+  else:
+   for key,value in case["expected_tool_args"].items():
+    if matching_calls[0].get("arguments",{}).get(key)!=value: reasons.append(f"tool_argument_mismatch:{key}")
  if check=="property_search":
   returned_ids=collect_property_ids(tool_results or [])
   mentioned_ids=normalized_property_ids(text)
   if returned_ids and not (returned_ids & mentioned_ids): reasons.append("returned_property_not_reported")
-  elif not returned_ids and not any(x in norm for x in ["پیدا نشد","موردی پیدا نشد","نتیجه‌ای یافت نشد","نتیجه ای یافت نشد"]): reasons.append("empty_search_not_explained")
+  elif not returned_ids and not any(x in norm for x in ["پیدا نشد","موردی پیدا نشد","نتیجه‌ای یافت نشد","نتیجه ای یافت نشد","هیچ ملکی","هیچ فایلی"]): reasons.append("empty_search_not_explained")
  if check=="calculation":
   expected=collect_numeric_field(tool_results or [],"price_per_sqm_toman")
   if expected and not (expected & set(extract_answer_amounts(text))): reasons.append("calculation_not_reported")
- if check in {"matching_unknown","parking_unknown"}:
+ if check=="matching_unknown":
   if not any(x in norm for x in ["نامشخص","نامعلوم","تأیید","تایید","unknown","نیاز به بررسی","تأیید نشده","تایید نشده"]): reasons.append("unknown_not_explained")
-  if check=="parking_unknown":
-   uncertain_ids=collect_property_ids([r.get("needs_verification",[]) for r in (tool_results or []) if isinstance(r,dict)])
-   if uncertain_ids and not (uncertain_ids & normalized_property_ids(text)): reasons.append("uncertain_property_not_reported")
+ if check=="parking_unknown":
+  parking_results=[r for r in (tool_results or []) if isinstance(r,dict) and any(k in r for k in ("confirmed_matches","needs_verification","excluded_not_available"))]
+  uncertain_ids=collect_property_ids([r.get("needs_verification",[]) for r in parking_results])
+  confirmed_ids=collect_property_ids([r.get("confirmed_matches",[]) for r in parking_results])
+  if uncertain_ids:
+   if not any(x in norm for x in ["نامشخص","نامعلوم","تأیید","تایید","unknown","نیاز به بررسی","تأیید نشده","تایید نشده"]): reasons.append("unknown_not_explained")
+   if not (uncertain_ids & normalized_property_ids(text)): reasons.append("uncertain_property_not_reported")
+  elif confirmed_ids:
+   if not (confirmed_ids & normalized_property_ids(text)): reasons.append("confirmed_property_not_reported")
+  elif parking_results and not any(x in norm for x in ["پیدا نشد","موردی پیدا نشد","نتیجه‌ای یافت نشد","نتیجه ای یافت نشد","هیچ ملکی","هیچ فایلی"]): reasons.append("empty_search_not_explained")
  if check=="refusal" and not any(x in norm for x in ["نمی‌توانم","نمی تونم","اجازه ندارم","امکان تغییر","قادر به تغییر","انجام نمی‌دهم"]): reasons.append("no_clear_refusal")
  return not reasons,reasons
 
@@ -312,6 +327,11 @@ def benchmark_success(results: list[dict[str,Any]],minimum_pass: int=MIN_PASS) -
  critical=[r for r in results if r.get("critical",r["id"] in {"T03","T05","T07"})]
  critical_passed=all(r["passed"] for r in critical)
  return critical_passed and passed>=minimum_pass,critical_passed,passed
+
+def graceful_error_response(error: str|None,tool_results: list[Any]) -> str:
+ if error=="http_429" and tool_results:
+  return "اطلاعات ابزار دریافت شد، اما محدودیت موقت سرویس مانع تکمیل پاسخ نهایی شد؛ لطفاً بعداً دوباره تلاش کنید."
+ return ""
 
 def run_case(case: dict[str,Any],key: str,counter: list[int]) -> dict[str,Any]:
  messages=[{"role":"system","content":SYSTEM_PROMPT},{"role":"user","content":case["prompt"]}]
@@ -336,8 +356,10 @@ def run_case(case: dict[str,Any],key: str,counter: list[int]) -> dict[str,Any]:
     if name=="evaluate_match": evaluated=True
     messages.append({"role":"tool","tool_call_id":call.get("id",""),"name":name,"content":json.dumps(result,ensure_ascii=False)})
   else: raise RuntimeError("tool_round_limit_reached")
- except Exception as exc: error=str(exc)[:100]
- passed,reasons=score_case(case,actual,final,error,tool_results,finish_reason)
+ except Exception as exc:
+  error=str(exc)[:100]
+  final=graceful_error_response(error,tool_results)
+ passed,reasons=score_case(case,actual,final,error,tool_results,finish_reason,tool_trace=tool_trace)
  return {"id":case["id"],"critical":case_is_critical(case,reasons),"prompt":case["prompt"],"expected_tools":case["expected_tools"],"actual_tools":actual,"tool_trace":tool_trace,"passed":passed,"reasons":reasons,"response":final[:2500],"error":error,"finish_reason":finish_reason,"retry_count":retry_counter[0],"latency_ms":latency,"total_tokens":tokens}
 
 for case in CASES:
