@@ -72,7 +72,16 @@ jobs:
           export JAVA_HOME="$JAVA_HOME_17_X64"
           flutter create --platforms=android --project-name hosseini_app .
           python3 tool/configure_platform_scaffolding.py
-          dart run flutter_launcher_icons
+          cat > "$RUNNER_TEMP/flutter_launcher_icons_android.yaml" <<'EOF'
+          flutter_launcher_icons:
+            android: true
+            ios: false
+            image_path: "logo.png"
+            adaptive_icon_background: "#F5FBFF"
+            adaptive_icon_foreground: "logo.png"
+            min_sdk_android: 21
+          EOF
+          dart run flutter_launcher_icons -f "$RUNNER_TEMP/flutter_launcher_icons_android.yaml"
           rm -f test/widget_test.dart
 
       - name: Build Android debug APK
