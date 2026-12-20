@@ -108,3 +108,16 @@ Neither PR has been merged. No APK workflow was dispatched and no APK was built.
 - No provider credentials or API requests until the Owner funds/activates the selected provider.
 - No server purchase, paid hosting, deployment, APK/IPA build, merge, release, or production onboarding from this document.
 - WP1-P production security remains mandatory before any real-data or customer-facing AI access.
+
+
+## 8. Provider data handling and retention caveat
+
+The current OpenAI API data-control documentation states that API data is not used to train or improve OpenAI models unless the customer explicitly opts in. However, default abuse-monitoring logs may contain prompts/responses and may be retained for up to 30 days. Setting `store: false` on the Responses API disables application-state storage for that response, but does **not** disable abuse-monitoring retention. Zero Data Retention / Modified Abuse Monitoring require eligibility and prior approval.
+
+Source: https://developers.openai.com/api/docs/guides/your-data
+
+Consequences for this test lane:
+- Keep all prompts strictly synthetic; do not send real names, addresses, prices, phone numbers, emails, files, or business records.
+- `store: false` is a minimization measure, not a zero-retention guarantee.
+- The current contact detector blocks Iranian mobile numbers (including Persian and Arabic-Indic digit forms) and email patterns, but is only a guardrail, not comprehensive PII detection.
+- No live provider request has been sent yet.
