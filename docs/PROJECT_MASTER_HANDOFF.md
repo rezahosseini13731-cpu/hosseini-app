@@ -2670,3 +2670,15 @@ Additional constraints:
 - **Existing Worker:** PR #6 (`work/hosseini-ai-test-lane-20261220`) remains Open/Draft/Unmerged and was not modified or deployed. Its Cloudflare/real-provider integration is not part of this local harness.
 - **Not done:** No provider account/key/billing/live request; no Cloudflare/KV provisioning; no permanent server; no Flutter-to-harness connection; no FastAPI integration; no production DB or backup access; no schema/migration; no real data; no APK/IPA, release, deployment, or PR merge.
 - **Next:** Owner may review and run the local demo with synthetic prompts. A real model adapter (Gemini/Groq) and any live provider call remain separate approval gates. Flutter integration or any APK build also remains separately gated.
+
+
+### 2026-12-20 — PR #7 merged: manual AI-test Debug APK workflow enabled
+
+- **Owner approval:** The Owner explicitly approved merging only PR #7 to enable the AI-test branch in the manual APK workflow. No other PR was merged.
+- **PR:** #7, `Enable manual APK workflow for HOSSEINI AI test branch`, merged by squash into `main`.
+- **Merge commit:** `c83754dbcf60410b2a86272ef2b0a4781b244615`. PR head was pinned at `12390f08853fa4d454ce8f9f83f872735ad44109` during merge.
+- **Included changes:** The manual `.github/workflows/build-apk.yml` now allowlists both `work/offer-archive-followup-20261220` and `work/hosseini-ai-test-lane-20261220`, with the AI-test lane as the default. It retains the explicit `build_approved=true` gate, SHA-pinned checkout/upload actions, Flutter 3.50.2, `flutter pub get --enforce-lockfile`, analysis/tests, and 7-day artifact retention. It accepts an optional HTTPS test Worker endpoint as a non-secret Dart define; no API key or owner token is passed to the app build.
+- **Other PR files:** The PR also added the committed Flutter lockfile and dev dependencies/icon configuration, a platform scaffolding helper for the native contact handoff and photo-library permission metadata, and expanded CI test coverage/branch triggers. These changes were part of the reviewed PR; no production backend or database files were changed by this merge.
+- **Validation:** PR commit workflow run #1079 (Flutter CI, run ID `50633081744`) completed SUCCESS. PR metadata confirmed merged/closed. The main-branch APK workflow was fetched after merge and verified to contain the AI-test branch in its allowlist.
+- **Not done:** The APK workflow has not been dispatched; no APK artifact exists from this merge. No Worker deployment, API key/token creation, paid service, live provider request, production DB access, release, or deployment occurred. PRs other than #7 remain untouched and unmerged.
+- **Next:** The Owner must manually start `Build Android Debug APK` from GitHub Actions, choose `work/hosseini-ai-test-lane-20261220`, set `build_approved` to true, and leave the optional Worker URL blank unless a separately approved reachable test Worker endpoint exists. This chat's GitHub connector cannot dispatch the workflow, so the Owner must perform that manual action in GitHub.
