@@ -10,6 +10,7 @@ on:
       - work/foundation-hardening
       - work/files-phase4-paused-restore-20261220
       - work/launch-mascot-home-20261220
+      - work/offer-archive-followup-20261220
 
 permissions:
   contents: read
