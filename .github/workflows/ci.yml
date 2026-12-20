@@ -11,6 +11,7 @@ on:
       - work/files-phase4-paused-restore-20261220
       - work/launch-mascot-home-20261220
       - work/offer-archive-followup-20261220
+      - work/home-files-ui-refinements-20261220
 
 permissions:
   contents: read
