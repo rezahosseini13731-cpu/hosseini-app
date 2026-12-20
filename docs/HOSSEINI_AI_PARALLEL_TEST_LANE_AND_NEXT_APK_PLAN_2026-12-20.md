@@ -134,3 +134,19 @@ No APK build is requested or triggered by this document. The next build still re
 ## 9. Actions not authorized by this plan
 
 No production FastAPI/backend/API changes, database access or mutation, schema/migrations, real-data transfer, provider selection, credentials, hosting purchase, deployment, APK/IPA build, merge, release, or production onboarding are authorized by this plan alone.
+
+
+## 10. Owner approval and implementation progress — 2026-12-20
+
+The Owner approved sending synthetic-only prompts/test data to an external model provider. Real property, owner, customer, contact, and business data remain prohibited. The Owner requested that payments and purchases be postponed until preparation is complete.
+
+- Initial model candidate: OpenAI GPT-6 Luna, using the Responses API Structured Outputs path. This is an implementation candidate, not a final production provider selection.
+- Hosting candidate: Cloudflare Workers Free, avoiding a rented VPS for the initial test. Model tokens remain separately billable.
+- Initial test-only Worker, synthetic fixtures, interactive AssistantScreen, Flutter service client, and mocked-provider tests have been added on `work/hosseini-ai-test-lane-20261220` (Draft PR #6).
+- The Worker has no connection to the protected DB, real FastAPI prototype, or real business records. The model receives only the test prompt; deterministic fixture search/matching remains inside the Worker.
+- The app never contains the provider API key. The Owner test token is manually entered and held in memory only. An unset endpoint is reported honestly as unconfigured.
+- Draft PR #7 proposes the required manual APK workflow allowlist and optional non-secret Worker URL input. It has not been merged or dispatched.
+- CI run #1040 was still in progress when this update was prepared. Do not mark the code increment verified until the run completes and the Flutter tests and Worker tests pass.
+- No API key, account, KV namespace, provider call, payment, Worker deployment, APK build, merge, release, or production deployment has occurred.
+
+Next: finish CI/review, then obtain explicit approval before merging either PR, creating Cloudflare resources, deploying the Worker, or dispatching an APK build. Real-data AI remains blocked by WP1-P.
