@@ -116,12 +116,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Archive filter independence test'), findsWidgets);
 
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('files-advanced-filters')),
-      280,
-      scrollable: filesScrollable,
-      maxScrolls: 12,
-    );
+    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, 900));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('files-advanced-filters')));
     await tester.pumpAndSettle();
