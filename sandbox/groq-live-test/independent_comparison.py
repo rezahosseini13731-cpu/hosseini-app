@@ -75,6 +75,7 @@ def redact(text):
     return re.sub(r"sk-[A-Za-z0-9_-]{8,}","[REDACTED]",text)[:220]
 
 def request_provider(provider,messages,counter):
+    if counter[0] >= MAX_CALLS_PER_PROVIDER: raise RuntimeError("request_cap_reached")
     config=PROVIDERS[provider]
     key=os.environ.get(config["secret"],"").strip()
     if not key: raise RuntimeError("missing_secret:"+config["secret"])
@@ -140,7 +141,8 @@ def main():
         lat=sorted(r["latency_ms"] for r in valid if r.get("latency_ms") is not None)
         mid=len(lat)//2
         summary[provider]={"model":PROVIDERS[provider]["model"],"requests":counters[provider][0],
-            "evaluated":len(valid),"provider_errors":sum(bool(r.get("provider_error")) for r in rows),
+            "evaluated":len(valid),"provider_errors":sum(bool(r.get("provider_error")) and r.get("provider_error") != "skipped_after_provider_error" for r in rows),
+            "skipped_after_error":sum(r.get("provider_error") == "skipped_after_provider_error" for r in rows),
             "raw_passed":sum(r["raw_passed"] for r in valid),"normalized_passed":sum(r["normalized_passed"] for r in valid),
             "raw_accuracy":round(sum(r["raw_passed"] for r in valid)/len(valid),4) if valid else None,
             "normalized_accuracy":round(sum(r["normalized_passed"] for r in valid)/len(valid),4) if valid else None,
