@@ -1047,3 +1047,13 @@ Known gaps remain: durable media/storage, video, customer portal intake, live ma
 - Respect OS reduced-motion preferences; reduced-motion mode must retain clear state communication without relying on animation. Keep the effect lightweight.
 - **Still OPEN:** exact facial poses, duration/curves, transition matrix, success hold/fade, error/cancel indication, speech synchronization, component dimensions and implementation technique. These need a separate design review.
 - This visual direction does not authorize image/asset generation, Figma work, code, tests, builds, merge, release or deployment.
+
+## Launch screen — owner-approved delayed-load logo breathing (2026-12-20)
+
+Preserve the current HOSSEINI logo asset and the simple launch-screen composition. When actual app startup remains pending beyond approximately 2 seconds, the logo may gently breathe through a restrained brightness/opacity variation (target range 90%–100%, approximately 2.8 seconds per cycle). It must never disappear, blink fully off, flash rapidly, or look like an error indicator. An occasional low-intensity light sweep may pass over the logo approximately every 6 seconds while the delayed-load effect is active.
+
+The breathing effect is conditional on real startup work still being pending. It stops as soon as startup and logo precaching are complete, and the app transitions to Home without a fixed minimum display duration. Respect both system reduced-motion and accessible-navigation preferences by disabling the breathing effect. Keep the existing logo pre-cache behavior. Do not add a spinner, progress indicator, text, frame/border, or dependency.
+
+The launch screen supports an optional local startup-initialization future. The current prototype does not yet have a substantial asynchronous startup task connected by default; do not invent artificial work to force the animation to appear. Wire real local initialization into this hook when such work exists.
+
+**Implementation status:** Implemented on the dedicated launch-screen branch with widget tests. Device-level Android/iOS cold-start validation remains outstanding. This does not authorize APK/IPA builds, merge, release, deployment, or backend/data changes.

@@ -2695,3 +2695,22 @@ Additional constraints:
 - **Not done:** No image assets, Figma changes, Flutter code, tests, build, backend/API/database/migration changes, PR merge, release or deployment.
 - **Exact next step:** Prepare a concrete five-state facial-expression and transition proposal for Owner review; only after approval may implementation be separately authorized.
 - **Handoff verification:** Pending sequential post-write fetch and content/blob-SHA verification.
+
+## 2026-12-20 — Owner approval and implementation: delayed-load launch-logo breathing
+
+The owner approved and authorized implementation of a restrained breathing animation for the existing HOSSEINI launch logo.
+
+- Existing `logo.png` artwork remains unchanged.
+- If actual startup work is still pending after approximately 2 seconds, the logo gently varies between approximately 90% and 100% opacity, with a 2.8-second breathing cycle. An occasional low-intensity light sweep passes over it approximately every 6 seconds while waiting. It never switches fully off or flashes rapidly.
+- The animation is disabled for reduced-motion and accessible-navigation preferences.
+- The splash exits as soon as logo precaching and startup initialization complete; no artificial minimum display duration remains.
+- An optional local startup-initialization hook is available. The current prototype does not yet connect substantial asynchronous startup work by default, so the breathing effect will activate only when real local startup work is wired and exceeds the threshold. No fake delay was added.
+- No new dependencies, backend/API/database/migration changes, or native launch-artwork changes were made.
+
+**Implementation files:** `lib/app/screens/launch_screen.dart`, `lib/app/hosseini_app.dart`, and `test/launch_screen_test.dart`.
+
+**Branch:** `work/launch-mascot-home-20261220` (existing dedicated launch-screen PR branch).
+
+**Approval boundary:** Source changes, documentation and focused tests only. No APK/IPA build, PR merge, release, deployment, production-data access, or changes to `main` are authorized by this work.
+
+**Remaining verification:** CI/widget tests must complete for the new commit. Actual cold-start behavior and visual quality still require owner testing on Android and iOS.

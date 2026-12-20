@@ -104,19 +104,20 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
       children: [
         Row(
           children: [
-            ClipOval(
+            SizedBox(
+              key: const Key('home-brand-avatar'),
+              width: 44,
+              height: 44,
               child: Image.asset(
                 'logo.png',
-                width: 34,
-                height: 34,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const CircleAvatar(
-                  radius: 17,
-                  child: Text('H', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
-                ),
+                key: const Key('home-brand-logo'),
+                width: 44,
+                height: 44,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
               ),
             ),
-            const SizedBox(width: 9),
+            const SizedBox(width: 10),
             const Flexible(
               child: Text(
                 'HOSSEINI',

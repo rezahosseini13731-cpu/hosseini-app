@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show BackButton, BoxFit, Builder, Center, Directionality, FilledButton, FittedBox, Hero, Icons, Key, Localizations, Locale, MaterialApp, MaterialLocalizations, MaterialPageRoute, MediaQuery, MediaQueryData, Navigator, Scaffold, Scrollable, Size, Text, TextDirection, TextFormField, TextScaler;
+import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -110,13 +110,13 @@ Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('real app startup opens the populated dashboard immediately', (tester) async {
+  testWidgets('app shell opens immediately when launch is disabled for tests', (tester) async {
     tester.view.physicalSize = const Size(400, 850);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const HosseiniApp());
+    await tester.pumpWidget(const HosseiniApp(showLaunch: false));
     await tester.pumpAndSettle();
 
     final pageFinder = find.byKey(const Key('app-main-pages'));
@@ -131,6 +131,55 @@ void main() {
     expect(find.text('آگهی‌های فعال'), findsOneWidget);
     expect(find.byKey(const Key('nav-destination-home')), findsOneWidget);
     expect(find.byKey(const Key('nav-create-action')), findsOneWidget);
+  });
+
+  testWidgets('dashboard header and assistant use the unframed mascot asset', (tester) async {
+    await pumpAppShell(tester);
+
+    final header = find.byKey(const Key('home-brand-avatar'));
+    expect(header, findsOneWidget);
+    final headerImage = tester.widget<Image>(
+      find.byKey(const Key('home-brand-logo')),
+    );
+    expect(headerImage.width, 44);
+    expect(headerImage.height, 44);
+    expect(headerImage.fit, BoxFit.contain);
+    expect(headerImage.filterQuality, FilterQuality.high);
+    final brandText = tester.widget<Text>(find.text('HOSSEINI'));
+    expect(brandText.style?.fontSize, 13);
+    expect(brandText.style?.fontWeight, FontWeight.w500);
+    expect(brandText.style?.letterSpacing, 2);
+    expect(brandText.textDirection, TextDirection.ltr);
+
+    final assistant = find.byKey(const Key('assistant-entry-button'));
+    expect(assistant, findsOneWidget);
+    expect(tester.getSize(assistant), const Size(60, 60));
+    expect(find.byTooltip('دستیار هوشمند'), findsOneWidget);
+    final assistantImage = tester.widget<Image>(
+      find.byKey(const Key('assistant-mascot-image')),
+    );
+    expect(assistantImage.width, 54);
+    expect(assistantImage.height, 54);
+    expect(assistantImage.fit, BoxFit.contain);
+    expect(assistantImage.filterQuality, FilterQuality.high);
+
+    for (final surface in [header, assistant]) {
+      expect(find.descendant(of: surface, matching: find.byType(ClipOval)), findsNothing);
+      expect(find.descendant(of: surface, matching: find.byType(CircleAvatar)), findsNothing);
+      final decorations = tester.widgetList<DecoratedBox>(
+        find.descendant(of: surface, matching: find.byType(DecoratedBox)),
+      );
+      expect(
+        decorations.where((item) =>
+          item.decoration is BoxDecoration &&
+          (item.decoration as BoxDecoration).shape == BoxShape.circle),
+        isEmpty,
+      );
+    }
+
+    await tester.tap(assistant);
+    await tester.pumpAndSettle();
+    expect(find.text('HOSSEINI AI'), findsOneWidget);
   });
 
   testWidgets('Persian Material localizations are available', (tester) async {
@@ -781,7 +830,7 @@ void main() {
       reason: 'Saving an edit must return to the property detail, not discard its route.');
   });
 
-  testWidgets('assistant orb remains tappable with content extended behind the dock', (tester) async {
+  testWidgets('assistant mascot remains tappable with content extended behind the dock', (tester) async {
     await pumpAppShell(tester);
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
     expect(scaffold.extendBody, isTrue);
