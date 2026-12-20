@@ -122,10 +122,10 @@ def sanitize_provider_detail(raw: str) -> str:
   else: detail=text
  except (ValueError,TypeError):
   detail=text
- detail=re.sub(r"(?i)(bearer\\s+)\\S+",r"\\1[REDACTED]",detail)
+ detail=re.sub(r"(?i)(bearer\s+)\S+",r"\1[REDACTED]",detail)
  detail=re.sub(r"gsk_[A-Za-z0-9_-]+","[REDACTED]",detail)
- detail=re.sub(r"(?i)((?:api[_-]?key|authorization)\\s*[:=]\\s*)[^\\s,;]+",r"\\1[REDACTED]",detail)
- detail=re.sub(r"(?i)(bearer\\s+)\\S+",r"\\1[REDACTED]",detail)
+ detail=re.sub(r"(?i)((?:api[_-]?key|authorization)\s*[:=]\s*)[^\s,;]+",r"\1[REDACTED]",detail)
+ detail=re.sub(r"(?i)(bearer\s+)\S+",r"\1[REDACTED]",detail)
  return " ".join(detail.split())[:500]
 
 
