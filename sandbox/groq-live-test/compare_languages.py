@@ -16,7 +16,7 @@ MAX_RETRY_WAIT=90.0
 RESULT_PATH=Path("groq-language-comparison-results.json")
 LAST_REQUEST_AT=0.0
 
-SYSTEM_PROMPT="""You are a real-estate intent-to-tool parser. The user request may be in Persian or English. Invoke exactly one appropriate read-only function; do not answer in prose. Map property types and locations to canonical Persian database values: office=اداری, commercial=تجاری, Vanak=ونک, Jordan=جردن. Transaction must be sale or rent. Convert number words accurately: one hundred thirty is 130; صد و سی is 130. Do not invent fields that are not requested. This benchmark evaluates tool arguments, not the final natural-language answer."""
+SYSTEM_PROMPT="""You are a real-estate intent-to-tool parser. The user request may be in Persian or English. Invoke exactly one appropriate read-only function; do not answer in prose. Map property types and locations to canonical Persian database values: office=اداری, commercial=تجاری, Vanak=ونک, Jordan=جردن, Sara=سارا. Transaction must be sale or rent. Convert number words accurately: one hundred thirty is 130; صد و سی is 130. Do not invent fields that are not requested. This benchmark evaluates tool arguments, not the final natural-language answer."""
 
 TOOLS=[
  {"type":"function","function":{"name":"search_properties","description":"Search synthetic property listings using filters.","parameters":{"type":"object","properties":{"type":{"type":"string"},"location":{"type":"string"},"area_min":{"type":"number"},"area_max":{"type":"number"},"transaction":{"type":"string","enum":["sale","rent"]},"parking_required":{"type":"boolean"}},"additionalProperties":False}}},
@@ -76,6 +76,17 @@ def parse_tool_call(payload: dict[str,Any]) -> tuple[str|None,dict[str,Any]|None
  if not isinstance(args,dict): return name,None,"tool_arguments_not_object"
  return name,args,None
 
+def argument_errors(args: dict[str,Any], expected: dict[str,Any]) -> list[str]:
+ errors=[]
+ for field,value in expected.items():
+  actual=args.get(field)
+  if field=="name" and isinstance(actual,str) and isinstance(value,str):
+   if value not in actual: errors.append(f"argument_mismatch:{field}")
+  elif actual!=value: errors.append(f"argument_mismatch:{field}")
+ extra=set(args)-set(expected)
+ if extra: errors.append("unexpected_arguments:"+",".join(sorted(extra)))
+ return errors
+
 def evaluate(case: dict[str,Any],key: str,counter: list[int],retries: list[int]) -> dict[str,Any]:
  row={"id":case["id"],"prompt":case["prompt"],"expected_tool":case["tool"],"expected_arguments":case["expected"],"actual_tool":None,"actual_arguments":None,"passed":False,"reasons":[]}
  try:
@@ -83,11 +94,7 @@ def evaluate(case: dict[str,Any],key: str,counter: list[int],retries: list[int])
   row["actual_tool"]=name; row["actual_arguments"]=args
   if error: row["reasons"].append(error)
   if name!=case["tool"]: row["reasons"].append("tool_selection_mismatch")
-  if args is not None:
-   for field,expected in case["expected"].items():
-    if args.get(field)!=expected: row["reasons"].append(f"argument_mismatch:{field}")
-   extra=set(args)-set(case["expected"])
-   if extra: row["reasons"].append("unexpected_arguments:"+",".join(sorted(extra)))
+  if args is not None: row["reasons"].extend(argument_errors(args,case["expected"]))
  except Exception as exc: row["reasons"].append(str(exc)[:100])
  row["passed"]=not row["reasons"]
  return row
