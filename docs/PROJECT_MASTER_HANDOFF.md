@@ -2609,3 +2609,14 @@ Additional constraints:
 - The first-version workflow is limited to selecting the existing Property and its participating registered owners, selecting/registering the developer (Person or Organization/company), entering the two agreed percentages, optionally entering the total بلاعوض amount, and optionally adding notes/document.
 - This is a documentation consistency correction, not an additional product decision or implementation authorization.
 - The corrected design document was fetched after writing and its simplified sections were checked.
+
+
+### 2026-12-20 — Owner decision: pause DevelopmentPartnership / construction partnership work
+
+- **Contributor/agent:** ChatGPT.
+- **Owner decision:** Stop work on «مشارکت در ساخت» and remove it from the active project workstream. Do not continue designing, refining, implementing, or asking follow-up questions about this feature unless the Owner explicitly brings it back.
+- **Scope of pause:** This is a project-priority/scope decision. It does not delete or invalidate the historical discussion, but the partnership design document and its proposed fields/workflow must not be treated as an active requirement, approved implementation target, or next step.
+- **Documentation handling:** Keep the existing partnership design document as historical reference for traceability. The canonical domain draft remains subject to its normal review status; this pause does not approve any new canonical entity or schema.
+- **Next focus:** Return to the main HOSSEINI REAL ESTATE product scope and the active priorities already recorded in this Master Handoff. Before proposing the next task, consult the existing roadmap/open items and choose the next genuinely useful core-product step; do not substitute another speculative feature.
+- **Not done:** No code, UI, API, backend, database/schema/migration, protected DB/backup, workflow, secret, APK/IPA, release, deployment, merge, or PR was changed or executed.
+- **Verification:** Re-fetch this Master Handoff and verify this pause decision is present.
