@@ -11,13 +11,20 @@ abstract final class LaunchTiming {
   static const fadeOut = Duration(milliseconds: 280);
 }
 
+typedef LaunchImagePrecache = Future<void> Function(
+  ImageProvider<Object> provider,
+  BuildContext context,
+);
+
 class LaunchScreen extends StatefulWidget {
   const LaunchScreen({
     super.key,
     this.duration = LaunchTiming.total,
+    this.precache,
   });
 
   final Duration duration;
+  final LaunchImagePrecache? precache;
 
   @override
   State<LaunchScreen> createState() => _LaunchScreenState();
@@ -46,7 +53,10 @@ class _LaunchScreenState extends State<LaunchScreen>
     _reducedMotion = media.disableAnimations || media.accessibleNavigation;
 
     // Preload before starting the logo animation so the mascot never pops in.
-    precacheImage(const AssetImage('logo.png'), context).then((_) {
+    final logoProvider = const AssetImage('logo.png');
+    final preload = widget.precache ??
+        (provider, imageContext) => precacheImage(provider, imageContext);
+    preload(logoProvider, context).then((_) {
       if (!mounted) return;
       setState(() => _ready = true);
       if (_reducedMotion) {
