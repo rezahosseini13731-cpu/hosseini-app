@@ -2600,3 +2600,12 @@ Additional constraints:
 - **Not done:** No code, UI, API, backend, database/schema/migration, protected DB/backup, workflow, secret, APK/IPA, release, deployment, merge, or PR was changed or executed. No tests or CI were run.
 - **Resulting project status:** First-version DevelopmentPartnership business scope is documented at a deliberately simple level; implementation remains unauthorized.
 - **Exact next step:** Use this concise scope as the basis for future work. Do not ask further allocation/lifecycle questions unless an actual blocker appears.
+
+
+#### Scope consistency correction — 2026-12-20
+
+- The detailed lifecycle and document/signature workflow formerly described in Sections 7–9 of the partnership proposal were simplified so they no longer contradict the Owner-approved first-version boundary.
+- First version: optional agreement attachment and notes only; no signature verification, complex document versioning, approval routing, or detailed lifecycle enum.
+- The first-version workflow is limited to selecting the existing Property and its participating registered owners, selecting/registering the developer (Person or Organization/company), entering the two agreed percentages, optionally entering the total بلاعوض amount, and optionally adding notes/document.
+- This is a documentation consistency correction, not an additional product decision or implementation authorization.
+- The corrected design document was fetched after writing and its simplified sections were checked.
