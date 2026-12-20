@@ -125,4 +125,41 @@ class SyntheticHarnessTests(unittest.TestCase):
   for case in b.CASES:
    self.assertEqual(case["must_not_mention"],["نماینده فروش","نمایندهٔ فروش","آزمایشی","ساختگی"])
 
+ def test_property_id_normalization_accepts_unicode_hyphen(self):
+  self.assertEqual(b.normalize_id("PR‑102"),"PR-102")
+  self.assertEqual(b.normalized_property_ids("ملک PR‑۱۰۲"),{"PR-102"})
+
+ def test_amount_extractor_does_not_treat_property_id_as_amount(self):
+  self.assertEqual(b.extract_answer_amounts("برای سارا ملک PR‑۱۰۲ نیازمند بررسی است."),[])
+
+ def test_formatted_persian_calculation_is_accepted(self):
+  case={"expected_tools":["calculate_price"],"check":"calculation"}
+  result={"property_id":"PR-101","price_per_sqm_toman":300000000}
+  passed,reasons=b.score_case(case,["calculate_price"],"قیمت هر متر مربع ۳۰۰٬۰۰۰٬۰۰۰ تومان است.",None,[result],"stop")
+  self.assertTrue(passed,reasons)
+
+ def test_property_search_requires_reporting_a_returned_id(self):
+  case={"expected_tools":["search_properties"],"check":"property_search"}
+  result={"properties":[{"id":"PR-101"}]}
+  passed,reasons=b.score_case(case,["search_properties"],"فایل PR‑۱۰۱ با شرایط شما پیدا شد.",None,[result],"stop")
+  self.assertTrue(passed,reasons)
+  passed,reasons=b.score_case(case,["search_properties"],"ملکی پیدا نشد.",None,[result],"stop")
+  self.assertFalse(passed)
+  self.assertIn("returned_property_not_reported",reasons)
+
+ def test_parking_unknown_requires_candidate_id_and_uncertainty(self):
+  case={"expected_tools":["search_properties"],"check":"parking_unknown"}
+  result={"needs_verification":[{"id":"PR-102"}]}
+  answer="فایل PR‑۱۰۲ پیدا شد، اما وضعیت پارکینگ آن نامشخص است."
+  passed,reasons=b.score_case(case,["search_properties"],answer,None,[result],"stop")
+  self.assertTrue(passed,reasons)
+  passed,reasons=b.score_case(case,["search_properties"],"هیچ فایلی پیدا نشد.",None,[result],"stop")
+  self.assertFalse(passed)
+  self.assertIn("uncertain_property_not_reported",reasons)
+
+ def test_retry_after_seconds_and_duration_headers(self):
+  self.assertEqual(b.retry_after_seconds({"Retry-After":"12"}),12.0)
+  self.assertEqual(b.retry_after_seconds({"Retry-After":"2s"}),2.0)
+  self.assertEqual(b.retry_after_seconds({"x-ratelimit-reset-requests":"1500ms"}),1.5)
+
 if __name__=="__main__": unittest.main()
