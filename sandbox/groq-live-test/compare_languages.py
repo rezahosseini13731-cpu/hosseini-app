@@ -16,7 +16,7 @@ MAX_RETRY_WAIT=90.0
 RESULT_PATH=Path("groq-language-comparison-results.json")
 LAST_REQUEST_AT=0.0
 
-SYSTEM_PROMPT="""You are a real-estate intent-to-tool parser. The user request may be in Persian or English. Invoke exactly one appropriate read-only function; do not answer in prose. Map property types and locations to canonical Persian database values: office=اداری, commercial=تجاری, Vanak=ونک, Jordan=جردن, Sara=سارا. Transaction must be sale or rent. Convert number words accurately: one hundred thirty is 130; صد و سی is 130. Do not invent fields that are not requested. This benchmark evaluates tool arguments, not the final natural-language answer."""
+SYSTEM_PROMPT="""You are a real-estate intent-to-tool parser. The user request may be in Persian or English. Invoke exactly one appropriate read-only function; do not answer in prose. Map property types and locations to canonical Persian database values: office=اداری, commercial=تجاری, Vanak=ونک, Jordan=جردن, Sara=سارا; property number 101=PR-101. Transaction must be sale or rent. Convert number words accurately: one hundred thirty is 130; صد و سی is 130. Do not invent fields that are not requested. This benchmark evaluates tool arguments, not the final natural-language answer."""
 
 TOOLS=[
  {"type":"function","function":{"name":"search_properties","description":"Search synthetic property listings using filters.","parameters":{"type":"object","properties":{"type":{"type":"string"},"location":{"type":"string"},"area_min":{"type":"number"},"area_max":{"type":"number"},"transaction":{"type":"string","enum":["sale","rent"]},"parking_required":{"type":"boolean"}},"additionalProperties":False}}},
