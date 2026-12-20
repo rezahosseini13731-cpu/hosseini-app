@@ -41,7 +41,7 @@ def normalize_tool_arguments(tool_name: str | None, arguments: dict[str, Any]) -
         property_id = normalized.get("property_id")
         if isinstance(property_id, str):
             digits = property_id.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789"))
-            if re.fullmatch(r"\\d+", digits):
+            if re.fullmatch(r"\d+", digits):
                 canonical = f"PR-{int(digits)}"
                 if canonical != property_id:
                     normalized["property_id"] = canonical
