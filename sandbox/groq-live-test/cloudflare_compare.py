@@ -26,8 +26,8 @@ LAST_REQUEST_AT = 0.0
 
 def sanitize_error(raw: str) -> str:
     text = raw[:1200]
-    text = re.sub(r"(?i)(authorization\\s*[:=]\\s*bearer\\s+)\\S+", r"\\1[REDACTED]", text)
-    text = re.sub(r"(?i)(api[_ -]?token|token|secret|account[_ -]?id)(\\s*[:=]\\s*)\\S+", r"\\1\\2[REDACTED]", text)
+    text = re.sub(r"(?i)(authorization\s*[:=]\s*bearer\s+)\S+", r"\1[REDACTED]", text)
+    text = re.sub(r"(?i)(api[_ -]?token|token|secret|account[_ -]?id)(\s*[:=]\s*)\S+", r"\1\2[REDACTED]", text)
     text = re.sub(r"(?i)cf[a-z0-9_]{20,}", "[REDACTED]", text)
     return text[:240]
 
