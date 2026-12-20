@@ -8,11 +8,13 @@ import 'shell/app_shell.dart';
 class HosseiniApp extends StatelessWidget {
   const HosseiniApp({
     super.key,
-    this.launchDuration = LaunchTiming.total,
+    this.initialize,
     this.showLaunch = true,
   });
 
-  final Duration launchDuration;
+  /// Optional asynchronous startup work. Keep network/provider calls out of
+  /// this hook unless separately approved; local app initialization only.
+  final LaunchInitializer? initialize;
   final bool showLaunch;
 
   @override
@@ -31,7 +33,7 @@ class HosseiniApp extends StatelessWidget {
         // and approves a separate dark-mode palette.
         themeMode: ThemeMode.light,
         home: showLaunch
-            ? LaunchScreen(duration: launchDuration)
+            ? LaunchScreen(initialize: initialize)
             : const AppShell(),
       );
 }
