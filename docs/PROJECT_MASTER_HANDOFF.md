@@ -2712,3 +2712,17 @@ Additional constraints:
 - **Additional synthetic-only guardrails:** Worker now normalizes Persian/Arabic-Indic digits before screening Iranian mobile numbers and rejects email patterns. README explicitly states this is not comprehensive PII detection. OpenAI API `store: false` does not disable default abuse-monitoring retention; prompts/responses may be retained up to 30 days. API data is not used for model training unless the customer opts in. See https://developers.openai.com/api/docs/guides/your-data.
 - **No live provider call, API key, account, KV namespace, payment, Worker deployment, APK build, PR merge, release, or production deployment has occurred.**
 - **Next:** complete run #1049, then review the chat UI against the previously approved frosted-glass treatment, re-run CI, and obtain explicit Owner approval before any PR merge, Cloudflare resource provisioning/deployment, or APK dispatch.
+
+
+---
+
+## 25. Final AI chat polish and CI status — 2026-12-20
+
+- CI run #1049 passed all jobs on AI branch head `871c145f6f75e4fa6e6e4b1dc4a45978c9d187ee`: lockfile verification, native scaffolding, static analysis, Flutter regression tests, and isolated mocked-provider Worker tests.
+- The AI chat bubbles and composer were then updated to use the existing `HosseiniGlass` frosted-glass component, honoring the approved HOSSEINI assistant visual direction.
+- Latest AI branch commit: `c0ba9e1fe52d8059edf3052472412f70cfd4209d`.
+- CI run #1050 was queued/in progress at the time of this entry. The Worker test job passed; Flutter lockfile verification was still running. Do not claim run #1050 passed until its full workflow completes.
+- PR #6 remains Draft/Open/mergeable and stacked on PR #5. Its body was refreshed with the test status and API retention caveat.
+- PR #7 remains Draft/Open/mergeable against `main`; it changes only the manual APK workflow allowlist and optional non-secret Worker URL input.
+- No API key, Cloudflare account/KV namespace, live provider call, payment, Worker deployment, APK build, PR merge, release, or production deployment has occurred.
+- Next: finish run #1050; then ask the Owner for explicit approval before merging either PR, provisioning Cloudflare resources/deploying the Worker, or dispatching an APK build.
