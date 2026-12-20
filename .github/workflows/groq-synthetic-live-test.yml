@@ -1,10 +1,8 @@
 name: HOSSEINI AI — Groq Synthetic Live Test
 
 on:
-  pull_request:
-    paths:
-      - 'sandbox/groq-live-test/**'
-      - '.github/workflows/groq-synthetic-live-test.yml'
+  schedule:
+    - cron: '17 3 * * *'
   workflow_dispatch:
     inputs:
       run_live_test:
@@ -35,7 +33,7 @@ jobs:
 
   live-benchmark:
     name: Run bounded Groq API benchmark
-    if: github.event_name == 'workflow_dispatch' && inputs.run_live_test == true
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_live_test == true)
     needs: offline-validation
     runs-on: ubuntu-latest
     timeout-minutes: 10
