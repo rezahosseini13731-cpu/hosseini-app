@@ -1,7 +1,7 @@
 # Independent Groq vs Cloudflare benchmark
 
 ## Scope
-Ten matched Persian/English scenarios (20 prompts per provider) test structured tool selection and arguments: baseline filters, negation/correction, numeric bounds, multi-constraint requests, follow-up context retention, unknown-location preservation, status/type filters, person-name handling, and property calculations.
+Ten matched Persian/English scenarios (20 prompts per provider; 40 API calls total across both providers) test structured tool selection and arguments: baseline filters, negation/correction, numeric bounds, multi-constraint requests, follow-up context retention, unknown-location preservation, status/type filters, person-name handling, and property calculations.
 
 ## Fairness
 Both providers receive identical system instructions, tool schemas, messages, temperature (0), output-token cap, and evaluator. Requests are interleaved by case and language. Provider-specific differences are limited to endpoint, authentication, and model ID. No retries or provider-specific semantic adapters are used.
