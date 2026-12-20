@@ -26,7 +26,7 @@ class ExpandedPairedBenchmarkTests(unittest.TestCase):
             self.assertEqual(len(applied), 1)
 
     def test_known_location_aliases_are_canonicalized(self):
-        for raw, expected in (("Vanak", "ونک"), ("Jordan", "جردن"), ("Park Way", "پارک‌وی"), ("Mahmoudieh", "محمودیه"), ("Saadat Abad", "سعادت‌آباد"), ("وانک", "ونک")):
+        for raw, expected in (("Vanak", "ونک"), ("Jordan", "جردن"), ("Park Way", "پارک‌وی"), ("Mahmoudieh", "محمودیه"), ("Saadat Abad", "سعادت‌آباد"), ("Zomorrodabad", "زُمردآباد"), ("وانک", "ونک")):
             actual, applied = c.normalize_tool_arguments("search_properties", {"location": raw})
             self.assertEqual(actual["location"], expected)
             self.assertEqual(len(applied), 1)
@@ -36,6 +36,16 @@ class ExpandedPairedBenchmarkTests(unittest.TestCase):
             actual, applied = c.normalize_tool_arguments("search_people", {"name": raw})
             self.assertEqual(actual["name"], expected)
             self.assertEqual(len(applied), 1)
+
+    def test_expected_arguments_are_supported_by_tool_schemas(self):
+        schemas = {tool["function"]["name"]: set(tool["function"]["parameters"]["properties"]) for tool in c.TOOLS}
+        for pair in c.PAIRS:
+            for language in ("fa", "en"):
+                case = pair[language]
+                self.assertLessEqual(set(case["expected"]), schemas[case["tool"]], pair["pair"])
+
+    def test_api_call_cap_allows_one_retry_per_prompt(self):
+        self.assertEqual(c.MAX_API_CALLS, 80)
 
     def test_unknown_values_are_not_guessed(self):
         raw = {"location": "Zomorrodabad", "type": "boutique"}
