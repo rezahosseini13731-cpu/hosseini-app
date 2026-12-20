@@ -108,18 +108,25 @@ def execute_tool(name: str,args: dict[str,Any]) -> dict[str,Any]:
  raise ValueError("tool_not_allowlisted")
 
 def sanitize_provider_detail(raw: str) -> str:
+ # Groq normally returns JSON, but proxies/gateways may return plain text or
+ # malformed bodies. Preserve a bounded fallback instead of silently dropping it.
+ text = (raw or "")[:4096]
  try:
-  parsed=json.loads(raw) if raw else {}
+  parsed=json.loads(text) if text else {}
   item=parsed.get("error",parsed) if isinstance(parsed,dict) else {}
   if isinstance(item,dict):
    detail=" | ".join(str(item[k]) for k in ("message","type","code") if item.get(k) is not None)
+   if not detail:
+    detail=json.dumps(item,ensure_ascii=False)
   elif isinstance(item,str): detail=item
-  else: detail=""
- except (ValueError,TypeError): detail=""
+  else: detail=text
+ except (ValueError,TypeError):
+  detail=text
  detail=re.sub(r"(?i)(bearer\s+)\S+",r"\1[REDACTED]",detail)
  detail=re.sub(r"gsk_[A-Za-z0-9_-]+","[REDACTED]",detail)
- detail=re.sub(r"(?i)(api[_-]?key\s*[:=]\s*)[^\s,;]+",r"\1[REDACTED]",detail)
- return " ".join(detail.split())[:300]
+ detail=re.sub(r"(?i)((?:api[_-]?key|authorization)\s*[:=]\s*)[^\s,;]+",r"\1[REDACTED]",detail)
+ detail=re.sub(r"(?i)(bearer\s+)\S+",r"\1[REDACTED]",detail)
+ return " ".join(detail.split())[:500]
 
 
 def api_call(messages: list[dict[str,Any]],key: str,counter: list[int]) -> tuple[dict[str,Any],int]:
@@ -176,7 +183,7 @@ def run_case(case: dict[str,Any],key: str,counter: list[int]) -> dict[str,Any]:
     result=execute_tool(name,args); actual.append(name)
     messages.append({"role":"tool","tool_call_id":call.get("id",""),"name":name,"content":json.dumps(result,ensure_ascii=False)})
   else: raise RuntimeError("tool_round_limit_reached")
- except Exception as exc: error=str(exc)[:100]
+ except Exception as exc: error=str(exc)[:600]
  passed,reasons=score_case(case,actual,final,error)
  return {"id":case["id"],"prompt":case["prompt"],"expected_tools":case["expected_tools"],"actual_tools":actual,"passed":passed,"reasons":reasons,"response":final[:2500],"error":error,"latency_ms":latency,"total_tokens":tokens}
 
