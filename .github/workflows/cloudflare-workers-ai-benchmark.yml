@@ -36,7 +36,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Run offline tests
-        run: python3 -m unittest discover -s sandbox/groq-live-test -p 'test_cloudflare_compare.py' -v
+        run: python3 -m unittest discover -s sandbox/groq-live-test -p 'test_*.py' -v
 
   cloudflare-live:
     name: Run bounded Cloudflare Workers AI comparison
