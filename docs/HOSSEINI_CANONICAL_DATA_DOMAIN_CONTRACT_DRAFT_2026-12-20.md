@@ -333,6 +333,8 @@ Proposed fields:
 
 ### 6.4 DevelopmentPartnership — مشارکت در ساخت
 
+**Detailed design:** See the separate proposal `docs/HOSSEINI_DEVELOPMENT_PARTNERSHIP_DESIGN_2026-12-20.md`. That document expands the proposed parties, allocation plan, obligations, milestones, delivery, lifecycle, documents, access controls, initial scope, and unresolved Owner decisions. It remains a proposal and does not authorize implementation.
+
 **Status: Owner clarification received; domain concept PROPOSED for review. Exact agreement model OPEN.**
 
 A DevelopmentPartnership represents an arrangement in which the existing owner(s) of a property provide the property/land for redevelopment and a developer undertakes or funds construction. In return, the parties agree how the completed project is allocated between the original owner side and the developer side.
