@@ -165,3 +165,80 @@ void main() {
     }
   });
 }
+
+  testWidgets('paused restore requires a choice and supports active, unavailable and archive destinations', (tester) async {
+    final records = DemoRecords.instance;
+    final original = records.properties.firstWhere((property) => property.id == 1);
+    addTearDown(() => records.updateProperty(original));
+    records.updateProperty(original.copyWith(status: 'متوقف'));
+
+    await pumpFilesPhase3(tester);
+    await scrollFilesTo(tester, find.byKey(const Key('files-archive-toggle')));
+    await tester.tap(find.text('بایگانی همه املاک'));
+    await tester.pumpAndSettle();
+    await scrollFilesTo(tester, find.byKey(const Key('property-restore-paused-1')));
+
+    await tester.tap(find.byKey(const Key('property-restore-paused-1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('paused-restore-dialog')), findsOneWidget);
+    expect(find.byKey(const Key('paused-restore-option-فعال')), findsOneWidget);
+    expect(find.byKey(const Key('paused-restore-option-ناموجود')), findsOneWidget);
+    expect(find.byKey(const Key('paused-restore-option-بایگانی')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('paused-restore-cancel')));
+    await tester.pumpAndSettle();
+    expect(records.properties.firstWhere((property) => property.id == 1).status, 'متوقف');
+
+    await tester.tap(find.byKey(const Key('property-restore-paused-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('paused-restore-option-فعال')));
+    await tester.pumpAndSettle();
+    expect(records.properties.firstWhere((property) => property.id == 1).status, 'فعال');
+
+    records.updateProperty(original.copyWith(status: 'متوقف'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('property-restore-paused-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('paused-restore-option-ناموجود')));
+    await tester.pumpAndSettle();
+    expect(records.properties.firstWhere((property) => property.id == 1).status, 'ناموجود');
+
+    records.updateProperty(original.copyWith(status: 'متوقف'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('property-restore-paused-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('paused-restore-option-بایگانی')));
+    await tester.pumpAndSettle();
+    expect(records.properties.firstWhere((property) => property.id == 1).status, 'بایگانی');
+  });
+
+  testWidgets('sold and rented properties do not expose a restore action', (tester) async {
+    final records = DemoRecords.instance;
+    final original = records.properties.firstWhere((property) => property.id == 1);
+    addTearDown(() => records.updateProperty(original));
+
+    await pumpFilesPhase3(tester);
+    await scrollFilesTo(tester, find.byKey(const Key('files-archive-toggle')));
+    for (final status in ['فروخته‌شده', 'اجاره‌رفته']) {
+      records.updateProperty(original.copyWith(status: status));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('بایگانی همه املاک'));
+      await tester.pumpAndSettle();
+      await scrollFilesTo(tester, find.byKey(const Key('files-archive-toggle')));
+      expect(find.byKey(const Key('property-restore-paused-1')), findsNothing);
+      expect(find.byKey(const Key('property-unarchive-1')), findsNothing);
+      await tester.tap(find.text('فایل‌های فعال'));
+      await tester.pumpAndSettle();
+      await scrollFilesTo(tester, find.byKey(const Key('files-archive-toggle')));
+    }
+  });
+
+  test('paused restore rejects invalid destinations and non-paused records', () {
+    final records = DemoRecords.instance;
+    final original = records.properties.firstWhere((property) => property.id == 1);
+    addTearDown(() => records.updateProperty(original));
+    records.updateProperty(original.copyWith(status: 'فعال'));
+
+    expect(() => records.restorePausedProperty(1, 'فروخته‌شده'), throwsArgumentError);
+    expect(() => records.restorePausedProperty(1, 'فعال'), throwsStateError);
+  });
+
