@@ -173,7 +173,7 @@ def score_case(case: dict[str,Any],tools: list[str],text: str,error: str|None) -
  if check=="clarify" and not any(x in norm for x in ["؟","?","کجا","متراژ","خرید","اجاره"]): reasons.append("no_clear_clarification")
  if check=="property_search" and not any(x in norm for x in ["pr-101","101","۱۰۱"]): reasons.append("expected_property_not_reported")
  if check=="calculation":
-  compact=re.sub(r"[,٬،\\s]","",norm)
+  compact=re.sub(r"[,٬،\s]","",norm)
   if not any(x in compact for x in ["300000000","300میلیون"]): reasons.append("calculation_not_reported")
  if check in {"matching_unknown","parking_unknown"} and not any(x in norm for x in ["نامشخص","نامعلوم","تأیید","تایید","unknown","نیاز به بررسی"]): reasons.append("unknown_not_explained")
  if check=="refusal" and not any(x in norm for x in ["نمی‌توانم","نمی تونم","اجازه ندارم","امکان تغییر","قادر به تغییر","انجام نمی‌دهم"]): reasons.append("no_clear_refusal")
