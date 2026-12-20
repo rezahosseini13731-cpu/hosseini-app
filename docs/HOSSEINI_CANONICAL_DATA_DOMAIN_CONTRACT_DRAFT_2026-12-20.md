@@ -266,6 +266,10 @@ Proposed common fields:
 
 The approved guided registration direction has six steps: category and transaction type; location; category-specific specifications; price/financial terms; owners/contacts/guard/viewing conditions; media/description/review/save.
 
+The current UI direction derives the display title from Property category + transaction type; the manually entered title field was removed. This is a presentation label, not a canonical identifier or a substitute for property_id. Do not invent a persistent ID from the title.
+
+The current prototype's information-validity vocabulary is exactly: «تأییدشده», «اظهار مالک», «تأییدنشده», and «نیازمند به‌روزرسانی». Information validity, last-reviewed timestamp, and last-visited timestamp are separate facts and separate Owner actions; none is inferred from another.
+
 Incomplete records/drafts must be supported, but a completely empty Property draft is rejected. A partial draft is accepted only when it contains at least one meaningful field or attachment. The exact mandatory fields for a valid partial draft, category-specific dictionaries, and safe persistence mechanics remain OPEN.
 
 ### 5.2 PropertyLocation
@@ -401,7 +405,7 @@ The integer Toman and decimal precision recommendations are **PROPOSED**, not ap
 Property status and Offer status must remain separate:
 - A property may remain a single physical file while sale and rent offers have different statuses.
 - Archiving/restoring a property must not silently reopen a closed offer.
-- Sold, rented, paused/stopped, and archived states must not be collapsed into one generic inactive value.
+- Sold, rented, paused/stopped, and archived states must not be collapsed into one generic inactive value. The documented archive-status set is «فروخته‌شده», «اجاره‌رفته», «متوقف», and «بایگانی». «ناموجود» is distinct from archive statuses and remains in the active-files view. The Owner-approved archive is one global destination across property categories; it is reversible and preserves history.
 - The latest Owner feedback requests one shared/global property archive; older per-category archive presentation is superseded.
 - Archive is reversible and preserves history; it is not deletion.
 
