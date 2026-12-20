@@ -2699,3 +2699,16 @@ Additional constraints:
 3. Only after approval, provision the free test runtime and secrets, deploy the synthetic-only Worker, then separately request approval to build the APK with its HTTPS endpoint.
 4. Perform the first live model call only after the Owner funds/activates the API account. Use synthetic Persian prompts and verify actual usage/cost.
 5. WP1-P remains a mandatory gate before real data or customer-facing AI.
+
+
+---
+
+## 24. Synthetic AI test-lane verification update — 2026-12-20
+
+- **Latest AI branch head:** `871c145f6f75e4fa6e6e4b1dc4a45978c9d187ee` on `work/hosseini-ai-test-lane-20261220`; PR #6 remains Draft/Open and mergeable, based on PR #5.
+- **Worker tests:** isolated mocked-provider Worker job passed in CI run #1049. This does not test live model connectivity and incurs no API charge.
+- **Flutter CI:** run #1049 was still in progress at the time of this entry. Do not mark the full branch green until its lockfile, scaffolding, static analysis, and regression-test steps complete successfully.
+- **Earlier failure context:** run #1040 failed because the pre-existing UI smoke test expected one `پیگیری‌ها` label while the page intentionally renders both the AppBar title and section heading. The same assertion failed on PR #5 base run #1037. The test was corrected to assert the keyed follow-up screen and both visible headings. Later runs were cancelled by newer pushes; run #1049 is the current verification attempt.
+- **Additional synthetic-only guardrails:** Worker now normalizes Persian/Arabic-Indic digits before screening Iranian mobile numbers and rejects email patterns. README explicitly states this is not comprehensive PII detection. OpenAI API `store: false` does not disable default abuse-monitoring retention; prompts/responses may be retained up to 30 days. API data is not used for model training unless the customer opts in. See https://developers.openai.com/api/docs/guides/your-data.
+- **No live provider call, API key, account, KV namespace, payment, Worker deployment, APK build, PR merge, release, or production deployment has occurred.**
+- **Next:** complete run #1049, then review the chat UI against the previously approved frosted-glass treatment, re-run CI, and obtain explicit Owner approval before any PR merge, Cloudflare resource provisioning/deployment, or APK dispatch.
