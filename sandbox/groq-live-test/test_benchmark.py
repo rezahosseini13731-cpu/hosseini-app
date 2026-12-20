@@ -62,7 +62,7 @@ class SyntheticHarnessTests(unittest.TestCase):
   self.assertEqual(req.get_header("Content-type"),"application/json")
  def test_request_pacing_respects_minimum_interval(self):
   state=[]
-  with patch.object(b.time,"monotonic",side_effect=[100.0,105.0,107.0]), patch.object(b.time,"sleep") as sleep:
+  with patch.object(b.time,"monotonic",side_effect=[100.0,100.0,105.0,107.0]), patch.object(b.time,"sleep") as sleep:
    b.wait_for_request_slot(state)
    b.wait_for_request_slot(state)
   sleep.assert_called_once_with(2.0)
