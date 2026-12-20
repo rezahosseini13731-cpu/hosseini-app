@@ -167,7 +167,11 @@ void main() {
     expect(find.byKey(const ValueKey<String>('launch-logo-opacity')), findsNothing);
 
     precacheReady.complete();
+    // Flush the precache completion and advance through the logo's fade-in.
+    // A single zero-duration pump can assert before the scheduled frame is
+    // committed on the CI fake clock.
     await tester.pump();
+    await tester.pump(LaunchTiming.fadeIn);
     expect(find.byKey(const ValueKey<String>('launch-logo-opacity')), findsOneWidget);
   });
 }
