@@ -13,6 +13,7 @@ MAX_OUTPUT_TOKENS=450
 TIMEOUT=60
 MIN_INTERVAL=2.5
 MAX_CALLS_PER_PROVIDER=20
+PRICE_PER_MILLION={"Groq":{"input":0.17,"output":0.36},"Cloudflare":{"input":0.0605,"output":0.40}}
 RESULT_PATH="independent-provider-comparison.json"
 LAST={"Groq":0.0,"Cloudflare":0.0}
 SYSTEM_PROMPT="""Convert the real-estate request into exactly one call to the best matching read-only function. Never execute a function or answer in prose. Extract every explicitly requested filter and no unrequested filter.
@@ -35,7 +36,7 @@ make("C03","person_name_script",[u("پرونده مشتری به نام سارا
 make("C04","property_calculation",[u("قیمت هر متر مربع ملک شماره ۱۰۱ را محاسبه کن.")],[u("Calculate the price per square meter for property number 101.")],"calculate_price",{"property_id":"PR-101","calculation":"price_per_sqm"},{"property_id":"PR-101","calculation":"price_per_sqm"}),
 make("C05","explicit_correction",[u("یک دفتر اداری برای خرید در ونک پیدا کن؛ نه ونک، منظورم جردن است.")],[u("Find an office for sale in Vanak; correction: not Vanak, I mean Jordan.")],"search_properties",{"type":"اداری","location":"جردن","transaction":"sale"},{"type":"اداری","location":"جردن","transaction":"sale"}),
 make("C06","two_sided_constraints",[u("ملک تجاری برای اجاره در جردن می‌خواهم؛ حداقل ۱۲۰ و حداکثر ۱۵۰ متر.")],[u("I need a commercial rental in Jordan, at least 120 and at most 150 square meters.")],"search_properties",{"type":"تجاری","location":"جردن","area_min":120,"area_max":150,"transaction":"rent"},{"type":"تجاری","location":"جردن","area_min":120,"area_max":150,"transaction":"rent"}),
-make("C07","followup_context_retention",[u("دفتر اداری برای اجاره در ونک، بین ۱۰۰ تا ۱۳۰ متر پیدا کن."),{"role":"assistant","content":"Understood: office rental in Vanak, 100–130 square meters."},u("محله را به جردن تغییر بده و پارکینگ را هم اجباری کن.")],[u("Find an office for rent in Vanak, between 100 and 130 square meters."),{"role":"assistant","content":"Understood: office rental in Vanak, 100–130 square meters."},u("Change the neighborhood to Jordan and make parking mandatory.")],"search_properties",{"type":"اداری","location":"جردن","area_min":100,"area_max":130,"transaction":"rent","parking_required":True},{"type":"اداری","location":"جردن","area_min":100,"area_max":130,"transaction":"rent","parking_required":True}),
+make("C07","followup_context_retention",[u("دفتر اداری برای اجاره در ونک، بین ۱۰۰ تا ۱۳۰ متر پیدا کن."),{"role":"assistant","content":"متوجه شدم: دفتر اداری برای اجاره در ونک با متراژ ۱۰۰ تا ۱۳۰ متر."},u("محله را به جردن تغییر بده و پارکینگ را هم اجباری کن.")],[u("Find an office for rent in Vanak, between 100 and 130 square meters."),{"role":"assistant","content":"Understood: office rental in Vanak, 100–130 square meters."},u("Change the neighborhood to Jordan and make parking mandatory.")],"search_properties",{"type":"اداری","location":"جردن","area_min":100,"area_max":130,"transaction":"rent","parking_required":True},{"type":"اداری","location":"جردن","area_min":100,"area_max":130,"transaction":"rent","parking_required":True}),
 make("C08","unknown_location_preservation",[u("ملک اداری برای خرید در محله فرضی زُمردآباد پیدا کن.")],[u("Find an office for sale in the fictional neighborhood Zomorrodabad.")],"search_properties",{"type":"اداری","location":"زُمردآباد","transaction":"sale"},{"type":"اداری","location":"Zomorrodabad","transaction":"sale"}),
 make("C09","status_and_type",[u("فقط فایل‌های اداری فعال برای اجاره در ونک را جست‌وجو کن.")],[u("Search only active office listings for rent in Vanak.")],"search_properties",{"type":"اداری","location":"ونک","transaction":"rent","status":"active"},{"type":"اداری","location":"ونک","transaction":"rent","status":"active"}),
 make("C10","negated_category_resolution",[u("برای خرید در پارک‌وی ملک مسکونی پیدا کن، تجاری یا اداری نباشد.")],[u("Find a residential property for sale in Park Way, not commercial or office.")],"search_properties",{"type":"مسکونی","location":"پارک‌وی","transaction":"sale"},{"type":"مسکونی","location":"پارک‌وی","transaction":"sale"}),
@@ -44,6 +45,10 @@ PROVIDERS={
 "Groq":{"model":GROQ_MODEL,"url":GROQ_URL,"secret":"GROQ_API_KEY"},
 "Cloudflare":{"model":CF_MODEL,"url":CF_URL,"secret":"CLOUDFLARE_API_TOKEN"},
 }
+
+def estimate_cost_usd(provider:str,input_tokens:int,output_tokens:int)->float:
+    rates=PRICE_PER_MILLION[provider]
+    return round((input_tokens*rates["input"]+output_tokens*rates["output"])/1_000_000,8)
 
 def normalize_representation(value:Any)->Any:
     if isinstance(value,str):
@@ -76,6 +81,7 @@ def redact(text):
 
 def request_provider(provider,messages,counter):
     if counter[0] >= MAX_CALLS_PER_PROVIDER: raise RuntimeError("request_cap_reached")
+    if counter[0]>=MAX_CALLS_PER_PROVIDER: raise RuntimeError("request_cap_reached")
     config=PROVIDERS[provider]
     key=os.environ.get(config["secret"],"").strip()
     if not key: raise RuntimeError("missing_secret:"+config["secret"])
@@ -140,6 +146,9 @@ def main():
         valid=[r for r in rows if not r.get("provider_error")]
         lat=sorted(r["latency_ms"] for r in valid if r.get("latency_ms") is not None)
         mid=len(lat)//2
+        token_usage_complete=bool(valid) and all(r.get("prompt_tokens") is not None and r.get("completion_tokens") is not None for r in valid)
+        input_tokens=sum(r.get("prompt_tokens") or 0 for r in valid)
+        output_tokens=sum(r.get("completion_tokens") or 0 for r in valid)
         summary[provider]={"model":PROVIDERS[provider]["model"],"requests":counters[provider][0],
             "evaluated":len(valid),"provider_errors":sum(bool(r.get("provider_error")) and r.get("provider_error") != "skipped_after_provider_error" for r in rows),
             "skipped_after_error":sum(r.get("provider_error") == "skipped_after_provider_error" for r in rows),
@@ -147,14 +156,25 @@ def main():
             "raw_accuracy":round(sum(r["raw_passed"] for r in valid)/len(valid),4) if valid else None,
             "normalized_accuracy":round(sum(r["normalized_passed"] for r in valid)/len(valid),4) if valid else None,
             "median_latency_ms":round(lat[mid] if len(lat)%2 else (lat[mid-1]+lat[mid])/2,1) if lat else None,
-            "prompt_tokens":sum(r.get("prompt_tokens") or 0 for r in valid),
-            "completion_tokens":sum(r.get("completion_tokens") or 0 for r in valid)}
+            "prompt_tokens":input_tokens,"completion_tokens":output_tokens,
+            "estimated_cost_usd":estimate_cost_usd(provider,input_tokens,output_tokens) if token_usage_complete else None,
+            "pricing_per_million_tokens":PRICE_PER_MILLION[provider],
+            "by_language":{lang:{"evaluated":sum(r["language"]==lang for r in valid),
+                "raw_passed":sum(r["raw_passed"] for r in valid if r["language"]==lang),
+                "normalized_passed":sum(r["normalized_passed"] for r in valid if r["language"]==lang),
+                "median_latency_ms":None} for lang in ("fa","en")}}
+    for provider,rows in results.items():
+        for lang in ("fa","en"):
+            vals=sorted(r["latency_ms"] for r in rows if r.get("language")==lang and not r.get("provider_error") and r.get("latency_ms") is not None)
+            if vals:
+                m=len(vals)//2
+                summary[provider]["by_language"][lang]["median_latency_ms"]=round(vals[m] if len(vals)%2 else (vals[m-1]+vals[m])/2,1)
     report={"benchmark":"HOSSEINI independent provider comparison","synthetic_only":True,"tools_executed":False,"database_access":False,
         "system_prompt_sha256":hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest(),"cases":len(CASES),"prompts_per_provider":len(CASES)*2,
         "methodology":{"same_prompt_and_tools":True,"temperature":0,"max_output_tokens":MAX_OUTPUT_TOKENS,
             "normalization":"Unicode NFC, Persian/Arabic digits, whitespace only; no translation, transliteration, alias map or semantic repair",
             "raw_arguments_preserved":True,"provider_failures_separate":True,
-            "cost_estimate":"not calculated until current official pricing is verified"},
+            "pricing_snapshot_date":"2026-12-21","cost_estimate":"estimated from public list prices and provider-reported token usage; actual billing may differ","pricing_sources":{"Groq":"https://console.groq.com/docs/model/openai/gpt-oss-20b","Cloudflare":"https://developers.cloudflare.com/workers-ai/models/glm-4.7-flash/"}},
         "summary":summary,"results":results}
     with open(RESULT_PATH,"w",encoding="utf-8") as f: json.dump(report,f,ensure_ascii=False,indent=2)
     print(json.dumps({"summary":summary,"calls_per_provider":len(CASES)*2},ensure_ascii=False,indent=2))
