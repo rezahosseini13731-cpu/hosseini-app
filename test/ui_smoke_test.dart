@@ -347,6 +347,8 @@ void main() {
     );
     final property = store.properties.first;
     store.updateProperty(property.copyWith(status: 'فروخته‌شده'));
+    final saleOffer = store.offersFor(property.id).single;
+    store.updateOffer(saleOffer.copyWith(status: 'فروخته‌شده'));
 
     await tester.pumpWidget(MaterialApp(
       home: Directionality(
@@ -358,7 +360,7 @@ void main() {
     final categoryTile = find.byKey(const Key('files-category-اداری'));
     await tester.ensureVisible(categoryTile);
     expect(categoryTile, findsOneWidget);
-    final archiveToggleLabel = find.text('بایگانی همه املاک');
+    final archiveToggleLabel = find.text('بایگانی پیشنهادها');
     await tester.ensureVisible(archiveToggleLabel);
     await tester.tap(archiveToggleLabel);
     await tester.pumpAndSettle();
