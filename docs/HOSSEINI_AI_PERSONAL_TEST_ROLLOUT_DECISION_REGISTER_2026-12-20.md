@@ -167,3 +167,44 @@ Each item requires its own explicit approval and a scoped implementation plan.
 5. After live-test approval, implement only the isolated server-side provider adapter and synthetic tools. Keep production database and customer access disconnected.
 
 **Current state:** planning and documentation only. No live AI assistant is active yet.
+
+## 12. Preliminary official provider and GitHub Actions review (2026-12-20)
+
+This is a documentation-only public-source review. No account was created, no terms were accepted, no key was generated, no billing was enabled, and no provider API request was sent.
+
+### Google Gemini API
+
+- The current pricing page describes the Free tier as limited access to selected models with free input/output tokens, but states that submitted content may be used to improve Google's products. The Paid tier says content is not used to improve products. This makes the Free tier suitable only for synthetic benchmark prompts, not real HOSSEINI business records.
+- Google says Gemini API rate limits vary by model, project, and usage tier; RPM, input TPM, and RPD are relevant dimensions. Exact current limits must be checked in the account's AI Studio dashboard and are not guaranteed.
+- The Additional Terms state that only Paid Services may be used when making API Clients available to users in the EEA, Switzerland, or UK. If the HOSSEINI API client is used/made available in those regions, do not assume the unpaid tier is eligible; confirm the applicable terms before any live test.
+- Logging defaults differ by API and project creation date. For supported calls in billing-enabled projects, logs may contain the request-to-response exchange and have a default maximum retention of 55 days (with shorter configurable windows). Avoid contributing logs/datasets for improvement, and keep the benchmark synthetic regardless.
+- Current sources: Gemini API pricing, rate limits, Additional Terms, and data logging/sharing policy (links are in the research handoff below).
+
+### Groq API
+
+- Groq documents model-specific Free Plan Limits and organization-level quotas. The published table currently lists, for example, `openai/gpt-oss-20b` and `qwen/qwen3.8-27b` at 10 RPM, 100 RPD, 8K TPM, and 200K TPD. These are published reference limits, not a guarantee for this account; check the actual Console limits before use.
+- Both models currently appear in Groq's tool-use documentation. Groq's Structured Outputs documentation lists both for strict JSON-schema output, but explicitly says Structured Outputs and tool use cannot currently be used together in the same request. The test harness must therefore compare the tool-call path and strict-schema path separately, or use ordinary tool calling with application-side schema validation.
+- Groq says inference customer data is not retained by default, but inputs/outputs may be temporarily logged for reliability or abuse monitoring for up to 30 days; Zero Data Retention can be enabled in Data Controls. The documented data location for retained customer data is US GCP buckets.
+- The Groq Services Agreement is developer/business-oriented, not consumer use. Review the agreement and account eligibility before accepting it or making a live call.
+- Current sources: Groq rate limits, data controls, services agreement, tool-use overview, and Structured Outputs documentation.
+
+### GitHub Actions
+
+- GitHub-hosted jobs run on a newly provisioned VM/container; the runner is decommissioned when the job ends. It is suitable for finite CI and benchmark jobs, not as a persistent HOSSEINI API host.
+- Public repository standard runner usage and private repository included compute/billing differ. For private repositories, included compute/storage is plan-dependent and overages may be billed. Check the repository/account's actual allowance before adding recurring benchmark jobs.
+- Keep provider secrets out of untrusted pull-request workflows and logs. A future benchmark workflow must be manual/controlled, bounded, synthetic-only, least-privilege, and must not publish prompt bodies or credentials in artifacts.
+
+### Preliminary comparison (not a provider selection)
+
+| Dimension | Gemini API Free | Groq Free |
+|---|---|---|
+| Availability | Selected models; eligibility can depend on account/project and EEA API-client terms | Model-specific Free Plan Limits; account Console is authoritative |
+| Data use/retention | Unpaid-tier content may be used to improve Google products; avoid sensitive data | Inference not retained by default; exceptional reliability/abuse logs may last up to 30 days; ZDR control documented |
+| Rate limits | Per project/model/tier; exact values in AI Studio | Organization/model-specific RPM/RPD/TPM/TPD |
+| Tooling | Function calling and structured outputs require a model-by-model capability check | Tool calling available; strict Structured Outputs currently cannot be combined with tool use in one request |
+| Cost | Free only for eligible selected models/quotas; paid pricing depends on model | Free quotas then model-specific token pricing; no cost estimate until model and expected usage are fixed |
+| Current decision | Keep as a candidate for synthetic-only benchmark; EEA terms are a potential blocker for free API-client use | Keep as a candidate for synthetic-only benchmark; check exact account quotas and agreement before live use |
+
+### Updated next step
+
+Prepare the synthetic Persian benchmark and exact candidate model shortlist using current official capability tables. Do not create accounts, accept terms, add payment methods, create keys, or send live requests until the Owner explicitly approves a bounded test. No provider is selected by this preliminary research.
