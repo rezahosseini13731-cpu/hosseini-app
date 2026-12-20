@@ -82,5 +82,6 @@ class PairedLanguageBenchmarkTests(unittest.TestCase):
   self.assertIn("bad_request",detail)
   self.assertIn("[REDACTED]",detail)
   self.assertNotIn("abcdefghijk12345",detail)
+  exc.close()
 
 if __name__=="__main__": unittest.main()
