@@ -18,7 +18,7 @@ This is a **Development Partnership project/agreement**, not:
 
 The partnership file must link to the original Property record while keeping original title ownership and contractual rights in the future project strictly separate.
 
-The Owner's 60% owner-side / 40% developer-side example is illustrative only. It is never a default, recommendation, or legal rule.
+The Owner clarified that negotiated percentage allocation is the customary primary commercial arrangement and generally favors the original owner side. The 60% owner-side / 40% developer-side example is illustrative only, not a default, recommendation, guaranteed market rule, or legal rule. A separate negotiated بلاعوض payment from developer to owner(s) may also be part of the deal.
 
 ## 2. Domain boundary and relationship map
 
@@ -68,21 +68,39 @@ One Property may have more than one partnership over its lifetime (for example, 
 
 ## 4. Agreement terms and allocation plan
 
-### 4.1 Allocation must have an explicit basis
+### 4.1 Percentage allocation — the customary primary arrangement
 
-A percentage without a declared basis is ambiguous. The agreement must identify what is being divided. Candidate bases include:
-- share of total constructed floor area;
-- specified completed units;
-- agreed monetary/value share;
-- another explicitly described contractual basis.
+The Owner clarified that the customary commercial arrangement is a negotiated percentage split of the completed project's agreed outcome, generally favoring the original owner side. For example, an agreement might allocate 60% to the original owner side and 40% to the developer side. This is an example only: the app must not hard-code 60/40, present it as a guaranteed market rule, or recommend a ratio without project-specific evidence.
 
-These are examples, not a closed or legally validated list. “60%” must never be interpreted automatically as 60% of floor area or 60% of units.
+The partnership file should therefore make the percentage allocation the primary summary:
+- owner-side percentage;
+- developer-side percentage;
+- confirmation that the percentages refer to the parties' agreed share of the completed project/outcome;
+- allocation notes or attached agreement clause defining precisely what is included/excluded.
 
-The design should support two complementary representations:
-1. **High-level allocation summary** — e.g. owner side 60%, developer side 40%, with basis explicitly displayed.
-2. **Detailed allocation schedule** — named units, floors, areas, storage, parking, or other entitlements when the agreement defines them.
+Where the contract specifies unit-by-unit or area-by-area entitlements, the file should also support a detailed allocation schedule (units, floors, areas, parking, storage, or other entitlements). Do not assume the percentage automatically means a specific number of units or a specific floor-area measure unless the agreement says so.
 
-The summary and detailed schedule must be reconciled only where the contract makes them comparable. Do not force a numeric reconciliation between unlike bases (for example, value percentage versus unit count).
+### 4.2 بلاعوض — separate cash consideration
+
+The Owner also clarified that a negotiated amount called «بلاعوض» may be paid by the developer to the original owner(s), in addition to the agreed percentage allocation.
+
+Record this as a separate monetary term, not as an ownership share and not automatically as a deduction from either party's percentage:
+- total agreed amount and currency/unit;
+- payer (developer party);
+- recipient owner(s), including each recipient's amount/share if agreed;
+- payment timing or installment schedule;
+- due dates, paid amounts, outstanding balance, and payment evidence/receipt references where the office chooses to track them;
+- whether the agreement explicitly treats the amount as separate from, included in, or offset against another obligation.
+
+Do not assume بلاعوض is always paid once, immediately, equally to all owners, or in addition to the percentage if the actual contract states otherwise. Its exact meaning and treatment must follow the written agreement and remain reviewable.
+
+### 4.3 Detailed schedule and validation
+
+The percentage summary and detailed schedule are related but distinct. Validate their consistency only where the agreement defines a comparable relationship. If the agreement allocates named units, prevent accidental duplicate assignment unless shared entitlement is explicitly recorded. If it defines areas, preserve the stated measurement unit and method.
+
+For a common percentage whole, validate the total against the agreed 100% (or another explicitly stated total); show missing remainder as incomplete and never auto-normalize. The owner-side percentage must remain distinct from the split among individual original owners. Unknown values stay unknown.
+
+If the agreement uses an unusual alternative basis (such as monetary value or a separately negotiated entitlement), record that basis explicitly rather than forcing it into the customary percentage model.
 
 ### 4.2 Validation principles
 
@@ -108,6 +126,8 @@ The detailed schedule may eventually need:
 Whether these are structured fields or attached schedule documents is OPEN. Avoid premature unit modelling until the Owner confirms the real workflow and the agreement formats used in the office.
 
 ## 5. Obligations, costs, and responsibilities
+
+Most commercial and construction conditions are negotiated case by case. The app should provide a small set of useful structured fields for comparison and reminders, while allowing agreement-specific clauses, exceptions, and custom terms to be recorded as notes and attached contract documents. Do not force every deal into a rigid standard template or infer customary obligations.
 
 The file should provide structured headings plus source documents for obligations. Candidate categories:
 - land/property handover and access;
@@ -228,13 +248,13 @@ Defer detailed construction accounting, contractor procurement, progress billing
 1. Can one Property have multiple concurrent DevelopmentPartnership files, or only sequential projects?
 2. Should the developer party be a Person, an Organization, or either?
 3. Can there be multiple developers/co-developers in the initial version?
-4. Which allocation bases are actually used in the office: built area, unit count, value, or others?
-5. Does the initial UI need detailed unit-by-unit allocation, or is a summary plus attached schedule sufficient?
+4. Confirm the customary percentage split's exact contractual denominator/definition and how exceptions are recorded; when is a detailed unit/area schedule required?
+5. Is a percentage summary plus attached signed allocation schedule sufficient initially, or must the app support unit-by-unit allocation entry from day one?
 6. How should the system record multiple owners' split of the owner-side entitlement?
 7. Which obligation categories and milestone fields are essential for the first release?
 8. Which lifecycle statuses and transitions should be approved?
 9. What evidence is required before marking an agreement signed/executed or recording handover?
-10. Should cost/payment tracking be a separate future module?
+10. Should بلاعوض payment tracking (installments, receipts, outstanding balance) be part of the initial partnership file or a later finance module?
 11. How should post-construction units and verified title transfers connect to Property and PropertyOwnership?
 
 ## 14. Explicit non-goals and status
