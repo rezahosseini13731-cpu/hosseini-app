@@ -150,10 +150,12 @@ void main() {
 
   testWidgets('logo AssetImage is precached before the image widget is revealed', (tester) async {
     final precacheReady = Completer<void>();
+    final startup = Completer<void>();
     ImageProvider<Object>? requestedProvider;
     await tester.pumpWidget(
       MaterialApp(
         home: LaunchScreen(
+          initialize: () => startup.future,
           precache: (provider, context) {
             requestedProvider = provider;
             return precacheReady.future;
@@ -167,11 +169,14 @@ void main() {
     expect(find.byKey(const ValueKey<String>('launch-logo-opacity')), findsNothing);
 
     precacheReady.complete();
-    // Flush the precache completion and advance through the logo's fade-in.
-    // A single zero-duration pump can assert before the scheduled frame is
-    // committed on the CI fake clock.
+    // Keep startup pending so the splash remains visible while the logo fades in.
     await tester.pump();
     await tester.pump(LaunchTiming.fadeIn);
     expect(find.byKey(const ValueKey<String>('launch-logo-opacity')), findsOneWidget);
+
+    startup.complete();
+    await tester.pump();
+    await tester.pump(LaunchTiming.fadeOut);
+    expect(find.byType(AppShell), findsOneWidget);
   });
 }
