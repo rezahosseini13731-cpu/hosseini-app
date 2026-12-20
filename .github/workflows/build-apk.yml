@@ -14,7 +14,13 @@ on:
         type: choice
         options:
           - work/offer-archive-followup-20261220
-        default: work/offer-archive-followup-20261220
+          - work/hosseini-ai-test-lane-20261220
+        default: work/hosseini-ai-test-lane-20261220
+      ai_test_api_url:
+        description: "Optional HTTPS URL of the isolated synthetic AI test Worker"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -26,7 +32,7 @@ concurrency:
 jobs:
   build:
     name: Validate source and build Android Debug APK
-    if: inputs.build_approved == true && inputs.source_ref == 'work/offer-archive-followup-20261220'
+    if: inputs.build_approved == true && inputs.source_ref == 'work/hosseini-ai-test-lane-20261220'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -39,8 +45,8 @@ jobs:
             echo "::error::Owner approval is required before creating an APK."
             exit 1
           fi
-          if [ "$SOURCE_REF" != "work/offer-archive-followup-20261220" ]; then
-            echo "::error::Only the reviewed working branch may be built."
+          if [ "$SOURCE_REF" != "work/hosseini-ai-test-lane-20261220" ]; then
+            echo "::error::Only the reviewed HOSSEINI AI test branch may be built."
             exit 1
           fi
 
@@ -85,9 +91,11 @@ jobs:
           rm -f test/widget_test.dart
 
       - name: Build Android debug APK
+        env:
+          HOSSEINI_AI_TEST_API_URL: ${{ inputs.ai_test_api_url }}
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"
-          flutter build apk --debug
+          flutter build apk --debug --dart-define="HOSSEINI_AI_TEST_API_URL=$HOSSEINI_AI_TEST_API_URL"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
