@@ -26,7 +26,7 @@ Future<void> _selectTomorrowAndConfirmTime(WidgetTester tester, Finder dateButto
 }
 
 String _fa(String value) => value.replaceAllMapped(
-  RegExp(r'\\d'), (match) => '۰۱۲۳۴۵۶۷۸۹'[int.parse(match.group(0)!)]);
+  RegExp(r'\d'), (match) => '۰۱۲۳۴۵۶۷۸۹'[int.parse(match.group(0)!)]);
 
 void main() {
   testWidgets('Jalali calendar opens from its icon and supports month navigation', (tester) async {
