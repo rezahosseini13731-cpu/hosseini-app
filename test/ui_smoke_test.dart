@@ -357,13 +357,11 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, -420));
-    await tester.pumpAndSettle();
     final categoryTile = find.byKey(const Key('files-category-اداری'));
-    await tester.ensureVisible(categoryTile);
+    await scrollFormTo(tester, categoryTile);
     expect(categoryTile, findsOneWidget);
     final archiveToggleLabel = find.text('بایگانی پیشنهادها');
-    await tester.ensureVisible(archiveToggleLabel);
+    await scrollFormTo(tester, archiveToggleLabel);
     await tester.tap(archiveToggleLabel);
     await tester.pumpAndSettle();
     final archivedProperty = find.text('پرونده بایگانی تست');
