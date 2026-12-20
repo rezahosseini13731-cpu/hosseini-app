@@ -1,10 +1,27 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hosseini_app/app/screens/record_flows.dart';
 
+PropertyRecord _newOfferTestProperty(String title) {
+  final records = DemoRecords.instance;
+  records.addProperty(
+    PropertyRecord(
+      id: 0,
+      title: title,
+      type: 'اداری',
+      neighborhood: 'ونک',
+      size: '۱۲۰',
+      status: 'فعال',
+    ),
+    deal: 'فروش',
+    price: '۷۰ میلیارد تومان',
+  );
+  return records.properties.firstWhere((item) => item.title == title);
+}
+
 void main() {
   test('one physical property can own independent sale and rent offers', () {
     final records = DemoRecords.instance;
-    final property = records.properties.firstWhere((item) => item.id == 1);
+    final property = _newOfferTestProperty('Offer independence fixture');
     final propertyCount = records.properties.length;
     final sale = records.offersFor(property.id).single;
 
@@ -31,7 +48,7 @@ void main() {
 
   test('sale and rental archives are independent and archive follow-up is date-only', () {
     final records = DemoRecords.instance;
-    final property = records.properties.firstWhere((item) => item.id == 1);
+    final property = _newOfferTestProperty('Archive follow-up fixture');
     final sale = records.offersFor(property.id).single;
     records.addOffer(propertyId: property.id, deal: 'اجاره',
       price: 'رهن ۳ میلیارد · اجاره ۸۰ میلیون');
@@ -74,9 +91,8 @@ void main() {
 
   test('archive follow-up dates cannot be attached to active offers or set in the past', () {
     final records = DemoRecords.instance;
-    records.addOffer(propertyId: 2, deal: 'فروش', price: 'قیمت آزمایشی');
-    final activeSale = records.offers.firstWhere((offer) =>
-      offer.propertyId == 2 && offer.deal == 'فروش');
+    final property = _newOfferTestProperty('Archive validation fixture');
+    final activeSale = records.offersFor(property.id).single;
     final tomorrow = DateTime.now().toUtc().add(const Duration(days: 1));
     expect(() => records.setOfferArchiveFollowUpDate(activeSale.id, tomorrow),
       throwsStateError);
