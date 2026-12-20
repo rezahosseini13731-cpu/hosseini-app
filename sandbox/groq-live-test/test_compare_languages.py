@@ -38,8 +38,8 @@ class PairedLanguageBenchmarkTests(unittest.TestCase):
 
  def test_argument_mismatch_is_detected_without_provider_call(self):
   case={"id":"FA01","prompt":"synthetic","tool":"search_properties","expected":{"area_min":100,"area_max":130}}
-  # evaluate() is network-backed; validate the comparison contract directly.
-  args={"area_min":100,"area_max":103}
-  self.assertNotEqual(args["area_max"],case["expected"]["area_max"])
+  self.assertEqual(b.argument_errors({"area_min":100,"area_max":130},case["expected"]),[])
+  self.assertIn("argument_mismatch:area_max",b.argument_errors({"area_min":100,"area_max":103},case["expected"]))
+  self.assertIn("unexpected_arguments:status",b.argument_errors({"area_min":100,"area_max":130,"status":"active"},case["expected"]))
 
 if __name__=="__main__": unittest.main()
