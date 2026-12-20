@@ -1,6 +1,12 @@
 name: HOSSEINI AI — Groq Synthetic Live Test
 
 on:
+  push:
+    branches:
+      - feat/groq-20-paired-language-benchmark-20261220
+    paths:
+      - '.github/workflows/groq-synthetic-live-test.yml'
+      - 'sandbox/groq-live-test/**'
   schedule:
     - cron: '17 3 * * *'
   workflow_dispatch:
