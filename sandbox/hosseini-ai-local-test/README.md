@@ -19,7 +19,7 @@ It includes:
 
 The parser is deliberately deterministic and recognizes only the benchmark phrases. **It is not a language model and does not measure Persian LLM quality, open-ended understanding, model speed, or provider reliability.** Its purpose is to verify the application/tool boundary before any provider is connected.
 
-No provider adapter is implemented in this package. It contains no API keys, no provider URLs, no outbound HTTP calls, no database drivers, and no Cloudflare/KV dependency.
+Only the deterministic mock model adapter is implemented. Gemini/Groq/other live provider adapters are intentionally disabled pending separate Owner approval. The package contains no API keys, no provider URLs, no outbound provider HTTP calls, no database drivers, and no Cloudflare/KV dependency.
 
 ## Requirements and run
 
