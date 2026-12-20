@@ -2542,3 +2542,26 @@ Additional constraints:
 - **Next step:** Owner re-attaches the approved FastAPI source ZIP in this conversation or provides an accessible current source location/revision. Then continue the authorized static-only review, first verifying archive contents and excluding databases, backups, secrets, and virtual environments from inspection.
 - **Not authorized by this approval:** Backend/API implementation, DB/schema/migration changes, synthetic fixture creation, parser prototype, provider/model connection, real-data transfer, infrastructure purchase, APK/IPA build, merge, release, or deployment.
 
+
+
+---
+
+## 19. HOSSEINI AI FastAPI static source review completed — 2026-12-20
+
+**Status: WORK PACKAGE A COMPLETED / CRITICAL READINESS BLOCKERS IDENTIFIED / NO IMPLEMENTATION AUTHORIZED.**
+
+- **Owner instruction and authorization:** The Owner clarified that missing files should first be checked against GitHub and, where appropriate, created rather than assumed to exist. The Owner then re-uploaded the FastAPI source archives and authorized the static read-only review.
+- **Selected v1 scope:** Core and extensible: (1) property search/retrieval, (2) owner/customer (people) search, and (3) property-to-customer-request matching with evidence-based explanations.
+- **Usable source:** `3638617099621506817hosseini_ai_v01.zip`, SHA-256 `610cbd07e1814a646013bff172dc333455b41c06b308f7704790f3b624f1e11e`. Static review covered main.py, models.py, schemas.py, database.py, matching.py, matching_backup.py, requirements, README, migration scripts and .env.example. No app import or execution.
+- **Second archive limitation:** `2054709290691272451hosseini_ai_v01_BACKUP_MATCHING_BEFORE_CHANGES_20261202 (2).zip` has no readable ZIP central directory; Python ZIP inspection and `unzip -t` failed. It was not repaired or inspected. Request a fresh archive if a before/after comparison becomes necessary.
+- **GitHub baseline:** `research/hosseini-ai-tool-contracts-20261220`, pre-review head `c9c9256e96adcd55e630c9d1b05ddb082e9bf645`. `AGENTS.md` and `docs/SOURCE_READINESS.md` confirm this repository contains the Flutter prototype, not the FastAPI backend. Draft PRs #1, #3, #4 and #5 were observed Open/Unmerged; none was changed.
+- **Main result:** Existing FastAPI source is a prototype, not safe for real-data or AI connection. Property search has a partial starting point; Owner/Person search is blocked by the absence of canonical Person/Owner/ownership models; matching is blocked by numeric scoring and a fixed rent/deposit multiplier that conflict with approved HOSSEINI rules.
+- **Critical findings:** no visible authenticated actor/authorization/customer-share enforcement in inspected routes; import-time `Base.metadata.create_all`; destructive DELETE endpoints without archive/audit enforcement. Additional issues include SQLite configuration, unbounded list endpoints, weak unknown-vs-zero semantics, basic substring search, and no explicit Persian/Tehran normalization.
+- **Matching conflict:** current `matching.py` returns and sorts by numeric scores and uses a default rent/deposit multiplier of 30.0. Do not wrap or reuse this as the approved matching engine. Approved semantics remain hard-filter eligibility, optional preferences as explanation/ranking only, Unknown ≠ zero, and no unvalidated numeric score or fixed conversion.
+- **New audit document:** `docs/HOSSEINI_AI_FASTAPI_STATIC_SOURCE_REVIEW_2026-12-20.md`. This document records source identity, findings, severity, review limitations, and next-step recommendations.
+- **Files changed in GitHub:** new audit document and this Master Handoff entry only. No application/backend/API/DB/schema/migration/dependency/configuration/secret/infrastructure file was changed.
+- **Verification:** the audit document and Master Handoff were fetched again after writing; see current commit/blob values in the session verification. Documentation-only; no application tests or CI were triggered.
+- **Safety boundaries preserved:** no DB or backup opened/queried; no migration/test/seed/app command executed; no row-level data viewed; no source code modified; no provider/model selected or connected; no business data transferred; no synthetic fixtures or parser created; no APK/IPA, merge, release, or deployment.
+- **Next step:** prepare a concise remediation and tool-contract reconciliation proposal for Owner review. Do not implement backend security, canonical Person/Owner models, matching changes, API adapters, or provider connections without separate explicit approval.
+- **Supersedes §18 status:** the earlier statement that the source archive was unavailable applied before the Owner re-uploaded it. Work Package A is now completed against the first valid archive; the second archive remains unreadable as noted above.
+
