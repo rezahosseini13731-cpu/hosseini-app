@@ -71,7 +71,7 @@ void main() {
     await scrollFilesTo(tester, find.byKey(const Key('files-archive-toggle')));
     await tester.tap(find.descendant(
       of: find.byKey(const Key('files-archive-toggle')),
-      matching: find.text('بایگانی همه املاک'),
+      matching: find.text('بایگانی پیشنهادها'),
     ));
     await tester.pumpAndSettle();
     expect(
@@ -112,7 +112,7 @@ void main() {
     await tester.tap(find.byKey(const Key('files-sort-option-متراژ')));
     await tester.pumpAndSettle();
     await scrollFilesTo(tester, find.byKey(const Key('files-archive-toggle')));
-    await tester.tap(find.text('بایگانی همه املاک'));
+    await tester.tap(find.text('بایگانی پیشنهادها'));
     await tester.pumpAndSettle();
 
     await scrollFilesTo(tester, find.byKey(const Key('files-clear-filters')));
@@ -168,12 +168,17 @@ void main() {
   testWidgets('paused restore requires a choice and supports active, unavailable and archive destinations', (tester) async {
     final records = DemoRecords.instance;
     final original = records.properties.firstWhere((property) => property.id == 1);
-    addTearDown(() => records.updateProperty(original));
+    final originalOffer = records.offersFor(1).firstWhere((offer) => offer.deal == 'فروش');
+    addTearDown(() {
+      records.updateProperty(original);
+      records.updateOffer(originalOffer);
+    });
     records.updateProperty(original.copyWith(status: 'متوقف'));
+    records.updateOffer(originalOffer.copyWith(status: 'متوقف'));
 
     await pumpFilesPhase3(tester);
     await scrollFilesTo(tester, find.byKey(const Key('files-archive-toggle')));
-    await tester.tap(find.text('بایگانی همه املاک'));
+    await tester.tap(find.text('بایگانی پیشنهادها'));
     await tester.pumpAndSettle();
     await scrollFilesTo(tester, find.byKey(const Key('property-restore-paused-1')));
 
@@ -213,14 +218,24 @@ void main() {
   testWidgets('sold and rented properties do not expose a restore action', (tester) async {
     final records = DemoRecords.instance;
     final original = records.properties.firstWhere((property) => property.id == 1);
-    addTearDown(() => records.updateProperty(original));
+    final originalSale = records.offersFor(1).firstWhere((offer) => offer.deal == 'فروش');
+    records.addOffer(propertyId: 1, deal: 'اجاره', price: 'رهن ۲ میلیارد · اجاره ۵۰ میلیون');
+    final rentOffer = records.offersFor(1).firstWhere((offer) => offer.deal == 'اجاره');
+    addTearDown(() {
+      records.updateProperty(original);
+      records.updateOffer(originalSale);
+      records.updateOffer(rentOffer);
+    });
 
     await pumpFilesPhase3(tester);
     await scrollFilesTo(tester, find.byKey(const Key('files-archive-toggle')));
     for (final status in ['فروخته‌شده', 'اجاره‌رفته']) {
       records.updateProperty(original.copyWith(status: status));
+      records.updateOffer(status == 'فروخته‌شده'
+          ? originalSale.copyWith(status: 'فروخته‌شده')
+          : rentOffer.copyWith(status: 'اجاره‌رفته'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('بایگانی همه املاک'));
+      await tester.tap(find.text('بایگانی پیشنهادها'));
       await tester.pumpAndSettle();
       await scrollFilesTo(tester, find.byKey(const Key('files-archive-toggle')));
       expect(find.byKey(const Key('property-restore-paused-1')), findsNothing);
