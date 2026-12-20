@@ -15,7 +15,22 @@ dependencies:
   image_picker: ^1.1.2
   path_provider: ^2.1.4
 
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_launcher_icons: ^0.14.4
+  flutter_lints: ^6.0.0
+
 flutter:
   uses-material-design: true
   assets:
     - logo.png
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "logo.png"
+  remove_alpha_ios: true
+  adaptive_icon_background: "#F5FBFF"
+  adaptive_icon_foreground: "logo.png"
+  min_sdk_android: 21
