@@ -2549,3 +2549,14 @@ Additional constraints:
 - **Not done:** Documentation only. No UI/Flutter, FastAPI/backend, API implementation, database/schema/migration, protected DB/backup, workflow, secret, APK/IPA, release, deployment, merge, or PR was changed or executed.
 - **Open decisions:** Exact contractual definition/denominator for the percentage, whether detailed unit allocation is required initially, how بلاعوض is distributed among multiple owners, whether payment tracking belongs in the first version, and how custom terms are represented remain open.
 - **Exact next step:** Owner clarifies whether بلاعوض should be tracked as a payment schedule in the partnership file or merely recorded as a contractual amount with attached evidence. No implementation is authorized.
+
+
+### 2026-12-20 — Owner decision: بلاعوض amount-only; next stage set
+
+- **Contributor/agent:** ChatGPT.
+- **Owner decision:** For the initial مشارکت در ساخت feature, recording the agreed بلاعوض amount is sufficient. Do not build installment, due-date, receipt, paid/unpaid, balance, or payment-reconciliation functionality.
+- **Scope interpretation:** Record one agreed total amount in Toman as a separate contract term. Do not subtract it automatically from either party's percentage. Any special contractual treatment remains in the custom terms or attached agreement.
+- **Next stage:** Move from broad concept design to a minimal field-by-field data-capture and workflow specification. This is still product/domain design, not API/database schema or implementation.
+- **Files changed:** Updated `docs/HOSSEINI_DEVELOPMENT_PARTNERSHIP_DESIGN_2026-12-20.md` and the canonical domain cross-reference in `docs/HOSSEINI_CANONICAL_DATA_DOMAIN_CONTRACT_DRAFT_2026-12-20.md`; appended this entry to the Master Handoff.
+- **Not done:** No code, API implementation, database/schema/migration, protected DB/backup, workflow, secret, APK/IPA, release, deployment, merge, or PR was changed or executed.
+- **Remaining key decision for next stage:** Whether the developer party should be selectable as a Person, an Organization/company, or either. Do not assume one without Owner input.
