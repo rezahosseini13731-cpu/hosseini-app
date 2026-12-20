@@ -9,6 +9,7 @@ import '../../core/theme/hosseini_theme.dart';
 import '../../core/utils/jalali_date.dart';
 import '../../core/widgets/hosseini_orb.dart';
 import 'follow_up_flows.dart' show FollowUpRecords;
+import '../services/hosseini_ai_test_service.dart';
 import 'record_flows.dart' show DemoRecords, PropertyDetailScreen;
 
 export 'record_flows.dart' show PropertiesScreen;
@@ -549,45 +550,285 @@ class _CompactEmpty extends StatelessWidget {
       );
 }
 
-class AssistantScreen extends StatelessWidget {
+class AssistantScreen extends StatefulWidget {
   const AssistantScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: Scaffold(
-          appBar: AppBar(title: const Text('HOSSEINI AI')),
-          body: ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              const Center(child: HosseiniOrb(size: 104)),
-              const SizedBox(height: 20),
-              const Text('دستیار هوشمند HOSSEINI', textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 9),
-              const Text('اتصال دستیار، ورودی صوتی و اجرای عملیات هنوز فعال نشده‌اند.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: HColors.muted, height: 1.8)),
-              const SizedBox(height: 20),
-              const _AssistantPrompt('فایل‌های نیازمند به‌روزرسانی را پیدا کن'),
-              const _AssistantPrompt('پیگیری‌های امروز را خلاصه کن'),
-              const _AssistantPrompt('فایل‌های مناسب یک مشتری را بررسی کن'),
-            ],
-          ),
-        ),
-      );
+  State<AssistantScreen> createState() => _AssistantScreenState();
 }
 
-class _AssistantPrompt extends StatelessWidget {
-  const _AssistantPrompt(this.text);
-  final String text;
+class _AssistantScreenState extends State<AssistantScreen> {
+  static const _suggestions = [
+    'یک دفتر اداری در ونک حدود ۱۵۰ متر برای خرید پیدا کن',
+    'مالک‌های آزمایشی را نشان بده',
+    'نیاز مشتری فرضی نازنین را با فایل‌ها تطبیق بده',
+  ];
+
+  final _service = HosseiniAiTestService();
+  final _input = TextEditingController();
+  final _scroll = ScrollController();
+  final List<_AssistantChatMessage> _messages = [];
+  String? _ownerTestToken;
+  bool _sending = false;
 
   @override
-  Widget build(BuildContext context) => Card(
-        margin: const EdgeInsets.only(bottom: 8),
-        child: ListTile(
-          leading: const Icon(Icons.lightbulb_outline_rounded, color: HColors.gold),
-          title: Text(text, style: const TextStyle(fontSize: 13)),
+  void dispose() {
+    _input.dispose();
+    _scroll.dispose();
+    _ownerTestToken = null;
+    super.dispose();
+  }
+
+  Future<String?> _requestTestToken() async {
+    final controller = TextEditingController();
+    final token = await showDialog<String>(
+      context: context,
+      builder: (context) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('کد دسترسی آزمایشی'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            obscureText: true,
+            decoration: const InputDecoration(hintText: 'کد را وارد کن'),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('انصراف')),
+            FilledButton(onPressed: () => Navigator.pop(context, controller.text.trim()),
+              child: const Text('تأیید')),
+          ],
         ),
-      );
+      ),
+    );
+    controller.dispose();
+    if (token != null && token.isNotEmpty && mounted) {
+      setState(() => _ownerTestToken = token);
+    }
+    return token;
+  }
+
+  Future<void> _send([String? suggestedText]) async {
+    final text = (suggestedText ?? _input.text).trim();
+    if (text.isEmpty || _sending) return;
+    if (!_service.isConfigured) {
+      setState(() {
+        _messages.add(const _AssistantChatMessage(
+          text: 'محیط اتصال هوش مصنوعی هنوز آماده نشده است. صفحه گفتگو آماده تست رابط کاربری است؛ پس از راه‌اندازی سرویس آزمایشی، همین بخش به مدل واقعی متصل می‌شود.',
+          isUser: false,
+        ));
+      });
+      _input.clear();
+      _scrollToEnd();
+      return;
+    }
+
+    var token = _ownerTestToken;
+    if (token == null || token.isEmpty) {
+      token = await _requestTestToken();
+      if (token == null || token.isEmpty || !mounted) return;
+    }
+
+    setState(() {
+      _messages.add(_AssistantChatMessage(text: text, isUser: true));
+      _sending = true;
+    });
+    _input.clear();
+    _scrollToEnd();
+
+    try {
+      final reply = await _service.sendMessage(text, ownerTestToken: token);
+      if (!mounted) return;
+      setState(() {
+        _messages.add(_AssistantChatMessage(
+          text: reply.displayText,
+          isUser: false,
+          metadata: 'مدل واقعی: ${reply.model} · داده ساختگی',
+        ));
+      });
+    } on HosseiniAiTestException catch (error) {
+      if (!mounted) return;
+      setState(() => _messages.add(_AssistantChatMessage(text: error.message, isUser: false)));
+    } finally {
+      if (mounted) {
+        setState(() => _sending = false);
+        _scrollToEnd();
+      }
+    }
+  }
+
+  void _scrollToEnd() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients) {
+        _scroll.animateTo(_scroll.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 220), curve: Curves.easeOut);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
+      appBar: AppBar(
+        title: const Text('HOSSEINI AI'),
+        actions: [
+          IconButton(
+            key: const Key('assistant-test-token-button'),
+            tooltip: 'کد دسترسی آزمایشی',
+            onPressed: _requestTestToken,
+            icon: const Icon(Icons.key_outlined),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            decoration: BoxDecoration(
+              color: HColors.gold.withValues(alpha: .10),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: HColors.gold.withValues(alpha: .35)),
+            ),
+            child: const Text(
+              'محیط آزمایشی — فقط از اطلاعات کاملاً ساختگی استفاده کن. اطلاعات واقعی مالک، مشتری یا ملک را وارد نکن.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 11, height: 1.7, color: HColors.muted),
+            ),
+          ),
+          Expanded(
+            child: _messages.isEmpty
+              ? ListView(
+                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
+                  children: [
+                    const Center(child: HosseiniOrb(size: 88)),
+                    const SizedBox(height: 14),
+                    const Text('دستیار هوشمند HOSSEINI',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 6),
+                    Text(
+                      _service.isConfigured
+                        ? 'برای شروع، یکی از درخواست‌های آزمایشی را انتخاب کن.'
+                        : 'رابط گفتگو آماده است؛ اتصال مدل واقعی پس از راه‌اندازی سرویس آزمایشی فعال می‌شود.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: HColors.muted, height: 1.8, fontSize: 12),
+                    ),
+                    const SizedBox(height: 18),
+                    for (var index = 0; index < _suggestions.length; index++)
+                      Card(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        child: ListTile(
+                          key: Key('assistant-suggestion-$index'),
+                          leading: const Icon(Icons.lightbulb_outline_rounded, color: HColors.gold),
+                          title: Text(_suggestions[index], style: const TextStyle(fontSize: 12)),
+                          onTap: () => _send(_suggestions[index]),
+                        ),
+                      ),
+                  ],
+                )
+              : ListView.builder(
+                  controller: _scroll,
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 18),
+                  itemCount: _messages.length + (_sending ? 1 : 0),
+                  itemBuilder: (context, index) {
+                    if (_sending && index == _messages.length) {
+                      return const Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Padding(
+                          padding: EdgeInsets.all(12),
+                          child: SizedBox(width: 20, height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2)),
+                        ),
+                      );
+                    }
+                    final message = _messages[index];
+                    return _AssistantMessageBubble(message: message);
+                  },
+                ),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: TextField(
+                      key: const Key('assistant-message-input'),
+                      controller: _input,
+                      minLines: 1,
+                      maxLines: 4,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => _send(),
+                      decoration: InputDecoration(
+                        hintText: 'درخواست آزمایشی را بنویس…',
+                        filled: true,
+                        fillColor: HColors.surface,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(24),
+                          borderSide: BorderSide(color: HColors.outline),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(24),
+                          borderSide: BorderSide(color: HColors.outline),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filled(
+                    key: const Key('assistant-send-button'),
+                    onPressed: _sending ? null : () => _send(),
+                    icon: const Icon(Icons.send_rounded),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _AssistantChatMessage {
+  const _AssistantChatMessage({required this.text, required this.isUser, this.metadata});
+  final String text;
+  final bool isUser;
+  final String? metadata;
+}
+
+class _AssistantMessageBubble extends StatelessWidget {
+  const _AssistantMessageBubble({required this.message});
+  final _AssistantChatMessage message;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: message.isUser ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+    child: Container(
+      constraints: const BoxConstraints(maxWidth: 330),
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      decoration: BoxDecoration(
+        color: message.isUser ? HColors.primary.withValues(alpha: .12) : HColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: HColors.outline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(message.text, style: const TextStyle(fontSize: 12, height: 1.8)),
+          if (message.metadata != null) ...[
+            const SizedBox(height: 6),
+            Text(message.metadata!, style: const TextStyle(fontSize: 9, color: HColors.muted)),
+          ],
+        ],
+      ),
+    ),
+  );
 }
