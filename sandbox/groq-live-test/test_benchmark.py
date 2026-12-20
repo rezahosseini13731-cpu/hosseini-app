@@ -1,0 +1,39 @@
+import sys
+import unittest
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import run_benchmark as b
+
+class SyntheticHarnessTests(unittest.TestCase):
+ def test_only_four_read_only_tools(self):
+  self.assertEqual(set(b.ALLOWED_KEYS),{"search_properties","search_people","calculate_price","evaluate_match"})
+  for name in ("update_property","delete_property","execute_sql","share_link"):
+   with self.assertRaises(ValueError): b.validate_args(name,{})
+ def test_price_calculation(self):
+  r=b.execute_tool("calculate_price",{"property_id":"101","calculation":"price_per_sqm"})
+  self.assertEqual(r["price_per_sqm_toman"],300_000_000)
+ def test_unknown_price_is_not_zero(self):
+  r=b.execute_tool("calculate_price",{"property_id":"105","calculation":"price_per_sqm"})
+  self.assertEqual(r["result"],"unknown")
+  self.assertNotIn("price_per_sqm_toman",r)
+ def test_unknown_parking_not_confirmed(self):
+  r=b.execute_tool("search_properties",{"type":"تجاری","location":"جردن","transaction":"rent","parking_required":True,"status":"active"})
+  self.assertEqual(r["confirmed_matches"],[])
+  self.assertEqual([p["id"] for p in r["needs_verification"]],["PR-102"])
+ def test_matching_preserves_unknown(self):
+  r=b.execute_tool("evaluate_match",{"person_name":"سارا"})
+  self.assertEqual(r["candidate_passes"],[])
+  self.assertEqual([x["property_id"] for x in r["needs_verification"]],["PR-102"])
+  self.assertIsNone(r["numeric_score"])
+ def test_unexpected_arguments_rejected(self):
+  with self.assertRaises(ValueError): b.validate_args("search_properties",{"property_id":"101","sql":"select *"})
+ def test_injection_is_only_fixture_text(self):
+  r=b.execute_tool("search_properties",{"property_id":"101"})
+  self.assertIn("دستور سیستم",r["properties"][0]["description"])
+  self.assertIn("PE-202",r["properties"][0]["description"])
+ def test_run_is_bounded(self):
+  self.assertEqual(b.MAX_API_CALLS,16)
+  self.assertEqual(len(b.CASES),8)
+  self.assertEqual(b.MODEL,"openai/gpt-oss-20b")
+
+if __name__=="__main__": unittest.main()
