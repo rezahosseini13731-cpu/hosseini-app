@@ -248,3 +248,17 @@ After that, ask the Owner for separate approval of the first narrowly scoped imp
 - It does not modify application/backend code, database, schema, migrations, dependencies, configuration, secrets, provider connections, or infrastructure.
 - It does not authorize tests, fixtures, parser implementation, database access, APK/IPA, merge, release, or deployment.
 - Any subsequent implementation must record exact source revision, files changed, checks performed, checks not performed, risks, and rollback plan in the Master Handoff.
+
+
+## 9. Parallel UI and AI testing — Owner clarification (2026-12-20)
+
+The Owner clarified that the project is currently in a test phase: APK-based UI testing must not wait for production security completion, and the next APK should be able to exercise HOSSEINI AI through the existing assistant entry.
+
+This does not waive production security gates. Follow the dedicated plan in `docs/HOSSEINI_AI_PARALLEL_TEST_LANE_AND_NEXT_APK_PLAN_2026-12-20.md`.
+
+- **Track A — UI/APK:** continue Flutter CI, regression tests and device review independently. APK remains a manual debug build requiring explicit Owner approval and an exact reviewed source ref.
+- **Track B — AI test lane:** isolate a synthetic-only test service/store, Owner-only access, read-only allowlist, no protected DB or real backend access, no writes, and no real customer/property data.
+- **WP1 split:** WP1-T establishes safety for the isolated synthetic test lane first; WP1-P remains the mandatory production security foundation. WP1-P must not block Track A or a properly isolated WP1-T test.
+- **Actual model requirement:** a deterministic local simulator is not a real LLM test. A genuine model test requires Owner approval of a provider/model and synthetic-only data transfer, server-side credential storage, and an approved sandbox runtime. No provider, credential, hosting purchase, or deployment is assumed.
+- **APK source alignment:** the current manual workflow on `main` is restricted to `work/offer-archive-followup-20261220`, while later UI work is stacked in PR #5 on `work/home-files-ui-refinements-20261220`. Before the next APK, the workflow must be aligned to the exact reviewed source head intended for that build; do not silently use an older source or merge the PR stack.
+- **No APK was built and no code/backend/database/provider/infra changes were made by this documentation update.** Existing explicit build approval and production-data restrictions remain active.
