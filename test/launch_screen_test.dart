@@ -60,7 +60,11 @@ void main() {
     final opacityFinder = find.byKey(const ValueKey<String>('launch-logo-opacity'));
     expect(tester.widget<Opacity>(opacityFinder).opacity, closeTo(1, 0.001));
 
-    await tester.pump(LaunchTiming.breathingDelay - const Duration(milliseconds: 1));
+    await tester.pump(
+      LaunchTiming.breathingDelay -
+          LaunchTiming.fadeIn -
+          const Duration(milliseconds: 1),
+    );
     expect(tester.widget<Opacity>(opacityFinder).opacity, closeTo(1, 0.001));
 
     await tester.pump(const Duration(milliseconds: 1));
@@ -68,6 +72,7 @@ void main() {
     final breathingOpacity = tester.widget<Opacity>(opacityFinder).opacity;
     expect(breathingOpacity, inInclusiveRange(0.90, 1.0));
     expect(breathingOpacity, lessThan(0.999));
+    expect(find.byKey(const ValueKey<String>('launch-logo-light-sweep')), findsOneWidget);
 
     startup.complete();
     await tester.pump();
