@@ -1465,17 +1465,10 @@ class _PropertyFileTile extends StatelessWidget {
   Widget _propertyImage({required double? size, required double height, required double radius, Key? key}) {
     final p = property;
     final cover = DemoRecords.instance.coverFor(p.id);
-    Widget fallback() => const DecoratedBox(
-      decoration: BoxDecoration(gradient: LinearGradient(
-        begin: Alignment.topRight,
-        end: Alignment.bottomLeft,
-        colors: [HColors.photoPlaceholderStart, HColors.photoPlaceholderEnd],
-      )),
-      child: Center(child: Icon(
-        Icons.apartment_rounded,
-        color: HColors.photoPlaceholderIcon,
-        size: 52,
-      )),
+    Widget fallback() => Container(
+      color: HColors.teal.withValues(alpha: .12),
+      alignment: Alignment.center,
+      child: const Icon(Icons.apartment_rounded, color: HColors.teal, size: 28),
     );
     Widget image = cover == null
       ? fallback()
@@ -1564,7 +1557,7 @@ class _PropertyFileTile extends StatelessWidget {
                   ),
                   if (p.status == 'متوقف')
                     PositionedDirectional(
-                      top: 34,
+                      top: 1,
                       end: 4,
                       child: IconButton(
                         key: Key('property-restore-paused-${p.id}'),
