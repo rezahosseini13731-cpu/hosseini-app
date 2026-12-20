@@ -2788,3 +2788,18 @@ For latest AI branch head `c0ba9e1fe52d8059edf3052472412f70cfd4209d`:
 - PR #6 updated to document this safeguard. Latest branch head at entry time: `b953298339b3e8e7f0c7b7c5bfce719b921587`.
 - CI run #1054 was superseded by this final hardening commit; a new run is required on the exact latest head. Worker test job passed in #1054; Flutter validation was still running when superseded.
 - No provider request, payment, account/secret creation, Cloudflare provisioning/deployment, APK build, merge, or release.
+
+
+---
+
+## 28. Latest CI status after token redirect hardening — 2026-12-20
+
+- CI run #1055 on exact AI branch head `b953298339b3e8e7f0c7b7c7c5bfce719b921587`:
+  - Isolated synthetic Worker tests: **PASS**.
+  - Flutter lockfile verification: **PASS**.
+  - Native scaffolding tests: **PASS**.
+  - Android/iOS scaffolding generation: **PASS**.
+  - Flutter static analysis: **PASS**.
+  - Flutter regression tests: **IN PROGRESS** at the time of this entry.
+- No final green status is claimed until regression tests and the overall run complete successfully.
+- PR #6 and PR #7 remain Draft/Open and mergeable. No merge, provider request, payment, Cloudflare provisioning/deployment, APK build, release, or production deployment.
