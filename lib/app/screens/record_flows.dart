@@ -442,6 +442,12 @@ class DemoRecords extends ChangeNotifier {
   List<OfferRecord> offersFor(int propertyId) =>
       offers.where((offer) => offer.propertyId == propertyId).toList(growable: false);
 
+  List<OfferRecord> archiveFollowUpsForDay(DateTime day) => offers.where((offer) {
+    final due = offer.archiveFollowUpDate;
+    return offer.status == 'بایگانی' && due != null &&
+        due.year == day.year && due.month == day.month && due.day == day.day;
+  }).toList(growable: false);
+
   OfferRecord? primaryOfferFor(int propertyId) {
     final matches = offersFor(propertyId);
     return matches.isEmpty ? null : matches.first;
@@ -827,10 +833,16 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
   }
 
   String priceFor(PropertyRecord p) {
-    final selected = _offersInCurrentDealFilter(p)
+    final relevant = _offersInCurrentDealFilter(p);
+    final selected = relevant
         .where((offer) => archiveView ? offer.status == 'بایگانی' : offer.status != 'بایگانی')
         .toList(growable: false);
-    return selected.isEmpty ? '' : selected.first.price;
+    const archivedPropertyStatuses = {'فروخته‌شده', 'اجاره‌رفته', 'متوقف', 'بایگانی'};
+    final display = selected.isEmpty && archiveView &&
+            archivedPropertyStatuses.contains(p.status)
+        ? relevant
+        : selected;
+    return display.isEmpty ? '' : display.first.price;
   }
 
   List<PropertyRecord> results(List<PropertyRecord> all) {
