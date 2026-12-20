@@ -2640,3 +2640,15 @@ Additional constraints:
 - **Provider caveats preserved:** Groq strict JSON Schema and tool use cannot currently be used together in one request; test separately or use tool calling with application-side validation. Gemini model, free-tier and region eligibility must be verified for the exact project/model.
 - **Not done:** No provider account/key/billing/live request; no model execution; no app/backend/API/database/schema/migration change; no real data; no APK/IPA, release, deployment, or PR merge.
 - **Next:** Owner review of benchmark scope/cases. After explicit approval, implement only the isolated synthetic test harness; a live provider request remains a separate approval boundary.
+
+### 2026-12-20 — Initial synthetic benchmark model shortlist
+
+- **Shortlist added:** Google `gemini-3-flash-preview`, Groq `qwen/qwen3.8-27b`, and Groq `openai/gpt-oss-20b`. This is a research shortlist only; no model is selected or ranked.
+- **Documented capabilities:** Gemini 3 Flash Preview lists Function Calling and Structured Outputs. Both Groq candidates list Tool Use and JSON Schema mode. Groq currently documents that strict Structured Outputs and tool use cannot be combined in the same request; the benchmark must test those paths separately or use tool calls with independent application-side validation.
+- **Published quota reference:** Groq's current free table lists 10 RPM, 100 RPD, 8K TPM, and 200K TPD for both Qwen 3.8 27B and GPT-OSS 20B. The 23-case benchmark at three repetitions is 69 requests per model before retries, subject to the actual account limits and any other usage.
+- **Published token pricing reference:** Groq Qwen 3.8 27B: $0.80/M input and $4.00/M output; Groq GPT-OSS 20B: $0.17/M input and $0.36/M output. Gemini 3 Flash Preview currently lists $0.50/M text/image/video input and $3.00/M output on Paid Tier; Standard Free Tier is listed as free of charge. These are provider-published rates, not a usage estimate.
+- **Caveats:** Gemini Free has unpaid-tier data-use and EEA API-client eligibility caveats; Groq model pages are preview/current-catalog entries and quotas may change. Vendor tokens-per-second figures are not treated as actual HOSSEINI latency.
+- **Sources:** https://aistudio.google.com/docs/models/gemini-3-flash-preview ; https://console.groq.com/docs/model/qwen/qwen3.8-27b ; https://console.groq.com/docs/model/openai/gpt-oss-20b ; https://console.groq.com/docs/structured-outputs ; https://console.groq.com/docs/rate-limits.
+- **New benchmark document remains:** `docs/HOSSEINI_AI_SYNTHETIC_PERSIAN_BENCHMARK_v1_2026-12-20.md`; no model was executed.
+- **Not done:** No account, key, billing, live provider request, model run, code/API/backend/DB change, real-data use, APK/IPA, release, deployment, or PR merge.
+- **Next:** Owner review and approval of the synthetic-only live test scope. After approval, implement the isolated harness and run each candidate against the same fixed cases; do not activate any write tools or production data access.
