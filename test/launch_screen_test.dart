@@ -22,7 +22,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const MaterialApp(home: LaunchScreen()));
+    await tester.pumpWidget(const HosseiniApp());
     await pumpUntilLogoReady(tester);
 
     expect(find.byType(Image), findsOneWidget);
