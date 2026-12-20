@@ -80,7 +80,6 @@ def redact(text):
     return re.sub(r"sk-[A-Za-z0-9_-]{8,}","[REDACTED]",text)[:220]
 
 def request_provider(provider,messages,counter):
-    if counter[0] >= MAX_CALLS_PER_PROVIDER: raise RuntimeError("request_cap_reached")
     if counter[0]>=MAX_CALLS_PER_PROVIDER: raise RuntimeError("request_cap_reached")
     config=PROVIDERS[provider]
     key=os.environ.get(config["secret"],"").strip()
@@ -96,7 +95,9 @@ def request_provider(provider,messages,counter):
     counter[0]+=1; LAST[provider]=time.monotonic(); started=time.monotonic()
     try:
         with urllib.request.urlopen(req,timeout=TIMEOUT) as response:
-            payload=json.loads(response.read().decode()); status=response.status
+            try: payload=json.loads(response.read().decode())
+            except json.JSONDecodeError: raise RuntimeError("invalid_json_response") from None
+            status=response.status
     except urllib.error.HTTPError as exc:
         raise RuntimeError("http_"+str(exc.code)+":"+redact(exc.read().decode("utf-8","replace"))) from None
     except (urllib.error.URLError,TimeoutError) as exc:
