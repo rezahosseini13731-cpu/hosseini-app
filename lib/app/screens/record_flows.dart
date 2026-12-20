@@ -2403,8 +2403,13 @@ class _OfferArchiveJalaliDateDialogState extends State<_OfferArchiveJalaliDateDi
           IconButton(tooltip: 'ماه بعد', onPressed: () => _moveMonth(1), icon: const Icon(Icons.chevron_right)),
         ]),
         Row(children: [
-          for (final day in ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'])
-            Expanded(child: Center(child: Text(day, style: const TextStyle(fontSize: 11, color: HColors.muted)))),
+          Expanded(child: Center(child: Text('ش', style: const TextStyle(fontSize: 11, color: HColors.muted)))),
+          Expanded(child: Center(child: Text('ی', style: const TextStyle(fontSize: 11, color: HColors.muted)))),
+          Expanded(child: Center(child: Text('د', style: const TextStyle(fontSize: 11, color: HColors.muted)))),
+          Expanded(child: Center(child: Text('س', style: const TextStyle(fontSize: 11, color: HColors.muted)))),
+          Expanded(child: Center(child: Text('چ', style: const TextStyle(fontSize: 11, color: HColors.muted)))),
+          Expanded(child: Center(child: Text('پ', style: const TextStyle(fontSize: 11, color: HColors.muted)))),
+          Expanded(child: Center(child: Text('ج', style: const TextStyle(fontSize: 11, color: HColors.muted)))),
         ]),
         const SizedBox(height: 6),
         SizedBox(height: 228, child: GridView.builder(
