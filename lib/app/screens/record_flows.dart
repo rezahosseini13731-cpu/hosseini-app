@@ -826,23 +826,24 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
     const archivedPropertyStatuses = {'فروخته‌شده', 'اجاره‌رفته', 'متوقف', 'بایگانی'};
     final linked = DemoRecords.instance.offersFor(property.id);
     final relevant = _offersInCurrentDealFilter(property);
-    final propertyArchived = archivedPropertyStatuses.contains(property.status);
-    if (relevant.isEmpty) return linked.isEmpty && (propertyArchived == archiveView);
-    if (archiveView) return propertyArchived || relevant.any((offer) => offer.status == 'بایگانی');
-    return !propertyArchived && relevant.any((offer) => offer.status != 'بایگانی');
+    if (relevant.isEmpty) {
+      return linked.isEmpty &&
+          archivedPropertyStatuses.contains(property.status) == archiveView;
+    }
+    // Once a property has offers, its file placement is determined only by
+    // the selected offer type(s), never by the property's independent status.
+    return archiveView
+        ? relevant.any((offer) => offer.status == 'بایگانی')
+        : relevant.any((offer) => offer.status != 'بایگانی');
   }
 
-  String priceFor(PropertyRecord p) {
-    final relevant = _offersInCurrentDealFilter(p);
-    final selected = relevant
-        .where((offer) => archiveView ? offer.status == 'بایگانی' : offer.status != 'بایگانی')
+  String priceFor(PropertyRecord property) {
+    final selected = _offersInCurrentDealFilter(property)
+        .where((offer) => archiveView
+            ? offer.status == 'بایگانی'
+            : offer.status != 'بایگانی')
         .toList(growable: false);
-    const archivedPropertyStatuses = {'فروخته‌شده', 'اجاره‌رفته', 'متوقف', 'بایگانی'};
-    final display = selected.isEmpty && archiveView &&
-            archivedPropertyStatuses.contains(p.status)
-        ? relevant
-        : selected;
-    return display.isEmpty ? '' : display.first.price;
+    return selected.isEmpty ? '' : selected.first.price;
   }
 
   List<PropertyRecord> results(List<PropertyRecord> all) {
