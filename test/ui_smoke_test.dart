@@ -110,7 +110,7 @@ Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('real app startup opens the populated dashboard immediately', (tester) async {
+  testWidgets('app shell opens immediately when launch is disabled for tests', (tester) async {
     tester.view.physicalSize = const Size(400, 850);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
