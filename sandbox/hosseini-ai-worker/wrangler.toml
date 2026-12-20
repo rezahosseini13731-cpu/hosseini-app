@@ -1,0 +1,13 @@
+name = "hosseini-ai-synthetic-test"
+main = "src/index.js"
+compatibility_date = "2026-12-20"
+workers_dev = true
+
+[vars]
+OPENAI_MODEL = "gpt-6-luna"
+
+# Create a KV namespace before deployment and replace the placeholder ID.
+# Keep this counter for the test lane only; production needs an atomic durable limiter.
+[[kv_namespaces]]
+binding = "AI_TEST_LIMITS"
+id = "REPLACE_WITH_CREATED_KV_NAMESPACE_ID"
