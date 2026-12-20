@@ -1,6 +1,7 @@
 name: HOSSEINI AI — Groq Synthetic Live Test
 
 on:
+  # Pushes on this isolated benchmark branch run offline validation only; live jobs remain manual.
   push:
     branches:
       - feat/groq-20-paired-language-benchmark-20261220
