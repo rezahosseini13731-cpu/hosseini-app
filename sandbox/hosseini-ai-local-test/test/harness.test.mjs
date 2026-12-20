@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { BENCHMARK_CASES } from "../src/benchmark.mjs";
+import { createModelAdapter } from "../src/model-adapter.mjs";
 import { handleMessage } from "../src/orchestrator.mjs";
 import {
   calculatePrice,
@@ -179,4 +180,11 @@ test("tool arguments are schema-validated and reject unexpected fields", () => {
     requiredFeatures: ["private_notes"],
   }, OWNER_TEST_CONTEXT);
   assert.deepEqual(unsupportedFeature, { ok: false, error: "invalid_tool_arguments" });
+});
+
+
+test("only the mock model adapter can be selected in this phase", () => {
+  assert.equal(createModelAdapter().name, "mock");
+  assert.throws(() => createModelAdapter("gemini"), /live_provider_disabled_pending_owner_approval/);
+  assert.throws(() => createModelAdapter("groq"), /live_provider_disabled_pending_owner_approval/);
 });
