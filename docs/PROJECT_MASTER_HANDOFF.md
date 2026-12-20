@@ -2671,3 +2671,31 @@ Additional constraints:
 - No production FastAPI/backend/API, DB, backup, schema, migration, or dependency changes.
 - Next: complete CI, review PR #6 and PR #7, then obtain explicit Owner approval before merging, provisioning Cloudflare resources, deploying the Worker, or dispatching an APK.
 - WP1-P production security remains mandatory before real-data or customer-facing AI access.
+
+
+---
+
+## 24. Synthetic AI test-lane hardening and current CI status — 2026-12-20
+
+**Status: CODE IN DRAFT PR #6; Worker mocked-provider tests passed on the code revision; full Flutter regression CI remains pending.**
+
+### Additional hardening
+- Added Persian and Arabic-Indic digit normalization before the Iranian mobile-number guard; added explicit tests for both numeral forms.
+- The guard only detects common Iranian mobile numbers and email addresses. It is not comprehensive PII detection. The Worker README and app banner prohibit real names, addresses, prices, documents, phone/email, or any real business/customer information.
+- Clarified provider retention: `store: false` disables Responses application-state storage for this request, but does not disable default abuse-monitoring logs. OpenAI documents up to 30 days of abuse-monitoring retention by default. API data is not used for training unless opted in. Synthetic-only prompts remain mandatory.
+- Provider data-controls reference: https://developers.openai.com/api/docs/guides/your-data
+
+### Current branch and checks
+- AI branch head at this entry: `871c145f6f75e4fa6e6e4b1dc4a45978c9d187ee`.
+- Draft PR #6: https://github.com/rezahosseini13731-cpu/hosseini-app/pull/6
+- Draft PR #7: https://github.com/rezahosseini13731-cpu/hosseini-app/pull/7
+- CI run #1045 (`fe0b6516a60d97650a9c7e8079f904e3c44753d1`) completed the independent Worker test job successfully, including Persian/Arabic-Indic phone rejection tests. The Flutter job passed dependency lockfile verification, native scaffolding tests, and static analysis, but was cancelled during Flutter regression tests because a subsequent push superseded that run.
+- CI run #1046 for the current documentation-updated head `871c145f6f75e4fa6e6e4b1dc4a45978c9d187ee` was queued when this entry was written. Do not treat it as passed until both jobs complete successfully.
+- No live provider request, API key, account, KV namespace, Worker deployment, payment, APK build, merge, release, or production deployment has occurred.
+
+### Next steps
+1. Wait for CI run #1046; investigate and fix any Flutter regression failure, then rerun.
+2. Review PR #6 and PR #7 as a stack; do not merge without explicit Owner approval.
+3. Only after approval, provision the free test runtime and secrets, deploy the synthetic-only Worker, then separately request approval to build the APK with its HTTPS endpoint.
+4. Perform the first live model call only after the Owner funds/activates the API account. Use synthetic Persian prompts and verify actual usage/cost.
+5. WP1-P remains a mandatory gate before real data or customer-facing AI.
