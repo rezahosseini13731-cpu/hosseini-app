@@ -2482,9 +2482,14 @@ Additional constraints:
 
 ## 16. HOSSEINI AI architecture discovery and reference review — 2026-12-20
 
-**Status: RESEARCH COMPLETE / ARCHITECTURE PROPOSAL — NOT OWNER-APPROVED FOR IMPLEMENTATION.**
+**Status: ARCHITECTURE APPROVED BY OWNER (2026-12-20) / IMPLEMENTATION NOT AUTHORIZED.**
 
 - The owner requested a renewed Master Handoff review, extraction of useful capabilities from real-estate projects and comparable agent projects, and a product-grounded HOSSEINI AI architecture.
+- **Owner approval recorded (2026-12-20):** The owner explicitly approved the architecture proposal and its limitations as the HOSSEINI AI architecture baseline. Approved: one central orchestrator/identity; six modular tool groups (Property, Customer/People, Matching, Follow-up, Communication, Management); Persian request parsing into typed criteria; narrow authorized backend tools; deterministic domain rules and source-grounded answers; read-first/synthetic-first rollout; drafts separated from execution; explicit Owner approval for sensitive actions; and a shared central core with server-enforced customer capability scope.
+- **Approval boundary:** Architecture approval only. It does not authorize implementation, code/API/FastAPI/backend/database/schema/migration changes, provider selection/connection, business-data transfer, infrastructure purchase, APK/IPA build, merge, release, or deployment. Each requires separate explicit authorization and readiness/security gates.
+- **Still OPEN:** provider/model and data-handling terms; fields permitted for model inference; exact first-release read-tool allowlist; low-risk autonomous action allowlist; draft/execution approval matrix; clarification thresholds; customer-permitted actions; voice/document/vector/local-model decisions; cost/latency budgets; and measurable evaluation thresholds. Do not infer these from architecture approval.
+- **Next step:** Prepare a separate proposal for the next authorized scope (read-only backend readiness review, typed tool contracts, and synthetic evaluation plan) and present its boundaries before implementation. Production AI connection and real-data use remain blocked by the existing security gates.
+
 - The full Master Handoff and the linked Security Architecture, UI Architecture, Source Readiness, and HOSSEINI Execution Plan v1.3 were reviewed from the repository. The detailed findings and proposed architecture are recorded in `docs/HOSSEINI_AI_ARCHITECTURE_AND_REFERENCE_REVIEW_2026-12-20.md`.
 - The proposal preserves the existing single central HOSSEINI AI identity. Property, Customer/People, Matching, Follow-up, Communication, and Management are proposed as tool groups/modules behind one orchestrator, not six independent agents.
 - Reference review covered AI Real Estate Assistant, Property OS, Freehold, EstBook, Full Broker, Realty CRM, Melk-o-Memar, Accolade, OpenHands SDK, OpenCode, CrewAI, wshobson/agents, PR-Agent, and MCP reference servers. The proposal distinguishes patterns to adapt from frameworks/tools to defer or reject.
