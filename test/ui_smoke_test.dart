@@ -145,9 +145,16 @@ void main() {
     expect(headerImage.height, 44);
     expect(headerImage.fit, BoxFit.contain);
     expect(headerImage.filterQuality, FilterQuality.high);
+    final brandText = tester.widget<Text>(find.text('HOSSEINI'));
+    expect(brandText.style?.fontSize, 13);
+    expect(brandText.style?.fontWeight, FontWeight.w500);
+    expect(brandText.style?.letterSpacing, 2);
+    expect(brandText.textDirection, TextDirection.ltr);
 
     final assistant = find.byKey(const Key('assistant-entry-button'));
     expect(assistant, findsOneWidget);
+    expect(tester.getSize(assistant), const Size(60, 60));
+    expect(find.byTooltip('دستیار هوشمند'), findsOneWidget);
     final assistantImage = tester.widget<Image>(
       find.byKey(const Key('assistant-mascot-image')),
     );
