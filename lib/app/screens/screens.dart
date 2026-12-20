@@ -10,6 +10,7 @@ import '../../core/utils/jalali_date.dart';
 import '../../core/widgets/hosseini_orb.dart';
 import 'follow_up_flows.dart' show FollowUpRecords;
 import '../services/hosseini_ai_test_service.dart';
+import '../../core/widgets/hosseini_glass.dart';
 import 'record_flows.dart' show DemoRecords, PropertyDetailScreen;
 
 export 'record_flows.dart' show PropertiesScreen;
@@ -753,40 +754,37 @@ class _AssistantScreenState extends State<AssistantScreen> {
             top: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: TextField(
-                      key: const Key('assistant-message-input'),
-                      controller: _input,
-                      minLines: 1,
-                      maxLines: 4,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _send(),
-                      decoration: InputDecoration(
-                        hintText: 'درخواست آزمایشی را بنویس…',
-                        filled: true,
-                        fillColor: HColors.surface,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
-                          borderSide: BorderSide(color: HColors.outline),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
-                          borderSide: BorderSide(color: HColors.outline),
+              child: HosseiniGlass(
+                borderRadius: BorderRadius.circular(30),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        key: const Key('assistant-message-input'),
+                        controller: _input,
+                        minLines: 1,
+                        maxLines: 4,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (_) => _send(),
+                        decoration: const InputDecoration(
+                          hintText: 'درخواست آزمایشی را بنویس…',
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton.filled(
-                    key: const Key('assistant-send-button'),
-                    onPressed: _sending ? null : () => _send(),
-                    icon: const Icon(Icons.send_rounded),
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    IconButton.filled(
+                      key: const Key('assistant-send-button'),
+                      onPressed: _sending ? null : () => _send(),
+                      icon: const Icon(Icons.send_rounded),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -813,21 +811,19 @@ class _AssistantMessageBubble extends StatelessWidget {
     child: Container(
       constraints: const BoxConstraints(maxWidth: 330),
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-      decoration: BoxDecoration(
-        color: message.isUser ? HColors.primary.withValues(alpha: .12) : HColors.surface,
+      child: HosseiniGlass(
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: HColors.outline),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(message.text, style: const TextStyle(fontSize: 12, height: 1.8)),
-          if (message.metadata != null) ...[
-            const SizedBox(height: 6),
-            Text(message.metadata!, style: const TextStyle(fontSize: 9, color: HColors.muted)),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(message.text, style: const TextStyle(fontSize: 12, height: 1.8)),
+            if (message.metadata != null) ...[
+              const SizedBox(height: 6),
+              Text(message.metadata!, style: const TextStyle(fontSize: 9, color: HColors.muted)),
+            ],
           ],
-        ],
+        ),
       ),
     ),
   );
