@@ -22,6 +22,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  ai-worker-test:
+    name: Test isolated synthetic AI Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Run mocked-provider Worker tests
+        run: |
+          node --version
+          npm test --prefix sandbox/hosseini-ai-worker
+
   analyze-and-test:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -64,6 +79,3 @@ jobs:
 
       - name: Run regression tests
         run: flutter test
-
-      - name: Test isolated synthetic AI Worker
-        run: npm test --prefix sandbox/hosseini-ai-worker
