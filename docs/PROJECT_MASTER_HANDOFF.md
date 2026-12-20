@@ -2753,3 +2753,16 @@ For latest AI branch head `c0ba9e1fe52d8059edf3052472412f70cfd4209d`:
 - PR #6 remains Draft/Open/mergeable and stacked on PR #5. PR #7 remains Draft/Open/mergeable against `main`.
 - This verifies code and mocked tests only. No live model call, API key, Cloudflare account/KV namespace, payment, Worker deployment, APK build, PR merge, release, or production deployment has occurred.
 - Next external actions still require explicit Owner approval: merge PR #6 and PR #7, provision Cloudflare resources/secrets, deploy the Worker, and manually dispatch an APK build with the Worker HTTPS endpoint.
+
+
+---
+
+## 25. AI test-lane final review increment — 2026-12-20
+
+- **CI run #1050:** completed successfully on final frosted-glass UI commit `c0ba9e1fe52d8059edf3052472412f70cfd4209d`. Both jobs passed: isolated mocked-provider Worker tests and the Flutter pipeline (lockfile verification, native scaffolding, static analysis, and regression tests).
+- **Additional test coverage:** commit `62b187d7c707157e430bae4d8c7e3008c04ebd14` adds mocked-model end-to-end coverage for people search and matching, supplementing property search and deterministic pass/fail/unknown unit tests. Worker test job passed in CI run #1051; Flutter pipeline was still in progress at the time of this entry.
+- **Provider pricing correction:** the current official OpenAI API pricing page lists GPT-6 Luna at $0.20 / 1M input tokens and $0.75 / 1M output tokens. The earlier $0.10 / $0.50 estimate was superseded. Illustrative 3,000-input / 500-output-token request is about $0.000975; 1,000 such requests about $0.975, excluding taxes/account charges. Recheck before enabling billing. Updated provider-preparation doc section 9.
+- Official pricing reference: https://developers.openai.com/api/docs/pricing
+- **PR #6** remains Draft/Open, mergeable, based on PR #5's UI branch. **PR #7** remains Draft/Open, mergeable, targets `main` and only changes the manual APK workflow.
+- No provider API call, API key, Cloudflare account/KV namespace, payment, Worker deployment, APK build, PR merge, release, or production deployment has occurred. No real business data was used.
+- Remaining: wait for all CI jobs on #1051; complete review of PR #6/#7 and their stacked dependencies; then seek separate explicit Owner approval before merge, provisioning/deploying Cloudflare resources, or dispatching APK.
