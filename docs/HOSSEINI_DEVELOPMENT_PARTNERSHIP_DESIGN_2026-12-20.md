@@ -231,7 +231,7 @@ The file should be reachable from the Property detail screen through a distinct 
 For a first usable version, prioritize:
 1. Link the partnership file to one existing Property.
 2. Select one or more existing owner Persons.
-3. Record one developer party (whether Person or Organization remains to be decided).
+3. Record the developer party as either an existing Person or an Organization/company record, according to the real contracting party.
 4. Record agreement date, current proposed status, allocation basis, and owner-side/developer-side share.
 5. Record each owner's split within the owner side when explicitly agreed.
 6. Add notes/obligations and target delivery date.
@@ -243,7 +243,7 @@ Defer detailed construction accounting, contractor procurement, progress billing
 ## 13. Owner decisions still needed
 
 1. Can one Property have multiple concurrent DevelopmentPartnership files, or only sequential projects?
-2. Should the developer party be a Person, an Organization, or either?
+2. **DECIDED:** The developer party may be either a Person or an Organization/company.
 3. Can there be multiple developers/co-developers in the initial version?
 4. Confirm the customary percentage split's exact contractual denominator/definition and how exceptions are recorded; when is a detailed unit/area schedule required?
 5. Is a percentage summary plus attached signed allocation schedule sufficient initially, or must the app support unit-by-unit allocation entry from day one?
@@ -252,6 +252,9 @@ Defer detailed construction accounting, contractor procurement, progress billing
 8. Which lifecycle statuses and transitions should be approved?
 9. What evidence is required before marking an agreement signed/executed or recording handover?
 10. The initial feature records only the agreed بلاعوض amount. If payment tracking is ever needed, it must be a separately approved finance scope.
+
+12. How should the developer party be represented? **DECIDED:** either a Person or an Organization/company, depending on the contracting party.
+13. How are original owners of a redevelopment/ مشارکت property registered? **EXISTING CANONICAL RULE:** register each owner as a Person and link each to the original Property through `PropertyOwnership`; the partnership file selects from those existing relationships and does not create duplicate owner records.
 11. How should post-construction units and verified title transfers connect to Property and PropertyOwnership?
 
 ## 14. MVP data-capture boundary — next design stage
@@ -259,7 +262,7 @@ Defer detailed construction accounting, contractor procurement, progress billing
 The next design stage should convert the agreed business concepts into a minimal field-by-field capture specification, without producing database tables or API schemas yet. Current confirmed capture groups are:
 
 1. **Property link:** select the existing Property record; do not duplicate its title/ownership data.
-2. **Parties:** select the original owner-side Persons already related to the Property; identify the developer party (Person vs Organization is still OPEN).
+2. **Parties:** select the original owner-side Persons already related to the Property through the canonical `PropertyOwnership` relationship; select the developer as either a Person or an Organization/company.
 3. **Percentage agreement:** record the owner-side percentage and developer-side percentage as agreed for the completed project; preserve the agreement wording/basis in notes or attachment. Do not default the percentages.
 4. **Owner-side split:** record each participating owner's allocation only when the parties have explicitly agreed it; no equal split or title-share inference.
 5. **بلاعوض:** one agreed total amount only; no payment ledger or installment workflow.
@@ -278,4 +281,4 @@ This is a capture-scope draft only. Exact field types, requiredness, validation,
 - No backend, database, backup, migration, workflow, secret, APK/IPA, release, deployment, merge, or PR was changed or executed.
 - All lifecycle, party, allocation, and evidence details remain proposals until the Owner explicitly approves them.
 
-**Next step:** Review the open decisions in Section 13, beginning with developer party type, allocation basis, and whether unit-by-unit allocation is required in the first version.
+**Next step:** Continue with allocation basis and whether unit-by-unit allocation is required in the first version. Developer party type and original-owner registration follow the decisions recorded above.
