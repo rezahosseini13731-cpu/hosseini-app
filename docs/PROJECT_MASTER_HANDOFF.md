@@ -2523,3 +2523,22 @@ Additional constraints:
 - **Not done:** no source code, API, FastAPI, database, backup, schema, migration, dependency, provider, secret, infrastructure, app test, APK/IPA, merge, release, or deployment action.
 - **Verification:** the new proposal and this Master Handoff update were fetched again from GitHub after writes. Documentation-only; no application tests were run.
 - **Exact next step:** Owner reviews the proposal and separately decides whether to authorize Work Package A static read-only backend source readiness review. Do not start it from this document approval alone.
+
+
+---
+
+## 18. HOSSEINI AI read-only FastAPI source review — 2026-12-20
+
+**Status: OWNER AUTHORIZED / BLOCKED — approved FastAPI source archive is not currently accessible in this session.**
+
+- **Owner authorization:** On 2026-12-20, the Owner explicitly approved Work Package A: static, read-only review of the separately held FastAPI backend source.
+- **Selected v1 scope:** Core prototype, extensible later: property search/retrieval, owner/customer (people) search, and property-to-customer-request matching with evidence-based explanations. This is a scope decision only; it does not authorize implementation, fixtures, parser code, provider selection, or real-data transfer.
+- **Repository baseline:** Research branch `research/hosseini-ai-tool-contracts-20261220`; pre-update branch head `48624b7cad929e2bb88065f48aa08c1fa7622620`. The branch contains the architecture approval and candidate tool-contract/evaluation documents. The current repository is a Flutter app repository; the FastAPI source is separately held.
+- **Source availability check:** The previously referenced archive `hosseini_ai_v01.zip` was not present among the files mounted in the current session and was not found in the accessible Library search results. The historical path from an earlier session is not an accessible file in this runtime and is not treated as proof of the current source location or revision.
+- **Review result:** BLOCKED before source inspection. No current FastAPI source files, route definitions, schemas, ORM models, dependencies, or migrations were inspected in this session. Earlier conversation summaries are not substituted for a fresh source audit.
+- **Safety boundary preserved:** No app import/startup, application execution, database open/query, backup access, migration/test/seed execution, or source/config/dependency changes. No DB or data rows were inspected.
+- **Repository status check:** Existing Draft/Open PRs were observed in the repository; no PR was created, modified, merged, or closed. No application CI/test run was triggered by this documentation update.
+- **Files changed:** `docs/PROJECT_MASTER_HANDOFF.md` only.
+- **Next step:** Owner re-attaches the approved FastAPI source ZIP in this conversation or provides an accessible current source location/revision. Then continue the authorized static-only review, first verifying archive contents and excluding databases, backups, secrets, and virtual environments from inspection.
+- **Not authorized by this approval:** Backend/API implementation, DB/schema/migration changes, synthetic fixture creation, parser prototype, provider/model connection, real-data transfer, infrastructure purchase, APK/IPA build, merge, release, or deployment.
+
