@@ -7,8 +7,12 @@ import 'package:hosseini_app/app/screens/launch_screen.dart';
 import 'package:hosseini_app/app/shell/app_shell.dart';
 
 Future<void> pumpUntilLogoReady(WidgetTester tester) async {
-  // One-millisecond frames let the asset load and animation settle without
-  // overshooting the exact 450ms fade-in or the 2200ms total timer.
+  final launchContext = tester.element(find.byType(LaunchScreen));
+  // Asset decoding uses the real image codec; warm the same cache entry before
+  // advancing fake time so the widget's own precache completion is deterministic.
+  await tester.runAsync(() async {
+    await precacheImage(const AssetImage('logo.png'), launchContext);
+  });
   await tester.pumpAndSettle(const Duration(milliseconds: 1));
   expect(find.byType(Image), findsOneWidget);
 }
