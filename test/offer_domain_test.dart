@@ -28,6 +28,61 @@ void main() {
     expect(records.properties.firstWhere((item) => item.id == property.id).status, property.status);
   });
 
+
+  test('sale and rental archives are independent and archive follow-up is date-only', () {
+    final records = DemoRecords.instance;
+    final property = records.properties.firstWhere((item) => item.id == 1);
+    final sale = records.offersFor(property.id).single;
+    records.addOffer(propertyId: property.id, deal: 'اجاره',
+      price: 'رهن ۳ میلیارد · اجاره ۸۰ میلیون');
+    final rent = records.offersFor(property.id).firstWhere((offer) => offer.deal == 'اجاره');
+
+    records.archiveOffer(sale.id);
+    expect(records.offers.firstWhere((offer) => offer.id == sale.id).status, 'بایگانی');
+    expect(records.offers.firstWhere((offer) => offer.id == rent.id).status, 'فعال');
+    expect(records.offers.firstWhere((offer) => offer.id == sale.id).archiveFollowUpDate, isNull);
+
+    final tomorrow = DateTime.now().toUtc().add(const Duration(days: 1));
+    final dateOnly = DateTime(tomorrow.year, tomorrow.month, tomorrow.day);
+    records.setOfferArchiveFollowUpDate(sale.id, dateOnly);
+    final archivedSale = records.offers.firstWhere((offer) => offer.id == sale.id);
+    expect(archivedSale.archiveFollowUpDate, dateOnly);
+    expect(archivedSale.statusBeforeArchive, 'فعال');
+    expect(records.offerHistoryFor(sale.id).any((event) =>
+      event.action == 'تاریخ پیگیری بایگانی ثبت شد'), isTrue);
+
+    records.cancelOfferArchiveFollowUpDate(sale.id);
+    expect(records.offers.firstWhere((offer) => offer.id == sale.id).archiveFollowUpDate, isNull);
+    expect(records.undoLastOfferChange(sale.id), isTrue);
+    expect(records.offers.firstWhere((offer) => offer.id == sale.id).archiveFollowUpDate, dateOnly);
+
+    records.reactivateOffer(sale.id);
+    final reactivated = records.offers.firstWhere((offer) => offer.id == sale.id);
+    expect(reactivated.status, 'فعال');
+    expect(reactivated.archiveFollowUpDate, isNull);
+    expect(reactivated.archivedAt, isNull);
+    expect(records.offers.firstWhere((offer) => offer.id == rent.id).status, 'فعال');
+
+    expect(records.undoLastOfferChange(sale.id), isTrue);
+    final restored = records.offers.firstWhere((offer) => offer.id == sale.id);
+    expect(restored.status, 'بایگانی');
+    expect(restored.archiveFollowUpDate, dateOnly);
+    expect(records.offerHistoryFor(sale.id).first.action, 'آخرین تغییر پیشنهاد برگردانده شد');
+  });
+
+  test('archive follow-up dates cannot be attached to active offers or set in the past', () {
+    final records = DemoRecords.instance;
+    final activeSale = records.offers.firstWhere((offer) => offer.id == 1);
+    final tomorrow = DateTime.now().toUtc().add(const Duration(days: 1));
+    expect(() => records.setOfferArchiveFollowUpDate(activeSale.id, tomorrow),
+      throwsStateError);
+
+    records.archiveOffer(activeSale.id);
+    expect(() => records.setOfferArchiveFollowUpDate(activeSale.id,
+      DateTime(2000, 1, 1)), throwsArgumentError);
+    expect(records.offers.firstWhere((offer) => offer.id == activeSale.id).status, 'بایگانی');
+  });
+
   test('ownership shares enforce explicit percentages and record property history', () {
     final records = DemoRecords.instance;
     records.addProperty(
