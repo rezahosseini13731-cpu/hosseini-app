@@ -348,6 +348,7 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
                   color:selected?HColors.primary:Colors.transparent,
                   borderRadius:BorderRadius.circular(20),
                   child:InkWell(
+                    key: Key('followups-calendar-day-${j.year}-${j.month}-${j.day}'),
                     borderRadius:BorderRadius.circular(20),
                     onTap:inMonth?()=>_selectCalendarDay(day):null,
                     child:Center(child:Text(
