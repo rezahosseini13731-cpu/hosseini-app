@@ -5,15 +5,15 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 import compare_languages as b
 
 class PairedLanguageBenchmarkTests(unittest.TestCase):
- def test_four_matched_pairs_have_same_expected_contract(self):
-  self.assertEqual(len(b.PAIRS),4)
+ def test_twenty_matched_pairs_have_same_expected_contract(self):
+  self.assertEqual(len(b.PAIRS),20)
   for pair in b.PAIRS:
    self.assertEqual(pair["fa"]["tool"],pair["en"]["tool"])
    self.assertEqual(pair["fa"]["expected"],pair["en"]["expected"])
 
  def test_call_budget_allows_one_retry_per_prompt(self):
-  self.assertEqual(len(b.PAIRS)*2,8)
-  self.assertEqual(b.MAX_API_CALLS,16)
+  self.assertEqual(len(b.PAIRS)*2,40)
+  self.assertEqual(b.MAX_API_CALLS,80)
 
  def test_only_read_only_tool_schemas_are_exposed(self):
   names={tool["function"]["name"] for tool in b.TOOLS}
