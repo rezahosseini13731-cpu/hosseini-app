@@ -12,6 +12,7 @@ on:
       - work/launch-mascot-home-20261220
       - work/offer-archive-followup-20261220
       - work/home-files-ui-refinements-20261220
+      - work/hosseini-ai-test-lane-20261220
 
 permissions:
   contents: read
@@ -63,3 +64,6 @@ jobs:
 
       - name: Run regression tests
         run: flutter test
+
+      - name: Test isolated synthetic AI Worker
+        run: npm test --prefix sandbox/hosseini-ai-worker
