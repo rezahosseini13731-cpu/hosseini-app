@@ -7,12 +7,9 @@ import 'package:hosseini_app/app/screens/launch_screen.dart';
 import 'package:hosseini_app/app/shell/app_shell.dart';
 
 Future<void> pumpUntilLogoReady(WidgetTester tester) async {
-  for (var attempt = 0;
-      attempt < 10 && find.byType(Image).evaluate().isEmpty;
-      attempt++) {
-    await tester.pump();
-    await tester.idle();
-  }
+  // One-millisecond frames let the asset load and animation settle without
+  // overshooting the exact 450ms fade-in or the 2200ms total timer.
+  await tester.pumpAndSettle(const Duration(milliseconds: 1));
   expect(find.byType(Image), findsOneWidget);
 }
 
