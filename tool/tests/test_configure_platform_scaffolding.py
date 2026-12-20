@@ -37,7 +37,8 @@ class PlatformScaffoldingTest(unittest.TestCase):
         )
         (values / "styles.xml").write_text(
             '<resources><style name="LaunchTheme" '
-            'parent="@android:style/Theme.Light.NoTitleBar"/>'
+            'parent="@android:style/Theme.Light.NoTitleBar">'
+            '<item name="android:forceDarkAllowed">false</item></style>'
             '<style name="NormalTheme" parent="@android:style/Theme.Light"/>'
             '</resources>',
             encoding="utf-8",
@@ -128,6 +129,10 @@ class PlatformScaffoldingTest(unittest.TestCase):
             self.assertEqual(
                 launch_theme.find("./item[@name='android:windowSplashScreenIconBackgroundColor']").text,
                 "@color/launch_background",
+            )
+            self.assertEqual(
+                launch_theme.find("./item[@name='android:forceDarkAllowed']").text,
+                "false",
             )
 
             storyboard = ET.parse(root / launch_paths[6]).getroot()
