@@ -150,3 +150,13 @@ The Owner approved sending synthetic-only prompts/test data to an external model
 - No API key, account, KV namespace, provider call, payment, Worker deployment, APK build, merge, release, or production deployment has occurred.
 
 Next: finish CI/review, then obtain explicit approval before merging either PR, creating Cloudflare resources, deploying the Worker, or dispatching an APK build. Real-data AI remains blocked by WP1-P.
+
+
+## 11. Additional test-lane guardrails and CI status — 2026-12-20
+
+- Added rejection of Iranian mobile numbers written with Persian or Arabic-Indic digits; explicit tests cover both.
+- This is a limited guardrail, not comprehensive PII detection. Never enter real names, addresses, prices, documents, phone/email, or real business/customer information.
+- Clarified that OpenAI `store: false` disables Responses application-state storage but not default abuse-monitoring retention (up to 30 days). API data is not used for training unless opted in. Synthetic-only prompts remain mandatory.
+- Worker mocked-provider CI passed on commit `fe0b6516a60d97650a9c7e8079f904e3c44753d1`. The Flutter job passed static analysis but was cancelled during regression tests by a superseding push.
+- CI run #1046 for the current branch head `871c145f6f75e4fa6e6e4b1dc4a45978c9d187ee` was queued. Full Flutter regression status is pending.
+- No payment, provider call, resource provisioning, deployment, APK build, merge, or release occurred.
