@@ -1,74 +1,118 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/theme/hosseini_theme.dart';
-import '../../core/widgets/hosseini_orb.dart';
 import '../shell/app_shell.dart';
 
+abstract final class LaunchTiming {
+  static const fadeIn = Duration(milliseconds: 450);
+  static const total = Duration(milliseconds: 2200);
+  static const fadeOut = Duration(milliseconds: 280);
+}
+
 class LaunchScreen extends StatefulWidget {
-  const LaunchScreen({super.key});
+  const LaunchScreen({
+    super.key,
+    this.duration = LaunchTiming.total,
+  });
+
+  final Duration duration;
+
   @override
   State<LaunchScreen> createState() => _LaunchScreenState();
 }
 
-class _LaunchScreenState extends State<LaunchScreen> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
+class _LaunchScreenState extends State<LaunchScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _fadeInController = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 720),
+    duration: LaunchTiming.fadeIn,
   );
-  late final Animation<double> _opacity = CurvedAnimation(
-    parent: _controller,
-    curve: const Interval(0, .72, curve: Curves.easeOut),
-  );
-  late final Animation<double> _scale = Tween<double>(begin: .91, end: 1).animate(
-    CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
-  );
-  late final Animation<double> _rotation = Tween<double>(begin: -.025, end: 0).animate(
-    CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
-  );
+
+  Timer? _displayTimer;
+  bool _precacheStarted = false;
+  bool _ready = false;
+  bool _showHome = false;
+  bool _reducedMotion = false;
 
   @override
-  void initState() {
-    super.initState();
-    _controller.forward().whenComplete(_openHome);
-  }
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_precacheStarted) return;
 
-  void _openHome() {
-    if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      PageRouteBuilder<void>(
-        transitionDuration: const Duration(milliseconds: 240),
-        pageBuilder: (_, __, ___) => const AppShell(),
-        transitionsBuilder: (_, animation, __, child) => FadeTransition(
-          opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
-          child: child,
-        ),
-      ),
-    );
+    _precacheStarted = true;
+    final media = MediaQuery.of(context);
+    _reducedMotion = media.disableAnimations || media.accessibleNavigation;
+
+    // Preload before starting the logo animation so the mascot never pops in.
+    precacheImage(const AssetImage('logo.png'), context).then((_) {
+      if (!mounted) return;
+      setState(() => _ready = true);
+      if (_reducedMotion) {
+        _fadeInController.value = 1;
+      } else {
+        _fadeInController.forward();
+      }
+      // The duration is the complete pre-transition display time, including
+      // the fade-in. This app currently has no separate startup task to await.
+      _displayTimer = Timer(widget.duration, () {
+        if (mounted) setState(() => _showHome = true);
+      });
+    });
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _displayTimer?.cancel();
+    _fadeInController.dispose();
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        backgroundColor: HColors.canvas,
-        body: Center(
-          child: AnimatedBuilder(
-            animation: _controller,
-            builder: (context, _) => Opacity(
-              opacity: _opacity.value,
-              child: Transform.rotate(
-                angle: _rotation.value,
-                child: Transform.scale(
-                  scale: _scale.value,
-                  child: const HosseiniOrb(size: 184),
-                ),
-              ),
-            ),
+  Widget _buildSplash() => PopScope(
+        key: const ValueKey<String>('launch-splash'),
+        canPop: false,
+        child: Scaffold(
+          backgroundColor: HColors.canvas,
+          body: Center(
+            child: _ready
+                ? AnimatedBuilder(
+                    animation: _fadeInController,
+                    builder: (context, _) {
+                      final progress = _reducedMotion
+                          ? 1.0
+                          : Curves.easeOutCubic.transform(
+                              _fadeInController.value,
+                            );
+                      return Opacity(
+                        opacity: progress,
+                        child: Transform.scale(
+                          scale: _reducedMotion ? 1 : .96 + (.04 * progress),
+                          child: Image.asset(
+                            'logo.png',
+                            width: 140,
+                            height: 140,
+                            fit: BoxFit.contain,
+                            filterQuality: FilterQuality.high,
+                          ),
+                        ),
+                      );
+                    },
+                  )
+                : const SizedBox.shrink(),
           ),
         ),
+      );
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+        duration: _reducedMotion ? Duration.zero : LaunchTiming.fadeOut,
+        switchInCurve: Curves.easeOut,
+        switchOutCurve: Curves.easeOut,
+        transitionBuilder: (child, animation) =>
+            FadeTransition(opacity: animation, child: child),
+        child: _showHome
+            ? const AppShell(key: ValueKey<String>('launch-home'))
+            : _buildSplash(),
       );
 }
