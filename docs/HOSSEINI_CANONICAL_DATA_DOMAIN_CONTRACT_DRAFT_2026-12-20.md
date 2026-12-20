@@ -333,7 +333,7 @@ Proposed fields:
 
 ### 6.4 DevelopmentPartnership — مشارکت در ساخت
 
-**Detailed design:** See the separate proposal `docs/HOSSEINI_DEVELOPMENT_PARTNERSHIP_DESIGN_2026-12-20.md`. That document expands the proposed parties, allocation plan, obligations, milestones, delivery, lifecycle, documents, access controls, initial scope, and unresolved Owner decisions. It remains a proposal and does not authorize implementation.
+**Detailed design:** See the separate proposal `docs/HOSSEINI_DEVELOPMENT_PARTNERSHIP_DESIGN_2026-12-20.md`. The customary primary allocation is a negotiated percentage split of the completed project's agreed outcome, generally owner-favorable; a separate negotiated «بلاعوض» payment from developer to owner(s) may also be recorded. Exact terms remain contract-specific and are not defaults. That document expands the proposed parties, allocation plan, obligations, milestones, delivery, lifecycle, documents, access controls, initial scope, and unresolved Owner decisions. It remains a proposal and does not authorize implementation.
 
 **Status: Owner clarification received; domain concept PROPOSED for review. Exact agreement model OPEN.**
 
