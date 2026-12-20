@@ -65,11 +65,36 @@ function json(data, status = 200) {
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
-      "access-control-allow-origin": "*",
-      "access-control-allow-methods": "POST, OPTIONS, GET",
-      "access-control-allow-headers": "authorization, content-type",
     },
   });
+}
+
+async function readBoundedBody(request, maxBytes) {
+  const reader = request.body?.getReader();
+  if (!reader) return "";
+  const chunks = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel().catch(() => {});
+        throw new Error("REQUEST_TOO_LARGE");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
 }
 
 function normalizeText(value) {
@@ -234,7 +259,40 @@ function searchPeople(criteria) {
   }));
 }
 
-export function evaluateMatch(request, property) {
+const FEATURE_FIELDS = new Map([
+  ["parking", { label: "پارکینگ", field: "parking" }],
+  ["پارکینگ", { label: "پارکینگ", field: "parking" }],
+  ["elevator", { label: "آسانسور", field: "elevator" }],
+  ["lift", { label: "آسانسور", field: "elevator" }],
+  ["آسانسور", { label: "آسانسور", field: "elevator" }],
+  ["storage", { label: "انباری", field: "storage" }],
+  ["انباری", { label: "انباری", field: "storage" }],
+  ["balcony", { label: "تراس", field: "balcony" }],
+  ["terrace", { label: "تراس", field: "balcony" }],
+  ["تراس", { label: "تراس", field: "balcony" }],
+]);
+
+function evaluateFeature(feature, property) {
+  const normalized = normalizeText(feature);
+  const definition = FEATURE_FIELDS.get(normalized);
+  if (!definition) {
+    return {
+      criterion: `ویژگی: ${feature}`,
+      state: "unknown",
+      evidence: `ویژگی «${feature}» در قرارداد آزمایشی تعریف نشده است؛ نتیجه‌گیری مثبت یا منفی ممکن نیست.`,
+    };
+  }
+  const value = property[definition.field];
+  const state = value === true ? "pass" : value === false ? "fail" : "unknown";
+  const evidence = value === true
+    ? `${definition.label} دارد`
+    : value === false
+      ? `${definition.label} ندارد`
+      : `وضعیت ${definition.label} در اطلاعات این ملک ثبت نشده است`;
+  return { criterion: definition.label, state, evidence };
+}
+
+export function evaluateMatch(request, property, additionalRequiredFeatures = []) {
   const checks = [
     {
       criterion: "نوع ملک",
@@ -256,12 +314,14 @@ export function evaluateMatch(request, property) {
       state: property.offers.some((offer) => offer.transaction === "sale" && offer.priceToman <= request.maxBudgetToman) ? "pass" : "fail",
       evidence: `سقف بودجه: ${formatToman(request.maxBudgetToman)}`,
     },
-    {
-      criterion: "پارکینگ",
-      state: property.parking === true ? "pass" : property.parking === false ? "fail" : "unknown",
-      evidence: property.parking === null ? "وضعیت پارکینگ در اطلاعات ساختگی ثبت نشده است" : property.parking ? "پارکینگ دارد" : "پارکینگ ندارد",
-    },
   ];
+  const requiredFeatures = [...new Set([
+    ...(request.requiredFeatures || []),
+    ...(additionalRequiredFeatures || []),
+  ].filter((feature) => typeof feature === "string" && feature.trim().length > 0))];
+  for (const feature of requiredFeatures) {
+    checks.push(evaluateFeature(feature, property));
+  }
   const eligibility = checks.some((check) => check.state === "fail")
     ? "fail"
     : checks.some((check) => check.state === "unknown") ? "unknown" : "pass";
@@ -284,7 +344,7 @@ function runMatching(criteria) {
   if (!request) {
     return { needs_clarification: false, answer: "درخواست مشتری ساختگی با این نام در مجموعه آزمایشی پیدا نشد.", records: [] };
   }
-  const matches = PROPERTIES.map((property) => evaluateMatch(request, property))
+  const matches = PROPERTIES.map((property) => evaluateMatch(request, property, criteria.required_features))
     .filter((item) => item.eligibility !== "fail")
     .slice(0, 5);
   if (!matches.length) {
@@ -337,7 +397,7 @@ function buildResult(parsed, modelName) {
 
 export async function handleRequest(request, env) {
   const url = new URL(request.url);
-  if (request.method === "OPTIONS") return json({ ok: true });
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
   if (request.method === "GET" && url.pathname === "/health") {
     return json({ ok: true, environment: "synthetic-only", provider_configured: Boolean(env.OPENAI_API_KEY) });
   }
@@ -349,12 +409,20 @@ export async function handleRequest(request, env) {
     return json({ error: "unauthorized" }, 401);
   }
 
-  const declaredLength = Number(request.headers.get("content-length") || "0");
-  if (declaredLength > MAX_BODY_BYTES) return json({ error: "request_too_large" }, 413);
+  const contentLength = request.headers.get("content-length");
+  const declaredLength = contentLength === null ? null : Number(contentLength);
+  if (declaredLength !== null && Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
+    return json({ error: "request_too_large" }, 413);
+  }
+  let raw;
+  try {
+    raw = await readBoundedBody(request, MAX_BODY_BYTES);
+  } catch (error) {
+    if (error?.message === "REQUEST_TOO_LARGE") return json({ error: "request_too_large" }, 413);
+    return json({ error: "invalid_json" }, 400);
+  }
   let body;
   try {
-    const raw = await request.text();
-    if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) return json({ error: "request_too_large" }, 413);
     body = JSON.parse(raw);
   } catch {
     return json({ error: "invalid_json" }, 400);
