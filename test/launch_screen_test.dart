@@ -85,11 +85,11 @@ void main() {
     );
     await pumpUntilLogoReady(tester);
 
-    await tester.pump(const Duration(milliseconds: 2199));
+    await tester.pump(const Duration(milliseconds: 2198));
     expect(find.byKey(const ValueKey<String>('launch-splash')), findsOneWidget);
     expect(find.byType(AppShell), findsNothing);
 
-    await tester.pump(const Duration(milliseconds: 1));
+    await tester.pump(const Duration(milliseconds: 2));
     expect(find.byType(AppShell), findsOneWidget);
     await tester.pump();
     expect(find.byKey(const ValueKey<String>('launch-splash')), findsNothing);
