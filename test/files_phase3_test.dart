@@ -164,7 +164,6 @@ void main() {
       await tester.pumpAndSettle();
     }
   });
-}
 
   testWidgets('paused restore requires a choice and supports active, unavailable and archive destinations', (tester) async {
     final records = DemoRecords.instance;
@@ -241,4 +240,4 @@ void main() {
     expect(() => records.restorePausedProperty(1, 'فروخته‌شده'), throwsArgumentError);
     expect(() => records.restorePausedProperty(1, 'فعال'), throwsStateError);
   });
-
+}
