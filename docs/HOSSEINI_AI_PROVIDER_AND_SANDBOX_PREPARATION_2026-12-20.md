@@ -17,7 +17,7 @@ Current public list prices, USD per 1 million tokens:
 
 | Provider/model | Input | Output | Notes |
 |---|---:|---:|---|
-| OpenAI GPT-6 Luna | $0.10 | $0.50 | Standard short-context rate; Structured Outputs is documented for the Responses API. |
+| OpenAI GPT-6 Luna | $0.20 | $0.75 | Current standard short-context API pricing page; Structured Outputs is documented for the Responses API. |
 | Anthropic Claude Haiku 5.5 | $0.10 | $0.50 | Same standard rate for prompts up to 100K tokens; higher rate above 100K. |
 | Google Gemini 3.8 Flash | Free tier available for eligible models/accounts | Free tier available | Free-tier prompts may be used to improve Google products. Paid standard rate is $0.75/$3.75 through 2026-12-31, then $1.50/$7.50 from 2027-01-01. |
 
@@ -32,10 +32,10 @@ Sources:
 **OpenAI GPT-6 Luna is the first implementation candidate**, not a final production provider selection. It has a low standard token rate and a documented strict JSON-schema output path. The current isolated Worker code uses the Responses API with Structured Outputs, `store: false`, and a maximum of 500 output tokens.
 
 Illustrative cost for one parse request assuming 3,000 input tokens and 500 output tokens:
-- input: $0.00030
-- output: $0.00025
-- total: approximately $0.00055
-- 1,000 such requests: approximately $0.55
+- input: $0.00060
+- output: $0.000375
+- total: approximately $0.000975
+- 1,000 such requests: approximately $0.975
 
 Actual charges depend on the complete prompt/schema token count, model rates at the time of use, and any account-level taxes or fees. This estimate is not a spending authorization.
 
@@ -121,3 +121,12 @@ Consequences for this test lane:
 - `store: false` is a minimization measure, not a zero-retention guarantee.
 - The current contact detector blocks Iranian mobile numbers (including Persian and Arabic-Indic digit forms) and email patterns, but is only a guardrail, not comprehensive PII detection.
 - No live provider request has been sent yet.
+
+
+## 9. Pricing correction and expanded CI coverage — 2026-12-20
+
+The OpenAI API pricing page currently lists GPT-6 Luna at **$0.20 per 1M input tokens and $0.75 per 1M output tokens** for standard short-context processing. This supersedes the earlier $0.10/$0.50 estimate in section 2. At the illustrative 3,000-input/500-output-token assumption, the estimate is about **$0.000975 per request** or **$0.975 per 1,000 requests**, excluding taxes and any other account charges. Pricing must be checked again immediately before enabling billing.
+
+Source: https://developers.openai.com/api/docs/pricing
+
+The synthetic Worker test suite was expanded to cover mocked-model end-to-end paths for property search, people search, and matching with pass/unknown evidence. These tests remain mocked and do not send provider requests or incur token charges.
