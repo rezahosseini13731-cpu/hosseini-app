@@ -2766,3 +2766,14 @@ For latest AI branch head `c0ba9e1fe52d8059edf3052472412f70cfd4209d`:
 - **PR #6** remains Draft/Open, mergeable, based on PR #5's UI branch. **PR #7** remains Draft/Open, mergeable, targets `main` and only changes the manual APK workflow.
 - No provider API call, API key, Cloudflare account/KV namespace, payment, Worker deployment, APK build, PR merge, release, or production deployment has occurred. No real business data was used.
 - Remaining: wait for all CI jobs on #1051; complete review of PR #6/#7 and their stacked dependencies; then seek separate explicit Owner approval before merge, provisioning/deploying Cloudflare resources, or dispatching APK.
+
+
+---
+
+## 26. AI test endpoint credential-protection hardening — 2026-12-20
+
+- Flutter test client now accepts only HTTPS subdomains of `workers.dev`, rejects arbitrary hosts and embedded URL user-info, and therefore reduces the risk of sending the manually entered Owner test token to an unintended endpoint.
+- Added Flutter unit tests for the endpoint allowlist and documented the restriction in the Worker README.
+- Code commits: `ace38077912e27c5b79c7cdc706a87bc403f7ced` (endpoint restriction), `08c8e7beeb780b3297db85c42ddd805c6f57d411` (allowlist tests), `26554aefb722d3cc546b8e4a29270f4f0672fefc` (README).
+- CI run #1051's Worker job passed, but the Flutter job was cancelled by the subsequent security-hardening push. Run #1052 was likewise superseded/cancelled. Latest full verification is run #1053 on head `08c8e7beeb780b3297db85c42ddd805c6f57d411`; it was queued at the time of this entry.
+- PR #6 remains Draft/Open and mergeable. No merge, deployment, provider request, payment, or APK build has occurred.
