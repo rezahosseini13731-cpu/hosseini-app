@@ -103,10 +103,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('بایگانی پیشنهادها'));
     await tester.pumpAndSettle();
-    final filesScrollable = find.descendant(
-      of: find.byKey(const Key('files-screen')),
-      matching: find.byType(Scrollable),
-    ).first;
+    final filesScrollable = find.byKey(const Key('files-screen'));
     await tester.scrollUntilVisible(
       find.text('Archive filter independence test'),
       280,
@@ -116,7 +113,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Archive filter independence test'), findsWidgets);
 
-    await tester.drag(find.byKey(const Key('files-screen')), const Offset(0, 900));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('files-advanced-filters')),
+      280,
+      scrollable: filesScrollable,
+      maxScrolls: 12,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('files-advanced-filters')));
     await tester.pumpAndSettle();
