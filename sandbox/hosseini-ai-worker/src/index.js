@@ -83,10 +83,13 @@ function normalizeText(value) {
 }
 
 function looksLikePersonalContact(value) {
-  return /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(value)
-    || /(?:\+?98|0)9[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d/.test(value);
+  const latinDigits = String(value).replace(/[۰-۹٠-٩]/g, (digit) => {
+    const code = digit.charCodeAt(0);
+    return String(code >= 0x06F0 && code <= 0x06F9 ? code - 0x06F0 : code - 0x0660);
+  });
+  return /[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i.test(latinDigits)
+    || /(?:\\+?98|0)9[\\s-]*\\d[\\s-]*\\d[\\s-]*\\d[\\s-]*\\d[\\s-]*\\d[\\s-]*\\d[\\s-]*\\d[\\s-]*\\d[\\s-]*\\d/.test(latinDigits);
 }
-
 function validateIntent(value) {
   if (!value || typeof value !== "object") return false;
   const intents = ["property_search", "people_search", "matching", "clarification", "unsupported"];
