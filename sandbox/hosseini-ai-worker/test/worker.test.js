@@ -50,7 +50,7 @@ test("chat endpoint rejects oversized messages before model invocation", async (
     makeRequest("/v1/chat", { message: "الف".repeat(1300) }),
     makeEnv(),
   );
-  assert.equal(response.status, 400);
+  assert.equal(response.status, 413);
 });
 
 test("daily request allowance blocks after the configured cap", async () => {
