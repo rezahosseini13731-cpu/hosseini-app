@@ -2583,3 +2583,24 @@ Additional constraints:
 - **Files changed in this update:** new roadmap document and this Master Handoff entry only. No app/backend/API/database/schema/migration/dependency/configuration/secret/infrastructure file changed.
 - **Verification:** fetch the roadmap and updated Master Handoff after writes and record their current blob/commit values. No application tests, CI, database access, migration, APK/IPA, merge, release, or deployment were performed.
 - **Safety boundaries preserved:** protected `hosseini_ai.db` and backup remain untouched; no app import/startup or source execution; no synthetic fixtures or parser code created; no provider/model connection or real-data transfer.
+
+
+---
+
+## 21. HOSSEINI AI domain reconciliation and read-tool contracts — 2026-12-20
+
+**Status: DOCUMENTATION DESIGN COMPLETED / OWNER REVIEW REQUIRED / NO IMPLEMENTATION AUTHORIZED.**
+
+- **Owner instruction:** The Owner approved proceeding with the documentation-only WP2/WP3 reconciliation proposed in §20.
+- **New document:** `docs/HOSSEINI_AI_DOMAIN_AND_READ_TOOL_CONTRACTS_2026-12-20.md`.
+- **Domain reconciliation:** Canonical Person identity is distinct from roles; ownership is a separate Person–Property relationship; representation is distinct from ownership; a Customer is a Person role while each CustomerRequest is an independent need; Property and Offer remain separate, with transaction terms attributed to Offer.
+- **Preserved owner rules:** no phone-only identity merge; shared phone numbers are allowed; preserve phone history; multiple owners and optional approximate integer shares; totals above 100% invalid, below 100% leave an unknown remainder; no guessed or auto-divided shares; multiple independent requests per customer; Unknown is not zero.
+- **Read-tool proposal:** conceptual, bounded read-only contracts for properties, offers, people, customer requests, and matching evaluation. Server-resolved actor/permission/share scope, field-level authorization, provenance, explicit value states, bounded pagination, and fail-closed behavior are required. No write tools are included.
+- **Matching:** per-condition pass/fail/unknown; hard criteria govern eligibility; optional preferences do not silently exclude; no numeric score, fixed weights, popularity boost, or fixed rent/deposit conversion.
+- **Source reconciliation:** the inspected FastAPI prototype has separate Property and Offer models, but its Client/embedded owner fields do not satisfy the canonical Person/ownership/request concepts. Existing routes are not a production AI tool surface; critical authorization/startup and matching blockers remain.
+- **Open decisions:** exact role/request status vocabularies, field-level visibility, Property-vs-Offer matching input rules, pagination/cursor limits, value-state/provenance mapping, Persian normalization thresholds, and final matching outcome vocabulary remain open. No assumptions were silently promoted to approved requirements.
+- **Branch baseline:** `research/hosseini-ai-tool-contracts-20261220`, based on roadmap commit `d4e7262e01c6c36d559cff432110bce2fcf2edf6`. The branch compare after the new document showed one commit ahead and zero behind.
+- **Files changed:** new domain/read-contract document and this Master Handoff entry only.
+- **Verification:** the new document was fetched after creation (blob `5d749becea6e23bd723e0fa0d8a975c8d3731e9d`); the updated Master Handoff is fetched again after this write. Documentation-only; no application tests or CI were run.
+- **Not done:** no Flutter/FastAPI/backend/API/ORM code, database, schema, migration, fixtures, parser, evaluator, dependencies, configuration, secrets, provider, infrastructure, APK/IPA, merge, release, or deployment changes. Protected DB and backup were not opened or queried; no application code was executed.
+- **Next step:** Owner review of this domain and read-contract design. Any implementation package requires separate explicit approval; do not connect HOSSEINI AI to real business data before the existing security gates pass.
