@@ -1366,3 +1366,14 @@ The implementation does not change the approved person/customer/follow-up archit
 - Adding/removing photos and choosing/changing the cover are performed from **ویرایش پرونده ملک** in a dedicated «مدیریت رسانه‌های ملک» section. The selected cover remains the image shown in the Property Detail hero and Files cards.
 - The album remains a viewing/browsing surface; it is not a second media-management entry point.
 - This decision supersedes the unresolved placement note in the 2026-12-17 Master Handoff audit. It does not authorize insecure persistence, media upload, or real-data use.
+
+
+## 2026-12-20 — Owner approval: gentle HOSSEINI AI avatar motion language
+
+- **Owner decision: APPROVED.** The five-state HOSSEINI AI head-avatar animation should feel soft, subtle, smooth, warm and pleasant. Motion must support clarity and character, never become flashy, noisy, childish, distracting or slow down the user's work.
+- **Identity continuity:** Keep the same original smiling 3D head in all states: idle/ready, listening, thinking, speaking and success. Preserve the recognizable face, brown hair and smile; do not create alternate avatar identities.
+- **Motion principles:** Prefer small natural eye, blink, eyebrow and mouth movements; gentle easing; short, quiet transitions; restrained internal light/edge highlights. Avoid sharp jumps, rapid repeated movement, strong pulsing, excessive glow, exaggerated expressions and constant movement when idle.
+- **State integrity:** The visual state must reflect the assistant's actual runtime state. Do not show listening before microphone capture is active, thinking when no request is being processed, speaking without active speech output, or success before the relevant operation has actually succeeded. On failure or cancellation, return to the appropriate truthful state; no sixth avatar identity is introduced by this rule.
+- **Accessibility/performance:** Respect the operating-system reduced-motion preference. In reduced-motion mode, use static or near-static state changes without essential information being conveyed by motion alone. Keep animation lightweight and avoid unnecessary continuous rendering.
+- **Still OPEN / proposed for review:** Exact facial poses, animation durations/curves, transition matrix, success hold/fade behavior, error/cancel indication, audio-mouth synchronization, implementation technique and final component dimensions. These require a separate design pass before implementation.
+- **Authorization boundary:** This approves the gentle motion language only. It does not authorize image generation, asset production, Figma edits, Flutter code, tests, builds, merge, release or deployment.
