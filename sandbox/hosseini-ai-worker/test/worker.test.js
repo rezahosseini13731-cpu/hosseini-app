@@ -43,6 +43,8 @@ function installMockCloudflare(t, structuredOutput, assertRequest = () => {}) {
     assert.equal(requestBody.store, false);
     assert.equal(requestBody.response_format.type, "json_schema");
     assert.equal(requestBody.response_format.json_schema.name, "hosseini_request");
+    assert.equal(JSON.stringify(requestBody).includes("PROPERTY-TEST-001"), false);
+    assert.equal(JSON.stringify(requestBody).includes("test-cloudflare-token"), false);
     assertRequest(requestBody);
     return new Response(JSON.stringify({
       model: "@cf/zai-org/glm-4.7-flash",
@@ -255,6 +257,26 @@ test("Cloudflare authorization errors are sanitized", async (t) => {
   const response = await handleRequest(makeRequest(), makeEnv());
   assert.equal(response.status, 503);
   assert.deepEqual(await response.json(), { error: "provider_auth_failed" });
+});
+
+test("unsupported model providers fail closed", async (t) => {
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+  globalThis.fetch = async () => { throw new Error("provider must not be called"); };
+  const response = await handleRequest(makeRequest(), makeEnv({ AI_PROVIDER: "unapproved-provider" }));
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "model_not_configured" });
+});
+
+test("malformed Cloudflare JSON output is rejected without returning raw model text", async (t) => {
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    choices: [{ message: { content: "not-json-and-not-safe-to-forward" } }],
+  }), { status: 200, headers: { "content-type": "application/json" } });
+  const response = await handleRequest(makeRequest(), makeEnv());
+  assert.equal(response.status, 502);
+  assert.deepEqual(await response.json(), { error: "invalid_model_response" });
 });
 
 test("matching evaluates all requested features and leaves unsupported or missing data unknown", () => {
