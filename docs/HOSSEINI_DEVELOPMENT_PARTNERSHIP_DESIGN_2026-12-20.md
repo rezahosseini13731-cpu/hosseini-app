@@ -80,19 +80,16 @@ The partnership file should therefore make the percentage allocation the primary
 
 Where the contract specifies unit-by-unit or area-by-area entitlements, the file should also support a detailed allocation schedule (units, floors, areas, parking, storage, or other entitlements). Do not assume the percentage automatically means a specific number of units or a specific floor-area measure unless the agreement says so.
 
-### 4.2 بلاعوض — separate cash consideration
+### 4.2 بلاعوض — amount-only record
 
-The Owner also clarified that a negotiated amount called «بلاعوض» may be paid by the developer to the original owner(s), in addition to the agreed percentage allocation.
+The Owner decided that the initial HOSSEINI workflow only needs to record the **agreed total بلاعوض amount** as a monetary term in the partnership file.
 
-Record this as a separate monetary term, not as an ownership share and not automatically as a deduction from either party's percentage:
-- total agreed amount and currency/unit;
-- payer (developer party);
-- recipient owner(s), including each recipient's amount/share if agreed;
-- payment timing or installment schedule;
-- due dates, paid amounts, outstanding balance, and payment evidence/receipt references where the office chooses to track them;
-- whether the agreement explicitly treats the amount as separate from, included in, or offset against another obligation.
+- Store the agreed amount and currency/unit (Toman, consistent with the product's money convention).
+- Do not build installment schedules, due-date reminders, paid/unpaid ledgers, outstanding-balance calculations, receipt management, or payment reconciliation into this partnership feature.
+- Do not automatically deduct the amount from either party's percentage allocation.
+- If the agreement's wording or treatment is unusual, preserve the explanation in the custom terms/contract attachment rather than inventing payment logic.
 
-Do not assume بلاعوض is always paid once, immediately, equally to all owners, or in addition to the percentage if the actual contract states otherwise. Its exact meaning and treatment must follow the written agreement and remain reviewable.
+This is a deliberate scope boundary, not a claim that the real-world payment has no schedule or legal conditions.
 
 ### 4.3 Detailed schedule and validation
 
@@ -254,10 +251,25 @@ Defer detailed construction accounting, contractor procurement, progress billing
 7. Which obligation categories and milestone fields are essential for the first release?
 8. Which lifecycle statuses and transitions should be approved?
 9. What evidence is required before marking an agreement signed/executed or recording handover?
-10. Should بلاعوض payment tracking (installments, receipts, outstanding balance) be part of the initial partnership file or a later finance module?
+10. The initial feature records only the agreed بلاعوض amount. If payment tracking is ever needed, it must be a separately approved finance scope.
 11. How should post-construction units and verified title transfers connect to Property and PropertyOwnership?
 
-## 14. Explicit non-goals and status
+## 14. MVP data-capture boundary — next design stage
+
+The next design stage should convert the agreed business concepts into a minimal field-by-field capture specification, without producing database tables or API schemas yet. Current confirmed capture groups are:
+
+1. **Property link:** select the existing Property record; do not duplicate its title/ownership data.
+2. **Parties:** select the original owner-side Persons already related to the Property; identify the developer party (Person vs Organization is still OPEN).
+3. **Percentage agreement:** record the owner-side percentage and developer-side percentage as agreed for the completed project; preserve the agreement wording/basis in notes or attachment. Do not default the percentages.
+4. **Owner-side split:** record each participating owner's allocation only when the parties have explicitly agreed it; no equal split or title-share inference.
+5. **بلاعوض:** one agreed total amount only; no payment ledger or installment workflow.
+6. **Key agreement information:** agreement date, current negotiation/execution status (exact lifecycle still OPEN), target delivery date if agreed.
+7. **Custom terms and documents:** free-form negotiated conditions plus agreement/annex attachments with draft vs signed/executed distinction.
+8. **Project tracking:** obligations and milestones should be minimal, configurable, and based on actual agreement terms; the exact first-release catalogue remains OPEN.
+
+This is a capture-scope draft only. Exact field types, requiredness, validation, lifecycle, authorization, API and database design require later approval.
+
+## 15. Explicit non-goals and status
 
 - This document is a product/domain design proposal, not legal advice or a contract template.
 - It does not claim that any example percentage or clause is legally sufficient.
