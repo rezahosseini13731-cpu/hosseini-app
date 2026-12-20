@@ -72,7 +72,9 @@ void main() {
 
   test('archive follow-up dates cannot be attached to active offers or set in the past', () {
     final records = DemoRecords.instance;
-    final activeSale = records.offers.firstWhere((offer) => offer.id == 1);
+    records.addOffer(propertyId: 2, deal: 'فروش', price: 'قیمت آزمایشی');
+    final activeSale = records.offers.firstWhere((offer) =>
+      offer.propertyId == 2 && offer.deal == 'فروش');
     final tomorrow = DateTime.now().toUtc().add(const Duration(days: 1));
     expect(() => records.setOfferArchiveFollowUpDate(activeSale.id, tomorrow),
       throwsStateError);
