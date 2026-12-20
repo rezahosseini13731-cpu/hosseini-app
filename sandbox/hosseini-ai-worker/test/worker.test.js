@@ -45,6 +45,16 @@ test("chat endpoint rejects Iranian mobile numbers and emails in test prompts", 
   assert.equal(response.status, 422);
 });
 
+test("chat endpoint rejects Persian and Arabic-Indic mobile digits before model invocation", async () => {
+  for (const message of [
+    "شماره ۰۹۱۲۳۴۵۶۷۸۹ را جست‌وجو کن",
+    "شماره ٠٩١٢٣٤٥٦٧٨٩ را جست‌وجو کن",
+  ]) {
+    const response = await handleRequest(makeRequest("/v1/chat", { message }), makeEnv());
+    assert.equal(response.status, 422);
+  }
+});
+
 test("chat endpoint rejects oversized messages before model invocation", async () => {
   const response = await handleRequest(
     makeRequest("/v1/chat", { message: "الف".repeat(1300) }),
