@@ -1035,3 +1035,15 @@ Implemented in the Flutter prototype:
 This note records implementation status only. It does not change the protected hero/gallery design decisions or approve a new interaction outside the existing property workflow.
 
 Known gaps remain: durable media/storage, video, customer portal intake, live matching, dedicated offer detail route, map/3D/LiDAR/floor-plan features, device validation and production backend/security.
+
+
+## HOSSEINI AI avatar motion language — owner-approved direction (2026-12-20)
+
+- The five behavioral states are **idle/ready, listening, thinking, speaking and success**. This five-state model is authoritative; older four-state shorthand such as “ready, listening, processing, speaking” is superseded by the five-state model in the UX Decisions Log.
+- Owner-approved motion character: soft, subtle, smooth, warm and pleasant. Animation must be restrained and purposeful, never flashy, noisy, childish, distracting or a cause of delay.
+- Use small natural eye/blink/brow/mouth reactions, gentle easing, short quiet transitions and restrained internal light/edge highlights. Keep the original smiling 3D head identity unchanged across all states.
+- Avoid sharp jumps, rapid repeated motion, strong pulsing, excessive glow, exaggerated expressions and continuous idle animation.
+- Runtime truth is mandatory: show listening only while capture is active, thinking only while work is actually processing, speaking only while speech output is active, and success only after confirmed success. Never imply an operation succeeded based only on an animation.
+- Respect OS reduced-motion preferences; reduced-motion mode must retain clear state communication without relying on animation. Keep the effect lightweight.
+- **Still OPEN:** exact facial poses, duration/curves, transition matrix, success hold/fade, error/cancel indication, speech synchronization, component dimensions and implementation technique. These need a separate design review.
+- This visual direction does not authorize image/asset generation, Figma work, code, tests, builds, merge, release or deployment.
