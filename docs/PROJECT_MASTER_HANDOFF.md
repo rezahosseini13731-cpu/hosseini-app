@@ -2560,3 +2560,14 @@ Additional constraints:
 - **Files changed:** Updated `docs/HOSSEINI_DEVELOPMENT_PARTNERSHIP_DESIGN_2026-12-20.md` and the canonical domain cross-reference in `docs/HOSSEINI_CANONICAL_DATA_DOMAIN_CONTRACT_DRAFT_2026-12-20.md`; appended this entry to the Master Handoff.
 - **Not done:** No code, API implementation, database/schema/migration, protected DB/backup, workflow, secret, APK/IPA, release, deployment, merge, or PR was changed or executed.
 - **Remaining key decision for next stage:** Whether the developer party should be selectable as a Person, an Organization/company, or either. Do not assume one without Owner input.
+
+
+### 2026-12-20 — Owner decision: developer may be Person or Organization; original-owner registration reaffirmed
+
+- **Contributor/agent:** ChatGPT.
+- **Owner decision:** The developer/contracting party in a DevelopmentPartnership may be either a Person or an Organization/company, according to who actually enters the agreement.
+- **Owner clarification:** Original owner(s) of the run-down/redevelopment Property must be represented through the existing canonical people-and-ownership model: each known owner is a Person linked to the original Property by `PropertyOwnership`. The DevelopmentPartnership selects those existing owner relationships; it must not create duplicate owner records or treat representatives as owners.
+- **Existing master-domain rule reaffirmed:** Ownership and representation remain separate; unknown/incomplete ownership is not guessed or auto-completed. This clarification is recorded in the canonical domain contract and partnership design.
+- **Next design stage:** Continue defining the allocation basis and whether unit-by-unit allocation belongs in the first release.
+- **Files changed:** Updated `docs/HOSSEINI_DEVELOPMENT_PARTNERSHIP_DESIGN_2026-12-20.md`, `docs/HOSSEINI_CANONICAL_DATA_DOMAIN_CONTRACT_DRAFT_2026-12-20.md`, and this Master Handoff.
+- **Not done:** No code, API implementation, database/schema/migration, protected DB/backup, workflow, secret, APK/IPA, release, deployment, merge, or PR was changed or executed.
