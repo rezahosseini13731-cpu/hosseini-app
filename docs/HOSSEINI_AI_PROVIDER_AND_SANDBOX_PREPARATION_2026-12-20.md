@@ -39,6 +39,12 @@ Illustrative cost for one parse request assuming 3,000 input tokens and 500 outp
 
 Actual charges depend on the complete prompt/schema token count, model rates at the time of use, and any account-level taxes or fees. This estimate is not a spending authorization.
 
+### Provider data retention caveat
+
+The Worker sets `store: false`, which prevents normal Responses application-state storage for this request. It does **not** disable default abuse-monitoring retention: OpenAI states that API abuse-monitoring logs may contain prompts/responses and are retained for up to 30 days by default, unless an approved Modified Abuse Monitoring or Zero Data Retention arrangement applies. OpenAI also states that API data is not used to train/improve models unless the customer opts in. Therefore, this test remains synthetic-only; `store: false` must not be interpreted as zero retention or permission to send real customer data.
+
+Source: https://developers.openai.com/api/docs/guides/your-data
+
 Gemini's free tier may be considered later only if the Owner's account is eligible and the test remains strictly synthetic. Its free-tier data-use terms are different from its paid tier. Haiku 5.5 remains a comparable-cost alternative; neither alternative has been implemented in this test Worker.
 
 ## 3. Hosting decision
