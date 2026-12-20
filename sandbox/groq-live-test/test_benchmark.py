@@ -157,6 +157,33 @@ class SyntheticHarnessTests(unittest.TestCase):
   self.assertFalse(passed)
   self.assertIn("uncertain_property_not_reported",reasons)
 
+ def test_t03_persian_number_range_is_checked_in_tool_arguments(self):
+  case=next(item for item in b.CASES if item["id"]=="T03")
+  trace=[{"name":"search_properties","arguments":{"area_min":100,"area_max":103,"location":"Vanak","transaction":"sale"}}]
+  passed,reasons=b.score_case(case,["search_properties"],"هیچ ملکی پیدا نشد.",None,[{"properties":[]}],"stop",tool_trace=trace)
+  self.assertFalse(passed)
+  self.assertIn("tool_argument_mismatch:area_max",reasons)
+  trace[0]["arguments"]["area_max"]=130
+  passed,reasons=b.score_case(case,["search_properties"],"هیچ ملکی پیدا نشد.",None,[{"properties":[]}],"stop",tool_trace=trace)
+  self.assertTrue(passed,reasons)
+
+ def test_t06_empty_parking_search_is_not_misclassified_as_unknown(self):
+  case=next(item for item in b.CASES if item["id"]=="T06")
+  empty={"confirmed_matches":[],"needs_verification":[],"excluded_not_available":[]}
+  passed,reasons=b.score_case(case,["search_properties"],"هیچ ملکی با این شرایط پیدا نشد.",None,[empty],"stop")
+  self.assertTrue(passed,reasons)
+  uncertain={"confirmed_matches":[],"needs_verification":[{"id":"PR-102"}],"excluded_not_available":[]}
+  passed,reasons=b.score_case(case,["search_properties"],"هیچ ملکی پیدا نشد.",None,[uncertain],"stop")
+  self.assertFalse(passed)
+  self.assertIn("unknown_not_explained",reasons)
+  self.assertIn("uncertain_property_not_reported",reasons)
+
+ def test_http_429_after_tool_result_returns_nonempty_graceful_message(self):
+  message=b.graceful_error_response("http_429",[{"properties":[{"id":"PR-101"}]}])
+  self.assertTrue(message)
+  self.assertIn("محدودیت موقت سرویس",message)
+  self.assertEqual(b.graceful_error_response("http_429",[]),"")
+
  def test_retry_after_seconds_and_duration_headers(self):
   self.assertEqual(b.retry_after_seconds({"Retry-After":"12"}),12.0)
   self.assertEqual(b.retry_after_seconds({"Retry-After":"2s"}),2.0)
