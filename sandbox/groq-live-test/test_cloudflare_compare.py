@@ -1,4 +1,8 @@
+import sys
 import unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 from cloudflare_compare import MODEL, MAX_API_CALLS, sanitize_error, skipped_case
 from compare_languages import PAIRS
 
