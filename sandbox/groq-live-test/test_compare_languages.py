@@ -42,4 +42,20 @@ class PairedLanguageBenchmarkTests(unittest.TestCase):
   self.assertIn("argument_mismatch:area_max",b.argument_errors({"area_min":100,"area_max":103},case["expected"]))
   self.assertIn("unexpected_arguments:status",b.argument_errors({"area_min":100,"area_max":130,"status":"active"},case["expected"]))
 
+ def test_person_name_must_match_exactly(self):
+  self.assertEqual(b.argument_errors({"name":"سارا"},{"name":"سارا"}),[])
+  self.assertIn("argument_mismatch:name",b.argument_errors({"name":"سارا احمدی"},{"name":"سارا"}))
+
+ def test_boolean_expected_value_rejects_integer_one(self):
+  self.assertEqual(b.argument_errors({"parking_required":True},{"parking_required":True}),[])
+  self.assertIn("argument_mismatch:parking_required",b.argument_errors({"parking_required":1},{"parking_required":True}))
+  self.assertIn("argument_mismatch:parking_required",b.argument_errors({"parking_required":"true"},{"parking_required":True}))
+
+ def test_boolean_expected_false_rejects_integer_zero(self):
+  self.assertEqual(b.argument_errors({"parking_required":False},{"parking_required":False}),[])
+  self.assertIn("argument_mismatch:parking_required",b.argument_errors({"parking_required":0},{"parking_required":False}))
+
+ def test_missing_expected_argument_is_reported(self):
+  self.assertIn("missing_argument:name",b.argument_errors({},{"name":"سارا"}))
+
 if __name__=="__main__": unittest.main()
