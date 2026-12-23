@@ -9,6 +9,8 @@ import '../../core/theme/hosseini_theme.dart';
 import '../../core/utils/jalali_date.dart';
 import '../../core/widgets/hosseini_orb.dart';
 import 'appearance_screen.dart';
+
+export 'assistant_screen.dart' show AssistantScreen;
 import 'follow_up_flows.dart' show FollowUpRecords, FollowUpTask;
 import 'record_flows.dart' show DemoRecords, PropertyDetailScreen;
 
@@ -561,49 +563,6 @@ class _CompactEmpty extends StatelessWidget {
             Expanded(child: Text(message,
               style:  TextStyle(fontSize: 12, color: HColors.muted))),
           ],
-        ),
-      );
-}
-
-class AssistantScreen extends StatelessWidget {
-  const AssistantScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: Scaffold(
-          appBar: AppBar(title:  Text('HOSSEINI AI')),
-          body: ListView(
-            padding:  EdgeInsets.all(20),
-            children: [
-               Center(child: HosseiniOrb(size: 104)),
-               SizedBox(height: 20),
-               Text('دستیار هوشمند HOSSEINI', textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-               SizedBox(height: 9),
-               Text('اتصال دستیار، ورودی صوتی و اجرای عملیات هنوز فعال نشده‌اند.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: HColors.muted, height: 1.8)),
-              const SizedBox(height: 20),
-              const _AssistantPrompt('فایل‌های نیازمند به‌روزرسانی را پیدا کن'),
-              const _AssistantPrompt('پیگیری‌های امروز را خلاصه کن'),
-              const _AssistantPrompt('فایل‌های مناسب یک مشتری را بررسی کن'),
-            ],
-          ),
-        ),
-      );
-}
-
-class _AssistantPrompt extends StatelessWidget {
-  const _AssistantPrompt(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Card(
-        margin:  EdgeInsets.only(bottom: 8),
-        child: ListTile(
-          leading:  Icon(Icons.lightbulb_outline_rounded, color: HColors.gold),
-          title: Text(text, style: const TextStyle(fontSize: 13)),
         ),
       );
 }
