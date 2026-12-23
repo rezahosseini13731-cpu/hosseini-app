@@ -17,8 +17,13 @@ class PlatformScaffoldingTest(unittest.TestCase):
         theme = root / "lib/core/theme/hosseini_theme.dart"
         theme.parent.mkdir(parents=True)
         theme.write_text(
-            "abstract final class HColors { "
-            "static const canvas = Color(0xFFF1F4F7); }",
+            "enum HosseiniPalette { sageGreen }\\n"
+            "class HosseiniPaletteColors {\\n"
+            "  static const value = "
+            "HosseiniPalette.sageGreen => const HosseiniPaletteColors(\\n"
+            "    canvas: Color(0xFFF1F4F7),\\n"
+            "  ),\\n"
+            "}",
             encoding="utf-8",
         )
 
