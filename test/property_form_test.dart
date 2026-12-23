@@ -14,7 +14,7 @@ Future<void> openPropertyForm(WidgetTester tester) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
-  await tester.pumpWidget(const HosseiniApp(showLaunch: false));
+  await tester.pumpWidget(const HosseiniApp());
   await tester.pumpAndSettle();
   await tester.tap(find.byTooltip('ثبت مورد جدید'));
   await tester.pumpAndSettle();

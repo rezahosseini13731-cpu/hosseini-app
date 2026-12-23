@@ -5,11 +5,11 @@ class SectionHeading extends StatelessWidget {
   final String title; final String? subtitle;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 13),
+    padding:  EdgeInsets.only(bottom: 13),
     child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-        if (subtitle != null) ...[const SizedBox(height: 4), Text(subtitle!, style: const TextStyle(color: HColors.muted, fontSize: 11))],
+        Text(title, style:  TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+        if (subtitle != null) ...[ SizedBox(height: 4), Text(subtitle!, style:  TextStyle(color: HColors.muted, fontSize: 11))],
       ])),
       Container(width: 22, height: 2, decoration: BoxDecoration(color: HColors.primary, borderRadius: BorderRadius.circular(5))),
     ]),

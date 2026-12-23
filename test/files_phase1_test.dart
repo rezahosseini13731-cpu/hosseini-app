@@ -25,11 +25,11 @@ Future<void> pumpFiles(WidgetTester tester, {double width = 400, double textScal
 }
 
 void main() {
-  testWidgets('Files Phase 1 renders the compact header, search and eight category tiles', (tester) async {
+  testWidgets('Files Phase 1 renders search and eight category tiles without the removed heading', (tester) async {
     await pumpFiles(tester);
 
-    expect(find.text('پرونده املاک'), findsOneWidget);
-    expect(find.text('جست‌وجو و مدیریت فایل‌ها'), findsOneWidget);
+    expect(find.text('پرونده املاک'), findsNothing);
+    expect(find.text('جست‌وجو و مدیریت فایل‌ها'), findsNothing);
     expect(find.byKey(const Key('files-search')), findsOneWidget);
     expect(find.byKey(const Key('files-deal-filter')), findsOneWidget);
     expect(find.byKey(const Key('files-category-grid')), findsOneWidget);

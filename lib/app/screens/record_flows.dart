@@ -892,19 +892,19 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
       builder: (sheet) => StatefulBuilder(
         builder: (context, update) => SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+            padding:  EdgeInsets.fromLTRB(12, 8, 12, 12),
             child: HosseiniGlass(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+              padding:  EdgeInsets.fromLTRB(16, 16, 16, 12),
               borderRadius: BorderRadius.circular(24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('فیلترهای پیشرفته',
+                   Text('فیلترهای پیشرفته',
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 5),
+                   SizedBox(height: 5),
                   Text(archiveView ? 'فیلتر وضعیت در بایگانی' : 'فیلتر وضعیت فایل‌های فعال',
-                    style: const TextStyle(fontSize: 11, color: HColors.muted)),
+                    style:  TextStyle(fontSize: 11, color: HColors.muted)),
                   const SizedBox(height: 12),
                   Wrap(
                     spacing: 7,
@@ -991,17 +991,17 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
       isScrollControlled: false,
       builder: (sheet) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+          padding:  EdgeInsets.fromLTRB(12, 8, 12, 12),
           child: HosseiniGlass(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+            padding:  EdgeInsets.fromLTRB(16, 16, 16, 10),
             borderRadius: BorderRadius.circular(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('مرتب‌سازی پرونده‌ها',
+                 Text('مرتب‌سازی پرونده‌ها',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 8),
+                 SizedBox(height: 8),
                 for (final option in options)
                   Material(
                     color: Colors.transparent,
@@ -1057,35 +1057,19 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
           statusFilter != 'همه وضعیت‌ها' || sortBy != 'جدیدترین' || searchWithinFilters;
       final categories = ['همه', ...propertyTypes];
       return ListView(
-        key: const Key('files-screen'),
-        padding: const EdgeInsets.fromLTRB(18, 8, 18, 112),
+        key:  Key('files-screen'),
+        padding:  EdgeInsets.fromLTRB(18, 4, 18, 112),
         children: [
+           _PropertyDraftList(),
           HosseiniGlass(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('پرونده املاک', style: TextStyle(
-                  color: HColors.ink, fontSize: 18, fontWeight: FontWeight.w500,
-                )),
-                SizedBox(height: 3),
-                Text('جست‌وجو و مدیریت فایل‌ها', style: TextStyle(
-                  color: HColors.muted, fontSize: 11, fontWeight: FontWeight.w400,
-                )),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          const _PropertyDraftList(),
-          HosseiniGlass(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding:  EdgeInsets.symmetric(horizontal: 10),
             child: SizedBox(
               height: 44,
               child: TextField(
-                key: const Key('files-search'),
+                key:  Key('files-search'),
                 controller: searchController,
                 onChanged: (v) => setState(() => query = v),
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400),
+                style:  TextStyle(fontSize: 12, fontWeight: FontWeight.w400),
                 decoration: InputDecoration(
                   isDense: true,
                   filled: false,
@@ -1093,7 +1077,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
                   hintText: 'جست‌وجوی عنوان، محله یا مشخصات',
-                  hintStyle: const TextStyle(fontSize: 11, color: HColors.placeholder),
+                  hintStyle:  TextStyle(fontSize: 11, color: HColors.placeholder),
                   prefixIcon: const Icon(Icons.search_rounded, size: 19),
                   prefixIconConstraints: const BoxConstraints(minWidth: 34, minHeight: 44),
                   suffixIcon: query.isEmpty ? null : IconButton(
@@ -1102,34 +1086,34 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                       query = '';
                       searchController.clear();
                     }),
-                    icon: const Icon(Icons.close_rounded, size: 18),
-                    constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                    icon:  Icon(Icons.close_rounded, size: 18),
+                    constraints:  BoxConstraints(minWidth: 36, minHeight: 36),
                     padding: EdgeInsets.zero,
                   ),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 12),
+           SizedBox(height: 12),
           Row(children: [
-            const Text('نوع معامله', style: TextStyle(
+             Text('نوع معامله', style: TextStyle(
               fontSize: 12, fontWeight: FontWeight.w500, color: HColors.ink,
             )),
-            const Spacer(),
+             Spacer(),
             IconButton(
-              key: const Key('files-advanced-filters'),
+              key:  Key('files-advanced-filters'),
               tooltip: 'فیلترهای پیشرفته',
               visualDensity: VisualDensity.compact,
               onPressed: advanced,
-              icon: const Icon(Icons.tune_rounded, size: 19),
+              icon:  Icon(Icons.tune_rounded, size: 19),
             ),
           ]),
           SizedBox(
             height: 36,
             child: SegmentedButton<String>(
-              key: const Key('files-deal-filter'),
+              key:  Key('files-deal-filter'),
               showSelectedIcon: false,
-              segments: const [
+              segments:  [
                 ButtonSegment(value: 'همه معاملات', label: Text('همه معاملات')),
                 ButtonSegment(value: 'فروش', label: Text('فروش')),
                 ButtonSegment(value: 'اجاره', label: Text('اجاره')),
@@ -1137,26 +1121,26 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
               selected: {dealFilter},
               onSelectionChanged: (value) => setState(() => dealFilter = value.first),
               style: ButtonStyle(
-                minimumSize: const WidgetStatePropertyAll(Size(0, 36)),
-                padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 8)),
+                minimumSize:  WidgetStatePropertyAll(Size(0, 36)),
+                padding:  WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 8)),
                 visualDensity: VisualDensity.compact,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                textStyle: const WidgetStatePropertyAll(TextStyle(
+                textStyle:  WidgetStatePropertyAll(TextStyle(
                   fontSize: 11, fontWeight: FontWeight.w500,
                 )),
-                side: const WidgetStatePropertyAll(BorderSide(color: HColors.outline)),
+                side:  WidgetStatePropertyAll(BorderSide(color: HColors.outline)),
                 shape: WidgetStatePropertyAll(RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(13),
                 )),
               ),
             ),
           ),
-          const SizedBox(height: 14),
+           SizedBox(height: 14),
           Row(children: [
-            const Expanded(child: Text('دسته‌بندی فایل‌ها', style: TextStyle(
+             Expanded(child: Text('دسته‌بندی فایل‌ها', style: TextStyle(
               fontSize: 14, fontWeight: FontWeight.w500, color: HColors.ink,
             ))),
-            Text('${rows.length} فایل', style: const TextStyle(
+            Text('${rows.length} فایل', style:  TextStyle(
               fontSize: 11, color: HColors.muted, fontWeight: FontWeight.w400,
             )),
           ]),
@@ -1194,7 +1178,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                     selected: selected,
                     label: '$type، ${counts[type]} فایل',
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
+                      padding:  EdgeInsets.symmetric(horizontal: 3, vertical: 3),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -1204,7 +1188,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                           else
                             Icon(icons[type],
                               color: selected ? HColors.primary : HColors.icon, size: 16),
-                          const SizedBox(height: 1),
+                           SizedBox(height: 1),
                           Text(type, maxLines: 1, overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: selected ? HColors.primary : HColors.ink,
@@ -1212,7 +1196,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                               fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
                             )),
                           Text('${counts[type]} فایل', maxLines: 1,
-                            style: const TextStyle(fontSize: 8, color: HColors.muted)),
+                            style:  TextStyle(fontSize: 8, color: HColors.muted)),
                         ],
                       ),
                     ),
@@ -1311,19 +1295,19 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
               ),
               if (active || query.isNotEmpty)
                 ActionChip(
-                  key: const Key('files-clear-filters'),
-                  avatar: const Icon(Icons.filter_alt_off_rounded, size: 16),
-                  label: const Text('پاک‌کردن فیلترها'),
+                  key:  Key('files-clear-filters'),
+                  avatar:  Icon(Icons.filter_alt_off_rounded, size: 16),
+                  label:  Text('پاک‌کردن فیلترها'),
                   onPressed: clearFilters,
                 ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text('${rows.length} پرونده', style: const TextStyle(
+           SizedBox(height: 8),
+          Text('${rows.length} پرونده', style:  TextStyle(
             color: HColors.muted, fontSize: 11,
           )),
-          const SizedBox(height: 7),
-          if (rows.isEmpty) const Padding(
+           SizedBox(height: 7),
+          if (rows.isEmpty)  Padding(
             padding: EdgeInsets.symmetric(vertical: 28),
             child: Column(children: [
               Icon(Icons.search_off_rounded, size: 34, color: HColors.muted),
@@ -1338,8 +1322,8 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
             selectedDeal: dealFilter,
             propertyIds: rows.map((item) => item.id).toList(growable: false),
           ),
-          const SizedBox(height: 12),
-          const Text(
+           SizedBox(height: 12),
+           Text(
             'این فهرست هنوز از داده‌های نمونه و موقت استفاده می‌کند. پیشنهادهای فروش و اجاره در مدل مستقل معامله در مراحل بعدی تکمیل می‌شوند.',
             textAlign: TextAlign.center,
             style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.7),
@@ -1359,17 +1343,17 @@ class _PropertyDraftList extends StatelessWidget {
       final drafts = DemoRecords.instance.propertyDrafts;
       if (drafts.isEmpty) return const SizedBox.shrink();
       return Card(
-        margin: const EdgeInsets.only(bottom: 12),
+        margin:  EdgeInsets.only(bottom: 12),
         child: ExpansionTile(
-          key: const Key('property-drafts-section'),
-          title: const Text('پیش‌نویس‌های ناتمام', style: TextStyle(fontWeight: FontWeight.w800)),
+          key:  Key('property-drafts-section'),
+          title:  Text('پیش‌نویس‌های ناتمام', style: TextStyle(fontWeight: FontWeight.w800)),
           subtitle: Text('${drafts.length} پیش‌نویس در حافظه موقت'),
           children: [
             for (final draft in drafts)
               ListTile(
                 key: Key('property-draft-${draft.id}'),
                 dense: true,
-                leading: const Icon(Icons.edit_note_rounded, color: HColors.teal),
+                leading:  Icon(Icons.edit_note_rounded, color: HColors.teal),
                 title: Text(draft.values['title']?.trim().isNotEmpty == true
                   ? draft.values['title']! : 'پرونده بدون عنوان'),
                 subtitle: Text('${draft.values['type']?.isNotEmpty == true ? draft.values['type'] : 'نوع ثبت نشده'} · ${draft.values['neighborhood']?.isNotEmpty == true ? draft.values['neighborhood'] : 'محله ثبت نشده'}'),
@@ -1447,6 +1431,24 @@ Future<void> _restorePausedProperty(BuildContext context, PropertyRecord propert
   }
 }
 
+class _PropertyGlassChip extends StatelessWidget {
+  const _PropertyGlassChip({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints:  BoxConstraints(maxWidth: 150, minHeight: 28),
+    padding:  EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+    decoration: BoxDecoration(
+      color: HColors.chipOverlay,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: HColors.chipBorder, width: .7),
+    ),
+    child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis,
+      style:  TextStyle(fontSize: 11, color: HColors.onPhoto, fontWeight: FontWeight.w400)),
+  );
+}
+
 class _PropertyFileTile extends StatelessWidget {
   const _PropertyFileTile({
     required this.property,
@@ -1466,7 +1468,7 @@ class _PropertyFileTile extends StatelessWidget {
     Widget fallback() => Container(
       color: HColors.teal.withValues(alpha: .12),
       alignment: Alignment.center,
-      child: const Icon(Icons.apartment_rounded, color: HColors.teal, size: 28),
+      child:  Icon(Icons.apartment_rounded, color: HColors.teal, size: 28),
     );
     Widget image = cover == null
       ? fallback()
@@ -1516,7 +1518,7 @@ class _PropertyFileTile extends StatelessWidget {
         : '${shownOffers.length} پیشنهاد معامله';
 
     return Card(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin:  EdgeInsets.only(bottom: 10),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
@@ -1526,119 +1528,113 @@ class _PropertyFileTile extends StatelessWidget {
           ? SizedBox(
               key: Key('property-card-${p.id}'),
               height: 178,
-              child: Column(
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  Expanded(
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Hero(
-                          tag: 'property-image-${p.id}',
-                          child: _propertyImage(size: null, height: 104, radius: 0),
-                        ),
-                        const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [Colors.transparent, Colors.black26],
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          left: 10,
-                          top: 9,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: Colors.black54,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              child: Text(p.status,
-                                style: const TextStyle(color: Colors.white, fontSize: 9)),
-                            ),
-                          ),
-                        ),
-                        if (p.status == 'متوقف')
-                          Positioned(
-                            right: 4,
-                            top: 1,
-                            child: IconButton(
-                              key: Key('property-restore-paused-${p.id}'),
-                              tooltip: 'بازگردانی فایل متوقف‌شده',
-                              style: IconButton.styleFrom(
-                                backgroundColor: Colors.black54,
-                                foregroundColor: Colors.white,
-                              ),
-                              onPressed: () => _restorePausedProperty(context, p),
-                              icon: const Icon(Icons.settings_backup_restore_rounded, size: 19),
-                            ),
-                          )
-                        else if (p.status == 'بایگانی')
-                          Positioned(
-                            right: 4,
-                            top: 1,
-                            child: IconButton(
-                              key: Key('property-unarchive-${p.id}'),
-                              tooltip: 'بازگرداندن به فایل‌های فعال',
-                              style: IconButton.styleFrom(
-                                backgroundColor: Colors.black54,
-                                foregroundColor: Colors.white,
-                              ),
-                              onPressed: () {
-                                DemoRecords.instance.updateProperty(p.copyWith(status: 'فعال'));
-                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                                  content: Text('پرونده بایگانی‌شده فعال شد؛ وضعیت پیشنهادهای معامله تغییر نکرد.'),
-                                ));
-                              },
-                              icon: const Icon(Icons.unarchive_outlined, size: 19),
-                            ),
-                          ),
-                      ],
+                  Hero(
+                    tag: 'property-image-${p.id}',
+                    child: _propertyImage(size: null, height: 178, radius: 0),
+                  ),
+                   DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [HColors.photoShadeStart, Colors.transparent, Colors.black26],
+                        stops: [0, .34, 1],
+                      ),
                     ),
                   ),
-                  Container(
-                    height: 74,
-                    width: double.infinity,
-                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-                    color: HColors.surface,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(p.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
-                        const SizedBox(height: 3),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text('${p.type} · ${p.neighborhood}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: HColors.muted, fontSize: 9)),
-                            ),
-                            Text('${p.size} متر',
-                              style: const TextStyle(color: HColors.muted, fontSize: 9)),
-                          ],
+                  PositionedDirectional(
+                    top: 9,
+                    start: 9,
+                    child: _PropertyGlassChip(text: p.status),
+                  ),
+                  PositionedDirectional(
+                    top: 9,
+                    end: 9,
+                    child: _PropertyGlassChip(text: '${p.neighborhood} · ${p.size} متر'),
+                  ),
+                  if (p.status == 'متوقف')
+                    PositionedDirectional(
+                      top: 1,
+                      end: 4,
+                      child: IconButton(
+                        key: Key('property-restore-paused-${p.id}'),
+                        tooltip: 'بازگردانی فایل متوقف‌شده',
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.black54,
+                          foregroundColor: Colors.white,
                         ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Text(dealLabel,
-                              style: const TextStyle(color: HColors.teal, fontSize: 9)),
-                            const Spacer(),
-                            Flexible(
-                              child: Text(priceLabel,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.end,
-                                style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700)),
-                            ),
-                          ],
+                        onPressed: () => _restorePausedProperty(context, p),
+                        icon: const Icon(Icons.settings_backup_restore_rounded, size: 19),
+                      ),
+                    )
+                  else if (p.status == 'بایگانی')
+                    PositionedDirectional(
+                      top: 1,
+                      end: 4,
+                      child: IconButton(
+                        key: Key('property-unarchive-${p.id}'),
+                        tooltip: 'بازگرداندن به فایل‌های فعال',
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.black54,
+                          foregroundColor: Colors.white,
                         ),
-                      ],
+                        onPressed: () {
+                          DemoRecords.instance.updateProperty(p.copyWith(status: 'فعال'));
+                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                            content: Text('پرونده بایگانی‌شده فعال شد؛ وضعیت پیشنهادهای معامله تغییر نکرد.'),
+                          ));
+                        },
+                        icon:  Icon(Icons.unarchive_outlined, size: 19),
+                      ),
+                    ),
+                  Positioned(
+                    left: 8,
+                    right: 8,
+                    bottom: 8,
+                    child: Container(
+                      key: Key('files-property-plaque-${p.id}'),
+                      padding:  EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                      decoration: BoxDecoration(
+                        gradient: HColors.cardGradient,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: HColors.outline),
+                        boxShadow:  [BoxShadow(color: HColors.cardShadow, blurRadius: 12, offset: Offset(0, 3))],
+                      ),
+                      foregroundDecoration:  BoxDecoration(
+                        border: Border(top: BorderSide(color: HColors.cardTopHighlight, width: 1)),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(p.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style:  TextStyle(fontWeight: FontWeight.w500, fontSize: 13, color: HColors.ink)),
+                           SizedBox(height: 2),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text('${p.type} · $dealLabel',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style:  TextStyle(color: HColors.muted, fontSize: 10)),
+                              ),
+                               SizedBox(width: 6),
+                              Flexible(
+                                child: Text(priceLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.end,
+                                  style:  TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: HColors.ink)),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -1676,9 +1672,9 @@ class _PropertyFileTile extends StatelessWidget {
                             content: Text('پرونده فعال شد؛ وضعیت پیشنهادهای معامله تغییر نکرد.'),
                           ));
                         },
-                        icon: const Icon(Icons.unarchive_outlined),
+                        icon:  Icon(Icons.unarchive_outlined),
                       )
-                    : const Icon(Icons.chevron_left_rounded, color: HColors.muted),
+                    :  Icon(Icons.chevron_left_rounded, color: HColors.muted),
             ),
       ),
     );
@@ -1698,24 +1694,24 @@ class _PeopleScreenState extends State<PeopleScreen> {
       final rows = DemoRecords.instance.people.where((p) =>
         (filter == 'همه' || p.roles.contains(filter)) &&
         '${p.name} ${p.phone} ${p.areas}'.toLowerCase().contains(query.toLowerCase())).toList();
-      return ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 100), children: [
-        const SectionHeading(title: 'اشخاص و ارتباطات', subtitle: 'هر شخص یک هویت با نقش‌های قابل ترکیب'),
+      return ListView(padding:  EdgeInsets.fromLTRB(18, 8, 18, 100), children: [
+         SectionHeading(title: 'اشخاص و ارتباطات', subtitle: 'هر شخص یک هویت با نقش‌های قابل ترکیب'),
         TextField(onChanged: (v) => setState(() => query = v),
-          decoration: const InputDecoration(hintText: 'جست‌وجوی نام یا شماره تماس', prefixIcon: Icon(Icons.search_rounded))),
-        const SizedBox(height: 10),
+          decoration:  InputDecoration(hintText: 'جست‌وجوی نام یا شماره تماس', prefixIcon: Icon(Icons.search_rounded))),
+         SizedBox(height: 10),
         Wrap(spacing: 7, children: ['همه', 'مالک', 'مشتری'].map((v) =>
           ChoiceChip(label: Text(v), selected: filter == v, onSelected: (_) => setState(() => filter = v))).toList()),
-        const SizedBox(height: 12),
-        for (final p in rows) Card(margin: const EdgeInsets.only(bottom: 9), child: ListTile(
+         SizedBox(height: 12),
+        for (final p in rows) Card(margin:  EdgeInsets.only(bottom: 9), child: ListTile(
           onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PersonDetailScreen(id: p.id))),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          contentPadding:  EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           leading: CircleAvatar(backgroundColor: HColors.gold.withValues(alpha: .18),
-            child: const Icon(Icons.person_outline_rounded, color: HColors.gold)),
-          title: Text(p.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-          subtitle: Text('${p.roles.join(' و ')} · ${p.areas}\n${p.phone}', style: const TextStyle(height: 1.7)),
-          isThreeLine: true, trailing: const Icon(Icons.chevron_left_rounded))),
-        if (rows.isEmpty) const Padding(padding: EdgeInsets.all(28), child: Text('شخصی پیدا نشد.', textAlign: TextAlign.center)),
-        const Text('شماره‌های نمونه‌اند. شماره مشترک به‌تنهایی دلیل ادغام هویت نیست.', textAlign: TextAlign.center,
+            child:  Icon(Icons.person_outline_rounded, color: HColors.gold)),
+          title: Text(p.name, style:  TextStyle(fontWeight: FontWeight.bold)),
+          subtitle: Text('${p.roles.join(' و ')} · ${p.areas}\n${p.phone}', style:  TextStyle(height: 1.7)),
+          isThreeLine: true, trailing:  Icon(Icons.chevron_left_rounded))),
+        if (rows.isEmpty)  Padding(padding: EdgeInsets.all(28), child: Text('شخصی پیدا نشد.', textAlign: TextAlign.center)),
+         Text('شماره‌های نمونه‌اند. شماره مشترک به‌تنهایی دلیل ادغام هویت نیست.', textAlign: TextAlign.center,
           style: TextStyle(color: HColors.muted, fontSize: 11)),
       ]);
     });
@@ -1795,7 +1791,7 @@ class PropertyDetailScreen extends StatelessWidget {
               ),
             ));
           },
-          child: ListView(key: const Key('property-detail-screen'), padding: const EdgeInsets.all(18), children: [
+          child: ListView(key:  Key('property-detail-screen'), padding:  EdgeInsets.all(18), children: [
           Hero(
             tag: 'property-image-${p.id}',
             child: GestureDetector(
@@ -1808,9 +1804,9 @@ class PropertyDetailScreen extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(22),
-                  gradient: const LinearGradient(
+                  gradient:  LinearGradient(
                     begin: Alignment.topRight, end: Alignment.bottomLeft,
-                    colors: [HColors.midnight, Color(0xFF536B70), Color(0xFF78928A)],
+                    colors: [HColors.midnight, HColors.primary, HColors.secondary],
                   ),
                 ),
                 child: Stack(fit: StackFit.expand, children: [
@@ -1820,10 +1816,10 @@ class PropertyDetailScreen extends StatelessWidget {
                       itemCount: orderedPhotos.length,
                       itemBuilder: (context, index) => Image.file(
                         File(orderedPhotos[index].path), fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                        errorBuilder: (_, __, ___) =>  SizedBox.shrink(),
                       ),
                     ),
-                  const Positioned(left: 18, top: 16, child: Icon(
+                   Positioned(left: 18, top: 16, child: Icon(
                     Icons.apartment_rounded, color: Colors.white24, size: 112,
                   )),
                   DecoratedBox(decoration: BoxDecoration(
@@ -1839,8 +1835,8 @@ class PropertyDetailScreen extends StatelessWidget {
                       border: Border.all(color: Colors.white24),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      child: Text(p.status, style: const TextStyle(color: Colors.white, fontSize: 10)),
+                      padding:  EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      child: Text(p.status, style:  TextStyle(color: Colors.white, fontSize: 10)),
                     ),
                   )),
                   Positioned(right: 15, top: 14, child: DecoratedBox(
@@ -1850,22 +1846,22 @@ class PropertyDetailScreen extends StatelessWidget {
                       border: Border.all(color: Colors.white24),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      child: Text(p.type, style: const TextStyle(color: Colors.white, fontSize: 10)),
+                      padding:  EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      child: Text(p.type, style:  TextStyle(color: Colors.white, fontSize: 10)),
                     ),
                   )),
                   Positioned(
                     right: 16, left: 16, bottom: 53,
                     child: Text(p.title, maxLines: 2, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
+                      style:  TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
                   ),
                   Positioned(right: 16, bottom: 29, child: Text(
                     '${p.neighborhood} · ${p.size} متر',
-                    style: const TextStyle(color: Colors.white70, fontSize: 11),
+                    style:  TextStyle(color: Colors.white70, fontSize: 11),
                   )),
                   Positioned(left: 16, bottom: 13, child: Text(
                     DemoRecords.instance.primaryOfferFor(p.id)?.price ?? 'بدون پیشنهاد معامله',
-                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                    style:  TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
                   )),
                 ]),
               ),
@@ -1873,25 +1869,25 @@ class PropertyDetailScreen extends StatelessWidget {
           ),
           if (orderedPhotos.isNotEmpty || DemoRecords.instance.videosFor(p.id).isNotEmpty)
             Align(alignment: Alignment.centerLeft, child: Padding(
-              padding: const EdgeInsets.only(top: 5),
+              padding:  EdgeInsets.only(top: 5),
               child: Text(
                 '${orderedPhotos.isEmpty ? 'بدون عکس' : 'برای مشاهده آلبوم، تصویر را لمس کن · ${orderedPhotos.length} عکس'}'
                 '${DemoRecords.instance.videosFor(p.id).isEmpty ? '' : ' · ${DemoRecords.instance.videosFor(p.id).length} ویدئو؛ مدیریت در ویرایش پرونده'}',
-                style: const TextStyle(fontSize: 10, color: HColors.muted),
+                style:  TextStyle(fontSize: 10, color: HColors.muted),
               ),
             )),
-          const SizedBox(height: 14),
+           SizedBox(height: 14),
           _PropertyValiditySection(propertyId: p.id),
-          const SizedBox(height: 12),
+           SizedBox(height: 12),
           _InfoCard(items: [('متراژ اصلی', '${p.size} متر'), ('وضعیت ملک', p.status)]),
-          const SizedBox(height: 12),
+           SizedBox(height: 12),
           _OwnershipSection(propertyId: p.id),
           if (DemoRecords.instance.offersFor(p.id).isNotEmpty) ...[
-            const SizedBox(height: 12),
+             SizedBox(height: 12),
             Card(child: ExpansionTile(
               key: PageStorageKey('property-offers-${p.id}'),
               initiallyExpanded: false,
-              title: const Text('پیشنهادهای معامله', style: TextStyle(fontWeight: FontWeight.w800)),
+              title:  Text('پیشنهادهای معامله', style: TextStyle(fontWeight: FontWeight.w800)),
               subtitle: Text('${DemoRecords.instance.offersFor(p.id).length} پیشنهاد مستقل'),
               children: [
                 for (final offer in DemoRecords.instance.offersFor(p.id))
@@ -1899,28 +1895,28 @@ class PropertyDetailScreen extends StatelessWidget {
               ],
             )),
           ],
-          const SizedBox(height: 12),
+           SizedBox(height: 12),
           _PropertyRelatedWorkSection(propertyId: p.id),
           if (_propertyDetailItems(p).isNotEmpty) ...[
-            const SizedBox(height: 12),
+             SizedBox(height: 12),
             Card(child: ExpansionTile(
               key: PageStorageKey('property-specs-${p.id}'),
               initiallyExpanded: false,
-              title: const Text('مشخصات ملک', style: TextStyle(fontWeight: FontWeight.w800)),
+              title:  Text('مشخصات ملک', style: TextStyle(fontWeight: FontWeight.w800)),
               subtitle: Text('${_propertyDetailItems(p).length} مشخصه ثبت‌شده'),
-              children: [Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              children: [Padding(padding:  EdgeInsets.fromLTRB(12, 0, 12, 12),
                 child: _InfoCard(items: _propertyDetailItems(p)))],
             )),
           ],
-          if (p.notes.isNotEmpty) ...[const SizedBox(height: 12), Card(child: ExpansionTile(
+          if (p.notes.isNotEmpty) ...[ SizedBox(height: 12), Card(child: ExpansionTile(
             key: PageStorageKey('property-notes-${p.id}'), initiallyExpanded: false,
-            title: const Text('توضیحات و یادداشت ملک', style: TextStyle(fontWeight: FontWeight.w800)),
-            children: [Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), child: Text(p.notes))],
+            title:  Text('توضیحات و یادداشت ملک', style: TextStyle(fontWeight: FontWeight.w800)),
+            children: [Padding(padding:  EdgeInsets.fromLTRB(16, 0, 16, 16), child: Text(p.notes))],
           ))],
-          const SizedBox(height: 12),
+           SizedBox(height: 12),
           _PropertyHistorySection(propertyId: p.id),
-          const SizedBox(height: 14),
-          const Text('پرونده نمایشی؛ هنوز به اطلاعات سرور متصل نیست.', textAlign: TextAlign.center,
+           SizedBox(height: 14),
+           Text('پرونده نمایشی؛ هنوز به اطلاعات سرور متصل نیست.', textAlign: TextAlign.center,
             style: TextStyle(color: HColors.muted, fontSize: 11)),
           ]),
         ),
@@ -2035,20 +2031,20 @@ class _OwnershipSection extends StatelessWidget {
         child: ExpansionTile(
           key: PageStorageKey('property-owners-$propertyId'),
           initiallyExpanded: false,
-          title: const Text('مالکین و سهم مالکیت',
+          title:  Text('مالکین و سهم مالکیت',
             style: TextStyle(fontWeight: FontWeight.w800)),
           subtitle: Text(shares.isEmpty ? 'مالک ثبت‌شده‌ای وجود ندارد' :
             '${shares.length} مالک · ${total}٪ سهم ثبت‌شده · ${complete ? 'کامل' : 'ناقص'}'),
-          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          childrenPadding:  EdgeInsets.fromLTRB(12, 0, 12, 12),
           children: [
             Align(alignment: Alignment.centerRight, child: TextButton.icon(
-              key: const Key('property-add-owner'),
+              key:  Key('property-add-owner'),
               onPressed: () => _editOwner(context),
-              icon: const Icon(Icons.person_add_alt_1_rounded, size: 17),
-              label: const Text('افزودن مالک'),
+              icon:  Icon(Icons.person_add_alt_1_rounded, size: 17),
+              label:  Text('افزودن مالک'),
             )),
             if (shares.isEmpty)
-              const Padding(padding: EdgeInsets.only(bottom: 10),
+               Padding(padding: EdgeInsets.only(bottom: 10),
                 child: Text('هنوز مالکی برای این پرونده ثبت نشده است.',
                   style: TextStyle(color: HColors.muted, fontSize: 12)))
             else ...[
@@ -2074,16 +2070,16 @@ class _OwnershipSection extends StatelessWidget {
                     ]),
                   );
                 }),
-              const Divider(height: 16),
+               Divider(height: 16),
               Row(children: [
-                const Text('مجموع سهم ثبت‌شده', style: TextStyle(fontSize: 12)),
-                const Spacer(),
+                 Text('مجموع سهم ثبت‌شده', style: TextStyle(fontSize: 12)),
+                 Spacer(),
                 Text('${total}٪ · ${complete ? 'کامل' : 'ناقص'}',
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800,
                     color: complete ? HColors.teal : HColors.gold)),
               ]),
               if (!complete)
-                const Padding(padding: EdgeInsets.only(top: 5),
+                 Padding(padding: EdgeInsets.only(top: 5),
                   child: Text('درصدهای ثبت‌شده کمتر از ۱۰۰٪ است؛ سیستم سهم باقی‌مانده را حدس نمی‌زند.',
                     style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6))),
             ],
@@ -2106,26 +2102,26 @@ class _PropertyHistorySection extends StatelessWidget {
       return Card(child: ExpansionTile(
         key: PageStorageKey('property-history-$propertyId'),
         initiallyExpanded: false,
-        title: const Text('تاریخچه پرونده', style: TextStyle(fontWeight: FontWeight.w800)),
+        title:  Text('تاریخچه پرونده', style: TextStyle(fontWeight: FontWeight.w800)),
         subtitle: Text('${history.length} رویداد ثبت‌شده · جدیدترین ابتدا'),
-        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        childrenPadding:  EdgeInsets.fromLTRB(12, 0, 12, 12),
         children: [
           if (history.isEmpty)
-            const Padding(padding: EdgeInsets.symmetric(vertical: 10),
+             Padding(padding: EdgeInsets.symmetric(vertical: 10),
               child: Text('هنوز رویدادی در تاریخچه این پرونده ثبت نشده است.',
                 style: TextStyle(color: HColors.muted, fontSize: 12)))
           else
             for (final item in history)
-              Card(margin: const EdgeInsets.only(bottom: 7), child: ListTile(
+              Card(margin:  EdgeInsets.only(bottom: 7), child: ListTile(
                 dense: true,
-                leading: const Icon(Icons.history_rounded, color: HColors.teal),
-                title: Text(item.action, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                subtitle: Text(item.detail, style: const TextStyle(fontSize: 11, height: 1.6)),
+                leading:  Icon(Icons.history_rounded, color: HColors.teal),
+                title: Text(item.action, style:  TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                subtitle: Text(item.detail, style:  TextStyle(fontSize: 11, height: 1.6)),
                 trailing: Text(_formatPropertyTimestamp(item.occurredAt),
                   textAlign: TextAlign.end,
-                  style: const TextStyle(color: HColors.muted, fontSize: 9, height: 1.6)),
+                  style:  TextStyle(color: HColors.muted, fontSize: 9, height: 1.6)),
               )),
-          const Text('این تاریخچه فقط رویدادهای همین نمونه موقت را نگه می‌دارد؛ گزارش ممیزی پایدار سمت سرور هنوز پیاده‌سازی نشده است.',
+           Text('این تاریخچه فقط رویدادهای همین نمونه موقت را نگه می‌دارد؛ گزارش ممیزی پایدار سمت سرور هنوز پیاده‌سازی نشده است.',
             style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
         ],
       ));
@@ -2157,12 +2153,12 @@ class _PropertyValiditySection extends StatelessWidget {
       return Card(child: ExpansionTile(
         key: PageStorageKey('property-validity-$propertyId'),
         initiallyExpanded: false,
-        title: const Text('اعتبار و بازبینی اطلاعات',
+        title:  Text('اعتبار و بازبینی اطلاعات',
           style: TextStyle(fontWeight: FontWeight.w800)),
         subtitle: Text('وضعیت فعلی: ${property.verificationStatus}'),
-        childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+        childrenPadding:  EdgeInsets.fromLTRB(14, 0, 14, 14),
         children: [
-          const Padding(
+           Padding(
             padding: EdgeInsets.only(bottom: 8),
             child: Text(
               'این بخش میزان بررسی و اتکاپذیری اطلاعات پرونده را نشان می‌دهد؛ با وضعیت فعال یا بایگانی ملک یکی نیست. تغییر این گزینه فقط ارزیابی شما را ثبت می‌کند و هیچ فایل یا پیشنهادی را خودکار حذف یا بایگانی نمی‌کند.',
@@ -2180,7 +2176,7 @@ class _PropertyValiditySection extends StatelessWidget {
             },
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 6),
+            padding:  EdgeInsets.only(top: 6),
             child: Text(
               switch (property.verificationStatus) {
                 'تأییدشده' => 'اطلاعات با منبع یا مدرک بررسی شده است.',
@@ -2188,30 +2184,30 @@ class _PropertyValiditySection extends StatelessWidget {
                 'نیازمند به‌روزرسانی' => 'اطلاعات قبلاً بررسی شده اما باید دوباره کنترل شود.',
                 _ => 'هنوز بررسی یا تأیید مستقلی برای اطلاعات ثبت نشده است.',
               },
-              style: const TextStyle(color: HColors.muted, fontSize: 10, height: 1.6),
+              style:  TextStyle(color: HColors.muted, fontSize: 10, height: 1.6),
             ),
           ),
-          const SizedBox(height: 10),
+           SizedBox(height: 10),
           _validityDateRow('آخرین بازبینی', property.lastReviewedAt),
-          const SizedBox(height: 5),
+           SizedBox(height: 5),
           _validityDateRow('آخرین بازدید', property.lastVisitedAt),
-          const SizedBox(height: 10),
+           SizedBox(height: 10),
           Wrap(spacing: 8, runSpacing: 6, children: [
             OutlinedButton.icon(
-              key: const Key('property-mark-reviewed'),
+              key:  Key('property-mark-reviewed'),
               onPressed: () => records.reviewProperty(propertyId),
-              icon: const Icon(Icons.fact_check_outlined, size: 17),
-              label: const Text('ثبت بازبینی'),
+              icon:  Icon(Icons.fact_check_outlined, size: 17),
+              label:  Text('ثبت بازبینی'),
             ),
             FilledButton.tonalIcon(
-              key: const Key('property-mark-visited'),
+              key:  Key('property-mark-visited'),
               onPressed: () => records.markPropertyVisited(propertyId),
-              icon: const Icon(Icons.location_on_outlined, size: 17),
-              label: const Text('ثبت بازدید'),
+              icon:  Icon(Icons.location_on_outlined, size: 17),
+              label:  Text('ثبت بازدید'),
             ),
           ]),
-          const SizedBox(height: 6),
-          const Text('وضعیت اعتبار، بازبینی اطلاعات و بازدید حضوری سه داده مستقل‌اند؛ سیستم هیچ‌کدام را از دیگری نتیجه نمی‌گیرد.',
+           SizedBox(height: 6),
+           Text('وضعیت اعتبار، بازبینی اطلاعات و بازدید حضوری سه داده مستقل‌اند؛ سیستم هیچ‌کدام را از دیگری نتیجه نمی‌گیرد.',
             style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
         ],
       ));
@@ -2219,7 +2215,7 @@ class _PropertyValiditySection extends StatelessWidget {
   );
 
   Widget _validityDateRow(String label, DateTime? value) => Row(children: [
-    Text(label, style: const TextStyle(fontSize: 11, color: HColors.muted)),
+    Text(label, style:  TextStyle(fontSize: 11, color: HColors.muted)),
     const Spacer(),
     Text(_formatPropertyTimestamp(value),
       style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
@@ -2256,19 +2252,19 @@ class _PropertyRelatedWorkSection extends StatelessWidget {
         child: ExpansionTile(
           key: PageStorageKey('property-related-work-$propertyId'),
           initiallyExpanded: false,
-          title: const Text('مشتریان مرتبط و درخواست‌ها',
+          title:  Text('مشتریان مرتبط و درخواست‌ها',
             style: TextStyle(fontWeight: FontWeight.w800)),
           subtitle: Text('${incoming.length} ورودی · ${tasks.length} پیگیری'),
-          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          childrenPadding:  EdgeInsets.fromLTRB(12, 0, 12, 12),
           children: [
             if (incoming.isEmpty && tasks.isEmpty)
-              const Padding(
+               Padding(
                 padding: EdgeInsets.symmetric(vertical: 12),
                 child: Text('هنوز درخواست یا پیگیری ثبت‌شده‌ای برای این ملک وجود ندارد.',
                   style: TextStyle(color: HColors.muted, fontSize: 12)),
               ),
             if (incoming.isNotEmpty) ...[
-              const Align(alignment: Alignment.centerRight,
+               Align(alignment: Alignment.centerRight,
                 child: Padding(padding: EdgeInsets.only(top: 6, bottom: 4),
                   child: Text('ورودی‌ها و درخواست‌ها',
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)))),
@@ -2276,14 +2272,14 @@ class _PropertyRelatedWorkSection extends StatelessWidget {
                 ListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.inbox_outlined, color: HColors.teal),
-                  title: Text(item.title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                  leading:  Icon(Icons.inbox_outlined, color: HColors.teal),
+                  title: Text(item.title, style:  TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                   subtitle: Text('${item.type} · ${_personName(item.personId)} · ${_offerLabel(item.offerId)} · ${item.status}',
-                    style: const TextStyle(fontSize: 10, height: 1.6)),
+                    style:  TextStyle(fontSize: 10, height: 1.6)),
                 ),
             ],
             if (tasks.isNotEmpty) ...[
-              const Align(alignment: Alignment.centerRight,
+               Align(alignment: Alignment.centerRight,
                 child: Padding(padding: EdgeInsets.only(top: 8, bottom: 4),
                   child: Text('کارها و پیگیری‌ها',
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)))),
@@ -2291,16 +2287,16 @@ class _PropertyRelatedWorkSection extends StatelessWidget {
                 ListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.task_alt_rounded, color: HColors.teal),
-                  title: Text(task.title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                  leading:  Icon(Icons.task_alt_rounded, color: HColors.teal),
+                  title: Text(task.title, style:  TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                   subtitle: Text('${task.type} · ${_personName(task.personId)} · ${_offerLabel(task.offerId)} · ${task.status}',
-                    style: const TextStyle(fontSize: 10, height: 1.6)),
-                  trailing: const Icon(Icons.chevron_left_rounded, size: 18),
+                    style:  TextStyle(fontSize: 10, height: 1.6)),
+                  trailing:  Icon(Icons.chevron_left_rounded, size: 18),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                     builder: (_) => followups.FollowUpFullDetailScreen(taskId: task.id))),
                 ),
             ],
-            const Padding(
+             Padding(
               padding: EdgeInsets.only(top: 8),
               child: Text('فقط ورودی‌ها و پیگیری‌هایی نمایش داده می‌شوند که به همین پرونده ملک متصل شده‌اند؛ بازشدن یا ارسال فایل به‌تنهایی نشانه علاقه‌مندی مشتری نیست.',
                 style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
@@ -2402,23 +2398,23 @@ class _OfferArchiveJalaliDateDialogState extends State<_OfferArchiveJalaliDateDi
     final now = tehranBusinessDateTime();
     final today = DateTime(now.year, now.month, now.day);
     return AlertDialog(
-      key: const Key('offer-archive-jalali-picker'),
-      title: const Text('انتخاب تاریخ پیگیری'),
+      key:  Key('offer-archive-jalali-picker'),
+      title:  Text('انتخاب تاریخ پیگیری'),
       content: SizedBox(width: 320, child: Column(mainAxisSize: MainAxisSize.min, children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          IconButton(tooltip: 'ماه قبل', onPressed: () => _moveMonth(-1), icon: const Icon(Icons.chevron_left)),
+          IconButton(tooltip: 'ماه قبل', onPressed: () => _moveMonth(-1), icon:  Icon(Icons.chevron_left)),
           Text('${_offerJalaliMonths[month - 1]} ${_offerFaDigits(year)}',
-            style: const TextStyle(fontWeight: FontWeight.w700)),
-          IconButton(tooltip: 'ماه بعد', onPressed: () => _moveMonth(1), icon: const Icon(Icons.chevron_right)),
+            style:  TextStyle(fontWeight: FontWeight.w700)),
+          IconButton(tooltip: 'ماه بعد', onPressed: () => _moveMonth(1), icon:  Icon(Icons.chevron_right)),
         ]),
         Row(children: [
-          Expanded(child: Center(child: Text('ش', style: const TextStyle(fontSize: 11, color: HColors.muted)))),
-          Expanded(child: Center(child: Text('ی', style: const TextStyle(fontSize: 11, color: HColors.muted)))),
-          Expanded(child: Center(child: Text('د', style: const TextStyle(fontSize: 11, color: HColors.muted)))),
-          Expanded(child: Center(child: Text('س', style: const TextStyle(fontSize: 11, color: HColors.muted)))),
-          Expanded(child: Center(child: Text('چ', style: const TextStyle(fontSize: 11, color: HColors.muted)))),
-          Expanded(child: Center(child: Text('پ', style: const TextStyle(fontSize: 11, color: HColors.muted)))),
-          Expanded(child: Center(child: Text('ج', style: const TextStyle(fontSize: 11, color: HColors.muted)))),
+          Expanded(child: Center(child: Text('ش', style:  TextStyle(fontSize: 11, color: HColors.muted)))),
+          Expanded(child: Center(child: Text('ی', style:  TextStyle(fontSize: 11, color: HColors.muted)))),
+          Expanded(child: Center(child: Text('د', style:  TextStyle(fontSize: 11, color: HColors.muted)))),
+          Expanded(child: Center(child: Text('س', style:  TextStyle(fontSize: 11, color: HColors.muted)))),
+          Expanded(child: Center(child: Text('چ', style:  TextStyle(fontSize: 11, color: HColors.muted)))),
+          Expanded(child: Center(child: Text('پ', style:  TextStyle(fontSize: 11, color: HColors.muted)))),
+          Expanded(child: Center(child: Text('ج', style:  TextStyle(fontSize: 11, color: HColors.muted)))),
         ]),
         const SizedBox(height: 6),
         SizedBox(height: 228, child: GridView.builder(
@@ -2446,7 +2442,7 @@ class _OfferArchiveJalaliDateDialogState extends State<_OfferArchiveJalaliDateDi
             );
           },
         )),
-        const Text('یادآوری فقط بر اساس روز ثبت می‌شود؛ انتخاب ساعت وجود ندارد.',
+         Text('یادآوری فقط بر اساس روز ثبت می‌شود؛ انتخاب ساعت وجود ندارد.',
           style: TextStyle(fontSize: 10, color: HColors.muted)),
       ])),
       actions: [
@@ -2488,7 +2484,7 @@ class _OfferDetailTile extends StatelessWidget {
     final history = records.offerHistoryFor(offer.id);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       ListTile(
-        title: Text(offer.deal, style: const TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(offer.deal, style:  TextStyle(fontWeight: FontWeight.w800)),
         subtitle: Text('${offer.price} · وضعیت: ${offer.status}${offer.archiveFollowUpDate == null ? '' : ' · پیگیری: ${_formatOfferArchiveDate(offer.archiveFollowUpDate!)}'}'),
         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
           PopupMenuButton<String>(
@@ -2496,28 +2492,28 @@ class _OfferDetailTile extends StatelessWidget {
             onSelected: (value) => _handleAction(context, value),
             itemBuilder: (_) => [
               if (offer.status != 'بایگانی')
-                const PopupMenuItem(value: 'archive', child: Text('انتقال به بایگانی')),
+                 PopupMenuItem(value: 'archive', child: Text('انتقال به بایگانی')),
               if (offer.status == 'بایگانی') ...[
-                const PopupMenuItem(value: 'reactivate', child: Text('بازگردانی پیشنهاد')),
+                 PopupMenuItem(value: 'reactivate', child: Text('بازگردانی پیشنهاد')),
                 PopupMenuItem(value: 'set-date', child: Text(offer.archiveFollowUpDate == null ? 'تعیین تاریخ پیگیری' : 'تغییر تاریخ پیگیری')),
                 if (offer.archiveFollowUpDate != null)
-                  const PopupMenuItem(value: 'clear-date', child: Text('لغو تاریخ پیگیری')),
+                   PopupMenuItem(value: 'clear-date', child: Text('لغو تاریخ پیگیری')),
               ],
               if (records.canUndoOffer(offer.id))
-                const PopupMenuItem(value: 'undo', child: Text('برگرداندن آخرین تغییر')),
+                 PopupMenuItem(value: 'undo', child: Text('برگرداندن آخرین تغییر')),
             ],
           ),
-          IconButton(tooltip: 'ویرایش پیشنهاد', icon: const Icon(Icons.edit_outlined),
+          IconButton(tooltip: 'ویرایش پیشنهاد', icon:  Icon(Icons.edit_outlined),
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => OfferFormScreen(propertyId: propertyId, existing: offer))),),
         ]),
       ),
-      if (history.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      if (history.isNotEmpty) Padding(padding:  EdgeInsets.fromLTRB(16, 0, 16, 10),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('تاریخچه همین پیشنهاد', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
-          for (final item in history.take(5)) Padding(padding: const EdgeInsets.only(top: 5),
+           Text('تاریخچه همین پیشنهاد', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+          for (final item in history.take(5)) Padding(padding:  EdgeInsets.only(top: 5),
             child: Text('${item.action}: ${item.detail} · ${_formatPropertyTimestamp(item.occurredAt)}',
-              style: const TextStyle(fontSize: 10, color: HColors.muted, height: 1.5))),
+              style:  TextStyle(fontSize: 10, color: HColors.muted, height: 1.5))),
         ])),
       const Divider(height: 1),
     ]);
@@ -2578,30 +2574,30 @@ class _PropertyMediaSectionState extends State<_PropertyMediaSection> {
       return Card(child: ExpansionTile(
         key: PageStorageKey('property-media-section-${widget.propertyId}'),
         initiallyExpanded: false,
-        title: const Text('مدیریت رسانه‌های ملک', style: TextStyle(fontWeight: FontWeight.w800)),
+        title:  Text('مدیریت رسانه‌های ملک', style: TextStyle(fontWeight: FontWeight.w800)),
         subtitle: Text('${photos.length} عکس · ${videos.length} ویدئو · ${cover == null ? 'بدون کاور' : 'کاور انتخاب‌شده'}'),
         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
           IconButton(
-            key: const Key('property-add-photos'),
+            key:  Key('property-add-photos'),
             tooltip: 'افزودن عکس',
             onPressed: _pickingPhotos ? null : _addPhotos,
             icon: _pickingPhotos
-              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.add_photo_alternate_outlined),
+              ?  SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              :  Icon(Icons.add_photo_alternate_outlined),
           ),
           IconButton(
-            key: const Key('property-add-videos'),
+            key:  Key('property-add-videos'),
             tooltip: 'افزودن ویدئو',
             onPressed: _pickingVideos ? null : _addVideo,
             icon: _pickingVideos
-              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.video_call_outlined),
+              ?  SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              :  Icon(Icons.video_call_outlined),
           ),
         ]),
-        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+        childrenPadding:  EdgeInsets.fromLTRB(12, 0, 12, 14),
         children: [
           if (photos.isEmpty && videos.isEmpty)
-            const Padding(
+             Padding(
               padding: EdgeInsets.symmetric(vertical: 10),
               child: Text('هنوز عکس یا ویدئویی برای این پرونده انتخاب نشده است.',
                 style: TextStyle(color: HColors.muted, fontSize: 12)),
@@ -2630,7 +2626,7 @@ class _PropertyMediaSectionState extends State<_PropertyMediaSection> {
                         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                           builder: (_) => _PropertyGalleryScreen(photos: photos, initialIndex: index))),
                         child: Image.file(File(photo.path), fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: HColors.muted)),
+                          errorBuilder: (_, __, ___) =>  Icon(Icons.broken_image_outlined, color: HColors.muted)),
                       ),
                     ),
                     if (isCover)
@@ -2660,12 +2656,12 @@ class _PropertyMediaSectionState extends State<_PropertyMediaSection> {
                 );
               },
             ),
-            const SizedBox(height: 8),
-            const Text('برای مشاهده تمام‌صفحه هر عکس را لمس کن. عکس کاور در کارت فایل و تصویر اصلی جزئیات نمایش داده می‌شود.',
+             SizedBox(height: 8),
+             Text('برای مشاهده تمام‌صفحه هر عکس را لمس کن. عکس کاور در کارت فایل و تصویر اصلی جزئیات نمایش داده می‌شود.',
               style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
           ],
           if (videos.isNotEmpty) ...[
-            const Align(alignment: Alignment.centerRight,
+             Align(alignment: Alignment.centerRight,
               child: Padding(padding: EdgeInsets.only(top: 12, bottom: 4),
                 child: Text('ویدئوها', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)))),
             for (final video in videos)
@@ -2673,22 +2669,22 @@ class _PropertyMediaSectionState extends State<_PropertyMediaSection> {
                 key: Key('property-video-${video.id}'),
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.videocam_outlined, color: HColors.teal),
+                leading:  Icon(Icons.videocam_outlined, color: HColors.teal),
                 title: Text(File(video.path).uri.pathSegments.isEmpty
                   ? 'ویدئوی انتخاب‌شده' : File(video.path).uri.pathSegments.last,
                   maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: const Text('ویدئو به پرونده پیوست شده است.'),
+                subtitle:  Text('ویدئو به پرونده پیوست شده است.'),
                 trailing: IconButton(
                   key: Key('property-remove-video-${video.id}'),
                   tooltip: 'حذف ویدئو',
                   onPressed: () => records.removePropertyVideo(widget.propertyId, video.id),
-                  icon: const Icon(Icons.delete_outline_rounded),
+                  icon:  Icon(Icons.delete_outline_rounded),
                 ),
               ),
-            const Text('در این مرحله افزودن و حذف ویدئو فعال است؛ پخش درون‌برنامه‌ای هنوز پیاده‌سازی نشده است.',
+             Text('در این مرحله افزودن و حذف ویدئو فعال است؛ پخش درون‌برنامه‌ای هنوز پیاده‌سازی نشده است.',
               style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
           ],
-          const Text('رسانه‌ها فعلاً با مسیر محلی و در حافظه موقت نمونه نگه‌داری می‌شوند؛ ذخیره امن دائمی و بارگذاری سرور فعال نیست.',
+           Text('رسانه‌ها فعلاً با مسیر محلی و در حافظه موقت نمونه نگه‌داری می‌شوند؛ ذخیره امن دائمی و بارگذاری سرور فعال نیست.',
             style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
         ],
       ));
@@ -2747,9 +2743,9 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
     body: Form(
       key: formKey,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 12, 18, 30),
+        padding:  EdgeInsets.fromLTRB(18, 12, 18, 30),
         children: [
-          const Text(
+           Text(
             'این پیشنهاد مستقل از وضعیت و مشخصات خود ملک مدیریت می‌شود.',
             style: TextStyle(color: HColors.muted, fontSize: 12, height: 1.7),
           ),
@@ -2807,22 +2803,22 @@ class PersonDetailScreen extends StatelessWidget {
       if (matches.isEmpty) return const Scaffold(body: Center(child: Text('شخص پیدا نشد.')));
       final p = matches.first;
       return Scaffold(
-        appBar: AppBar(title: const Text('پرونده شخص'), actions: [
+        appBar: AppBar(title:  Text('پرونده شخص'), actions: [
           IconButton(tooltip: 'ویرایش شخص', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PersonFormScreen(existing: p))),
-            icon: const Icon(Icons.edit_outlined)),
+            icon:  Icon(Icons.edit_outlined)),
         ]),
-        body: ListView(padding: const EdgeInsets.all(18), children: [
+        body: ListView(padding:  EdgeInsets.all(18), children: [
           CircleAvatar(radius: 38, backgroundColor: HColors.gold.withValues(alpha: .18),
-            child: const Icon(Icons.person_outline_rounded, size: 38, color: HColors.gold)),
-          const SizedBox(height: 15),
-          Text(p.name, textAlign: TextAlign.center, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 5),
-          Text(p.roles.join(' و '), textAlign: TextAlign.center, style: const TextStyle(color: HColors.muted)),
-          const SizedBox(height: 18),
+            child:  Icon(Icons.person_outline_rounded, size: 38, color: HColors.gold)),
+           SizedBox(height: 15),
+          Text(p.name, textAlign: TextAlign.center, style:  TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
+           SizedBox(height: 5),
+          Text(p.roles.join(' و '), textAlign: TextAlign.center, style:  TextStyle(color: HColors.muted)),
+           SizedBox(height: 18),
           _InfoCard(items: [('شماره تماس', p.phone), ('نقش‌ها', p.roles.join('، ')), ('محدوده موردنظر', p.areas)]),
-          if (p.notes.isNotEmpty) ...[const SizedBox(height: 12), _InfoCard(items: [('یادداشت', p.notes)])],
-          const SizedBox(height: 14),
-          const Text('پرونده شخص نمونه است؛ سوابق تماس و ارتباطات هنوز متصل نیستند.', textAlign: TextAlign.center,
+          if (p.notes.isNotEmpty) ...[ SizedBox(height: 12), _InfoCard(items: [('یادداشت', p.notes)])],
+           SizedBox(height: 14),
+           Text('پرونده شخص نمونه است؛ سوابق تماس و ارتباطات هنوز متصل نیستند.', textAlign: TextAlign.center,
             style: TextStyle(color: HColors.muted, fontSize: 11)),
         ]),
       );
@@ -2876,9 +2872,9 @@ class _InfoCard extends StatelessWidget {
   @override Widget build(BuildContext context) => Card(child: Padding(padding: const EdgeInsets.all(16),
     child: Column(children: [
       for (var i = 0; i < items.length; i++) ...[
-        if (i > 0) const Divider(height: 20),
+        if (i > 0)  Divider(height: 20),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: 105, child: Text(items[i].$1, style: const TextStyle(color: HColors.muted, fontSize: 12))),
+          SizedBox(width: 105, child: Text(items[i].$1, style:  TextStyle(color: HColors.muted, fontSize: 12))),
           Expanded(child: Text(items[i].$2, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13))),
         ]),
       ],
@@ -3070,42 +3066,42 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   Widget _newPropertyMediaFields() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const Text('رسانه‌های ملک', style: TextStyle(fontWeight: FontWeight.w800)),
-      const Text('عکس کاور در کارت فایل و تصویر اصلی پرونده نمایش داده می‌شود.',
+       Text('رسانه‌های ملک', style: TextStyle(fontWeight: FontWeight.w800)),
+       Text('عکس کاور در کارت فایل و تصویر اصلی پرونده نمایش داده می‌شود.',
         style: TextStyle(color: HColors.muted, fontSize: 11)),
-      const SizedBox(height: 8),
+       SizedBox(height: 8),
       Wrap(spacing: 8, runSpacing: 4, children: [
         OutlinedButton.icon(
-          key: const Key('property-add-new-photos'),
+          key:  Key('property-add-new-photos'),
           onPressed: pickingPhotos ? null : _pickNewPhotos,
           icon: pickingPhotos
-            ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
-            : const Icon(Icons.add_photo_alternate_outlined),
-          label: const Text('افزودن عکس'),
+            ?  SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
+            :  Icon(Icons.add_photo_alternate_outlined),
+          label:  Text('افزودن عکس'),
         ),
         OutlinedButton.icon(
-          key: const Key('property-add-new-videos'),
+          key:  Key('property-add-new-videos'),
           onPressed: pickingVideos ? null : _pickNewVideos,
           icon: pickingVideos
-            ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
-            : const Icon(Icons.video_call_outlined),
-          label: const Text('افزودن ویدئو'),
+            ?  SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
+            :  Icon(Icons.video_call_outlined),
+          label:  Text('افزودن ویدئو'),
         ),
       ]),
       if (pendingPhotoPaths.isNotEmpty)
         GridView.builder(
-          key: const Key('property-new-media-grid'),
+          key:  Key('property-new-media-grid'),
           shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
+          physics:  NeverScrollableScrollPhysics(),
           itemCount: pendingPhotoPaths.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          gridDelegate:  SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 3, crossAxisSpacing: 7, mainAxisSpacing: 7,
           ),
           itemBuilder: (context, index) => ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: Stack(fit: StackFit.expand, children: [
               Image.file(File(pendingPhotoPaths[index]), fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const ColoredBox(
+                errorBuilder: (_, __, ___) =>  ColoredBox(
                   color: HColors.outline, child: Icon(Icons.image_not_supported_outlined),
                 )),
               if (pendingCoverIndex == index)
@@ -3142,18 +3138,18 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
             key: Key('property-new-video-$index'),
             dense: true,
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.videocam_outlined, color: HColors.teal),
+            leading:  Icon(Icons.videocam_outlined, color: HColors.teal),
             title: Text(File(pendingVideoPaths[index]).uri.pathSegments.last,
               maxLines: 1, overflow: TextOverflow.ellipsis),
             trailing: IconButton(
               tooltip: 'حذف ویدئو',
               onPressed: () => _removePendingVideo(index),
-              icon: const Icon(Icons.delete_outline_rounded),
+              icon:  Icon(Icons.delete_outline_rounded),
             ),
           ),
       ],
-      const SizedBox(height: 6),
-      const Text('رسانه‌ها تا زمان اتصال ذخیره‌سازی امن فقط در حافظه و مسیر موقت دستگاه نگه‌داری می‌شوند؛ پخش درون‌برنامه‌ای و بارگذاری سرور فعال نیست.',
+       SizedBox(height: 6),
+       Text('رسانه‌ها تا زمان اتصال ذخیره‌سازی امن فقط در حافظه و مسیر موقت دستگاه نگه‌داری می‌شوند؛ پخش درون‌برنامه‌ای و بارگذاری سرور فعال نیست.',
         style: TextStyle(color: HColors.muted, fontSize: 10)),
     ],
   );
@@ -3218,7 +3214,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       decoration: InputDecoration(labelText: label)));
   Widget _moneyField(TextEditingController controller, String label, Key key, {bool allowZero = false}) =>
     Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding:  EdgeInsets.only(top: 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         TextFormField(
           key: key,
@@ -3226,7 +3222,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
           keyboardType: TextInputType.number,
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'[0-9۰-۹٠-٩٬,٫.]')),
-            const PersianThousandsInputFormatter(),
+             PersianThousandsInputFormatter(),
           ],
           validator: allowZero ? requiredNonNegativeNumber : requiredPositiveNumber,
           onChanged: (_) => setState(() {}),
@@ -3234,9 +3230,9 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
         ),
         if (persianAmountInWords(controller.text).isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 5, right: 4),
+            padding:  EdgeInsets.only(top: 5, right: 4),
             child: Text(persianAmountInWords(controller.text),
-              style: const TextStyle(fontSize: 11, color: HColors.muted)),
+              style:  TextStyle(fontSize: 11, color: HColors.muted)),
           ),
       ]),
     );
@@ -3278,11 +3274,11 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
           return _neighborhoodOptions.where((item) => item.contains(query)).toList()..sort();
         },
         fieldViewBuilder: (context, controller, focusNode, onSubmitted) => TextFormField(
-          key: const Key('property-neighborhood'),
+          key:  Key('property-neighborhood'),
           controller: controller,
           focusNode: focusNode,
           validator: (value) => value == null || value.trim().isEmpty ? 'محله را وارد کنید.' : null,
-          decoration: const InputDecoration(labelText: 'محله', hintText: 'انتخاب یا تایپ محله'),
+          decoration:  InputDecoration(labelText: 'محله', hintText: 'انتخاب یا تایپ محله'),
           onFieldSubmitted: (_) => onSubmitted(),
         ),
         optionsViewBuilder: (context, onSelected, options) => Align(
@@ -3291,7 +3287,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
             elevation: 4,
             borderRadius: BorderRadius.circular(12),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 220, maxWidth: 360),
+              constraints:  BoxConstraints(maxHeight: 220, maxWidth: 360),
               child: ListView(
                 padding: EdgeInsets.zero,
                 shrinkWrap: true,
@@ -3307,10 +3303,10 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
         onSelected: (value) => neighborhood.text = value,
       )),
       IconButton(
-        key: const Key('property-add-neighborhood'),
+        key:  Key('property-add-neighborhood'),
         tooltip: 'افزودن محله جدید',
         onPressed: _addNeighborhood,
-        icon: const Icon(Icons.add_circle_outline_rounded, color: HColors.teal),
+        icon:  Icon(Icons.add_circle_outline_rounded, color: HColors.teal),
       ),
     ]),
   );
@@ -3382,16 +3378,16 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       ]);
     } else if (isOld) {
       fields.addAll([
-        const Padding(padding: EdgeInsets.only(top: 22), child: Text('مشخصات ملک کلنگی', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+         Padding(padding: EdgeInsets.only(top: 22), child: Text('مشخصات ملک کلنگی', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
         _field(landArea, 'مساحت زمین (مترمربع)', validator: requiredPositiveNumber, keyboardType: TextInputType.number),
         _field(buildingArea, 'زیربنای موجود (مترمربع)', validator: positiveNumber, keyboardType: TextInputType.number),
-        _field(frontage, 'عرض بر (متر)', validator: requiredPositiveNumber, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
-        _field(landLength, 'طول زمین (متر)', validator: positiveNumber, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
-        _field(landWidth, 'عرض زمین (متر)', validator: positiveNumber, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+        _field(frontage, 'عرض بر (متر)', validator: requiredPositiveNumber, keyboardType:  TextInputType.numberWithOptions(decimal: true)),
+        _field(landLength, 'طول زمین (متر)', validator: positiveNumber, keyboardType:  TextInputType.numberWithOptions(decimal: true)),
+        _field(landWidth, 'عرض زمین (متر)', validator: positiveNumber, keyboardType:  TextInputType.numberWithOptions(decimal: true)),
         _field(floorCount, 'تعداد طبقات موجود', validator: positiveNumber, keyboardType: TextInputType.number),
         _field(buildingAge, 'سن بنای موجود (سال)', validator: nonNegativeNumber, keyboardType: TextInputType.number),
         _choice('تمایل مالک به مشارکت', participationIntent, ['نامشخص','دارد','ندارد'], (v) => setState(() => participationIntent = v ?? 'نامشخص')),
-        const Padding(padding: EdgeInsets.only(top: 8), child: Text('کلنگی بودن ملک به‌معنی تمایل مالک به مشارکت نیست؛ این موضوع مستقل و صریح ثبت می‌شود.', style: TextStyle(color: HColors.muted, fontSize: 11))),
+         Padding(padding: EdgeInsets.only(top: 8), child: Text('کلنگی بودن ملک به‌معنی تمایل مالک به مشارکت نیست؛ این موضوع مستقل و صریح ثبت می‌شود.', style: TextStyle(color: HColors.muted, fontSize: 11))),
       ]);
     }
     return fields;
@@ -3401,9 +3397,9 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   List<Widget> _ownerFields() {
     final owners = DemoRecords.instance.people.where((person) => person.roles.contains('مالک')).toList();
     return [
-      const SizedBox(height: 8),
-      const Text('مالکین پرونده', style: TextStyle(fontWeight: FontWeight.w800)),
-      const Text('هر مالک باید جداگانه انتخاب شود؛ مجموع سهم‌ها نباید از ۱۰۰٪ بیشتر شود.',
+       SizedBox(height: 8),
+       Text('مالکین پرونده', style: TextStyle(fontWeight: FontWeight.w800)),
+       Text('هر مالک باید جداگانه انتخاب شود؛ مجموع سهم‌ها نباید از ۱۰۰٪ بیشتر شود.',
         style: TextStyle(color: HColors.muted, fontSize: 11)),
       if (owners.isEmpty)
         const Padding(padding: EdgeInsets.only(top: 8), child: Text('برای افزودن مالک، ابتدا شخصی با نقش مالک در بخش اشخاص ثبت کنید.')),
@@ -3441,8 +3437,8 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     switch (step) {
       case 0:
         return [
-          const Text('مرحله ۱ از ۶ · دسته‌بندی و نوع معامله', style: TextStyle(fontWeight: FontWeight.w800)),
-          const Padding(
+           Text('مرحله ۱ از ۶ · دسته‌بندی و نوع معامله', style: TextStyle(fontWeight: FontWeight.w800)),
+           Padding(
             padding: EdgeInsets.only(top: 10),
             child: Text('عنوان پرونده به‌صورت خودکار از نوع ملک و نوع معامله ساخته می‌شود.',
               style: TextStyle(color: HColors.muted, fontSize: 11)),
@@ -3708,53 +3704,53 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
               Navigator.pop(context);
             }
           },
-          icon: const Icon(Icons.arrow_back_rounded),
+          icon:  Icon(Icons.arrow_back_rounded),
         ),
         title: Text(widget.existing == null ? 'ثبت ملک جدید' : 'ویرایش پرونده ملک'),
       ),
       body: Form(
         key: formKey,
         child: ListView(
-          key: const Key('property-form-scroll'),
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
+          key:  Key('property-form-scroll'),
+          padding:  EdgeInsets.fromLTRB(18, 8, 18, 30),
           children: [
-            Text('مرحله ${step + 1} از ۶', style: const TextStyle(fontWeight: FontWeight.w800)),
-            const SizedBox(height: 7),
+            Text('مرحله ${step + 1} از ۶', style:  TextStyle(fontWeight: FontWeight.w800)),
+             SizedBox(height: 7),
             LinearProgressIndicator(value: (step + 1) / 6, minHeight: 5),
-            const SizedBox(height: 8),
-            Text(labels[step], style: const TextStyle(color: HColors.muted, fontSize: 11)),
-            const SizedBox(height: 12),
+             SizedBox(height: 8),
+            Text(labels[step], style:  TextStyle(color: HColors.muted, fontSize: 11)),
+             SizedBox(height: 12),
             ..._stepFields(),
-            const SizedBox(height: 22),
+             SizedBox(height: 22),
             if (step < 5)
               FilledButton.icon(
-                key: const Key('property-wizard-next'),
+                key:  Key('property-wizard-next'),
                 onPressed: _nextStep,
-                icon: const Icon(Icons.arrow_forward_rounded),
-                label: const Text('مرحله بعد'),
+                icon:  Icon(Icons.arrow_forward_rounded),
+                label:  Text('مرحله بعد'),
               )
             else
               FilledButton.icon(
-                key: const Key('property-save'),
+                key:  Key('property-save'),
                 onPressed: save,
-                icon: const Icon(Icons.check_rounded),
+                icon:  Icon(Icons.check_rounded),
                 label: Text(widget.existing == null ? 'ثبت پرونده و پیشنهاد' : 'ذخیره تغییرات'),
               ),
             if (step > 0)
               OutlinedButton(
-                key: const Key('property-wizard-back'),
+                key:  Key('property-wizard-back'),
                 onPressed: () => setState(() => step--),
-                child: const Text('مرحله قبل'),
+                child:  Text('مرحله قبل'),
               ),
             if (widget.existing == null)
               TextButton.icon(
-                key: const Key('property-save-draft'),
+                key:  Key('property-save-draft'),
                 onPressed: saveDraft,
-                icon: const Icon(Icons.save_outlined),
-                label: const Text('ذخیره پیش‌نویس و خروج'),
+                icon:  Icon(Icons.save_outlined),
+                label:  Text('ذخیره پیش‌نویس و خروج'),
               ),
-            const SizedBox(height: 10),
-            const Text('پیش‌نویس‌ها فقط در حافظهٔ موقت این نشست نگه‌داری می‌شوند. ذخیرهٔ امن و بازیابی پس از بستن برنامه تا آماده‌شدن زیرساخت رمزگذاری‌شده فعال نیست.',
+             SizedBox(height: 10),
+             Text('پیش‌نویس‌ها فقط در حافظهٔ موقت این نشست نگه‌داری می‌شوند. ذخیرهٔ امن و بازیابی پس از بستن برنامه تا آماده‌شدن زیرساخت رمزگذاری‌شده فعال نیست.',
               textAlign: TextAlign.center, style: TextStyle(color: HColors.muted, fontSize: 11)),
           ],
         ),
@@ -3833,17 +3829,17 @@ class _PersonFormScreenState extends State<PersonFormScreen> {
   }
   @override Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(widget.existing == null ? 'ثبت شخص جدید' : 'ویرایش پرونده شخص')),
-    body: Form(key: formKey, child: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 30), children: [
-      const Text('اطلاعات هویتی', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 14),
+    body: Form(key: formKey, child: ListView(padding:  EdgeInsets.fromLTRB(18, 8, 18, 30), children: [
+       Text('اطلاعات هویتی', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+       SizedBox(height: 14),
       Row(children: [
         CircleAvatar(
           radius: 34,
           backgroundColor: HColors.gold.withValues(alpha: .16),
           child: photoPath == null
-            ? const Icon(Icons.person_outline_rounded, size: 32, color: HColors.gold)
+            ?  Icon(Icons.person_outline_rounded, size: 32, color: HColors.gold)
             : ClipOval(child: Image.file(File(photoPath!), width: 68, height: 68, fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const Icon(Icons.person_outline_rounded, size: 32, color: HColors.gold))),
+                errorBuilder: (_, __, ___) =>  Icon(Icons.person_outline_rounded, size: 32, color: HColors.gold))),
         ),
         const SizedBox(width: 12),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -3875,31 +3871,31 @@ class _PersonFormScreenState extends State<PersonFormScreen> {
         label: Text(role), selected: roles.contains(role),
         onSelected: (selected) => setState(() { if (selected) { roles.add(role); } else { roles.remove(role); } }),
       )).toList()),
-      const SizedBox(height: 12),
-      TextFormField(controller: areas, decoration: const InputDecoration(labelText: 'محله‌ها یا محدوده‌های موردنظر')),
-      if (roles.contains('سایر اشخاص')) TextFormField(controller: relationshipLabel, decoration: const InputDecoration(labelText: 'نوع ارتباط ثبت‌شده (اختیاری)')),
-      const SizedBox(height: 12),
-      const Text('راه‌های ارتباطی شبکه‌های اجتماعی (اختیاری)', style: TextStyle(fontWeight: FontWeight.w700)),
+       SizedBox(height: 12),
+      TextFormField(controller: areas, decoration:  InputDecoration(labelText: 'محله‌ها یا محدوده‌های موردنظر')),
+      if (roles.contains('سایر اشخاص')) TextFormField(controller: relationshipLabel, decoration:  InputDecoration(labelText: 'نوع ارتباط ثبت‌شده (اختیاری)')),
+       SizedBox(height: 12),
+       Text('راه‌های ارتباطی شبکه‌های اجتماعی (اختیاری)', style: TextStyle(fontWeight: FontWeight.w700)),
       TextFormField(
-        key: const Key('person-telegram-handle'),
+        key:  Key('person-telegram-handle'),
         controller: telegramHandle,
-        decoration: const InputDecoration(labelText: 'نام کاربری یا پیوند Telegram'),
+        decoration:  InputDecoration(labelText: 'نام کاربری یا پیوند Telegram'),
       ),
       TextFormField(
-        key: const Key('person-instagram-handle'),
+        key:  Key('person-instagram-handle'),
         controller: instagramHandle,
-        decoration: const InputDecoration(labelText: 'نام کاربری یا پیوند Instagram'),
+        decoration:  InputDecoration(labelText: 'نام کاربری یا پیوند Instagram'),
       ),
-      const SizedBox(height: 12),
-      TextFormField(key: const Key('person-initial-note'), controller: notes, minLines: 3, maxLines: 5, readOnly: widget.existing != null,
+       SizedBox(height: 12),
+      TextFormField(key:  Key('person-initial-note'), controller: notes, minLines: 3, maxLines: 5, readOnly: widget.existing != null,
         decoration: InputDecoration(labelText: widget.existing == null ? 'یادداشت داخلی اولیه (اختیاری)' : 'یادداشت ثبت‌شده (فقط مشاهده)',
           helperText: widget.existing == null ? 'یادداشت اولیه به‌صورت سابقه جدید ثبت می‌شود.' : 'برای حفظ سابقه، یادداشت قبلی قابل بازنویسی نیست؛ یادداشت تازه را از پرونده شخص اضافه کنید.',
           alignLabelWithHint: true)),
-      const SizedBox(height: 20),
-      FilledButton.icon(key: const Key('person-save'), onPressed: save, icon: const Icon(Icons.check_rounded),
+       SizedBox(height: 20),
+      FilledButton.icon(key:  Key('person-save'), onPressed: save, icon:  Icon(Icons.check_rounded),
         label: Text(widget.existing == null ? 'ثبت در نمونه موقت' : 'ذخیره تغییرات موقت')),
-      const SizedBox(height: 10),
-      const Text('شماره تماس به‌تنهایی هویت اشخاص را ادغام نمی‌کند. داده‌ها فقط موقت‌اند.',
+       SizedBox(height: 10),
+       Text('شماره تماس به‌تنهایی هویت اشخاص را ادغام نمی‌کند. داده‌ها فقط موقت‌اند.',
         textAlign: TextAlign.center, style: TextStyle(color: HColors.muted, fontSize: 11)),
     ])),
   );

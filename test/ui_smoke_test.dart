@@ -116,7 +116,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const HosseiniApp(showLaunch: false));
+    await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
 
     final pageFinder = find.byKey(const Key('app-main-pages'));
@@ -131,6 +131,7 @@ void main() {
     expect(find.text('آگهی‌های فعال'), findsOneWidget);
     expect(find.byKey(const Key('nav-destination-home')), findsOneWidget);
     expect(find.byKey(const Key('nav-create-action')), findsOneWidget);
+    expect(find.byTooltip('پیگیری‌ها'), findsNothing);
   });
 
   testWidgets('dashboard header and assistant use the unframed mascot asset', (tester) async {
@@ -253,17 +254,19 @@ void main() {
     expect(find.byKey(Key('active-listing-$secondId')), findsOneWidget);
   });
 
-  testWidgets('five-position navigation opens files and follow-ups destinations', (tester) async {
+  testWidgets('three-position navigation keeps follow-ups accessible from the home calendar', (tester) async {
     await pumpAppShell(tester);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('nav-destination-people')), findsOneWidget);
-    expect(find.byKey(const Key('nav-destination-followups')), findsOneWidget);
+    expect(find.byKey(const Key('nav-destination-followups')), findsNothing);
     expect(find.byTooltip('فایل‌ها'), findsOneWidget);
-    expect(find.byTooltip('پیگیری‌ها'), findsOneWidget);
+    expect(find.byTooltip('پیگیری‌ها'), findsNothing);
     await tester.tap(find.byKey(const Key('nav-destination-files')));
     await tester.pumpAndSettle();
     expect(find.text('فایل‌ها'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('nav-destination-followups')));
+    await tester.tap(find.byKey(const Key('nav-destination-home')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('home-date-button')));
     await tester.pumpAndSettle();
     expect(find.text('پیگیری‌ها'), findsAtLeastNWidgets(1));
   });
@@ -285,12 +288,18 @@ void main() {
     expect(find.text('همه معاملات'), findsOneWidget);
     expect(find.text('فروش'), findsWidgets);
     expect(find.text('اجاره'), findsWidgets);
+    expect(find.text('پرونده املاک'), findsNothing);
+    expect(find.text('جست‌وجو و مدیریت فایل‌ها'), findsNothing);
 
     await tester.tap(find.byKey(const Key('files-category-مسکونی')));
     await tester.pumpAndSettle();
     // The explicit fixture above must remain visible after changing card layout.
     expect(find.text('آگهی مسکونی تست'), findsOneWidget);
     expect(find.text('فایلی با این مشخصات پیدا نشد.'), findsNothing);
+    final propertyId = DemoRecords.instance.properties.firstWhere(
+      (item) => item.title == 'آگهی مسکونی تست',
+    ).id;
+    expect(find.byKey(Key('files-property-plaque-$propertyId')), findsOneWidget);
 
     await scrollFormTo(tester, find.byIcon(Icons.view_list_rounded));
     await tester.tap(find.byIcon(Icons.view_list_rounded));
@@ -518,22 +527,20 @@ void main() {
       containsAll(['نیاز مشتری ثبت شد', 'تغییر مرحله', 'تغییر اولویت']));
   });
 
-  testWidgets('central create action exposes remaining non-duplicate creation paths', (tester) async {
+  testWidgets('central create action exposes only property, customer and visit paths', (tester) async {
     await pumpAppShell(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('ثبت مورد جدید'));
     await tester.pumpAndSettle();
     expect(find.text('ایجاد مورد جدید'), findsOneWidget);
-    expect(find.text('ثبت سریع'), findsNothing);
     expect(find.text('ثبت ملک'), findsOneWidget);
     expect(find.text('ثبت مشتری'), findsOneWidget);
     expect(find.text('ثبت بازدید'), findsOneWidget);
-    expect(find.text('ثبت پیگیری'), findsOneWidget);
-    expect(find.text('یادداشت سریع'), findsOneWidget);
-    await tester.tap(find.text('ثبت پیگیری'));
+    expect(find.text('ثبت پیگیری'), findsNothing);
+    expect(find.text('یادداشت سریع'), findsNothing);
+    await tester.tap(find.text('ثبت بازدید'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('quick-followup-title')), findsOneWidget);
-    expect(find.text('ثبت پیگیری'), findsWidgets);
     await tester.tap(find.byTooltip('بازگشت و نگه‌داری پیش‌نویس'));
     await tester.pumpAndSettle();
   });
