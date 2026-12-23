@@ -19,11 +19,14 @@ class PlatformScaffoldingTest(unittest.TestCase):
         theme.write_text(
             "enum HosseiniPalette { sageGreen }\\n"
             "class HosseiniPaletteColors {\\n"
-            "  static const value = "
-            "HosseiniPalette.sageGreen => const HosseiniPaletteColors(\\n"
+            "  const HosseiniPaletteColors({required this.canvas});\\n"
+            "  final Color canvas;\\n"
+            "}\\n"
+            "final palette = switch (value) {\\n"
+            "  HosseiniPalette.sageGreen => const HosseiniPaletteColors(\\n"
             "    canvas: Color(0xFFF1F4F7),\\n"
             "  ),\\n"
-            "}",
+            "};",
             encoding="utf-8",
         )
 
