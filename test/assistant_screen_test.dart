@@ -33,7 +33,10 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('assistant-suggestion-بررسی وضعیت پروژه')));
+    final suggestion = find.byKey(const Key('assistant-suggestion-بررسی وضعیت پروژه'));
+    await tester.ensureVisible(suggestion);
+    await tester.pumpAndSettle();
+    await tester.tap(suggestion);
     await tester.pump();
 
     expect(find.text('بررسی وضعیت پروژه'), findsWidgets);
