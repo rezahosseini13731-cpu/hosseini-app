@@ -26,6 +26,11 @@ void main() {
   });
 
   testWidgets('suggestion only fills a local draft and does not send it', (tester) async {
+    tester.view.physicalSize = const Size(400, 850);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await tester.pumpWidget(MaterialApp(
       theme: HosseiniTheme.light,
       locale: const Locale('fa'),
@@ -33,7 +38,8 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    final suggestion = find.byKey(const Key('assistant-suggestion-بررسی وضعیت پروژه'));
+    final suggestion = find.text('بررسی وضعیت پروژه');
+    expect(suggestion, findsOneWidget);
     await tester.ensureVisible(suggestion);
     await tester.pumpAndSettle();
     await tester.tap(suggestion);
