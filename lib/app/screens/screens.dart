@@ -8,7 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/theme/hosseini_theme.dart';
 import '../../core/utils/jalali_date.dart';
 import '../../core/widgets/hosseini_orb.dart';
-import 'follow_up_flows.dart' show FollowUpRecords;
+import 'appearance_screen.dart';
+import 'follow_up_flows.dart' show FollowUpRecords, FollowUpTask;
 import 'record_flows.dart' show DemoRecords, PropertyDetailScreen;
 
 export 'record_flows.dart' show PropertiesScreen;
@@ -98,27 +99,27 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     final message = _messages[_messageIndex];
 
     return DecoratedBox(
-      decoration: const BoxDecoration(gradient: HColors.canvasGradient),
+      decoration:  BoxDecoration(gradient: HColors.canvasGradient),
       child: ListView(
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 112),
+      padding:  EdgeInsets.fromLTRB(18, 14, 18, 112),
       children: [
         Row(
           children: [
             SizedBox(
-              key: const Key('home-brand-avatar'),
+              key:  Key('home-brand-avatar'),
               width: 44,
               height: 44,
               child: Image.asset(
                 'logo.png',
-                key: const Key('home-brand-logo'),
+                key:  Key('home-brand-logo'),
                 width: 44,
                 height: 44,
                 fit: BoxFit.contain,
                 filterQuality: FilterQuality.high,
               ),
             ),
-            const SizedBox(width: 10),
-            const Flexible(
+             SizedBox(width: 10),
+             Flexible(
               child: Text(
                 'HOSSEINI',
                 textDirection: TextDirection.ltr,
@@ -127,21 +128,28 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, letterSpacing: 2),
               ),
             ),
-            const Spacer(),
+             Spacer(),
             _HomeDateButton(
               weekday: persianWeekday(tehranNow),
               date: jalali.dayMonth,
               onTap: widget.onOpenFollowUps,
             ),
+            IconButton(
+              tooltip: 'ظاهر برنامه',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) =>  AppearanceScreen()),
+              ),
+              icon: Icon(Icons.palette_outlined, color: HColors.primary),
+            ),
           ],
         ),
-        const SizedBox(height: 14),
-        const _HomeSearchBar(),
+         SizedBox(height: 14),
+         _HomeSearchBar(),
         Padding(
-          key: const Key('home-daily-quote'),
-          padding: const EdgeInsets.only(top: 18, left: 2, right: 2),
+          key:  Key('home-daily-quote'),
+          padding:  EdgeInsets.only(top: 18, left: 2, right: 2),
           child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 260),
+            duration:  Duration(milliseconds: 260),
             child: Column(
               key: ValueKey(_messageIndex),
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -157,12 +165,12 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                     color: HColors.muted,
                   ),
                 ),
-                const SizedBox(height: 3),
+                 SizedBox(height: 3),
                 Text(
                   message.source,
                   textAlign: TextAlign.right,
                   textDirection: TextDirection.rtl,
-                  style: const TextStyle(fontSize: 10, height: 1.2, fontWeight: FontWeight.w400, color: HColors.muted),
+                  style:  TextStyle(fontSize: 10, height: 1.2, fontWeight: FontWeight.w400, color: HColors.muted),
                 ),
               ],
             ),
@@ -173,31 +181,29 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         AnimatedBuilder(
           animation: FollowUpRecords.instance,
           builder: (context, _) {
-            final tasks = FollowUpRecords.instance.forDay(tehranNow)
-                .where((task) => !['انجام‌شده', 'ردشده / لغوشده'].contains(task.status))
-                .toList();
+            final tasks = FollowUpRecords.instance.forDashboard(tehranNow);
             if (tasks.isEmpty) return _DailyPlanEmpty(onTap: widget.onOpenFollowUps);
             return Container(
               decoration: BoxDecoration(
                 gradient: HColors.cardGradient,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: HColors.outline),
-                boxShadow: const [BoxShadow(color: HColors.cardShadow, blurRadius: 18, offset: Offset(0, 6))],
+                boxShadow:  [BoxShadow(color: HColors.cardShadow, blurRadius: 18, offset: Offset(0, 6))],
               ),
-              foregroundDecoration: const BoxDecoration(
+              foregroundDecoration:  BoxDecoration(
                 border: Border(top: BorderSide(color: HColors.cardTopHighlight, width: 1)),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               child: Column(children: [
                 for (var i = 0; i < tasks.length; i++) ...[
-                  if (i > 0) const Divider(height: 1),
+                  if (i > 0)  Divider(height: 1),
                   ListTile(
                     minLeadingWidth: 36,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-                    leading: const _HomeIconChip(icon: Icons.event_note_outlined),
-                    title: Text(tasks[i].title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
-                    subtitle: Text(tasks[i].status, style: const TextStyle(fontSize: 11, color: HColors.muted)),
-                    trailing: const Icon(Icons.chevron_left_rounded, size: 20, color: HColors.muted),
+                    contentPadding:  EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+                    leading:  _HomeIconChip(icon: Icons.event_note_outlined),
+                    title: Text(tasks[i].title, style:  TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                    subtitle: Text(_dashboardTaskSubtitle(tasks[i], tehranNow), style: TextStyle(fontSize: 11, color: HColors.muted)),
+                    trailing:  Icon(Icons.chevron_left_rounded, size: 20, color: HColors.muted),
                     onTap: widget.onOpenFollowUps,
                   ),
                 ],
@@ -215,16 +221,26 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
   }
 }
 
+String _dashboardTaskSubtitle(FollowUpTask task, DateTime now) {
+  final due = tehranBusinessDateTime(task.dueAt);
+  final today = DateTime(now.year, now.month, now.day);
+  final dueDay = DateTime(due.year, due.month, due.day);
+  if (dueDay.isBefore(today)) {
+    return 'عقب‌افتاده · ${JalaliDate.fromGregorian(due).dayMonth} · ${task.status}';
+  }
+  return task.status;
+}
+
 class _HomeSectionHeading extends StatelessWidget {
   const _HomeSectionHeading({required this.title});
   final String title;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
+    padding:  EdgeInsets.only(bottom: 10),
     child: Align(
       alignment: AlignmentDirectional.centerStart,
-      child: Text(title, style: const TextStyle(
+      child: Text(title, style:  TextStyle(
         fontSize: 12, fontWeight: FontWeight.w400, color: HColors.muted,
       )),
     ),
@@ -246,21 +262,21 @@ class _HomeDateButton extends StatelessWidget {
         color: HColors.glassFill,
         borderRadius: BorderRadius.circular(24),
         child: InkWell(
-          key: const Key('home-date-button'),
+          key:  Key('home-date-button'),
           onTap: onTap,
           borderRadius: BorderRadius.circular(24),
           child: Container(
-            constraints: const BoxConstraints(minHeight: 44),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            constraints:  BoxConstraints(minHeight: 44),
+            padding:  EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),
               border: Border.all(color: HColors.glassBorder),
-              boxShadow: const [BoxShadow(color: HColors.glassRing, blurRadius: 14, offset: Offset(0, 5))],
+              boxShadow:  [BoxShadow(color: HColors.glassRing, blurRadius: 14, offset: Offset(0, 5))],
             ),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 150),
+              constraints:  BoxConstraints(maxWidth: 150),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.calendar_month_outlined, size: 16, color: HColors.primary),
+                 Icon(Icons.calendar_month_outlined, size: 16, color: HColors.primary),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text('$weekday $date', maxLines: 1, softWrap: false,
@@ -282,21 +298,21 @@ class _HomeSearchBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     height: 44,
-    padding: const EdgeInsets.symmetric(horizontal: 16),
+    padding:  EdgeInsets.symmetric(horizontal: 16),
     decoration: BoxDecoration(
       gradient: HColors.cardGradient,
       borderRadius: BorderRadius.circular(22),
       border: Border.all(color: HColors.outline, width: 1),
-      boxShadow: const [BoxShadow(color: HColors.cardShadow, blurRadius: 18, offset: Offset(0, 6))],
+      boxShadow:  [BoxShadow(color: HColors.cardShadow, blurRadius: 18, offset: Offset(0, 6))],
     ),
     child: Row(children: [
-      const Icon(Icons.search_rounded, size: 18, color: HColors.muted),
-      const SizedBox(width: 9),
-      const Expanded(child: Text('جستجوی فایل، مشتری، محله',
+       Icon(Icons.search_rounded, size: 18, color: HColors.muted),
+       SizedBox(width: 9),
+       Expanded(child: Text('جستجوی فایل، مشتری، محله',
         style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: HColors.placeholder),
         maxLines: 1, overflow: TextOverflow.ellipsis)),
-      const SizedBox(width: 8),
-      const Icon(Icons.tune_rounded, size: 18, color: HColors.muted),
+       SizedBox(width: 8),
+       Icon(Icons.tune_rounded, size: 18, color: HColors.muted),
     ]),
   );
 }
@@ -309,7 +325,7 @@ class _HomeIconChip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: 36,
     height: 36,
-    decoration: const BoxDecoration(color: HColors.iconChip, shape: BoxShape.circle),
+    decoration:  BoxDecoration(color: HColors.iconChip, shape: BoxShape.circle),
     child: Icon(icon, size: 18, color: HColors.icon),
   );
 } 
@@ -378,16 +394,16 @@ class _ActiveListingCardState extends State<_ActiveListingCard> {
           child: Stack(fit: StackFit.expand, children: [
             if (widget.coverPath != null)
               Image.file(File(widget.coverPath!), fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const ColoredBox(color: HColors.iconChip))
+                errorBuilder: (_, __, ___) =>  ColoredBox(color: HColors.iconChip))
             else
-              const DecoratedBox(
+               DecoratedBox(
                 decoration: BoxDecoration(gradient: LinearGradient(
                   begin: Alignment.topRight, end: Alignment.bottomLeft,
                   colors: [HColors.photoPlaceholderStart, HColors.photoPlaceholderEnd],
                 )),
                 child: Center(child: Icon(Icons.apartment_rounded, size: 52, color: HColors.photoPlaceholderIcon)),
               ),
-            const DecoratedBox(
+             DecoratedBox(
               decoration: BoxDecoration(gradient: LinearGradient(
                 begin: Alignment.topCenter, end: Alignment.bottomCenter,
                 colors: [HColors.photoShadeStart, Colors.transparent],
@@ -406,26 +422,26 @@ class _ActiveListingCardState extends State<_ActiveListingCard> {
               left: 8, right: 8, bottom: 8,
               child: Container(
                 key: Key('home-active-plaque-${widget.property.id}'),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                padding:  EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                 decoration: BoxDecoration(
                   gradient: HColors.cardGradient,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: HColors.outline),
-                  boxShadow: const [BoxShadow(color: HColors.cardShadow, blurRadius: 12, offset: Offset(0, 3))],
+                  boxShadow:  [BoxShadow(color: HColors.cardShadow, blurRadius: 12, offset: Offset(0, 3))],
                 ),
-                foregroundDecoration: const BoxDecoration(
+                foregroundDecoration:  BoxDecoration(
                   border: Border(top: BorderSide(color: HColors.cardTopHighlight, width: 1)),
                 ),
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
                     Expanded(child: Text(widget.property.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: HColors.ink))),
-                    const SizedBox(width: 5),
+                      style:  TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: HColors.ink))),
+                     SizedBox(width: 5),
                     Material(
                       color: HColors.glassFill,
-                      shape: const CircleBorder(),
+                      shape:  CircleBorder(),
                       child: InkWell(
-                        customBorder: const CircleBorder(),
+                        customBorder:  CircleBorder(),
                         onTap: () => setState(() => _favorite = !_favorite),
                         child: SizedBox(width: 28, height: 28, child: Icon(
                           _favorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
@@ -434,7 +450,7 @@ class _ActiveListingCardState extends State<_ActiveListingCard> {
                       ),
                     ),
                   ]),
-                  const SizedBox(height: 2),
+                   SizedBox(height: 2),
                   SizedBox(
                     width: double.infinity,
                     child: FittedBox(
@@ -445,7 +461,7 @@ class _ActiveListingCardState extends State<_ActiveListingCard> {
                         widget.price?.trim().isNotEmpty == true ? widget.price! : 'قیمت توافقی',
                         maxLines: 1,
                         softWrap: false,
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: HColors.ink),
+                        style:  TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: HColors.ink),
                       ),
                     ),
                   ),
@@ -466,8 +482,8 @@ class _ListingGlassChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    constraints: const BoxConstraints(maxWidth: 150, minHeight: 28),
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+    constraints:  BoxConstraints(maxWidth: 150, minHeight: 28),
+    padding:  EdgeInsets.symmetric(horizontal: 8, vertical: 5),
     decoration: BoxDecoration(
       color: HColors.chipOverlay,
       borderRadius: BorderRadius.circular(18),
@@ -475,11 +491,11 @@ class _ListingGlassChip extends StatelessWidget {
     ),
     child: Row(mainAxisSize: MainAxisSize.min, children: [
       if (showDot) ...[
-        Container(width: 6, height: 6, decoration: const BoxDecoration(color: HColors.success, shape: BoxShape.circle)),
-        const SizedBox(width: 5),
+        Container(width: 6, height: 6, decoration:  BoxDecoration(color: HColors.success, shape: BoxShape.circle)),
+         SizedBox(width: 5),
       ],
       Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 11, color: HColors.onPhoto, fontWeight: FontWeight.w400))),
+        style:  TextStyle(fontSize: 11, color: HColors.onPhoto, fontWeight: FontWeight.w400))),
     ]),
   );
 }
@@ -496,21 +512,21 @@ class _DailyPlanEmpty extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Container(
-        constraints: const BoxConstraints(minHeight: 76),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        constraints:  BoxConstraints(minHeight: 76),
+        padding:  EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           gradient: HColors.cardGradient,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: HColors.outline),
-          boxShadow: const [BoxShadow(color: HColors.cardShadow, blurRadius: 18, offset: Offset(0, 6))],
+          boxShadow:  [BoxShadow(color: HColors.cardShadow, blurRadius: 18, offset: Offset(0, 6))],
         ),
-        foregroundDecoration: const BoxDecoration(
+        foregroundDecoration:  BoxDecoration(
           border: Border(top: BorderSide(color: HColors.cardTopHighlight, width: 1)),
         ),
         child: Row(children: [
-          const _HomeIconChip(icon: Icons.calendar_month_outlined),
-          const SizedBox(width: 12),
-          const Expanded(child: Column(
+           _HomeIconChip(icon: Icons.calendar_month_outlined),
+           SizedBox(width: 12),
+           Expanded(child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -519,7 +535,7 @@ class _DailyPlanEmpty extends StatelessWidget {
               Text('قرار یا پیگیری بعدی را ثبت کن.', style: TextStyle(fontSize: 11, color: HColors.muted)),
             ],
           )),
-          const Icon(Icons.chevron_left_rounded, size: 20, color: HColors.muted),
+           Icon(Icons.chevron_left_rounded, size: 20, color: HColors.muted),
         ]),
       ),
     ),
@@ -533,7 +549,7 @@ class _CompactEmpty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+        padding:  EdgeInsets.symmetric(horizontal: 14, vertical: 15),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(17),
@@ -541,9 +557,9 @@ class _CompactEmpty extends StatelessWidget {
         child: Row(
           children: [
             Icon(icon, size: 20, color: HColors.muted),
-            const SizedBox(width: 11),
+             SizedBox(width: 11),
             Expanded(child: Text(message,
-              style: const TextStyle(fontSize: 12, color: HColors.muted))),
+              style:  TextStyle(fontSize: 12, color: HColors.muted))),
           ],
         ),
       );
@@ -556,16 +572,16 @@ class AssistantScreen extends StatelessWidget {
   Widget build(BuildContext context) => Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
-          appBar: AppBar(title: const Text('HOSSEINI AI')),
+          appBar: AppBar(title:  Text('HOSSEINI AI')),
           body: ListView(
-            padding: const EdgeInsets.all(20),
+            padding:  EdgeInsets.all(20),
             children: [
-              const Center(child: HosseiniOrb(size: 104)),
-              const SizedBox(height: 20),
-              const Text('دستیار هوشمند HOSSEINI', textAlign: TextAlign.center,
+               Center(child: HosseiniOrb(size: 104)),
+               SizedBox(height: 20),
+               Text('دستیار هوشمند HOSSEINI', textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 9),
-              const Text('اتصال دستیار، ورودی صوتی و اجرای عملیات هنوز فعال نشده‌اند.',
+               SizedBox(height: 9),
+               Text('اتصال دستیار، ورودی صوتی و اجرای عملیات هنوز فعال نشده‌اند.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: HColors.muted, height: 1.8)),
               const SizedBox(height: 20),
@@ -584,9 +600,9 @@ class _AssistantPrompt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        margin: const EdgeInsets.only(bottom: 8),
+        margin:  EdgeInsets.only(bottom: 8),
         child: ListTile(
-          leading: const Icon(Icons.lightbulb_outline_rounded, color: HColors.gold),
+          leading:  Icon(Icons.lightbulb_outline_rounded, color: HColors.gold),
           title: Text(text, style: const TextStyle(fontSize: 13)),
         ),
       );

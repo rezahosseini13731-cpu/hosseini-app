@@ -80,7 +80,7 @@ class _LaunchScreenState extends State<LaunchScreen>
   }
 
   Widget _buildSplash() => PopScope(
-        key: const ValueKey<String>('launch-splash'),
+        key:  ValueKey<String>('launch-splash'),
         canPop: false,
         child: Scaffold(
           backgroundColor: HColors.canvas,

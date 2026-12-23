@@ -1,29 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:hosseini_app/app/hosseini_app.dart';
 import 'package:hosseini_app/core/theme/hosseini_theme.dart';
 
 void main() {
-  test('light theme uses Cool Mist petrol tokens and Vazirmatn', () {
-    final theme = HosseiniTheme.light;
+  test('four palettes provide coherent light and matte graphite themes', () {
+    final sage = HosseiniTheme.forPalette(HosseiniPalette.sageGreen);
+    final ice = HosseiniTheme.forPalette(HosseiniPalette.iceBlue);
+    final champagne = HosseiniTheme.forPalette(HosseiniPalette.warmChampagne);
+    final graphite = HosseiniTheme.forPalette(HosseiniPalette.matteGraphite);
 
-    expect(theme.brightness, Brightness.light);
-    expect(theme.scaffoldBackgroundColor, const Color(0xFFF1F4F7));
-    expect(theme.colorScheme.primary, const Color(0xFF1F6F8B));
-    expect(theme.colorScheme.secondary, const Color(0xFF2A8099));
-    expect(theme.colorScheme.surface, const Color(0xFFFFFFFF));
-    expect(theme.cardTheme.color, const Color(0xFFFFFFFF));
-    expect(theme.inputDecorationTheme.fillColor, const Color(0xFFFFFFFF));
-    expect(theme.textTheme.bodyMedium?.fontFamily, 'Vazirmatn');
+    expect(sage.brightness, Brightness.light);
+    expect(ice.brightness, Brightness.light);
+    expect(champagne.brightness, Brightness.light);
+    expect(graphite.brightness, Brightness.dark);
+    expect(sage.scaffoldBackgroundColor, const Color(0xFFF3F6F2));
+    expect(ice.scaffoldBackgroundColor, const Color(0xFFF2F5F7));
+    expect(champagne.scaffoldBackgroundColor, const Color(0xFFF8F5EF));
+    expect(graphite.scaffoldBackgroundColor, const Color(0xFF252E2B));
+    for (final theme in [sage, ice, champagne, graphite]) {
+      expect(theme.textTheme.bodyMedium?.fontFamily, 'Vazirmatn');
+      expect(theme.colorScheme.surface, isNotNull);
+    }
   });
 
-  testWidgets('application does not select an unapproved system dark theme', (tester) async {
+  testWidgets('application starts with the default sage palette and does not follow system brightness', (tester) async {
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const HosseiniApp(showLaunch: false));
-
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.themeMode, ThemeMode.light);
-    expect(app.darkTheme, isNull);
     expect(app.theme?.brightness, Brightness.light);
+    expect(app.theme?.scaffoldBackgroundColor, const Color(0xFFF3F6F2));
   });
 }

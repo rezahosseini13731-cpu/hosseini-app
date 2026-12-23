@@ -311,4 +311,37 @@ void main() {
     expect(find.text('شرح اختصاصی کار دوم'), findsOneWidget);
   });
 
+  test('dashboard query includes open overdue and today tasks but excludes future and closed tasks', () {
+    final store = FollowUpRecords.instance;
+    final now = DateTime.now().toUtc();
+    final dueSoon = now.add(const Duration(days: 1));
+    final targetDay = tehranBusinessDateTime(dueSoon).add(const Duration(days: 1));
+    final overdue = store.addTask(title: 'کار عقب‌افتاده', type: 'تماس', dueAt: dueSoon);
+    final dueToday = store.addTask(title: 'کار امروز', type: 'تماس', dueAt: now.add(const Duration(days: 2)));
+    final future = store.addTask(title: 'کار آینده', type: 'یادآوری', dueAt: now.add(const Duration(days: 3)));
+    final completed = store.addTask(title: 'کار بسته‌شده', type: 'سایر', dueAt: dueSoon);
+    store.updateStatus(completed.id, 'انجام‌شده');
+
+    final rows = store.forDashboard(targetDay);
+    expect(rows.map((task) => task.id), contains(overdue.id));
+    expect(rows.map((task) => task.id), contains(dueToday.id));
+    expect(rows.map((task) => task.id), isNot(contains(future.id)));
+    expect(rows.map((task) => task.id), isNot(contains(completed.id)));
+  });
+
+  test('owner can edit an open task title and description without changing its due date', () {
+    final store = FollowUpRecords.instance;
+    final due = DateTime.now().toUtc().add(const Duration(days: 2));
+    final task = store.addTask(title: 'عنوان اولیه', type: 'تماس', dueAt: due, description: 'شرح اولیه');
+    store.updateTaskDetails(task.id, title: 'عنوان اصلاح‌شده', description: 'شرح اصلاح‌شده');
+    final updated = store.taskById(task.id)!;
+    expect(updated.title, 'عنوان اصلاح‌شده');
+    expect(updated.description, 'شرح اصلاح‌شده');
+    expect(updated.dueAt, due);
+    expect(updated.activity.first.title, 'جزئیات پیگیری ویرایش شد');
+    store.updateStatus(task.id, 'انجام‌شده');
+    expect(() => store.updateTaskDetails(task.id, title: 'ویرایش ممنوع', description: ''),
+      throwsStateError);
+  });
+
 }
