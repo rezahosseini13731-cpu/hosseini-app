@@ -116,7 +116,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const HosseiniApp(showLaunch: false));
+    await tester.pumpWidget(const HosseiniApp());
     await tester.pumpAndSettle();
 
     final pageFinder = find.byKey(const Key('app-main-pages'));
