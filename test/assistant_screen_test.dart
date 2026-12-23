@@ -5,8 +5,8 @@ import 'package:hosseini_app/core/theme/hosseini_theme.dart';
 
 void main() {
   testWidgets('assistant preview clearly shows offline sandbox state', (tester) async {
-    await tester.view.setPhysicalSize(const Size(400, 850));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(400, 850);
+    tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
