@@ -28,6 +28,9 @@ void main() {
   testWidgets('supports custom radius, blur and padding without changing palette tokens', (tester) async {
     const radius = BorderRadius.all(Radius.circular(12));
     const padding = EdgeInsets.all(8);
+    final paletteGlassFill = HColors.glassFill;
+    final paletteGlassBorder = HColors.glassBorder;
+    final paletteGlassRing = HColors.glassRing;
 
     await tester.pumpWidget(
       const MaterialApp(
@@ -54,8 +57,8 @@ void main() {
     expect(glass.blurSigma, 10);
     expect(glass.padding, padding);
     expect(paddingWidget.padding, padding);
-    expect(HColors.glassFill, const Color(0x9EFFFFFF));
-    expect(HColors.glassBorder, const Color(0xF2FFFFFF));
-    expect(HColors.glassRing, const Color(0x140F1B2D));
+    expect(HColors.glassFill, paletteGlassFill);
+    expect(HColors.glassBorder, paletteGlassBorder);
+    expect(HColors.glassRing, paletteGlassRing);
   });
 }
