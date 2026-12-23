@@ -15,6 +15,7 @@ on:
           - work/hosseini-ai-test-lane-20261220
           - work/ui-pdf-corrections-20261220
           - work/remove-launch-screen-20261223
+          - feature/assistant-ui-offline-preview-20261223
           - main
         default: work/foundation-hardening
   pull_request:
@@ -31,6 +32,7 @@ on:
       - work/ui-pdf-corrections-20261220
       - work/remove-launch-screen-20261223
       - work/dashboard-followups-themes-20261223
+      - feature/assistant-ui-offline-preview-20261223
 
 permissions:
   contents: read
