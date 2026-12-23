@@ -28,7 +28,8 @@ void main() {
 
   testWidgets('application starts with the default sage palette and does not follow system brightness', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const HosseiniApp(showLaunch: false));
+    await tester.pumpWidget(const HosseiniApp());
+    await tester.pumpAndSettle();
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.themeMode, ThemeMode.light);
     expect(app.theme?.brightness, Brightness.light);
