@@ -28,6 +28,7 @@ on:
       - work/home-files-ui-refinements-20261220
       - work/hosseini-ai-test-lane-20261220
       - work/ui-pdf-corrections-20261220
+      - work/dashboard-followups-themes-20261223
 
 permissions:
   contents: read

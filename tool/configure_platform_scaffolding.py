@@ -23,12 +23,25 @@ def _canvas_hex(root: Path) -> str:
     # Native launch colors must always match HColors.canvas in Flutter.
     theme_path = root / "lib/core/theme/hosseini_theme.dart"
     source = theme_path.read_text(encoding="utf-8")
-    match = re.search(
-        r"static\s+const\s+canvas\s*=\s*Color\(0xFF([0-9A-Fa-f]{6})\)",
+    # Current themes store canvas in the default sage palette; retain support
+    # for older branches that still expose a static HColors.canvas constant.
+    palette = re.search(
+        r"HosseiniPalette\.sageGreen\s*=>\s*const\s+HosseiniPaletteColors\((.*?)\n\s*\),",
         source,
+        re.DOTALL,
+    )
+    match = (
+        re.search(r"\bcanvas\s*:\s*Color\(0xFF([0-9A-Fa-f]{6})\)", palette.group(1))
+        if palette is not None
+        else None
     )
     if match is None:
-        raise SystemExit(f"Could not read HColors.canvas from {theme_path}.")
+        match = re.search(
+            r"static\s+const\s+canvas\s*=\s*Color\(0xFF([0-9A-Fa-f]{6})\)",
+            source,
+        )
+    if match is None:
+        raise SystemExit(f"Could not read the default HColors.canvas from {theme_path}.")
     return f"#{match.group(1).upper()}"
 
 

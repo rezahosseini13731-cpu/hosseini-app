@@ -40,9 +40,9 @@ class FollowUpTask {
   final List<FollowUpDueChange> dueChanges;
   final List<FollowUpNote> notes;
   final List<FollowUpActivity> activity;
-  FollowUpTask copyWith({String? status, DateTime? dueAt, List<FollowUpDueChange>? dueChanges, List<FollowUpActivity>? activity, List<FollowUpNote>? notes}) =>
-    FollowUpTask(id: id, title: title, type: type, status: status ?? this.status,
-      dueAt: dueAt ?? this.dueAt, createdAt: createdAt, description: description,
+  FollowUpTask copyWith({String? title, String? description, String? status, DateTime? dueAt, List<FollowUpDueChange>? dueChanges, List<FollowUpActivity>? activity, List<FollowUpNote>? notes}) =>
+    FollowUpTask(id: id, title: title ?? this.title, type: type, status: status ?? this.status,
+      dueAt: dueAt ?? this.dueAt, createdAt: createdAt, description: description ?? this.description,
       personId: personId, propertyId: propertyId, offerId: offerId, visitConfirmed: visitConfirmed,
       dueChanges: dueChanges ?? this.dueChanges, notes: notes ?? this.notes, activity: activity ?? this.activity);
 }
@@ -122,6 +122,28 @@ class FollowUpRecords extends ChangeNotifier {
       activity: [FollowUpActivity(_activityId++, 'یادداشت پیگیری ثبت شد', 'یادداشت داخلی جدید ثبت شد', now), ...old.activity]);
     notifyListeners();
   }
+  void updateTaskDetails(int id, {required String title, required String description}) {
+    final i = _tasks.indexWhere((t) => t.id == id);
+    if (i < 0) throw ArgumentError.value(id, 'id', 'Task not found');
+    final old = _tasks[i];
+    if (followUpClosedStatuses.contains(old.status)) {
+      throw StateError('جزئیات کار بسته‌شده قابل ویرایش نیست.');
+    }
+    final nextTitle = title.trim();
+    if (nextTitle.isEmpty) throw ArgumentError('عنوان کار الزامی است.');
+    final now = DateTime.now().toUtc();
+    _tasks[i] = old.copyWith(
+      title: nextTitle,
+      description: description.trim(),
+      activity: [
+        FollowUpActivity(_activityId++, 'جزئیات پیگیری ویرایش شد',
+          old.title == nextTitle ? 'توضیحات پیگیری به‌روزرسانی شد' : '${old.title} ← $nextTitle', now),
+        ...old.activity,
+      ],
+    );
+    notifyListeners();
+  }
+
   void updateStatus(int id, String status) {
     if (![...followUpOpenStatuses, ...followUpClosedStatuses].contains(status)) throw ArgumentError.value(status, 'status');
     final i = _tasks.indexWhere((t) => t.id == id);
@@ -205,6 +227,15 @@ class FollowUpRecords extends ChangeNotifier {
     final d = tehranBusinessDateTime(t.dueAt);
     return d.year == day.year && d.month == day.month && d.day == day.day;
   }).toList()..sort((a,b)=>a.dueAt.compareTo(b.dueAt));
+  List<FollowUpTask> forDashboard(DateTime day) {
+    final targetDay = DateTime(day.year, day.month, day.day);
+    return _tasks.where((task) {
+      if (!followUpOpenStatuses.contains(task.status)) return false;
+      final due = tehranBusinessDateTime(task.dueAt);
+      final dueDay = DateTime(due.year, due.month, due.day);
+      return !dueDay.isAfter(targetDay);
+    }).toList()..sort((a, b) => a.dueAt.compareTo(b.dueAt));
+  }
 }
 
 String _fa(String s) => s.replaceAll('0','۰').replaceAll('1','۱').replaceAll('2','۲').replaceAll('3','۳').replaceAll('4','۴').replaceAll('5','۵').replaceAll('6','۶').replaceAll('7','۷').replaceAll('8','۸').replaceAll('9','۹');
@@ -302,14 +333,14 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
     final cancelled=FollowUpRecords.instance.tasks.where((t)=>t.status=='ردشده / لغوشده').toList();
     final dayTasks=FollowUpRecords.instance.forDay(selectedDay).where((t)=>!followUpClosedStatuses.contains(t.status)).toList();
     final archiveOfferFollowUps=DemoRecords.instance.archiveFollowUpsForDay(selectedDay);
-    return ListView(key:const Key('follow-ups-screen'),padding:const EdgeInsets.fromLTRB(18,10,18,112),children:[
+    return ListView(key: Key('follow-ups-screen'),padding: EdgeInsets.fromLTRB(18,10,18,112),children:[
       Row(children:[
-        const Expanded(child:SectionHeading(title:'پیگیری‌ها',subtitle:'تقویم و کارهای روزمره')),
+         Expanded(child:SectionHeading(title:'پیگیری‌ها',subtitle:'تقویم و کارهای روزمره')),
         IconButton(
-          key: const Key('followups-calendar-toggle'),
+          key:  Key('followups-calendar-toggle'),
           tooltip: 'تقویم شمسی',
           onPressed:()=>setState(()=>calendarOpen=!calendarOpen),
-          icon: const Icon(Icons.calendar_month_rounded,color:HColors.teal),
+          icon:  Icon(Icons.calendar_month_rounded,color:HColors.teal),
         ),
       ]),
       if(calendarOpen)...[
@@ -343,7 +374,7 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
               final inMonth=j.year==calendarYear&&j.month==calendarMonth;
               final selected=day.year==selectedDay.year&&day.month==selectedDay.month&&day.day==selectedDay.day;
               return Padding(
-                padding:const EdgeInsets.all(2),
+                padding: EdgeInsets.all(2),
                 child:Material(
                   color:selected?HColors.primary:Colors.transparent,
                   borderRadius:BorderRadius.circular(20),
@@ -365,11 +396,11 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
           );
         }),
         Padding(
-          padding:const EdgeInsets.only(top:6,bottom:8),
+          padding: EdgeInsets.only(top:6,bottom:8),
           child:Text(
             '${persianWeekday(selectedDay)}، ${JalaliDate.fromGregorian(selectedDay).formatted}',
             textAlign:TextAlign.center,
-            style:const TextStyle(color:HColors.muted,fontSize:11),
+            style: TextStyle(color:HColors.muted,fontSize:11),
           ),
         ),
         if(dayTasks.isEmpty && archiveOfferFollowUps.isEmpty)
@@ -410,9 +441,9 @@ class _ArchivedOfferFollowUpTile extends StatelessWidget {
     final date = offer.archiveFollowUpDate!;
     return Card(
       key: Key('archive-offer-followup-${offer.id}'),
-      margin: const EdgeInsets.only(bottom: 8),
+      margin:  EdgeInsets.only(bottom: 8),
       child: ListTile(
-        leading: const Icon(Icons.archive_outlined, color: HColors.teal),
+        leading:  Icon(Icons.archive_outlined, color: HColors.teal),
         title: Text('${offer.deal} · $propertyTitle'),
         subtitle: Text('${offer.price} · پیگیری: ${JalaliDate.fromGregorian(date).formatted}'),
         trailing: const Icon(Icons.chevron_left_rounded),
@@ -428,16 +459,16 @@ class _TaskGroup extends StatelessWidget {
   final String title; final List<FollowUpTask> tasks; final bool initiallyExpanded; final int? expandedId;
   final ValueChanged<int> onToggleTask; final ValueChanged<FollowUpTask> onComplete;
   final Future<void> Function(FollowUpTask) onReschedule,onCancel;
-  @override Widget build(BuildContext context)=>Card(margin:const EdgeInsets.only(bottom:8),child:ExpansionTile(initiallyExpanded:initiallyExpanded,title:Row(children:[Expanded(child:Text(title,style:TextStyle(fontWeight:FontWeight.w800,color:title=='عقب‌افتاده'&&tasks.isNotEmpty?Theme.of(context).colorScheme.error:null))),Text(_fa(tasks.length.toString()),style:const TextStyle(color:HColors.muted))]),children:tasks.isEmpty?[const Padding(padding:EdgeInsets.all(14),child:Text('موردی در این بخش وجود ندارد.',style:TextStyle(color:HColors.muted,fontSize:12)))]:[for(final t in tasks)_TaskRow(task:t,expanded:expandedId==t.id,onToggle:()=>onToggleTask(t.id),onComplete:()=>onComplete(t),onReschedule:()=>onReschedule(t),onCancel:()=>onCancel(t))]));
+  @override Widget build(BuildContext context)=>Card(margin: EdgeInsets.only(bottom:8),child:ExpansionTile(initiallyExpanded:initiallyExpanded,title:Row(children:[Expanded(child:Text(title,style:TextStyle(fontWeight:FontWeight.w800,color:title=='عقب‌افتاده'&&tasks.isNotEmpty?Theme.of(context).colorScheme.error:null))),Text(_fa(tasks.length.toString()),style: TextStyle(color:HColors.muted))]),children:tasks.isEmpty?[ Padding(padding:EdgeInsets.all(14),child:Text('موردی در این بخش وجود ندارد.',style:TextStyle(color:HColors.muted,fontSize:12)))]:[for(final t in tasks)_TaskRow(task:t,expanded:expandedId==t.id,onToggle:()=>onToggleTask(t.id),onComplete:()=>onComplete(t),onReschedule:()=>onReschedule(t),onCancel:()=>onCancel(t))]));
 }
 class _TaskRow extends StatelessWidget {
   const _TaskRow({required this.task,required this.expanded,required this.onToggle,required this.onComplete,required this.onReschedule,required this.onCancel});
   final FollowUpTask task; final bool expanded; final VoidCallback onToggle,onComplete; final Future<void> Function() onReschedule,onCancel;
   @override Widget build(BuildContext context){
     final person=task.personId==null?null:_person(task.personId!), property=task.propertyId==null?null:_property(task.propertyId!);
-    return Padding(padding:const EdgeInsetsDirectional.fromSTEB(12,0,12,8),child:Column(children:[
-      InkWell(key:Key('task-row-${task.id}'),onTap:onToggle,borderRadius:BorderRadius.circular(14),child:Padding(padding:const EdgeInsets.symmetric(horizontal:6,vertical:10),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-        Row(children:[Text(task.status,style:TextStyle(fontSize:10,color:task.status=='به تعویق افتاده'?HColors.gold:HColors.teal,fontWeight:FontWeight.w800)),if(task.visitConfirmed)Padding(padding:const EdgeInsetsDirectional.only(start:8),child:const Text('بازدید هماهنگ‌شده',style:TextStyle(fontSize:9,color:HColors.teal))),const Spacer(),Text(formatFollowUpDateTime(task.dueAt),style:const TextStyle(fontSize:10,color:HColors.muted))]),
+    return Padding(padding: EdgeInsetsDirectional.fromSTEB(12,0,12,8),child:Column(children:[
+      InkWell(key:Key('task-row-${task.id}'),onTap:onToggle,borderRadius:BorderRadius.circular(14),child:Padding(padding: EdgeInsets.symmetric(horizontal:6,vertical:10),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        Row(children:[Text(task.status,style:TextStyle(fontSize:10,color:task.status=='به تعویق افتاده'?HColors.gold:HColors.teal,fontWeight:FontWeight.w800)),if(task.visitConfirmed)Padding(padding: EdgeInsetsDirectional.only(start:8),child: Text('بازدید هماهنگ‌شده',style:TextStyle(fontSize:9,color:HColors.teal))), Spacer(),Text(formatFollowUpDateTime(task.dueAt),style: TextStyle(fontSize:10,color:HColors.muted))]),
         const SizedBox(height:6),Text(task.title,style:const TextStyle(fontSize:14,fontWeight:FontWeight.w800)),
         if(person!=null||property!=null) Padding(padding:const EdgeInsets.only(top:5),child:Wrap(spacing:12,children:[if(person!=null)_Relation(icon:Icons.person_outline,label:person.name),if(property!=null)_Relation(icon:Icons.apartment_outlined,label:property.title)])),
       ]))),
@@ -449,6 +480,51 @@ class _TaskRow extends StatelessWidget {
 class _TaskExpanded extends StatelessWidget {
   const _TaskExpanded({required this.task,required this.readOnly,required this.onComplete,required this.onReschedule,required this.onCancel});
   final FollowUpTask task; final bool readOnly; final VoidCallback onComplete; final Future<void> Function() onReschedule,onCancel;
+  Future<void> _editDetails(BuildContext context) async {
+    final titleController = TextEditingController(text: task.title);
+    final descriptionController = TextEditingController(text: task.description);
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('ویرایش پیگیری'),
+        content: SingleChildScrollView(child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              key: const Key('followup-edit-title'),
+              controller: titleController,
+              decoration: const InputDecoration(labelText: 'عنوان کار *'),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              key: const Key('followup-edit-description'),
+              controller: descriptionController,
+              minLines: 3,
+              maxLines: 6,
+              decoration: const InputDecoration(labelText: 'توضیحات'),
+            ),
+          ],
+        )),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('انصراف')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('ذخیره تغییرات')),
+        ],
+      ),
+    );
+    if (saved == true) {
+      try {
+        FollowUpRecords.instance.updateTaskDetails(
+          task.id, title: titleController.text, description: descriptionController.text);
+      } catch (error) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('ویرایش انجام نشد: $error')));
+        }
+      }
+    }
+    titleController.dispose();
+    descriptionController.dispose();
+  }
+
   Future<void> _addNote(BuildContext context) async {
     var body = '';
     final saved = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
@@ -461,17 +537,18 @@ class _TaskExpanded extends StatelessWidget {
     ));
     if (saved == true) FollowUpRecords.instance.addNote(task.id, body);
   }
-  @override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.fromLTRB(8,8,8,12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-    if(task.description.isNotEmpty) Text(task.description,style:const TextStyle(height:1.7)),
+  @override Widget build(BuildContext context)=>Padding(padding: EdgeInsets.fromLTRB(8,8,8,12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+    if(task.description.isNotEmpty) Text(task.description,style: TextStyle(height:1.7)),
     _Links(personId:task.personId,propertyId:task.propertyId,offerId:task.offerId),
-    if(task.dueChanges.isNotEmpty)...[const _Subheading('تاریخچه تغییر موعد'),for(final d in task.dueChanges.reversed)Text('${formatFollowUpDateTime(d.previousDueAt)} ← ${formatFollowUpDateTime(d.newDueAt)} · ${formatFollowUpDateTime(d.changedAt)}',style:const TextStyle(fontSize:10,color:HColors.muted))],
-    if(task.notes.isNotEmpty)...[const _Subheading('یادداشت‌ها'),for(final n in task.notes)ListTile(dense:true,title:Text(n.body),subtitle:n.createdAt==null&&n.author==null?null:Text('${n.createdAt==null?'':'${formatFollowUpDateTime(n.createdAt!)}'}${n.author==null?'':' · ${n.author}'}'))],
-    const _Subheading('سوابق فعالیت'),
-    for(final a in task.activity.take(3))Text('${a.title} · ${a.detail} · ${formatFollowUpDateTime(a.occurredAt)}',style:const TextStyle(fontSize:10,color:HColors.muted)),
-    if(task.activity.isNotEmpty)Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>FollowUpFullDetailScreen(taskId:task.id))),icon:const Icon(Icons.open_in_new_rounded,size:15),label:const Text('مشاهده همه سوابق'))),
-    const SizedBox(height:8),
-    if(readOnly)const Padding(padding:EdgeInsets.only(top:8),child:Text('این پیگیری بسته شده و فقط برای مشاهده نگهداری می‌شود.',style:TextStyle(color:HColors.muted,fontSize:11))),
+    if(task.dueChanges.isNotEmpty)...[ _Subheading('تاریخچه تغییر موعد'),for(final d in task.dueChanges.reversed)Text('${formatFollowUpDateTime(d.previousDueAt)} ← ${formatFollowUpDateTime(d.newDueAt)} · ${formatFollowUpDateTime(d.changedAt)}',style: TextStyle(fontSize:10,color:HColors.muted))],
+    if(task.notes.isNotEmpty)...[ _Subheading('یادداشت‌ها'),for(final n in task.notes)ListTile(dense:true,title:Text(n.body),subtitle:n.createdAt==null&&n.author==null?null:Text('${n.createdAt==null?'':'${formatFollowUpDateTime(n.createdAt!)}'}${n.author==null?'':' · ${n.author}'}'))],
+     _Subheading('سوابق فعالیت'),
+    for(final a in task.activity.take(3))Text('${a.title} · ${a.detail} · ${formatFollowUpDateTime(a.occurredAt)}',style: TextStyle(fontSize:10,color:HColors.muted)),
+    if(task.activity.isNotEmpty)Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>FollowUpFullDetailScreen(taskId:task.id))),icon: Icon(Icons.open_in_new_rounded,size:15),label: Text('مشاهده همه سوابق'))),
+     SizedBox(height:8),
+    if(readOnly) Padding(padding:EdgeInsets.only(top:8),child:Text('این پیگیری بسته شده و فقط برای مشاهده نگهداری می‌شود.',style:TextStyle(color:HColors.muted,fontSize:11))),
     if(!readOnly)Wrap(spacing:6,runSpacing:4,children:[
+      OutlinedButton.icon(onPressed:()=>_editDetails(context),icon:const Icon(Icons.edit_outlined),label:const Text('ویرایش جزئیات')),
       FilledButton.icon(onPressed:onComplete,icon:const Icon(Icons.check_rounded),label:const Text('انجام‌شده')),
       OutlinedButton.icon(onPressed:onReschedule,icon:const Icon(Icons.schedule),label:const Text('تغییر موعد')),
       TextButton.icon(onPressed:onCancel,icon:const Icon(Icons.close),label:const Text('لغو / رد')),
@@ -487,17 +564,17 @@ class FollowUpFullDetailScreen extends StatelessWidget {
   @override Widget build(BuildContext context)=>AnimatedBuilder(animation:FollowUpRecords.instance,builder:(context,_) {
     final task=FollowUpRecords.instance.taskById(taskId);
     if(task==null)return const Scaffold(body:Center(child:Text('پیگیری پیدا نشد.')));
-    return Scaffold(appBar:AppBar(title:const Text('جزئیات کامل پیگیری')),body:ListView(padding:const EdgeInsets.all(18),children:[
-      Card(child:Padding(padding:const EdgeInsets.all(18),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Text(task.status,style:const TextStyle(color:HColors.teal,fontWeight:FontWeight.w700)),if(task.visitConfirmed)const Padding(padding:EdgeInsets.only(top:4),child:Text('بازدید هماهنگ‌شده',style:TextStyle(fontSize:11,color:HColors.teal))),const SizedBox(height:8),
-        Text(task.title,style:const TextStyle(fontSize:20,fontWeight:FontWeight.w900)),
-        if(task.description.isNotEmpty)Padding(padding:const EdgeInsets.only(top:8),child:Text(task.description)),
-        const SizedBox(height:10),Text('موعد فعلی: ${formatFollowUpDateTime(task.dueAt)}'),
+    return Scaffold(appBar:AppBar(title: Text('جزئیات کامل پیگیری')),body:ListView(padding: EdgeInsets.all(18),children:[
+      Card(child:Padding(padding: EdgeInsets.all(18),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text(task.status,style: TextStyle(color:HColors.teal,fontWeight:FontWeight.w700)),if(task.visitConfirmed) Padding(padding:EdgeInsets.only(top:4),child:Text('بازدید هماهنگ‌شده',style:TextStyle(fontSize:11,color:HColors.teal))), SizedBox(height:8),
+        Text(task.title,style: TextStyle(fontSize:20,fontWeight:FontWeight.w900)),
+        if(task.description.isNotEmpty)Padding(padding: EdgeInsets.only(top:8),child:Text(task.description)),
+         SizedBox(height:10),Text('موعد فعلی: ${formatFollowUpDateTime(task.dueAt)}'),
       ]))),
       _Links(personId:task.personId,propertyId:task.propertyId,offerId:task.offerId),
-      if(task.dueChanges.isNotEmpty)...[const _Subheading('تاریخچه تغییر موعد'),for(final d in task.dueChanges.reversed)ListTile(dense:true,title:Text('${formatFollowUpDateTime(d.previousDueAt)} ← ${formatFollowUpDateTime(d.newDueAt)}'),subtitle:Text('زمان ثبت تغییر: ${formatFollowUpDateTime(d.changedAt)}'))],
-      if(task.notes.isNotEmpty)...[const _Subheading('یادداشت‌ها'),for(final n in task.notes)Card(child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(n.body),if(n.createdAt!=null||n.author!=null)Padding(padding:const EdgeInsets.only(top:6),child:Text('${n.createdAt==null?'':'${formatFollowUpDateTime(n.createdAt!)}'}${n.author==null?'':' · ${n.author}'}',style:const TextStyle(fontSize:10,color:HColors.muted)))])))],
-      if(task.activity.isNotEmpty)...[const _Subheading('سوابق فعالیت'),for(final a in task.activity)ListTile(dense:true,leading:const Icon(Icons.circle,size:8,color:HColors.teal),title:Text(a.title),subtitle:Text('${a.detail} · ${formatFollowUpDateTime(a.occurredAt)}'))],
+      if(task.dueChanges.isNotEmpty)...[ _Subheading('تاریخچه تغییر موعد'),for(final d in task.dueChanges.reversed)ListTile(dense:true,title:Text('${formatFollowUpDateTime(d.previousDueAt)} ← ${formatFollowUpDateTime(d.newDueAt)}'),subtitle:Text('زمان ثبت تغییر: ${formatFollowUpDateTime(d.changedAt)}'))],
+      if(task.notes.isNotEmpty)...[ _Subheading('یادداشت‌ها'),for(final n in task.notes)Card(child:Padding(padding: EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(n.body),if(n.createdAt!=null||n.author!=null)Padding(padding: EdgeInsets.only(top:6),child:Text('${n.createdAt==null?'':'${formatFollowUpDateTime(n.createdAt!)}'}${n.author==null?'':' · ${n.author}'}',style: TextStyle(fontSize:10,color:HColors.muted)))])))],
+      if(task.activity.isNotEmpty)...[ _Subheading('سوابق فعالیت'),for(final a in task.activity)ListTile(dense:true,leading: Icon(Icons.circle,size:8,color:HColors.teal),title:Text(a.title),subtitle:Text('${a.detail} · ${formatFollowUpDateTime(a.occurredAt)}'))],
     ]));
   });
 }
@@ -514,11 +591,11 @@ class _Links extends StatelessWidget {
 }
 class _Link extends StatelessWidget {
   const _Link({required this.label,required this.value,required this.onTap}); final String label,value; final VoidCallback onTap;
-  @override Widget build(BuildContext context)=>ListTile(dense:true,contentPadding:EdgeInsets.zero,title:Text(label,style:const TextStyle(fontSize:10,color:HColors.muted)),subtitle:Text(value,style:const TextStyle(fontWeight:FontWeight.w700)),trailing:const Icon(Icons.open_in_new,size:15),onTap:onTap);
+  @override Widget build(BuildContext context)=>ListTile(dense:true,contentPadding:EdgeInsets.zero,title:Text(label,style: TextStyle(fontSize:10,color:HColors.muted)),subtitle:Text(value,style:const TextStyle(fontWeight:FontWeight.w700)),trailing:const Icon(Icons.open_in_new,size:15),onTap:onTap);
 }
 class _Relation extends StatelessWidget {
   const _Relation({required this.icon,required this.label}); final IconData icon; final String label;
-  @override Widget build(BuildContext context)=>Row(mainAxisSize:MainAxisSize.min,children:[Icon(icon,size:13,color:HColors.muted),const SizedBox(width:4),Text(label,style:const TextStyle(fontSize:10,color:HColors.muted))]);
+  @override Widget build(BuildContext context)=>Row(mainAxisSize:MainAxisSize.min,children:[Icon(icon,size:13,color:HColors.muted), SizedBox(width:4),Text(label,style: TextStyle(fontSize:10,color:HColors.muted))]);
 }
 class _Subheading extends StatelessWidget {
   const _Subheading(this.title); final String title;
@@ -526,7 +603,7 @@ class _Subheading extends StatelessWidget {
 }
 class _Empty extends StatelessWidget {
   const _Empty(this.message); final String message;
-  @override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.symmetric(vertical:18,horizontal:14),child:Text(message,textAlign:TextAlign.center,style:const TextStyle(color:HColors.muted,fontSize:12)));
+  @override Widget build(BuildContext context)=>Padding(padding: EdgeInsets.symmetric(vertical:18,horizontal:14),child:Text(message,textAlign:TextAlign.center,style: TextStyle(color:HColors.muted,fontSize:12)));
 }
 Future<void> showFollowUpTaskComposer(BuildContext context, {String initialType = 'یادآوری'}) async {
   final draft = await showModalBottomSheet<_TaskDraft>(

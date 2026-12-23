@@ -47,7 +47,7 @@ class HosseiniNavigationDock extends StatelessWidget {
 
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
+        constraints:  BoxConstraints(maxWidth: 520),
         child: SizedBox(
           height: 60,
           child: DecoratedBox(
@@ -172,12 +172,12 @@ class _DockDestination extends StatelessWidget {
               child: AnimatedContainer(
                 duration: duration,
                 curve: Curves.easeOutCubic,
-                margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
+                margin:  EdgeInsets.symmetric(horizontal: 2, vertical: 1),
                 decoration: BoxDecoration(
                   color: selected ? HColors.activePillFill : Colors.transparent,
                   borderRadius: BorderRadius.circular(28),
                   border: selected ? Border.all(color: HColors.activePillBorder) : null,
-                  gradient: selected ? const LinearGradient(
+                  gradient: selected ?  LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [HColors.activePillHighlight, HColors.activePillFill],
@@ -227,25 +227,25 @@ class _CreateDockAction extends StatelessWidget {
           child: Tooltip(
             message: 'ثبت مورد جدید',
             child: DecoratedBox(
-              decoration: const BoxDecoration(
+              decoration:  BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: HColors.primaryGradient,
                 boxShadow: [BoxShadow(color: HColors.createShadow, blurRadius: 12, offset: Offset(0, 5))],
               ),
               child: Material(
                 color: Colors.transparent,
-                shape: const CircleBorder(),
+                shape:  CircleBorder(),
                 child: InkWell(
-                  key: const Key('nav-create-action'),
+                  key:  Key('nav-create-action'),
                   onTap: onPressed,
-                  customBorder: const CircleBorder(),
+                  customBorder:  CircleBorder(),
                   child: SizedBox(
                     width: 44,
                     height: 44,
                     child: Stack(fit: StackFit.expand, children: [
                       Positioned(top: 1, left: 12, right: 12,
                         child: Container(height: 1, color: HColors.createHighlight)),
-                      const Center(child: Icon(Icons.add_rounded, color: HColors.onPhoto, size: 24)),
+                       Center(child: Icon(Icons.add_rounded, color: HColors.onPhoto, size: 24)),
                     ]),
                   ),
                 ),
