@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hosseini_app/app/screens/follow_up_flows.dart';
 import 'package:hosseini_app/app/screens/record_flows.dart';
+import 'package:hosseini_app/core/utils/jalali_date.dart';
 
 Future<void> _usePhoneViewport(WidgetTester tester) async {
   tester.view.physicalSize = const Size(400, 850);
@@ -36,6 +37,37 @@ void main() {
     await tester.tap(find.byTooltip('ماه بعد'));
     await tester.pumpAndSettle();
     expect(find.text('دی ۱۴۰۵'), findsOneWidget);
+  });
+
+  testWidgets('archived offer follow-up appears on its manually selected Jalali day', (tester) async {
+    await _usePhoneViewport(tester);
+    final records = DemoRecords.instance;
+    records.addOffer(propertyId: 1, deal: 'اجاره', price: 'رهن ۲ میلیارد · اجاره ۵۰ میلیون');
+    final offer = records.offersFor(1).firstWhere((item) => item.deal == 'اجاره');
+    records.archiveOffer(offer.id);
+
+    final tehranNow = DateTime.now().toUtc().add(const Duration(hours: 3, minutes: 30));
+    final dueDay = DateTime(tehranNow.year, tehranNow.month, tehranNow.day)
+        .add(const Duration(days: 1));
+    records.setOfferArchiveFollowUpDate(offer.id, dueDay);
+    final jalali = JalaliDate.fromGregorian(dueDay);
+    final currentJalali = JalaliDate.fromGregorian(tehranNow);
+
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: FollowUpsScreen())));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('followups-calendar-toggle')));
+    await tester.pumpAndSettle();
+    if (jalali.year != currentJalali.year || jalali.month != currentJalali.month) {
+      await tester.tap(find.byTooltip('ماه بعد'));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.byKey(Key(
+      'followups-calendar-day-${jalali.year}-${jalali.month}-${jalali.day}')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('پیگیری پیشنهادهای بایگانی‌شده'), findsOneWidget);
+    expect(find.byKey(Key('archive-offer-followup-${offer.id}')), findsOneWidget);
+    expect(find.textContaining('دفتر اداری نوساز'), findsOneWidget);
   });
 
   testWidgets('dialog follow-up form saves free-text references without linking canonical records', (tester) async {

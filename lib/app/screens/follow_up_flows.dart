@@ -293,12 +293,15 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
     final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('لغو این پیگیری؟'),content:const Text('این مورد به‌عنوان لغوشده ثبت می‌شود و با کار انجام‌شده یکی نیست.'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('بازگشت')),FilledButton.tonal(onPressed:()=>Navigator.pop(c,true),child:const Text('لغو پیگیری'))]));
     if(ok==true) FollowUpRecords.instance.updateStatus(t.id,'ردشده / لغوشده');
   }
-  @override Widget build(BuildContext context)=>AnimatedBuilder(animation:FollowUpRecords.instance,builder:(context,_) {
+  @override Widget build(BuildContext context)=>AnimatedBuilder(
+    animation: Listenable.merge([FollowUpRecords.instance, DemoRecords.instance]),
+    builder:(context,_) {
     final now=tehranBusinessDateTime(), open=FollowUpRecords.instance.tasks.where((t)=>followUpOpenStatuses.contains(t.status)).toList();
     final groups=['عقب‌افتاده','امروز','آینده'];
     final done=FollowUpRecords.instance.tasks.where((t)=>t.status=='انجام‌شده').toList();
     final cancelled=FollowUpRecords.instance.tasks.where((t)=>t.status=='ردشده / لغوشده').toList();
     final dayTasks=FollowUpRecords.instance.forDay(selectedDay).where((t)=>!followUpClosedStatuses.contains(t.status)).toList();
+    final archiveOfferFollowUps=DemoRecords.instance.archiveFollowUpsForDay(selectedDay);
     return ListView(key:const Key('follow-ups-screen'),padding:const EdgeInsets.fromLTRB(18,10,18,112),children:[
       Row(children:[
         const Expanded(child:SectionHeading(title:'پیگیری‌ها',subtitle:'تقویم و کارهای روزمره')),
@@ -345,6 +348,7 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
                   color:selected?HColors.primary:Colors.transparent,
                   borderRadius:BorderRadius.circular(20),
                   child:InkWell(
+                    key: Key('followups-calendar-day-${j.year}-${j.month}-${j.day}'),
                     borderRadius:BorderRadius.circular(20),
                     onTap:inMonth?()=>_selectCalendarDay(day):null,
                     child:Center(child:Text(
@@ -368,8 +372,19 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
             style:const TextStyle(color:HColors.muted,fontSize:11),
           ),
         ),
-        if(dayTasks.isEmpty) const _Empty('برای این روز پیگیری ثبت نشده است.')
-        else for(final t in dayTasks) _TaskRow(task:t,expanded:expandedId==t.id,onToggle:()=>_toggleTask(t.id),onComplete:()=>FollowUpRecords.instance.updateStatus(t.id,'انجام‌شده'),onReschedule:()=>_reschedule(t),onCancel:()=>_cancel(t)),
+        if(dayTasks.isEmpty && archiveOfferFollowUps.isEmpty)
+          const _Empty('برای این روز پیگیری ثبت نشده است.')
+        else ...[
+          for(final t in dayTasks) _TaskRow(task:t,expanded:expandedId==t.id,onToggle:()=>_toggleTask(t.id),onComplete:()=>FollowUpRecords.instance.updateStatus(t.id,'انجام‌شده'),onReschedule:()=>_reschedule(t),onCancel:()=>_cancel(t)),
+          if(archiveOfferFollowUps.isNotEmpty) ...[
+            const Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(4, 12, 4, 6),
+              child: Text('پیگیری پیشنهادهای بایگانی‌شده',
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+            ),
+            for(final offer in archiveOfferFollowUps) _ArchivedOfferFollowUpTile(offer: offer),
+          ],
+        ],
       ],
       FilledButton.icon(
         key: const Key('followups-add-task'),
@@ -383,6 +398,29 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
       _TaskGroup(title:'ردشده / لغوشده',tasks:cancelled,initiallyExpanded:false,expandedId:expandedId,onToggleTask:_toggleTask,onComplete:(_){},onReschedule:(_ )async{},onCancel:(_ )async{}),
     ]);
   });
+}
+
+class _ArchivedOfferFollowUpTile extends StatelessWidget {
+  const _ArchivedOfferFollowUpTile({required this.offer});
+  final OfferRecord offer;
+
+  @override Widget build(BuildContext context) {
+    final matches = DemoRecords.instance.properties.where((p) => p.id == offer.propertyId);
+    final propertyTitle = matches.isEmpty ? 'ملک شماره ${offer.propertyId}' : matches.first.title;
+    final date = offer.archiveFollowUpDate!;
+    return Card(
+      key: Key('archive-offer-followup-${offer.id}'),
+      margin: const EdgeInsets.only(bottom: 8),
+      child: ListTile(
+        leading: const Icon(Icons.archive_outlined, color: HColors.teal),
+        title: Text('${offer.deal} · $propertyTitle'),
+        subtitle: Text('${offer.price} · پیگیری: ${JalaliDate.fromGregorian(date).formatted}'),
+        trailing: const Icon(Icons.chevron_left_rounded),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => PropertyDetailScreen(id: offer.propertyId))),
+      ),
+    );
+  }
 }
 
 class _TaskGroup extends StatelessWidget {

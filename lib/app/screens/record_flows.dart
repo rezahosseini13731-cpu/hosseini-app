@@ -69,13 +69,24 @@ class PropertyRecord {
 
 class OfferRecord {
   const OfferRecord({required this.id, required this.propertyId, required this.deal,
-    required this.price, required this.status});
+    required this.price, required this.status, this.statusBeforeArchive,
+    this.archivedAt, this.archiveFollowUpDate});
   final int id, propertyId;
   final String deal, price, status;
+  final String? statusBeforeArchive;
+  final DateTime? archivedAt;
+  /// A date-only Gregorian calendar day selected in the Jalali UI (local midnight).
+  final DateTime? archiveFollowUpDate;
 
-  OfferRecord copyWith({String? deal, String? price, String? status}) => OfferRecord(
-    id: id, propertyId: propertyId, deal: deal ?? this.deal,
-    price: price ?? this.price, status: status ?? this.status);
+  OfferRecord copyWith({String? deal, String? price, String? status,
+    String? statusBeforeArchive, DateTime? archivedAt, DateTime? archiveFollowUpDate,
+    bool clearArchiveMetadata = false, bool clearArchiveFollowUpDate = false}) => OfferRecord(
+      id: id, propertyId: propertyId, deal: deal ?? this.deal,
+      price: price ?? this.price, status: status ?? this.status,
+      statusBeforeArchive: clearArchiveMetadata ? null : statusBeforeArchive ?? this.statusBeforeArchive,
+      archivedAt: clearArchiveMetadata ? null : archivedAt ?? this.archivedAt,
+      archiveFollowUpDate: clearArchiveMetadata || clearArchiveFollowUpDate
+          ? null : archiveFollowUpDate ?? this.archiveFollowUpDate);
 }
 
 class PersonRecord {
@@ -175,6 +186,7 @@ class DemoRecords extends ChangeNotifier {
   final Map<int, List<OwnershipShare>> _ownership = {};
   final Map<int, List<PropertyActivityRecord>> _activity = {};
   final Map<int, List<OfferActivityRecord>> _offerActivity = {};
+  final Map<int, List<OfferRecord>> _offerUndoStates = {};
   final Map<int, List<PropertyMediaRecord>> _media = {};
   final Map<int, List<PropertyVideoRecord>> _videos = {};
   final Map<int, int> _coverMediaIds = {};
@@ -430,6 +442,12 @@ class DemoRecords extends ChangeNotifier {
   List<OfferRecord> offersFor(int propertyId) =>
       offers.where((offer) => offer.propertyId == propertyId).toList(growable: false);
 
+  List<OfferRecord> archiveFollowUpsForDay(DateTime day) => offers.where((offer) {
+    final due = offer.archiveFollowUpDate;
+    return offer.status == 'بایگانی' && due != null &&
+        due.year == day.year && due.month == day.month && due.day == day.day;
+  }).toList(growable: false);
+
   OfferRecord? primaryOfferFor(int propertyId) {
     final matches = offersFor(propertyId);
     return matches.isEmpty ? null : matches.first;
@@ -472,12 +490,95 @@ class DemoRecords extends ChangeNotifier {
     }
     _validateOffer(deal: value.deal, price: value.price, status: value.status);
     final previous = offers[index];
+    if (previous == value) return;
+    if (previous.status == 'بایگانی' && value.status != 'بایگانی') {
+      value = value.copyWith(clearArchiveMetadata: true);
+    }
+    _offerUndoStates.putIfAbsent(value.id, () => <OfferRecord>[]).add(previous);
     offers[index] = value;
     _recordOfferActivity(value.id, 'پیشنهاد ویرایش شد',
       'قبل: ${previous.deal} · ${previous.price} · ${previous.status} | بعد: ${value.deal} · ${value.price} · ${value.status}');
     _recordActivity(value.propertyId, 'پیشنهاد معامله ویرایش شد',
       '${previous.deal} ← ${value.deal} · ${value.price} · وضعیت: ${value.status}');
     notifyListeners();
+  }
+
+  bool canUndoOffer(int offerId) => (_offerUndoStates[offerId]?.isNotEmpty ?? false);
+
+  void archiveOffer(int offerId, {DateTime? followUpDate}) {
+    final index = offers.indexWhere((offer) => offer.id == offerId);
+    if (index < 0) throw ArgumentError.value(offerId, 'offerId', 'Offer does not exist');
+    final previous = offers[index];
+    if (previous.status == 'بایگانی') throw StateError('پیشنهاد از قبل بایگانی شده است.');
+    DateTime? normalizedDate;
+    if (followUpDate != null) {
+      normalizedDate = DateTime(followUpDate.year, followUpDate.month, followUpDate.day);
+      final today = tehranBusinessDateTime();
+      if (normalizedDate.isBefore(DateTime(today.year, today.month, today.day))) {
+        throw ArgumentError.value(followUpDate, 'followUpDate', 'Follow-up date cannot be in the past');
+      }
+    }
+    updateOffer(previous.copyWith(status: 'بایگانی',
+      statusBeforeArchive: previous.status, archivedAt: DateTime.now().toUtc(),
+      archiveFollowUpDate: normalizedDate));
+    _recordOfferActivity(offerId, 'پیشنهاد به بایگانی منتقل شد',
+      normalizedDate == null ? 'بدون تاریخ پیگیری' : 'تاریخ پیگیری: ${_formatOfferArchiveDate(normalizedDate)}');
+    notifyListeners();
+  }
+
+  void setOfferArchiveFollowUpDate(int offerId, DateTime date) {
+    final index = offers.indexWhere((offer) => offer.id == offerId);
+    if (index < 0) throw ArgumentError.value(offerId, 'offerId', 'Offer does not exist');
+    final previous = offers[index];
+    if (previous.status != 'بایگانی') throw StateError('تاریخ پیگیری فقط برای پیشنهاد بایگانی‌شده قابل ثبت است.');
+    final normalized = DateTime(date.year, date.month, date.day);
+    final today = tehranBusinessDateTime();
+    if (normalized.isBefore(DateTime(today.year, today.month, today.day))) {
+      throw ArgumentError.value(date, 'date', 'Follow-up date cannot be in the past');
+    }
+    if (previous.archiveFollowUpDate == normalized) return;
+    updateOffer(previous.copyWith(archiveFollowUpDate: normalized));
+    _recordOfferActivity(offerId, 'تاریخ پیگیری بایگانی ثبت شد',
+      _formatOfferArchiveDate(normalized));
+    notifyListeners();
+  }
+
+  void cancelOfferArchiveFollowUpDate(int offerId) {
+    final index = offers.indexWhere((offer) => offer.id == offerId);
+    if (index < 0) throw ArgumentError.value(offerId, 'offerId', 'Offer does not exist');
+    final previous = offers[index];
+    if (previous.status != 'بایگانی') throw StateError('پیشنهاد بایگانی نشده است.');
+    if (previous.archiveFollowUpDate == null) return;
+    updateOffer(previous.copyWith(clearArchiveFollowUpDate: true));
+    _recordOfferActivity(offerId, 'تاریخ پیگیری بایگانی لغو شد',
+      'پیشنهاد همچنان در بایگانی باقی ماند.');
+    notifyListeners();
+  }
+
+  void reactivateOffer(int offerId) {
+    final index = offers.indexWhere((offer) => offer.id == offerId);
+    if (index < 0) throw ArgumentError.value(offerId, 'offerId', 'Offer does not exist');
+    final previous = offers[index];
+    if (previous.status != 'بایگانی') throw StateError('فقط پیشنهاد بایگانی‌شده قابل بازگردانی است.');
+    final restoredStatus = previous.statusBeforeArchive ?? 'فعال';
+    updateOffer(previous.copyWith(status: restoredStatus, clearArchiveMetadata: true));
+    _recordOfferActivity(offerId, 'پیشنهاد از بایگانی بازگردانی شد',
+      'وضعیت قبلی بازیابی شد: $restoredStatus · یادآوری معوق لغو شد.');
+    notifyListeners();
+  }
+
+  bool undoLastOfferChange(int offerId) {
+    final index = offers.indexWhere((offer) => offer.id == offerId);
+    if (index < 0) throw ArgumentError.value(offerId, 'offerId', 'Offer does not exist');
+    final stack = _offerUndoStates[offerId];
+    if (stack == null || stack.isEmpty) return false;
+    final current = offers[index];
+    final previous = stack.removeLast();
+    offers[index] = previous;
+    _recordOfferActivity(offerId, 'آخرین تغییر پیشنهاد برگردانده شد',
+      'وضعیت: ${current.status} ← ${previous.status} · تاریخچه قبلی حفظ شد.');
+    notifyListeners();
+    return true;
   }
 
   void addProperty(PropertyRecord value, {required String deal, required String price}) {
@@ -714,24 +815,53 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
     ].join(' ').toLowerCase().contains(query.trim().toLowerCase());
   }
 
-  String priceFor(PropertyRecord p) {
-    final linked = DemoRecords.instance.offersFor(p.id);
-    final selected = dealFilter == 'همه معاملات'
+  List<OfferRecord> _offersInCurrentDealFilter(PropertyRecord property) {
+    final linked = DemoRecords.instance.offersFor(property.id);
+    return dealFilter == 'همه معاملات'
         ? linked
-        : linked.where((offer) => offer.deal == dealFilter).toList();
+        : linked.where((offer) => offer.deal == dealFilter).toList(growable: false);
+  }
+
+  bool _belongsInCurrentArchiveView(PropertyRecord property) {
+    const archivedStatuses = {'فروخته‌شده', 'اجاره‌رفته', 'متوقف', 'بایگانی'};
+    final linked = DemoRecords.instance.offersFor(property.id);
+    final relevant = _offersInCurrentDealFilter(property);
+    if (relevant.isEmpty) {
+      return linked.isEmpty && archivedStatuses.contains(property.status) == archiveView;
+    }
+    // The archive view groups inactive and completed offers without merging
+    // their distinct business statuses. Placement is still offer-level.
+    return archiveView
+        ? relevant.any((offer) => archivedStatuses.contains(offer.status))
+        : relevant.any((offer) => !archivedStatuses.contains(offer.status));
+  }
+
+  bool _matchesStatusFilter(PropertyRecord property) {
+    if (statusFilter == 'همه وضعیت‌ها') return true;
+    final relevant = _offersInCurrentDealFilter(property);
+    return relevant.isEmpty
+        ? property.status == statusFilter
+        : relevant.any((offer) => offer.status == statusFilter);
+  }
+
+  String priceFor(PropertyRecord property) {
+    const archivedStatuses = {'فروخته‌شده', 'اجاره‌رفته', 'متوقف', 'بایگانی'};
+    final selected = _offersInCurrentDealFilter(property)
+        .where((offer) => archiveView
+            ? archivedStatuses.contains(offer.status)
+            : !archivedStatuses.contains(offer.status))
+        .toList(growable: false);
     return selected.isEmpty ? '' : selected.first.price;
   }
 
   List<PropertyRecord> results(List<PropertyRecord> all) {
     final global = query.trim().isNotEmpty && !searchWithinFilters;
-    const archivedStatuses = {'فروخته‌شده', 'اجاره‌رفته', 'متوقف', 'بایگانی'};
     final found = all.where((p) {
-      final isArchived = archivedStatuses.contains(p.status);
-      if (isArchived != archiveView) return false;
+      if (!_belongsInCurrentArchiveView(p)) return false;
       return global ? matches(p) :
         (dealFilter == 'همه معاملات' || DemoRecords.instance.offersFor(p.id).any((offer) => offer.deal == dealFilter)) &&
         (typeFilter == 'همه' || p.type == typeFilter) &&
-        (statusFilter == 'همه وضعیت‌ها' || p.status == statusFilter) &&
+        _matchesStatusFilter(p) &&
         (query.trim().isEmpty || matches(p));
     }).toList();
     if (sortBy == 'قیمت') {
@@ -907,17 +1037,15 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
     builder: (context, _) {
       final all = DemoRecords.instance.properties;
       final rows = results(all);
-      const archivedStatuses = {'فروخته‌شده', 'اجاره‌رفته', 'متوقف', 'بایگانی'};
       final globalSearch = query.trim().isNotEmpty && !searchWithinFilters;
-      // Category counts use the same search/filter rules as the result list,
+      // Category counts use the same offer-level archive scope as the result list,
       // but intentionally omit the selected category so every tile stays useful.
       final categoryBase = all.where((p) {
-        final isArchived = archivedStatuses.contains(p.status);
-        if (isArchived != archiveView) return false;
+        if (!_belongsInCurrentArchiveView(p)) return false;
         if (globalSearch) return matches(p);
         return (dealFilter == 'همه معاملات' ||
                 DemoRecords.instance.offersFor(p.id).any((offer) => offer.deal == dealFilter)) &&
-            (statusFilter == 'همه وضعیت‌ها' || p.status == statusFilter) &&
+            _matchesStatusFilter(p) &&
             (query.trim().isEmpty || matches(p));
       }).toList(growable: false);
       final counts = <String, int>{
@@ -1099,7 +1227,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
             showSelectedIcon: false,
             segments: const [
               ButtonSegment(value: false, label: Text('فایل‌های فعال')),
-              ButtonSegment(value: true, label: Text('بایگانی همه املاک')),
+              ButtonSegment(value: true, label: Text('بایگانی پیشنهادها')),
             ],
             selected: {archiveView},
             onSelectionChanged: (value) => setState(() {
@@ -1137,7 +1265,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
             children: [
               if (archiveView) InputChip(
                 key: const Key('files-filter-archive'),
-                label: const Text('بایگانی همه املاک'),
+                label: const Text('بایگانی پیشنهادها و پرونده‌های قدیمی'),
                 deleteIcon: const Icon(
                   Icons.close_rounded,
                   size: 18,
@@ -2219,19 +2347,170 @@ class _PropertyGalleryScreenState extends State<_PropertyGalleryScreen> {
   );
 }
 
+String _offerFaDigits(int value) => value.toString().replaceAllMapped(
+  RegExp(r'\d'), (match) => '۰۱۲۳۴۵۶۷۸۹'[int.parse(match.group(0)!)]);
+
+String _formatOfferArchiveDate(DateTime date) =>
+    JalaliDate.fromGregorian(date).formatted;
+
+const _offerJalaliMonths = <String>[
+  'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+  'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند',
+];
+
+Future<DateTime?> _pickOfferArchiveFollowUpDate(BuildContext context, {DateTime? initial}) {
+  return showDialog<DateTime>(
+    context: context,
+    builder: (_) => _OfferArchiveJalaliDateDialog(initial: initial),
+  );
+}
+
+class _OfferArchiveJalaliDateDialog extends StatefulWidget {
+  const _OfferArchiveJalaliDateDialog({this.initial});
+  final DateTime? initial;
+  @override State<_OfferArchiveJalaliDateDialog> createState() => _OfferArchiveJalaliDateDialogState();
+}
+
+class _OfferArchiveJalaliDateDialogState extends State<_OfferArchiveJalaliDateDialog> {
+  late DateTime? selected = widget.initial;
+  late int year = JalaliDate.fromGregorian(
+      widget.initial ?? tehranBusinessDateTime()).year;
+  late int month = JalaliDate.fromGregorian(
+      widget.initial ?? tehranBusinessDateTime()).month;
+
+  DateTime _firstDay() {
+    var day = DateTime(year + 621, 3, 15);
+    for (var i = 0; i < 370; i++, day = day.add(const Duration(days: 1))) {
+      final j = JalaliDate.fromGregorian(day);
+      if (j.year == year && j.month == month && j.day == 1) return day;
+    }
+    throw StateError('شروع ماه شمسی پیدا نشد.');
+  }
+
+  void _moveMonth(int delta) {
+    var nextMonth = month + delta;
+    var nextYear = year;
+    if (nextMonth < 1) { nextMonth = 12; nextYear--; }
+    if (nextMonth > 12) { nextMonth = 1; nextYear++; }
+    setState(() { month = nextMonth; year = nextYear; });
+  }
+
+  @override Widget build(BuildContext context) {
+    final first = _firstDay();
+    final offset = (first.weekday + 1) % 7;
+    final gridStart = first.subtract(Duration(days: offset));
+    final now = tehranBusinessDateTime();
+    final today = DateTime(now.year, now.month, now.day);
+    return AlertDialog(
+      key: const Key('offer-archive-jalali-picker'),
+      title: const Text('انتخاب تاریخ پیگیری'),
+      content: SizedBox(width: 320, child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          IconButton(tooltip: 'ماه قبل', onPressed: () => _moveMonth(-1), icon: const Icon(Icons.chevron_left)),
+          Text('${_offerJalaliMonths[month - 1]} ${_offerFaDigits(year)}',
+            style: const TextStyle(fontWeight: FontWeight.w700)),
+          IconButton(tooltip: 'ماه بعد', onPressed: () => _moveMonth(1), icon: const Icon(Icons.chevron_right)),
+        ]),
+        Row(children: [
+          Expanded(child: Center(child: Text('ش', style: const TextStyle(fontSize: 11, color: HColors.muted)))),
+          Expanded(child: Center(child: Text('ی', style: const TextStyle(fontSize: 11, color: HColors.muted)))),
+          Expanded(child: Center(child: Text('د', style: const TextStyle(fontSize: 11, color: HColors.muted)))),
+          Expanded(child: Center(child: Text('س', style: const TextStyle(fontSize: 11, color: HColors.muted)))),
+          Expanded(child: Center(child: Text('چ', style: const TextStyle(fontSize: 11, color: HColors.muted)))),
+          Expanded(child: Center(child: Text('پ', style: const TextStyle(fontSize: 11, color: HColors.muted)))),
+          Expanded(child: Center(child: Text('ج', style: const TextStyle(fontSize: 11, color: HColors.muted)))),
+        ]),
+        const SizedBox(height: 6),
+        SizedBox(height: 228, child: GridView.builder(
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 7, mainAxisSpacing: 2, crossAxisSpacing: 2),
+          itemCount: 42,
+          itemBuilder: (context, index) {
+            final day = gridStart.add(Duration(days: index));
+            final j = JalaliDate.fromGregorian(day);
+            final inMonth = j.year == year && j.month == month;
+            final normalized = DateTime(day.year, day.month, day.day);
+            final disabled = normalized.isBefore(today);
+            final isSelected = selected != null &&
+                normalized == DateTime(selected!.year, selected!.month, selected!.day);
+            return TextButton(
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                backgroundColor: isSelected ? HColors.primary.withValues(alpha: .14) : null,
+                foregroundColor: disabled || !inMonth ? HColors.muted.withValues(alpha: .45) : HColors.ink,
+                shape: const CircleBorder(),
+              ),
+              onPressed: !inMonth || disabled ? null : () => Navigator.pop(context, normalized),
+              child: Text(_offerFaDigits(j.day)),
+            );
+          },
+        )),
+        const Text('یادآوری فقط بر اساس روز ثبت می‌شود؛ انتخاب ساعت وجود ندارد.',
+          style: TextStyle(fontSize: 10, color: HColors.muted)),
+      ])),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('انصراف')),
+      ],
+    );
+  }
+}
+
 class _OfferDetailTile extends StatelessWidget {
   const _OfferDetailTile({required this.propertyId, required this.offer});
   final int propertyId;
   final OfferRecord offer;
+
+  Future<void> _handleAction(BuildContext context, String action) async {
+    final records = DemoRecords.instance;
+    switch (action) {
+      case 'archive':
+        records.archiveOffer(offer.id);
+        break;
+      case 'reactivate':
+        records.reactivateOffer(offer.id);
+        break;
+      case 'set-date':
+        final date = await _pickOfferArchiveFollowUpDate(context, initial: offer.archiveFollowUpDate);
+        if (date != null) records.setOfferArchiveFollowUpDate(offer.id, date);
+        break;
+      case 'clear-date':
+        records.cancelOfferArchiveFollowUpDate(offer.id);
+        break;
+      case 'undo':
+        records.undoLastOfferChange(offer.id);
+        break;
+    }
+  }
+
   @override Widget build(BuildContext context) {
-    final history = DemoRecords.instance.offerHistoryFor(offer.id);
+    final records = DemoRecords.instance;
+    final history = records.offerHistoryFor(offer.id);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       ListTile(
         title: Text(offer.deal, style: const TextStyle(fontWeight: FontWeight.w800)),
-        subtitle: Text('${offer.price} · وضعیت: ${offer.status}'),
-        trailing: IconButton(tooltip: 'ویرایش پیشنهاد', icon: const Icon(Icons.edit_outlined),
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-            builder: (_) => OfferFormScreen(propertyId: propertyId, existing: offer))),),
+        subtitle: Text('${offer.price} · وضعیت: ${offer.status}${offer.archiveFollowUpDate == null ? '' : ' · پیگیری: ${_formatOfferArchiveDate(offer.archiveFollowUpDate!)}'}'),
+        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+          PopupMenuButton<String>(
+            tooltip: 'عملیات پیشنهاد',
+            onSelected: (value) => _handleAction(context, value),
+            itemBuilder: (_) => [
+              if (offer.status != 'بایگانی')
+                const PopupMenuItem(value: 'archive', child: Text('انتقال به بایگانی')),
+              if (offer.status == 'بایگانی') ...[
+                const PopupMenuItem(value: 'reactivate', child: Text('بازگردانی پیشنهاد')),
+                PopupMenuItem(value: 'set-date', child: Text(offer.archiveFollowUpDate == null ? 'تعیین تاریخ پیگیری' : 'تغییر تاریخ پیگیری')),
+                if (offer.archiveFollowUpDate != null)
+                  const PopupMenuItem(value: 'clear-date', child: Text('لغو تاریخ پیگیری')),
+              ],
+              if (records.canUndoOffer(offer.id))
+                const PopupMenuItem(value: 'undo', child: Text('برگرداندن آخرین تغییر')),
+            ],
+          ),
+          IconButton(tooltip: 'ویرایش پیشنهاد', icon: const Icon(Icons.edit_outlined),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => OfferFormScreen(propertyId: propertyId, existing: offer))),),
+        ]),
       ),
       if (history.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -2430,9 +2709,12 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
   late String deal = widget.existing?.deal ?? 'فروش';
   late String status = widget.existing?.status ?? 'فعال';
 
-  List<String> get statuses => deal == 'فروش'
-      ? ['فعال', 'متوقف', 'فروخته‌شده', 'ناموجود', 'بایگانی']
-      : ['فعال', 'متوقف', 'اجاره‌رفته', 'ناموجود', 'بایگانی'];
+  List<String> get statuses => [
+    ...(deal == 'فروش'
+        ? ['فعال', 'متوقف', 'فروخته‌شده', 'ناموجود']
+        : ['فعال', 'متوقف', 'اجاره‌رفته', 'ناموجود']),
+    if (widget.existing?.status == 'بایگانی') 'بایگانی',
+  ];
 
   @override
   void dispose() {
@@ -2495,8 +2777,11 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
             key: const Key('offer-status'),
             initialValue: status,
             decoration: const InputDecoration(labelText: 'وضعیت این پیشنهاد'),
-            items: statuses.map((value) =>
-              DropdownMenuItem(value: value, child: Text(value))).toList(),
+            items: statuses.map((value) => DropdownMenuItem(
+              value: value,
+              enabled: value != 'بایگانی' || widget.existing?.status == 'بایگانی',
+              child: Text(value),
+            )).toList(),
             onChanged: (value) => setState(() => status = value ?? status),
           ),
           const SizedBox(height: 22),
