@@ -28,6 +28,10 @@ Future<void> _selectTomorrowAndConfirmTime(WidgetTester tester, Finder dateButto
 void main() {
   testWidgets('Jalali calendar opens from its icon and supports month navigation', (tester) async {
     await _usePhoneViewport(tester);
+    final currentJalali = JalaliDate.fromGregorian(tehranBusinessDateTime());
+    final expectedNextMonth = JalaliDate.fromGregorian(
+      tehranBusinessDateTime().add(const Duration(days: 40)),
+    ).formatted.split(' ').skip(1).join(' ');
     await tester.pumpWidget(const MaterialApp(home: Scaffold(body: FollowUpsScreen())));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('followups-jalali-calendar')), findsNothing);
@@ -36,7 +40,8 @@ void main() {
     expect(find.byKey(const Key('followups-jalali-calendar')), findsOneWidget);
     await tester.tap(find.byTooltip('ماه بعد'));
     await tester.pumpAndSettle();
-    expect(find.text('دی ۱۴۰۵'), findsOneWidget);
+    expect(find.text(expectedNextMonth), findsOneWidget);
+    expect(currentJalali.year, greaterThan(0));
   });
 
   testWidgets('archived offer follow-up appears on its manually selected Jalali day', (tester) async {
