@@ -2,18 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../core/theme/hosseini_theme.dart';
-import 'screens/launch_screen.dart';
 import 'shell/app_shell.dart';
 
 class HosseiniApp extends StatefulWidget {
-  const HosseiniApp({
-    super.key,
-    this.launchDuration = LaunchTiming.total,
-    this.showLaunch = true,
-  });
-
-  final Duration launchDuration;
-  final bool showLaunch;
+  const HosseiniApp({super.key});
 
   @override
   State<HosseiniApp> createState() => _HosseiniAppState();
@@ -43,9 +35,7 @@ class _HosseiniAppState extends State<HosseiniApp> {
       ],
       theme: HosseiniTheme.forPalette(_appearance.palette),
       themeMode: ThemeMode.light,
-      home: widget.showLaunch
-          ? LaunchScreen(duration: widget.launchDuration)
-          : const AppShell(),
+      home: const AppShell(),
     ),
   );
 }
