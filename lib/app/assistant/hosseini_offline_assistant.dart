@@ -128,7 +128,8 @@ class HosseiniOfflineAssistant {
     }
 
     if (propertyId != null) {
-      final p = _properties.where((item) => item['id']=='PR-$propertyId').toList();
+      final p = _properties.where((item) => item['id']=='PR-$propertyId' &&
+          (!text.contains('فایل فعال') || item['status']=='active')).toList();
       return _search(p, 'search_properties');
     }
 
