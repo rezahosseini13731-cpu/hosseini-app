@@ -98,6 +98,15 @@ def _launch_theme_parent(path: Path) -> str:
 
 
 def _configure_android(root: Path, color_hex: str) -> None:
+    manifest = root / "android/app/src/main/AndroidManifest.xml"
+    if manifest.is_file():
+        document = ET.parse(manifest)
+        application = document.getroot().find("application")
+        if application is None:
+            raise SystemExit(f"Could not locate the Android application element in {manifest}.")
+        application.set(f"{{{ANDROID_NS}}}label", "HOSSEINI")
+        _write_xml(manifest, document.getroot())
+
     resources = root / "android/app/src/main/res"
     values = resources / "values"
     _ensure_color_resource(values / "colors.xml", color_hex)
@@ -210,6 +219,7 @@ def configure_platform_scaffolding(root: Path = Path(".")) -> None:
     if info_plist.is_file():
         with info_plist.open("rb") as source:
             settings = plistlib.load(source)
+        settings["CFBundleDisplayName"] = "HOSSEINI"
         settings["NSPhotoLibraryUsageDescription"] = (
             "برای افزودن عکس‌های انتخابی شما به پرونده ملک، دسترسی به گالری لازم است."
         )
