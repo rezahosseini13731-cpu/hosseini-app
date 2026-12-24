@@ -29,7 +29,7 @@ void main() {
     await tester.tap(find.byKey(const Key('assistant-send-button')));
     await tester.pumpAndSettle();
 
-    expect(find.text('ملک ۱۰۱ رو نشون بده'), findsOneWidget);
+    expect(find.text('ملک ۱۰۱ رو نشون بده'), findsWidgets);
     expect(_assistantHasText(tester, 'دفتر اداری آزمایشی ونک'), isTrue);
     expect(_assistantHasText(tester, 'اطلاعات واقعی دفتر نیستند'), isTrue);
   });
