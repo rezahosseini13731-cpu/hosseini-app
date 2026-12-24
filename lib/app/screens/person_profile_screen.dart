@@ -34,29 +34,29 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
   @override Widget build(BuildContext context)=>AnimatedBuilder(animation:DemoRecords.instance,builder:(context,_)=>
     AnimatedBuilder(animation:FollowUpRecords.instance,builder:(context,_){
     final rows=DemoRecords.instance.people.where((p)=>_inFilter(p)&&'${p.name} ${p.phone} ${p.areas} ${p.relationshipLabel}'.toLowerCase().contains(query.toLowerCase())).toList()..sort((a,b)=>_last(b).compareTo(_last(a)));
-    return ListView(padding:const EdgeInsets.fromLTRB(18,10,18,112),children:[
-      Row(children:[const Expanded(child:Text('اشخاص',style:TextStyle(fontSize:20,fontWeight:FontWeight.w900))),IconButton(tooltip:'ثبت شخص جدید',onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const PersonFormScreen())),icon:const Icon(Icons.person_add_alt_1,color:HColors.teal))]),
-      const Text('یک پرونده مشترک با نقش‌های مستقل و قابل ترکیب',style:TextStyle(color:HColors.muted,fontSize:11)),
-      const SizedBox(height:12),
-      TextField(onChanged:(v)=>setState(()=>query=v),decoration:const InputDecoration(hintText:'جست‌وجوی نام، شماره یا محدوده',prefixIcon:Icon(Icons.search_rounded))),
-      const SizedBox(height:10),
-      SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(children:[for(final f in _filters)Padding(padding:const EdgeInsetsDirectional.only(end:6),child:ChoiceChip(label:Text(f),selected:filter==f,onSelected:(_)=>setState(()=>filter=f)))])),
-      const SizedBox(height:10),
-      for(final p in rows)Card(margin:const EdgeInsets.only(bottom:7),child:ListTile(
+    return ListView(padding: EdgeInsets.fromLTRB(18,10,18,112),children:[
+      Row(children:[ Expanded(child:Text('اشخاص',style:TextStyle(fontSize:20,fontWeight:FontWeight.w900))),IconButton(tooltip:'ثبت شخص جدید',onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=> PersonFormScreen())),icon: Icon(Icons.person_add_alt_1,color:HColors.teal))]),
+       Text('یک پرونده مشترک با نقش‌های مستقل و قابل ترکیب',style:TextStyle(color:HColors.muted,fontSize:11)),
+       SizedBox(height:12),
+      TextField(onChanged:(v)=>setState(()=>query=v),decoration: InputDecoration(hintText:'جست‌وجوی نام، شماره یا محدوده',prefixIcon:Icon(Icons.search_rounded))),
+       SizedBox(height:10),
+      SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(children:[for(final f in _filters)Padding(padding: EdgeInsetsDirectional.only(end:6),child:ChoiceChip(label:Text(f),selected:filter==f,onSelected:(_)=>setState(()=>filter=f)))])),
+       SizedBox(height:10),
+      for(final p in rows)Card(margin: EdgeInsets.only(bottom:7),child:ListTile(
         leading:CircleAvatar(
           backgroundColor:HColors.teal.withValues(alpha:.12),
           child:p.photoPath==null
-            ? const Icon(Icons.person_outline,color:HColors.teal)
+            ?  Icon(Icons.person_outline,color:HColors.teal)
             : ClipOval(child:Image.file(File(p.photoPath!),width:40,height:40,fit:BoxFit.cover,
-                errorBuilder:(_,__,___)=>const Icon(Icons.person_outline,color:HColors.teal))),
+                errorBuilder:(_,__,___)=> Icon(Icons.person_outline,color:HColors.teal))),
         ),
-        title:Text(p.name,style:const TextStyle(fontWeight:FontWeight.w800)),
-        subtitle:Text('${p.roles.join(' · ')}${p.phone.isEmpty?'':'\n${p.phone}'}',style:const TextStyle(fontSize:11,height:1.6)),
-        trailing:const Icon(Icons.chevron_left_rounded),
+        title:Text(p.name,style: TextStyle(fontWeight:FontWeight.w800)),
+        subtitle:Text('${p.roles.join(' · ')}${p.phone.isEmpty?'':'\n${p.phone}'}',style: TextStyle(fontSize:11,height:1.6)),
+        trailing: Icon(Icons.chevron_left_rounded),
         onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>PersonProfileScreen(id:p.id))),
       )),
-      if(rows.isEmpty)Padding(padding:const EdgeInsets.all(28),child:Text(query.isEmpty?'در این گروه هنوز شخصی ثبت نشده است.':'شخصی با این مشخصات پیدا نشد.',textAlign:TextAlign.center,style:const TextStyle(color:HColors.muted))),
-      const Text('شماره مشترک به‌تنهایی دلیل ادغام هویت نیست.',textAlign:TextAlign.center,style:TextStyle(color:HColors.muted,fontSize:10)),
+      if(rows.isEmpty)Padding(padding: EdgeInsets.all(28),child:Text(query.isEmpty?'در این گروه هنوز شخصی ثبت نشده است.':'شخصی با این مشخصات پیدا نشد.',textAlign:TextAlign.center,style: TextStyle(color:HColors.muted))),
+       Text('شماره مشترک به‌تنهایی دلیل ادغام هویت نیست.',textAlign:TextAlign.center,style:TextStyle(color:HColors.muted,fontSize:10)),
     ]);
   }));
 }
@@ -121,41 +121,41 @@ class PersonProfileScreen extends StatelessWidget {
         final activity=DemoRecords.instance.personActivityFor(id);
         final tasks=FollowUpRecords.instance.forPerson(id);
         return Scaffold(appBar:AppBar(title:const Text('پرونده شخص'),actions:[
-          PopupMenuButton<String>(tooltip:'عملیات بیشتر',onSelected:(v){if(v=='edit')Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>PersonFormScreen(existing:p)));},itemBuilder:(_)=>const [PopupMenuItem(value:'edit',child:Text('ویرایش اطلاعات شخص'))]),
-        ]),body:ListView(padding:const EdgeInsets.fromLTRB(18,10,18,30),children:[
+          PopupMenuButton<String>(tooltip:'عملیات بیشتر',onSelected:(v){if(v=='edit')Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>PersonFormScreen(existing:p)));},itemBuilder:(_)=> [PopupMenuItem(value:'edit',child:Text('ویرایش اطلاعات شخص'))]),
+        ]),body:ListView(padding: EdgeInsets.fromLTRB(18,10,18,30),children:[
           Row(children:[
             CircleAvatar(
               radius:30,
               backgroundColor:HColors.teal.withValues(alpha:.12),
               child:p.photoPath==null
-                ? const Icon(Icons.person_outline_rounded,size:30,color:HColors.teal)
+                ?  Icon(Icons.person_outline_rounded,size:30,color:HColors.teal)
                 : ClipOval(child:Image.file(File(p.photoPath!),width:60,height:60,fit:BoxFit.cover,
-                    errorBuilder:(_,__,___)=>const Icon(Icons.person_outline_rounded,size:30,color:HColors.teal))),
+                    errorBuilder:(_,__,___)=> Icon(Icons.person_outline_rounded,size:30,color:HColors.teal))),
             ),
-            const SizedBox(width:12),
+             SizedBox(width:12),
             Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-              Text(p.name,style:const TextStyle(fontSize:19,fontWeight:FontWeight.w900)),
-              const SizedBox(height:5),
-              Wrap(spacing:5,runSpacing:4,children:[for(final r in p.roles)Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:3),decoration:BoxDecoration(color:HColors.teal.withValues(alpha:.08),borderRadius:BorderRadius.circular(9)),child:Text(r,style:const TextStyle(fontSize:10,color:HColors.teal,fontWeight:FontWeight.w700)))]),
+              Text(p.name,style: TextStyle(fontSize:19,fontWeight:FontWeight.w900)),
+               SizedBox(height:5),
+              Wrap(spacing:5,runSpacing:4,children:[for(final r in p.roles)Container(padding: EdgeInsets.symmetric(horizontal:8,vertical:3),decoration:BoxDecoration(color:HColors.teal.withValues(alpha:.08),borderRadius:BorderRadius.circular(9)),child:Text(r,style: TextStyle(fontSize:10,color:HColors.teal,fontWeight:FontWeight.w700)))]),
             ])),
           ]),
-          if(p.phone.trim().isNotEmpty)Padding(padding:const EdgeInsets.only(top:12),child:Column(children:[
-            Row(children:[const Icon(Icons.phone_outlined,size:16,color:HColors.muted),const SizedBox(width:8),Expanded(child:SelectableText(p.phone,style:const TextStyle(fontWeight:FontWeight.w700))),IconButton(tooltip:'کپی شماره تماس',onPressed:()=>Clipboard.setData(ClipboardData(text:p.phone)),icon:const Icon(Icons.copy_rounded,size:18))]),
+          if(p.phone.trim().isNotEmpty)Padding(padding: EdgeInsets.only(top:12),child:Column(children:[
+            Row(children:[ Icon(Icons.phone_outlined,size:16,color:HColors.muted),const SizedBox(width:8),Expanded(child:SelectableText(p.phone,style:const TextStyle(fontWeight:FontWeight.w700))),IconButton(tooltip:'کپی شماره تماس',onPressed:()=>Clipboard.setData(ClipboardData(text:p.phone)),icon:const Icon(Icons.copy_rounded,size:18))]),
             if(ContactActions.canUsePhone(p.phone))Row(children:[
               IconButton(tooltip:'تماس تلفنی',onPressed:()async{final opened=await ContactActions.call(p.phone);if(!opened&&context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('بازکردن برنامه تماس در این دستگاه در دسترس نیست.')));},icon:const Icon(Icons.call_outlined)),
-              IconButton(tooltip:'ارسال پیامک',onPressed:()async{final opened=await ContactActions.sms(p.phone);if(!opened&&context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('بازکردن برنامه پیامک در این دستگاه در دسترس نیست.')));},icon:const Icon(Icons.sms_outlined)),
+              IconButton(tooltip:'ارسال پیامک',onPressed:()async{final opened=await ContactActions.sms(p.phone);if(!opened&&context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('بازکردن برنامه پیامک در این دستگاه در دسترس نیست.')));},icon: Icon(Icons.sms_outlined)),
               IconButton(
                 tooltip:'واتساپ — اطلاعات حساب تأییدشده ثبت نشده است',
                 onPressed:null,
-                icon:const Icon(Icons.chat_outlined),
+                icon: Icon(Icons.chat_outlined),
               ),
               IconButton(
                 tooltip:'تلگرام — اطلاعات حساب تأییدشده ثبت نشده است',
                 onPressed:null,
-                icon:const Icon(Icons.send_outlined),
+                icon: Icon(Icons.send_outlined),
               ),
             ]),
-            const Align(
+             Align(
               alignment:Alignment.centerRight,
               child:Text('میان‌برهای واتساپ و تلگرام تا ثبت راه ارتباطی صریح و تأییدشده غیرفعال‌اند.',
                 style:TextStyle(color:HColors.muted,fontSize:10)),
@@ -183,39 +183,39 @@ class PersonProfileScreen extends StatelessWidget {
                     const SnackBar(content:Text('بازکردن Instagram در این دستگاه در دسترس نیست.')),
                   );
                 },
-                icon:const Icon(Icons.camera_alt_outlined),
+                icon: Icon(Icons.camera_alt_outlined),
               ),
             ]),
           if(tasks.isNotEmpty)...[
-            const _ProfileHeading('قرارها و اقدام‌های نزدیک'),
-            for(final t in tasks.take(4))ListTile(dense:true,contentPadding:EdgeInsets.zero,leading:const Icon(Icons.event_note_outlined,color:HColors.teal),title:Text(t.title,style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text('${t.visitConfirmed?'بازدید هماهنگ‌شده · ':''}${t.status} · ${formatFollowUpDateTime(t.dueAt)}'),onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>FollowUpFullDetailScreen(taskId:t.id)))),
+             _ProfileHeading('قرارها و اقدام‌های نزدیک'),
+            for(final t in tasks.take(4))ListTile(dense:true,contentPadding:EdgeInsets.zero,leading: Icon(Icons.event_note_outlined,color:HColors.teal),title:Text(t.title,style: TextStyle(fontWeight:FontWeight.w700)),subtitle:Text('${t.visitConfirmed?'بازدید هماهنگ‌شده · ':''}${t.status} · ${formatFollowUpDateTime(t.dueAt)}'),onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>FollowUpFullDetailScreen(taskId:t.id)))),
           ],
           if(p.roles.contains('مشتری'))_CustomerRoleSection(personId:id),
           if(owned.isNotEmpty)_OwnerRoleSection(personId:id,properties:owned),
           if(p.roles.contains('نگهبان/سرایدار'))_GuardRoleSection(personId:id,assignments:guard,onAssign:()=>_assignGuard(context)),
           if(p.roles.contains('سایر اشخاص'))_OtherRoleSection(person:p),
-          const SizedBox(height:8),
-          ExpansionTile(key:PageStorageKey('person-communications-$id'),title:const Text('سوابق تماس و تعامل',style:TextStyle(fontWeight:FontWeight.w800)),children:[
+           SizedBox(height:8),
+          ExpansionTile(key:PageStorageKey('person-communications-$id'),title: Text('سوابق تماس و تعامل',style:TextStyle(fontWeight:FontWeight.w800)),children:[
             if(oldPhones.isNotEmpty)...[
-              const Align(alignment:Alignment.centerRight,child:Padding(padding:EdgeInsets.fromLTRB(16,8,16,2),child:Text('شماره‌های قبلی',style:TextStyle(color:HColors.muted,fontSize:11)))),
-              for(final old in oldPhones)ListTile(dense:true,leading:const Icon(Icons.history_rounded,color:HColors.muted),title:Text(old.number),subtitle:Text('تغییر شماره: ${JalaliDate.fromGregorian(tehranBusinessDateTime(old.changedAt)).formatted}')),
+               Align(alignment:Alignment.centerRight,child:Padding(padding:EdgeInsets.fromLTRB(16,8,16,2),child:Text('شماره‌های قبلی',style:TextStyle(color:HColors.muted,fontSize:11)))),
+              for(final old in oldPhones)ListTile(dense:true,leading: Icon(Icons.history_rounded,color:HColors.muted),title:Text(old.number),subtitle:Text('تغییر شماره: ${JalaliDate.fromGregorian(tehranBusinessDateTime(old.changedAt)).formatted}')),
             ],
-            if(comm.isEmpty)const Padding(padding:EdgeInsets.all(12),child:Text('هنوز تعاملی ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11)))
-            else for(final e in comm)ListTile(dense:true,leading:const Icon(Icons.forum_outlined,color:HColors.teal),title:Text('${e.direction} · ${e.channel}'),subtitle:Text('${e.summary}\n${JalaliDate.fromGregorian(tehranBusinessDateTime(e.occurredAt)).formatted}'),isThreeLine:true),
-            Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>_recordCommunication(context),icon:const Icon(Icons.add_comment_outlined),label:const Text('ثبت تعامل انجام‌شده'))),
+            if(comm.isEmpty) Padding(padding:EdgeInsets.all(12),child:Text('هنوز تعاملی ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11)))
+            else for(final e in comm)ListTile(dense:true,leading: Icon(Icons.forum_outlined,color:HColors.teal),title:Text('${e.direction} · ${e.channel}'),subtitle:Text('${e.summary}\n${JalaliDate.fromGregorian(tehranBusinessDateTime(e.occurredAt)).formatted}'),isThreeLine:true),
+            Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>_recordCommunication(context),icon: Icon(Icons.add_comment_outlined),label: Text('ثبت تعامل انجام‌شده'))),
           ]),
-          ExpansionTile(key:PageStorageKey('person-notes-$id'),title:const Text('یادداشت‌های داخلی',style:TextStyle(fontWeight:FontWeight.w800)),children:[
-            if(notes.isNotEmpty)ListTile(dense:true,title:const Text('یادداشت موجود'),subtitle:Text(notes)),
-            for(final note in noteHistory)ListTile(dense:true,leading:const Icon(Icons.sticky_note_2_outlined,color:HColors.muted),title:Text(note.body),subtitle:Text('${JalaliDate.fromGregorian(tehranBusinessDateTime(note.createdAt)).formatted}${note.author==null?'':' · ${note.author}'}')),
-            if(notes.isEmpty&&noteHistory.isEmpty)const Padding(padding:EdgeInsets.all(12),child:Text('یادداشت داخلی ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11))),
-            Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>_addInternalNote(context),icon:const Icon(Icons.note_add_outlined),label:const Text('افزودن یادداشت'))),
+          ExpansionTile(key:PageStorageKey('person-notes-$id'),title: Text('یادداشت‌های داخلی',style:TextStyle(fontWeight:FontWeight.w800)),children:[
+            if(notes.isNotEmpty)ListTile(dense:true,title: Text('یادداشت موجود'),subtitle:Text(notes)),
+            for(final note in noteHistory)ListTile(dense:true,leading: Icon(Icons.sticky_note_2_outlined,color:HColors.muted),title:Text(note.body),subtitle:Text('${JalaliDate.fromGregorian(tehranBusinessDateTime(note.createdAt)).formatted}${note.author==null?'':' · ${note.author}'}')),
+            if(notes.isEmpty&&noteHistory.isEmpty) Padding(padding:EdgeInsets.all(12),child:Text('یادداشت داخلی ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11))),
+            Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>_addInternalNote(context),icon: Icon(Icons.note_add_outlined),label: Text('افزودن یادداشت'))),
           ]),
-          ExpansionTile(key:PageStorageKey('person-activity-$id'),title:const Text('سوابق فعالیت پرونده شخص',style:TextStyle(fontWeight:FontWeight.w800)),children:[
-            if(activity.isEmpty)const Padding(padding:EdgeInsets.all(12),child:Text('سابقه‌ای ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11)))
-            else for(final e in activity)ListTile(dense:true,leading:const Icon(Icons.circle,size:8,color:HColors.teal),title:Text(e.title),subtitle:Text('${e.detail}\n${JalaliDate.fromGregorian(tehranBusinessDateTime(e.occurredAt)).formatted}'),isThreeLine:true),
+          ExpansionTile(key:PageStorageKey('person-activity-$id'),title: Text('سوابق فعالیت پرونده شخص',style:TextStyle(fontWeight:FontWeight.w800)),children:[
+            if(activity.isEmpty) Padding(padding:EdgeInsets.all(12),child:Text('سابقه‌ای ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11)))
+            else for(final e in activity)ListTile(dense:true,leading: Icon(Icons.circle,size:8,color:HColors.teal),title:Text(e.title),subtitle:Text('${e.detail}\n${JalaliDate.fromGregorian(tehranBusinessDateTime(e.occurredAt)).formatted}'),isThreeLine:true),
           ]),
-          const SizedBox(height:12),
-          const Text('نسخه نمونه؛ اطلاعات هنوز به سرور یا ذخیره‌سازی امن متصل نیست.',textAlign:TextAlign.center,style:TextStyle(color:HColors.muted,fontSize:10)),
+           SizedBox(height:12),
+           Text('نسخه نمونه؛ اطلاعات هنوز به سرور یا ذخیره‌سازی امن متصل نیست.',textAlign:TextAlign.center,style:TextStyle(color:HColors.muted,fontSize:10)),
         ]));
       }),
     ),
@@ -226,16 +226,16 @@ class _CustomerRoleSection extends StatelessWidget {
   const _CustomerRoleSection({required this.personId}); final int personId;
   @override Widget build(BuildContext context){
     final p=CustomerRecords.instance.profileFor(personId);
-    return ExpansionTile(key:PageStorageKey('customer-role-$personId'),title:const Text('اطلاعات مشتری',style:TextStyle(fontWeight:FontWeight.w800)),children:[
-      ListTile(dense:true,title:const Text('مرحله کاری'),trailing:Text(p.stage)),
-      ListTile(dense:true,title:const Text('اولویت'),trailing:Text(p.priority)),
-      if(p.budget.isNotEmpty)ListTile(dense:true,title:const Text('بودجه'),subtitle:Text(p.budget)),
-      if(p.minArea.isNotEmpty || p.maxArea.isNotEmpty)ListTile(dense:true,title:const Text('محدوده متراژ'),subtitle:Text('${p.minArea.isEmpty?'بدون حداقل':p.minArea} تا ${p.maxArea.isEmpty?'بدون حداکثر':p.maxArea} متر')),
-      if(p.preferredLocations.isNotEmpty)ListTile(dense:true,title:const Text('محدوده‌های ترجیحی'),subtitle:Text(p.preferredLocations)),
-      if(p.occupation.isNotEmpty)ListTile(dense:true,title:const Text('شرکت یا شغل'),subtitle:Text(p.occupation)),
-      const Divider(),
-      if(p.needs.isEmpty)const Padding(padding:EdgeInsets.all(10),child:Text('نیازی ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11)))
-      else for(final n in p.needs)ListTile(dense:true,leading:const Icon(Icons.search_rounded,color:HColors.teal),title:Text('${n.deal} · ${n.propertyType}'),subtitle:Text([n.areas,n.minSize.isEmpty&&n.maxSize.isEmpty?'':'${n.minSize} تا ${n.maxSize} متر',n.budget].where((s)=>s.trim().isNotEmpty).join(' · '))),
+    return ExpansionTile(key:PageStorageKey('customer-role-$personId'),title: Text('اطلاعات مشتری',style:TextStyle(fontWeight:FontWeight.w800)),children:[
+      ListTile(dense:true,title: Text('مرحله کاری'),trailing:Text(p.stage)),
+      ListTile(dense:true,title: Text('اولویت'),trailing:Text(p.priority)),
+      if(p.budget.isNotEmpty)ListTile(dense:true,title: Text('بودجه'),subtitle:Text(p.budget)),
+      if(p.minArea.isNotEmpty || p.maxArea.isNotEmpty)ListTile(dense:true,title: Text('محدوده متراژ'),subtitle:Text('${p.minArea.isEmpty?'بدون حداقل':p.minArea} تا ${p.maxArea.isEmpty?'بدون حداکثر':p.maxArea} متر')),
+      if(p.preferredLocations.isNotEmpty)ListTile(dense:true,title: Text('محدوده‌های ترجیحی'),subtitle:Text(p.preferredLocations)),
+      if(p.occupation.isNotEmpty)ListTile(dense:true,title: Text('شرکت یا شغل'),subtitle:Text(p.occupation)),
+       Divider(),
+      if(p.needs.isEmpty) Padding(padding:EdgeInsets.all(10),child:Text('نیازی ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11)))
+      else for(final n in p.needs)ListTile(dense:true,leading: Icon(Icons.search_rounded,color:HColors.teal),title:Text('${n.deal} · ${n.propertyType}'),subtitle:Text([n.areas,n.minSize.isEmpty&&n.maxSize.isEmpty?'':'${n.minSize} تا ${n.maxSize} متر',n.budget].where((s)=>s.trim().isNotEmpty).join(' · '))),
       Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>CustomerDetailScreen(personId:personId))),icon:const Icon(Icons.edit_outlined),label:const Text('مدیریت اطلاعات مشتری'))),
     ]);
   }
@@ -247,15 +247,15 @@ class _OwnerRoleSection extends StatelessWidget {
       final shares=DemoRecords.instance.ownersFor(f.id), total=shares.fold<int>(0,(sum,s)=>sum+s.percent);
       final mine=shares.where((s)=>s.personId==personId);
       final percent=mine.isEmpty?null:mine.first.percent;
-      return ListTile(dense:true,leading:const Icon(Icons.apartment_outlined,color:HColors.teal),title:Text(f.title),subtitle:Text('${f.neighborhood} · ${percent==null?'سهم ثبت نشده':'سهم ثبت‌شده: $percent٪'}${total<100?' · مجموع سهم‌ها ناقص است':total>100?' · مجموع سهم‌ها نامعتبر است':''}'),trailing:const Icon(Icons.chevron_left_rounded),onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>PropertyDetailScreen(id:f.id))));
+      return ListTile(dense:true,leading: Icon(Icons.apartment_outlined,color:HColors.teal),title:Text(f.title),subtitle:Text('${f.neighborhood} · ${percent==null?'سهم ثبت نشده':'سهم ثبت‌شده: $percent٪'}${total<100?' · مجموع سهم‌ها ناقص است':total>100?' · مجموع سهم‌ها نامعتبر است':''}'),trailing:const Icon(Icons.chevron_left_rounded),onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>PropertyDetailScreen(id:f.id))));
     }),
   ]);
 }
 class _GuardRoleSection extends StatelessWidget {
   const _GuardRoleSection({required this.personId,required this.assignments,required this.onAssign});
   final int personId; final List<GuardPropertyAssignment> assignments; final VoidCallback onAssign;
-  @override Widget build(BuildContext context)=>ExpansionTile(key:PageStorageKey('guard-role-$personId'),title:const Text('اطلاعات نگهبان / سرایدار',style:TextStyle(fontWeight:FontWeight.w800)),children:[
-    if(assignments.isEmpty)const Padding(padding:EdgeInsets.all(12),child:Text('ملک مرتبط ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11)))
+  @override Widget build(BuildContext context)=>ExpansionTile(key:PageStorageKey('guard-role-$personId'),title: Text('اطلاعات نگهبان / سرایدار',style:TextStyle(fontWeight:FontWeight.w800)),children:[
+    if(assignments.isEmpty) Padding(padding:EdgeInsets.all(12),child:Text('ملک مرتبط ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11)))
     else for(final a in assignments)Builder(builder:(context){
       PropertyRecord? property;for(final f in DemoRecords.instance.properties){if(f.id==a.propertyId){property=f;break;}}
       if(property==null)return const SizedBox.shrink();
@@ -267,10 +267,10 @@ class _GuardRoleSection extends StatelessWidget {
 }
 class _OtherRoleSection extends StatelessWidget {
   const _OtherRoleSection({required this.person}); final PersonRecord person;
-  @override Widget build(BuildContext context)=>ExpansionTile(key:PageStorageKey('other-role-${person.id}'),title:const Text('سایر اطلاعات',style:TextStyle(fontWeight:FontWeight.w800)),children:[
-    if(person.relationshipLabel.isNotEmpty)ListTile(dense:true,title:const Text('نوع ارتباط ثبت‌شده'),subtitle:Text(person.relationshipLabel)),
-    if(person.notes.isNotEmpty)ListTile(dense:true,title:const Text('توضیح ثبت‌شده'),subtitle:Text(person.notes)),
-    if(person.relationshipLabel.isEmpty&&person.notes.isEmpty)const Padding(padding:EdgeInsets.all(12),child:Text('جزئیات ارتباط دیگری ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11))),
+  @override Widget build(BuildContext context)=>ExpansionTile(key:PageStorageKey('other-role-${person.id}'),title: Text('سایر اطلاعات',style:TextStyle(fontWeight:FontWeight.w800)),children:[
+    if(person.relationshipLabel.isNotEmpty)ListTile(dense:true,title: Text('نوع ارتباط ثبت‌شده'),subtitle:Text(person.relationshipLabel)),
+    if(person.notes.isNotEmpty)ListTile(dense:true,title: Text('توضیح ثبت‌شده'),subtitle:Text(person.notes)),
+    if(person.relationshipLabel.isEmpty&&person.notes.isEmpty) Padding(padding:EdgeInsets.all(12),child:Text('جزئیات ارتباط دیگری ثبت نشده است.',style:TextStyle(color:HColors.muted,fontSize:11))),
   ]);
 }
 class _ProfileHeading extends StatelessWidget {

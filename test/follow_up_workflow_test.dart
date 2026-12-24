@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hosseini_app/app/screens/follow_up_flows.dart';
 import 'package:hosseini_app/app/screens/record_flows.dart';
+import 'package:hosseini_app/core/utils/jalali_date.dart';
 
 Future<void> _usePhoneViewport(WidgetTester tester) async {
   tester.view.physicalSize = const Size(400, 850);
@@ -27,6 +28,11 @@ Future<void> _selectTomorrowAndConfirmTime(WidgetTester tester, Finder dateButto
 void main() {
   testWidgets('Jalali calendar opens from its icon and supports month navigation', (tester) async {
     await _usePhoneViewport(tester);
+    final currentJalali = JalaliDate.fromGregorian(tehranBusinessDateTime());
+    final nextMonth = currentJalali.month == 12 ? 1 : currentJalali.month + 1;
+    final nextYear = currentJalali.month == 12 ? currentJalali.year + 1 : currentJalali.year;
+    final expectedNextMonth = JalaliDate(nextYear, nextMonth, 1)
+        .formatted.split(' ').skip(1).join(' ');
     await tester.pumpWidget(const MaterialApp(home: Scaffold(body: FollowUpsScreen())));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('followups-jalali-calendar')), findsNothing);
@@ -35,7 +41,38 @@ void main() {
     expect(find.byKey(const Key('followups-jalali-calendar')), findsOneWidget);
     await tester.tap(find.byTooltip('ماه بعد'));
     await tester.pumpAndSettle();
-    expect(find.text('دی ۱۴۰۵'), findsOneWidget);
+    expect(find.text(expectedNextMonth), findsOneWidget);
+  });
+
+  testWidgets('archived offer follow-up appears on its manually selected Jalali day', (tester) async {
+    await _usePhoneViewport(tester);
+    final records = DemoRecords.instance;
+    records.addOffer(propertyId: 1, deal: 'اجاره', price: 'رهن ۲ میلیارد · اجاره ۵۰ میلیون');
+    final offer = records.offersFor(1).firstWhere((item) => item.deal == 'اجاره');
+    records.archiveOffer(offer.id);
+
+    final tehranNow = DateTime.now().toUtc().add(const Duration(hours: 3, minutes: 30));
+    final dueDay = DateTime(tehranNow.year, tehranNow.month, tehranNow.day)
+        .add(const Duration(days: 1));
+    records.setOfferArchiveFollowUpDate(offer.id, dueDay);
+    final jalali = JalaliDate.fromGregorian(dueDay);
+    final currentJalali = JalaliDate.fromGregorian(tehranNow);
+
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: FollowUpsScreen())));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('followups-calendar-toggle')));
+    await tester.pumpAndSettle();
+    if (jalali.year != currentJalali.year || jalali.month != currentJalali.month) {
+      await tester.tap(find.byTooltip('ماه بعد'));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.byKey(Key(
+      'followups-calendar-day-${jalali.year}-${jalali.month}-${jalali.day}')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('پیگیری پیشنهادهای بایگانی‌شده'), findsOneWidget);
+    expect(find.byKey(Key('archive-offer-followup-${offer.id}')), findsOneWidget);
+    expect(find.textContaining('دفتر اداری نوساز'), findsOneWidget);
   });
 
   testWidgets('dialog follow-up form saves free-text references without linking canonical records', (tester) async {
@@ -277,6 +314,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('شرح اختصاصی کار اول'), findsNothing);
     expect(find.text('شرح اختصاصی کار دوم'), findsOneWidget);
+  });
+
+  test('dashboard query includes open overdue and today tasks but excludes future and closed tasks', () {
+    final store = FollowUpRecords.instance;
+    final now = DateTime.now().toUtc();
+    final dueSoon = now.add(const Duration(days: 1));
+    final targetDay = tehranBusinessDateTime(dueSoon).add(const Duration(days: 1));
+    final overdue = store.addTask(title: 'کار عقب‌افتاده', type: 'تماس', dueAt: dueSoon);
+    final dueToday = store.addTask(title: 'کار امروز', type: 'تماس', dueAt: now.add(const Duration(days: 2)));
+    final future = store.addTask(title: 'کار آینده', type: 'یادآوری', dueAt: now.add(const Duration(days: 3)));
+    final completed = store.addTask(title: 'کار بسته‌شده', type: 'سایر', dueAt: dueSoon);
+    store.updateStatus(completed.id, 'انجام‌شده');
+
+    final rows = store.forDashboard(targetDay);
+    expect(rows.map((task) => task.id), contains(overdue.id));
+    expect(rows.map((task) => task.id), contains(dueToday.id));
+    expect(rows.map((task) => task.id), isNot(contains(future.id)));
+    expect(rows.map((task) => task.id), isNot(contains(completed.id)));
+  });
+
+  test('owner can edit an open task title and description without changing its due date', () {
+    final store = FollowUpRecords.instance;
+    final due = DateTime.now().toUtc().add(const Duration(days: 2));
+    final task = store.addTask(title: 'عنوان اولیه', type: 'تماس', dueAt: due, description: 'شرح اولیه');
+    store.updateTaskDetails(task.id, title: 'عنوان اصلاح‌شده', description: 'شرح اصلاح‌شده');
+    final updated = store.taskById(task.id)!;
+    expect(updated.title, 'عنوان اصلاح‌شده');
+    expect(updated.description, 'شرح اصلاح‌شده');
+    expect(updated.dueAt, due);
+    expect(updated.activity.first.title, 'جزئیات پیگیری ویرایش شد');
+    store.updateStatus(task.id, 'انجام‌شده');
+    expect(() => store.updateTaskDetails(task.id, title: 'ویرایش ممنوع', description: ''),
+      throwsStateError);
   });
 
 }
