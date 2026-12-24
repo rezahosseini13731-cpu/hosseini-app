@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hosseini_app/app/assistant/hosseini_offline_assistant.dart';
 
 void main() {
-  const assistant = HosseiniOfflineAssistant();
+  final assistant = HosseiniOfflineAssistant();
 
   test('greets in Persian without network access', () {
     expect(assistant.respond('سلام').text, contains('دستیار آزمایشی'));
