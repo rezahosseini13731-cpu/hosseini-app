@@ -348,6 +348,7 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
           IconButton(tooltip:'ماه قبل',onPressed:()=>_changeJalaliMonth(-1),icon:const Icon(Icons.chevron_right_rounded)),
           Expanded(child:Center(child:Text(
             '${['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'][calendarMonth-1]} ${_fa(calendarYear.toString())}',
+            key: const Key('followups-calendar-month-label'),
             style:const TextStyle(fontWeight:FontWeight.w800),
           ))),
           IconButton(tooltip:'ماه بعد',onPressed:()=>_changeJalaliMonth(1),icon:const Icon(Icons.chevron_left_rounded)),
