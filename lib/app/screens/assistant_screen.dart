@@ -262,9 +262,10 @@ class _EnvironmentInfoSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+    child: SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('وضعیت دستیار آزمایشی', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
         const SizedBox(height: 14),
         const _InfoRow(label: 'گفت‌وگو و ابزارهای محدود', value: 'فعال · آفلاین'),
@@ -277,7 +278,8 @@ class _EnvironmentInfoSheet extends StatelessWidget {
         const SizedBox(height: 10),
         Text('GitHub فقط برای اجرای Workflowهای مشخص در مرورگر استفاده می‌شود. هیچ توکن یا کلید محرمانه‌ای داخل APK قرار نمی‌گیرد. این نسخه هنوز به مدل زبانی زنده یا داده‌های دفتر متصل نیست.',
           style: TextStyle(color: HColors.muted, fontSize: 12, height: 1.8)),
-      ]),
+        ]),
+      ),
     ),
   );
 }
