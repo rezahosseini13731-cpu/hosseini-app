@@ -92,6 +92,37 @@ jobs:
           dart run flutter_launcher_icons -f "$RUNNER_TEMP/flutter_launcher_icons_android.yaml"
           rm -f test/widget_test.dart
 
+      - name: Configure Google Maven Central mirror for Gradle
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/maven-central-mirror.gradle" <<'EOF'
+          def mavenCentralMirror = "https://maven-central.storage-download.googleapis.com/maven2/"
+
+          gradle.beforeSettings { settings ->
+              settings.pluginManagement.repositories {
+                  maven {
+                      name = "GoogleMavenCentralMirror"
+                      url = uri(mavenCentralMirror)
+                  }
+              }
+          }
+
+          gradle.beforeProject { project ->
+              project.buildscript.repositories {
+                  maven {
+                      name = "GoogleMavenCentralMirror"
+                      url = uri(mavenCentralMirror)
+                  }
+              }
+              project.repositories {
+                  maven {
+                      name = "GoogleMavenCentralMirror"
+                      url = uri(mavenCentralMirror)
+                  }
+              }
+          }
+          EOF
+
       - name: Build Android debug APK
         env:
           HOSSEINI_AI_TEST_API_URL: ${{ inputs.ai_test_api_url }}
