@@ -4,8 +4,8 @@ import 'package:hosseini_app/app/screens/assistant_screen.dart';
 import 'package:hosseini_app/core/theme/hosseini_theme.dart';
 
 void main() {
-  testWidgets('assistant preview clearly shows offline sandbox state', (tester) async {
-    tester.view.physicalSize = const Size(400, 850);
+  testWidgets('assistant accepts a Persian message and displays a local result', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -18,15 +18,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('HOSSEINI AI'), findsOneWidget);
-    expect(find.byKey(const Key('assistant-environment-status')), findsOneWidget);
-    expect(find.text('محیط آزمایشی · آفلاین'), findsOneWidget);
-    expect(find.text('اتصال غیرفعال'), findsOneWidget);
-    expect(find.byKey(const Key('assistant-send-disabled')), findsOneWidget);
-    expect(tester.widget<IconButton>(find.byKey(const Key('assistant-send-disabled'))).onPressed, isNull);
+    expect(find.text('دستیار محلی · داده‌های ساختگی'), findsOneWidget);
+    final input = find.byKey(const Key('assistant-message-input'));
+    await tester.enterText(input, 'ملک ۱۰۱ رو نشون بده');
+    await tester.tap(find.byKey(const Key('assistant-send-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ملک ۱۰۱ رو نشون بده'), findsOneWidget);
+    expect(find.textContaining('دفتر اداری آزمایشی ونک'), findsOneWidget);
+    expect(find.textContaining('اطلاعات واقعی دفتر نیستند'), findsOneWidget);
   });
 
-  testWidgets('suggestion only fills a local draft and does not send it', (tester) async {
-    tester.view.physicalSize = const Size(400, 850);
+  testWidgets('suggestion fills the draft and send executes locally', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -38,18 +42,34 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    final suggestion = find.text('بررسی وضعیت پروژه');
-    expect(suggestion, findsOneWidget);
+    final suggestion = find.text('قیمت هر متر ملک ۱۰۱ چقدره؟');
     await tester.ensureVisible(suggestion);
-    await tester.pumpAndSettle();
     await tester.tap(suggestion);
     await tester.pump();
+    expect(find.text('قیمت هر متر ملک ۱۰۱ چقدره؟'), findsWidgets);
 
-    expect(find.text('بررسی وضعیت پروژه'), findsWidgets);
-    expect(tester.widget<IconButton>(find.byKey(const Key('assistant-send-disabled'))).onPressed, isNull);
+    await tester.tap(find.byKey(const Key('assistant-send-button')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('300,000,000'), findsOneWidget);
   });
 
-  testWidgets('environment details state no real data or deployment access', (tester) async {
+  testWidgets('GitHub request offers a safe manual handoff', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: HosseiniTheme.light,
+      locale: const Locale('fa'),
+      home: const AssistantScreen(),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('assistant-message-input')), 'اجرای تست گیتهاب');
+    await tester.tap(find.byKey(const Key('assistant-send-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('کپی لینک GitHub Actions'), findsOneWidget);
+    expect(find.textContaining('توکن یا دسترسی مخفی ندارد'), findsOneWidget);
+  });
+
+  testWidgets('environment details accurately disclose test boundaries', (tester) async {
     await tester.pumpWidget(MaterialApp(
       theme: HosseiniTheme.light,
       locale: const Locale('fa'),
@@ -60,9 +80,9 @@ void main() {
     await tester.tap(find.byKey(const Key('assistant-info-button')));
     await tester.pumpAndSettle();
 
-    expect(find.text('دسترسی به دیتابیس واقعی'), findsOneWidget);
-    expect(find.text('ندارد'), findsOneWidget);
-    expect(find.text('Merge و Deploy'), findsOneWidget);
-    expect(find.text('غیرفعال'), findsWidgets);
+    expect(find.text('نوع موتور'), findsOneWidget);
+    expect(find.text('قواعد قطعی؛ نه مدل زبانی'), findsOneWidget);
+    expect(find.text('اتصال به دیتابیس واقعی'), findsOneWidget);
+    expect(find.text('ندارد'), findsWidgets);
   });
 }
