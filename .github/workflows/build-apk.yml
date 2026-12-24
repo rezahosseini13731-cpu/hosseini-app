@@ -106,16 +106,19 @@ jobs:
                       url = uri(mavenCentralMirror)
                   }
               }
-          }
-
-          gradle.beforeProject { project ->
-              project.buildscript.repositories {
+              settings.dependencyResolutionManagement.repositories {
                   maven {
                       name = "GoogleMavenCentralMirror"
                       url = uri(mavenCentralMirror)
                   }
               }
-              project.repositories {
+          }
+
+          // Keep buildscript dependencies covered without mutating project.repositories.
+          // The generated Flutter Android project prefers settings-level repositories,
+          // so adding a project repository here makes Gradle reject the build.
+          gradle.beforeProject { project ->
+              project.buildscript.repositories {
                   maven {
                       name = "GoogleMavenCentralMirror"
                       url = uri(mavenCentralMirror)
