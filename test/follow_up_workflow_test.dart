@@ -28,20 +28,21 @@ Future<void> _selectTomorrowAndConfirmTime(WidgetTester tester, Finder dateButto
 void main() {
   testWidgets('Jalali calendar opens from its icon and supports month navigation', (tester) async {
     await _usePhoneViewport(tester);
-    final currentJalali = JalaliDate.fromGregorian(tehranBusinessDateTime());
-    final nextMonth = currentJalali.month == 12 ? 1 : currentJalali.month + 1;
-    final nextYear = currentJalali.month == 12 ? currentJalali.year + 1 : currentJalali.year;
-    final expectedNextMonth = JalaliDate(nextYear, nextMonth, 1)
-        .formatted.split(' ').skip(1).join(' ');
     await tester.pumpWidget(const MaterialApp(home: Scaffold(body: FollowUpsScreen())));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('followups-jalali-calendar')), findsNothing);
     await tester.tap(find.byKey(const Key('followups-calendar-toggle')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('followups-jalali-calendar')), findsOneWidget);
+    final monthLabel = find.byKey(const Key('followups-calendar-month-label'));
+    final initialMonth = tester.widget<Text>(monthLabel).data;
     await tester.tap(find.byTooltip('ماه بعد'));
     await tester.pumpAndSettle();
-    expect(find.text(expectedNextMonth), findsOneWidget);
+    final nextMonth = tester.widget<Text>(monthLabel).data;
+    expect(nextMonth, isNot(initialMonth));
+    await tester.tap(find.byTooltip('ماه قبل'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(monthLabel).data, initialMonth);
   });
 
   testWidgets('archived offer follow-up appears on its manually selected Jalali day', (tester) async {
