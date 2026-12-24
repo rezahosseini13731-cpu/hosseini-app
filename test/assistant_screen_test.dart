@@ -3,6 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hosseini_app/app/screens/assistant_screen.dart';
 import 'package:hosseini_app/core/theme/hosseini_theme.dart';
 
+bool _assistantHasText(WidgetTester tester, String value) =>
+    tester.widgetList<SelectableText>(find.byType(SelectableText)).any(
+      (widget) => widget.data?.contains(value) ?? false,
+    );
+
 void main() {
   testWidgets('assistant accepts a Persian message and displays a local result', (tester) async {
     tester.view.physicalSize = const Size(400, 900);
@@ -25,8 +30,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ملک ۱۰۱ رو نشون بده'), findsOneWidget);
-    expect(find.textContaining('دفتر اداری آزمایشی ونک'), findsOneWidget);
-    expect(find.textContaining('اطلاعات واقعی دفتر نیستند'), findsOneWidget);
+    expect(_assistantHasText(tester, 'دفتر اداری آزمایشی ونک'), isTrue);
+    expect(_assistantHasText(tester, 'اطلاعات واقعی دفتر نیستند'), isTrue);
   });
 
   testWidgets('suggestion fills the draft and send executes locally', (tester) async {
@@ -50,7 +55,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('assistant-send-button')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('300,000,000'), findsOneWidget);
+    expect(_assistantHasText(tester, '300,000,000'), isTrue);
   });
 
   testWidgets('GitHub request offers a safe manual handoff', (tester) async {
@@ -66,7 +71,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('کپی لینک GitHub Actions'), findsOneWidget);
-    expect(find.textContaining('توکن یا دسترسی مخفی ندارد'), findsOneWidget);
+    expect(_assistantHasText(tester, 'توکن یا دسترسی مخفی ندارد'), isTrue);
   });
 
   testWidgets('environment details accurately disclose test boundaries', (tester) async {
