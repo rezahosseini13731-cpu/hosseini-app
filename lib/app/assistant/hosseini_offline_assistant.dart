@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 /// Deterministic, offline-only assistant used for the synthetic APK trial.
 /// It has no network, database, file, credential, or production-data access.
 class AssistantReply {
