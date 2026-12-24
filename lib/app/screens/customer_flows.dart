@@ -407,73 +407,73 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
         leading: IconButton(
           tooltip: 'بازگشت و نگه‌داری پیش‌نویس',
           onPressed: _closeAndKeepDraft,
-          icon: const Icon(Icons.arrow_back_rounded),
+          icon:  Icon(Icons.arrow_back_rounded),
         ),
-        title: const Text('ثبت سریع مشتری'),
+        title:  Text('ثبت سریع مشتری'),
       ),
       body: Form(
         key: formKey,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
+          padding:  EdgeInsets.fromLTRB(18, 8, 18, 20),
           children: [
-            const Text('اطلاعات هویتی', style: TextStyle(fontWeight: FontWeight.w800)),
-            const SizedBox(height: 8),
+             Text('اطلاعات هویتی', style: TextStyle(fontWeight: FontWeight.w800)),
+             SizedBox(height: 8),
             TextFormField(
-              key: const Key('quick-customer-name'), controller: name,
+              key:  Key('quick-customer-name'), controller: name,
               onChanged: (_) => setState(() {}),
               validator: _validateName,
-              decoration: const InputDecoration(labelText: 'نام و نام خانوادگی *'),
+              decoration:  InputDecoration(labelText: 'نام و نام خانوادگی *'),
             ),
             if (nameMatches.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(top: 5),
+                padding:  EdgeInsets.only(top: 5),
                 child: Text(
                   'نام یکسان در پرونده اشخاص: ${nameMatches.map((person) => '${person.name} · ${person.phone}').join('، ')}. این شباهت فقط اطلاع‌رسانی است و مانع ثبت فرد متفاوت نمی‌شود.',
-                  style: const TextStyle(color: HColors.muted, fontSize: 10, height: 1.5),
+                  style:  TextStyle(color: HColors.muted, fontSize: 10, height: 1.5),
                 ),
               ),
-            const SizedBox(height: 10),
+             SizedBox(height: 10),
             TextFormField(
-              key: const Key('quick-customer-phone'), controller: phone,
+              key:  Key('quick-customer-phone'), controller: phone,
               keyboardType: TextInputType.phone,
               validator: _validateMobile,
-              decoration: const InputDecoration(labelText: 'شماره موبایل ایرانی *'),
+              decoration:  InputDecoration(labelText: 'شماره موبایل ایرانی *'),
             ),
-            const SizedBox(height: 18),
-            const Text('اطلاعات تکمیلی اختیاری', style: TextStyle(fontWeight: FontWeight.w800)),
-            TextFormField(key: const Key('quick-customer-budget'), controller: budget,
-              inputFormatters: const [PersianThousandsInputFormatter()],
-              decoration: const InputDecoration(labelText: 'بودجه یا توان مالی')),
+             SizedBox(height: 18),
+             Text('اطلاعات تکمیلی اختیاری', style: TextStyle(fontWeight: FontWeight.w800)),
+            TextFormField(key:  Key('quick-customer-budget'), controller: budget,
+              inputFormatters:  [PersianThousandsInputFormatter()],
+              decoration:  InputDecoration(labelText: 'بودجه یا توان مالی')),
             Row(children: [
               Expanded(child: TextFormField(
-                key: const Key('quick-customer-min-area'), controller: minArea,
+                key:  Key('quick-customer-min-area'), controller: minArea,
                 keyboardType: TextInputType.number, inputFormatters: _numericFormatters, validator: _validateArea,
-                decoration: const InputDecoration(labelText: 'حداقل متراژ'),
+                decoration:  InputDecoration(labelText: 'حداقل متراژ'),
               )),
-              const SizedBox(width: 8),
+               SizedBox(width: 8),
               Expanded(child: TextFormField(
-                key: const Key('quick-customer-max-area'), controller: maxArea,
+                key:  Key('quick-customer-max-area'), controller: maxArea,
                 keyboardType: TextInputType.number, inputFormatters: _numericFormatters, validator: _validateArea,
-                decoration: const InputDecoration(labelText: 'حداکثر متراژ'),
+                decoration:  InputDecoration(labelText: 'حداکثر متراژ'),
               )),
             ]),
-            TextFormField(key: const Key('quick-customer-locations'), controller: locations,
-              decoration: const InputDecoration(labelText: 'محدوده یا محله‌های ترجیحی')),
-            TextFormField(key: const Key('quick-customer-occupation'), controller: occupation,
-              decoration: const InputDecoration(labelText: 'شرکت یا شغل')),
-            const SizedBox(height: 18),
+            TextFormField(key:  Key('quick-customer-locations'), controller: locations,
+              decoration:  InputDecoration(labelText: 'محدوده یا محله‌های ترجیحی')),
+            TextFormField(key:  Key('quick-customer-occupation'), controller: occupation,
+              decoration:  InputDecoration(labelText: 'شرکت یا شغل')),
+             SizedBox(height: 18),
             FilledButton.icon(
-              key: const Key('quick-customer-save'),
+              key:  Key('quick-customer-save'),
               onPressed: saving ? null : _save,
-              icon: saving ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.check_rounded),
-              label: const Text('ثبت مشتری'),
+              icon: saving ?  SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
+                :  Icon(Icons.check_rounded),
+              label:  Text('ثبت مشتری'),
             ),
-            const SizedBox(height: 8),
-            const Text('شماره موبایل تکراری مانع ایجاد هویت جدید می‌شود؛ نام مشابه فقط پیشنهاد بررسی است و ادغام خودکار انجام نمی‌شود.',
+             SizedBox(height: 8),
+             Text('شماره موبایل تکراری مانع ایجاد هویت جدید می‌شود؛ نام مشابه فقط پیشنهاد بررسی است و ادغام خودکار انجام نمی‌شود.',
               textAlign: TextAlign.center, style: TextStyle(color: HColors.muted, fontSize: 10, height: 1.6)),
-            const SizedBox(height: 5),
-            const Text('پیش‌نویس با بازگشت در همین نشست حفظ می‌شود؛ پس از بستن برنامه باقی نمی‌ماند.',
+             SizedBox(height: 5),
+             Text('پیش‌نویس با بازگشت در همین نشست حفظ می‌شود؛ پس از بستن برنامه باقی نمی‌ماند.',
               textAlign: TextAlign.center, style: TextStyle(color: HColors.muted, fontSize: 9)),
           ],
         ),
@@ -529,15 +529,15 @@ class _CustomersScreenState extends State<CustomersScreen> {
                 final profile = CustomerRecords.instance.profileFor(person.id);
                 final history = CustomerRecords.instance.historyFor(person.id);
                 return Card(
-                  margin: const EdgeInsets.only(bottom: 9),
+                  margin:  EdgeInsets.only(bottom: 9),
                   child: ListTile(
                     onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                       builder: (_) => CustomerDetailScreen(personId: person.id),
                     )),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    contentPadding:  EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     leading: CircleAvatar(
                       backgroundColor: HColors.gold.withValues(alpha: .18),
-                      child: const Icon(Icons.person_outline_rounded, color: HColors.gold),
+                      child:  Icon(Icons.person_outline_rounded, color: HColors.gold),
                     ),
                     title: Text(person.name, style: const TextStyle(fontWeight: FontWeight.bold)),
                     subtitle: Text(
@@ -551,11 +551,11 @@ class _CustomersScreenState extends State<CustomersScreen> {
                 );
               }),
             if (people.isEmpty)
-              const Padding(
+               Padding(
                 padding: EdgeInsets.all(28),
                 child: Text('مشتری‌ای با این مشخصات پیدا نشد.', textAlign: TextAlign.center),
               ),
-            const Text(
+             Text(
               'این فهرست به هویت اشخاص ثبت‌شده متصل است؛ شماره تماس به‌تنهایی موجب ادغام دو پرونده نمی‌شود.',
               textAlign: TextAlign.center,
               style: TextStyle(color: HColors.muted, fontSize: 11),
@@ -640,20 +640,20 @@ class CustomerDetailScreen extends StatelessWidget {
         final profile = CustomerRecords.instance.ensureProfile(personId);
         final history = CustomerRecords.instance.historyFor(personId);
         return Scaffold(
-          appBar: AppBar(title: const Text('پرونده مشتری')),
+          appBar: AppBar(title:  Text('پرونده مشتری')),
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 32),
+            padding:  EdgeInsets.fromLTRB(18, 12, 18, 32),
             children: [
               CircleAvatar(
                 radius: 34,
                 backgroundColor: HColors.gold.withValues(alpha: .18),
-                child: const Icon(Icons.person_outline_rounded, size: 34, color: HColors.gold),
+                child:  Icon(Icons.person_outline_rounded, size: 34, color: HColors.gold),
               ),
-              const SizedBox(height: 10),
+               SizedBox(height: 10),
               Text(person.name, textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                style:  TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
               Text(person.phone, textAlign: TextAlign.center,
-                style: const TextStyle(color: HColors.muted)),
+                style:  TextStyle(color: HColors.muted)),
               const SizedBox(height: 18),
               if ([profile.budget, profile.preferredLocations, profile.occupation].any((value) => value.trim().isNotEmpty) || profile.minArea.isNotEmpty || profile.maxArea.isNotEmpty) ...[
                 const SectionHeading(title: 'اطلاعات اولیه ثبت‌شده'),
@@ -675,26 +675,26 @@ class CustomerDetailScreen extends StatelessWidget {
                   if (value != null) CustomerRecords.instance.updateStage(personId, value);
                 },
               ),
-              const SizedBox(height: 12),
-              const Text('اولویت', style: TextStyle(fontWeight: FontWeight.w700)),
+               SizedBox(height: 12),
+               Text('اولویت', style: TextStyle(fontWeight: FontWeight.w700)),
               Wrap(spacing: 8, children: customerPriorities.map((priority) => ChoiceChip(
                 key: Key('customer-priority-$priority'),
                 label: Text(priority),
                 selected: profile.priority == priority,
                 onSelected: (_) => CustomerRecords.instance.updatePriority(personId, priority),
               )).toList()),
-              const SizedBox(height: 18),
+               SizedBox(height: 18),
               Row(children: [
-                const Expanded(child: SectionHeading(title: 'نیازهای مشتری')),
+                 Expanded(child: SectionHeading(title: 'نیازهای مشتری')),
                 TextButton.icon(
-                  key: const Key('customer-add-need'),
+                  key:  Key('customer-add-need'),
                   onPressed: () => _addNeed(context),
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text('افزودن نیاز'),
+                  icon:  Icon(Icons.add_rounded),
+                  label:  Text('افزودن نیاز'),
                 ),
               ]),
               if (profile.needs.isEmpty)
-                const _CustomerEmpty(message: 'نیازی ثبت نشده است؛ اطلاعات ناقص را حدس نزنید.'),
+                 _CustomerEmpty(message: 'نیازی ثبت نشده است؛ اطلاعات ناقص را حدس نزنید.'),
               for (final need in profile.needs)
                 Card(
                   child: ListTile(
@@ -708,12 +708,12 @@ class CustomerDetailScreen extends StatelessWidget {
                     trailing: IconButton(
                       tooltip: 'حذف نیاز',
                       onPressed: () => CustomerRecords.instance.removeNeed(personId, need.id),
-                      icon: const Icon(Icons.delete_outline_rounded),
+                      icon:  Icon(Icons.delete_outline_rounded),
                     ),
                   ),
                 ),
-              const SizedBox(height: 16),
-              const SectionHeading(title: 'ثبت تعامل'),
+               SizedBox(height: 16),
+               SectionHeading(title: 'ثبت تعامل'),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final kind in ['تماس', 'پیام', 'یادداشت', 'ارسال فایل', 'بازدید', 'مذاکره'])
                   OutlinedButton(
@@ -722,24 +722,24 @@ class CustomerDetailScreen extends StatelessWidget {
                     child: Text(kind),
                   ),
               ]),
-              const SizedBox(height: 18),
-              const SectionHeading(title: 'تاریخچه تعاملات'),
+               SizedBox(height: 18),
+               SectionHeading(title: 'تاریخچه تعاملات'),
               if (history.isEmpty)
-                const _CustomerEmpty(message: 'هنوز تعاملی ثبت نشده است.'),
+                 _CustomerEmpty(message: 'هنوز تعاملی ثبت نشده است.'),
               for (final item in history)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.history_rounded, color: HColors.teal),
+                  leading:  Icon(Icons.history_rounded, color: HColors.teal),
                   title: Text(item.kind),
                   subtitle: Text(item.detail),
                   trailing: Text(
                     _customerActivityTime(item.occurredAt),
                     textAlign: TextAlign.end,
-                    style: const TextStyle(fontSize: 10, color: HColors.muted),
+                    style:  TextStyle(fontSize: 10, color: HColors.muted),
                   ),
                 ),
-              const SizedBox(height: 8),
-              const Text(
+               SizedBox(height: 8),
+               Text(
                 'سوابق این نمونه موقت‌اند. ارسال فایل یا بازدید فقط با ثبت صریح کاربر وارد تاریخچه می‌شود.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: HColors.muted, fontSize: 11),
@@ -757,9 +757,9 @@ class _CustomerEmpty extends StatelessWidget {
   final String message;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 14),
+    padding:  EdgeInsets.symmetric(vertical: 14),
     child: Text(message, textAlign: TextAlign.center,
-      style: const TextStyle(color: HColors.muted, fontSize: 12)),
+      style:  TextStyle(color: HColors.muted, fontSize: 12)),
   );
 }
 
@@ -795,49 +795,49 @@ class _CustomerNeedDialogState extends State<CustomerNeedDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('ثبت نیاز مشتری'),
+    title:  Text('ثبت نیاز مشتری'),
     content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
       DropdownButtonFormField<String>(
-        key: const Key('need-deal'),
+        key:  Key('need-deal'),
         value: deal,
-        decoration: const InputDecoration(labelText: 'نوع معامله'),
-        items: const [
+        decoration:  InputDecoration(labelText: 'نوع معامله'),
+        items:  [
           DropdownMenuItem(value: 'خرید', child: Text('خرید')),
           DropdownMenuItem(value: 'اجاره', child: Text('اجاره')),
         ],
         onChanged: (value) => setState(() => deal = value ?? deal),
       ),
       DropdownButtonFormField<String>(
-        key: const Key('need-type'),
+        key:  Key('need-type'),
         value: propertyType,
-        decoration: const InputDecoration(labelText: 'نوع ملک'),
+        decoration:  InputDecoration(labelText: 'نوع ملک'),
         items: [
-          const DropdownMenuItem(value: 'نامشخص', child: Text('نامشخص')),
+           DropdownMenuItem(value: 'نامشخص', child: Text('نامشخص')),
           ...propertyTypes.map((type) => DropdownMenuItem(value: type, child: Text(type))),
         ],
         onChanged: (value) => setState(() => propertyType = value ?? propertyType),
       ),
-      TextField(controller: areas, decoration: const InputDecoration(labelText: 'محدوده یا محله')),
+      TextField(controller: areas, decoration:  InputDecoration(labelText: 'محدوده یا محله')),
       TextField(controller: budget,
-        inputFormatters: const [PersianThousandsInputFormatter()],
-        decoration: const InputDecoration(labelText: 'بودجه یا شرایط مالی')),
+        inputFormatters:  [PersianThousandsInputFormatter()],
+        decoration:  InputDecoration(labelText: 'بودجه یا شرایط مالی')),
       Row(children: [
         Expanded(child: TextField(controller: minSize, keyboardType: TextInputType.number,
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'[0-9۰-۹٠-٩٬,٫.]')),
-            const PersianThousandsInputFormatter(),
+             PersianThousandsInputFormatter(),
           ],
-          decoration: const InputDecoration(labelText: 'حداقل متراژ'))),
-        const SizedBox(width: 8),
+          decoration:  InputDecoration(labelText: 'حداقل متراژ'))),
+         SizedBox(width: 8),
         Expanded(child: TextField(controller: maxSize, keyboardType: TextInputType.number,
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'[0-9۰-۹٠-٩٬,٫.]')),
-            const PersianThousandsInputFormatter(),
+             PersianThousandsInputFormatter(),
           ],
-          decoration: const InputDecoration(labelText: 'حداکثر متراژ'))),
+          decoration:  InputDecoration(labelText: 'حداکثر متراژ'))),
       ]),
-      const SizedBox(height: 8),
-      const Text('هر مشتری می‌تواند چند نیاز مستقل داشته باشد؛ موارد نامشخص خالی می‌مانند.',
+       SizedBox(height: 8),
+       Text('هر مشتری می‌تواند چند نیاز مستقل داشته باشد؛ موارد نامشخص خالی می‌مانند.',
         style: TextStyle(fontSize: 11, color: HColors.muted)),
     ])),
     actions: [

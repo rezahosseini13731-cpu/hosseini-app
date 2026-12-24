@@ -25,12 +25,6 @@ class _AppShellState extends State<AppShell> {
     ));
   }
 
-  void _showNotReady(String action) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$action هنوز گردش‌کار تأییدشده و کامل ندارد.')),
-    );
-  }
-
   Future<void> _openCreateSheet() async {
     if (!mounted) return;
     String? selectedAction;
@@ -40,7 +34,7 @@ class _AppShellState extends State<AppShell> {
       barrierColor: Colors.black.withValues(alpha: .28),
       isScrollControlled: true,
       builder: (sheetContext) => ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius:  BorderRadius.vertical(top: Radius.circular(28)),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
           child: Container(
@@ -52,7 +46,7 @@ class _AppShellState extends State<AppShell> {
             child: SafeArea(
               top: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
+                padding:  EdgeInsets.fromLTRB(18, 12, 18, 14),
                 child: Column(children: [
                   Container(width: 34, height: 4,
                     decoration: BoxDecoration(color: HColors.muted.withValues(alpha: .45),
@@ -83,10 +77,6 @@ class _AppShellState extends State<AppShell> {
                           onTap: () { selectedAction = 'customer'; Navigator.pop(sheetContext); }),
                         _CreateGridAction(icon: Icons.visibility_outlined, title: 'ثبت بازدید',
                           onTap: () { selectedAction = 'visit'; Navigator.pop(sheetContext); }),
-                        _CreateGridAction(icon: Icons.event_note_outlined, title: 'ثبت پیگیری',
-                          onTap: () { selectedAction = 'followup'; Navigator.pop(sheetContext); }),
-                        _CreateGridAction(icon: Icons.edit_note_rounded, title: 'یادداشت سریع',
-                          onTap: () { selectedAction = 'note'; Navigator.pop(sheetContext); }),
                       ],
                     ),
                   ),
@@ -145,16 +135,10 @@ class _AppShellState extends State<AppShell> {
       ));
       return;
     }
-    if (action == 'visit' || action == 'followup') {
+    if (action == 'visit') {
       setState(() => index = 3);
-      await showFollowUpTaskComposer(
-        context,
-        initialType: action == 'visit' ? 'بازدید' : 'یادآوری',
-      );
-      return;
+      await showFollowUpTaskComposer(context, initialType: 'بازدید');
     }
-    _showNotReady('یادداشت سریع');
-    _openCreateSheet();
   }
 
   @override
@@ -166,7 +150,9 @@ class _AppShellState extends State<AppShell> {
       const FollowUpsScreen(),
     ];
 
-    return Directionality(
+    return AnimatedBuilder(
+      animation: HosseiniThemeController.instance,
+      builder: (context, _) => Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         extendBody: true,
@@ -195,17 +181,20 @@ class _AppShellState extends State<AppShell> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Transform.translate(
-                    offset: const Offset(-2, 0),
+                    offset: const Offset(-2, -4),
                     child: _AssistantButton(onTap: _openAssistant),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: HosseiniNavigationDock(
-                      selectedIndex: index,
-                      onDestinationSelected: (destination) {
-                        setState(() => index = destination);
-                      },
-                      onCreatePressed: _openCreateSheet,
+                    child: Transform.translate(
+                      offset: const Offset(0, -4),
+                      child: HosseiniNavigationDock(
+                        selectedIndex: index,
+                        onDestinationSelected: (destination) {
+                          setState(() => index = destination);
+                        },
+                        onCreatePressed: _openCreateSheet,
+                      ),
                     ),
                   ),
                 ],
@@ -213,6 +202,7 @@ class _AppShellState extends State<AppShell> {
             ),
           ),
         ),
+      ),
       ),
     );
   }
@@ -228,7 +218,7 @@ class _AssistantButton extends StatelessWidget {
   Widget build(BuildContext context) => Tooltip(
         message: 'دستیار هوشمند',
         child: Semantics(
-          key: const Key('assistant-entry-button'),
+          key:  Key('assistant-entry-button'),
           button: true,
           label: 'دستیار هوشمند',
           child: GestureDetector(
@@ -246,7 +236,7 @@ class _AssistantButton extends StatelessWidget {
                         filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
                         child: Material(
                           color: HColors.glassFill,
-                          shape: const CircleBorder(),
+                          shape:  CircleBorder(),
                           child: Container(
                             width: 60,
                             height: 60,
@@ -292,7 +282,7 @@ class _CreateGridAction extends StatelessWidget {
           borderRadius: BorderRadius.circular(17),
           border: Border.all(color: HColors.outline),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
+        padding:  EdgeInsets.symmetric(horizontal: 5, vertical: 6),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(icon, size: 25, color: HColors.ink),
           const SizedBox(height: 5),

@@ -27,7 +27,7 @@ class HosseiniGlass extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: borderRadius,
-        boxShadow: const [
+        boxShadow:  [
           BoxShadow(
             color: HColors.glassRing,
             blurRadius: 14,
