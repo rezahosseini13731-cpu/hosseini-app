@@ -101,6 +101,8 @@ jobs:
 
           gradle.beforeSettings { settings ->
               settings.pluginManagement.repositories {
+                  // Flutter's Gradle build uses plugins published to the Gradle Plugin Portal.
+                  gradlePluginPortal()
                   maven {
                       name = "GoogleMavenCentralMirror"
                       url = uri(mavenCentralMirror)
