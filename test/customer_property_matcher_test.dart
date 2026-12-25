@@ -43,6 +43,14 @@ void main() {
     final result = matcher.evaluate(need: need(areas: 'جردن و ونک'), property: property, offer: sale);
     expect(result.outcome, MatchOutcome.matched);
   });
+  test('area matching normalizes Persian zero-width joiner spacing', () {
+    const parkWay = MatchPropertyInput(id: 12, title: 'ملک پارک وی', type: 'اداری',
+      neighborhood: 'پارک‌وی', size: '۱۸۵', status: 'فعال', verificationStatus: 'تأییدشده');
+    const parkWayOffer = MatchOfferInput(id: 28, propertyId: 12, deal: 'فروش',
+      price: '۱۲۵ میلیارد تومان', status: 'فعال');
+    final result = matcher.evaluate(need: need(areas: 'پارک وی'), property: parkWay, offer: parkWayOffer);
+    expect(result.outcome, MatchOutcome.matched);
+  });
   test('area mismatch is not matched', () {
     final result = matcher.evaluate(need: need(areas: 'جردن'), property: property, offer: sale);
     expect(result.outcome, MatchOutcome.notMatched);
@@ -75,6 +83,14 @@ void main() {
   test('sale budget compares Persian digits and billion Toman units', () {
     final result = matcher.evaluate(need: need(budget: '۱۳۰ میلیارد'), property: property, offer: sale);
     expect(result.outcome, MatchOutcome.matched);
+  });
+  test('sale budget reads labelled total price, not price per square meter', () {
+    const detailedOffer = MatchOfferInput(id: 27, propertyId: 11, deal: 'فروش',
+      price: 'قیمت کل: ۱۲۵ میلیارد تومان · قیمت هر متر: ۶۸۰ میلیون تومان', status: 'فعال');
+    final result = matcher.evaluate(need: need(budget: '۱۳۰ میلیارد'),
+      property: property, offer: detailedOffer);
+    expect(result.outcome, MatchOutcome.matched);
+    expect(result.criteria.singleWhere((x) => x.key == 'budget').state, CriterionState.passed);
   });
   test('price above budget is a known failure', () {
     const expensive = MatchOfferInput(id: 22, propertyId: 11, deal: 'فروش',
