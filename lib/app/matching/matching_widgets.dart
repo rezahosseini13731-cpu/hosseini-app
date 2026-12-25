@@ -8,10 +8,11 @@ import 'customer_property_matcher.dart';
 
 const _matcher = CustomerPropertyMatcher();
 
-MatchNeedInput _needInput(int personId, String name, CustomerNeed need) =>
+MatchNeedInput _needInput(int personId, String name, CustomerNeed need, {bool isActive = true}) =>
     MatchNeedInput(personId: personId, personName: name, needId: need.id,
       deal: need.deal, propertyType: need.propertyType, areas: need.areas,
-      budget: need.budget, minSize: need.minSize, maxSize: need.maxSize);
+      budget: need.budget, minSize: need.minSize, maxSize: need.maxSize,
+      isActive: isActive);
 
 MatchPropertyInput _propertyInput(PropertyRecord p) => MatchPropertyInput(
   id: p.id, title: p.title, type: p.type, neighborhood: p.neighborhood,
@@ -25,7 +26,9 @@ List<MatchNeedInput> _allCustomerNeeds() {
   final rows = <MatchNeedInput>[];
   for (final person in DemoRecords.instance.people) {
     if (!person.roles.contains('مشتری')) continue;
-    for (final need in CustomerRecords.instance.profileFor(person.id).needs) {
+    final profile = CustomerRecords.instance.profileFor(person.id);
+    if (profile.stage == 'بدون نتیجه / بایگانی') continue;
+    for (final need in profile.needs) {
       rows.add(_needInput(person.id, person.name, need));
     }
   }
@@ -45,8 +48,10 @@ class CustomerNeedMatchingSection extends StatelessWidget {
       builder: (context, _) {
         final person = DemoRecords.instance.people.where((p) => p.id == personId);
         if (person.isEmpty) return const SizedBox.shrink();
+        final profile = CustomerRecords.instance.profileFor(personId);
         final candidates = _matcher.evaluateAll(
-          needs: [_needInput(personId, person.first.name, need)],
+          needs: [_needInput(personId, person.first.name, need,
+            isActive: profile.stage != 'بدون نتیجه / بایگانی')],
           properties: DemoRecords.instance.properties.map(_propertyInput),
           offers: DemoRecords.instance.offers.map(_offerInput),
         ).where((x) => x.isSuggestion).toList()
