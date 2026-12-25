@@ -308,7 +308,7 @@ class _ActiveListings extends StatelessWidget {
       }
       return SizedBox(
         key: const Key('home-active-listings'),
-        height: 178,
+        height: 226,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           reverse: false,
@@ -346,7 +346,7 @@ class _ActiveListingCardState extends State<_ActiveListingCard> {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: 238,
+    width: 258,
     child: ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: Material(
