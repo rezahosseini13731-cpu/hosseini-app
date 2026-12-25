@@ -13,12 +13,13 @@ on:
         required: true
         type: choice
         options:
+          - main
           - work/offer-archive-followup-20261220
           - work/hosseini-ai-test-lane-20261220
           - work/foundation-hardening
           - feature/assistant-offline-engine-20261224
           - feature/app-display-name-hosseini-20261224
-        default: feature/app-display-name-hosseini-20261224
+        default: main
       ai_test_api_url:
         description: "Optional HTTPS URL of the isolated synthetic AI test Worker"
         required: false
@@ -35,7 +36,7 @@ concurrency:
 jobs:
   build:
     name: Validate source and build Android Debug APK
-    if: inputs.build_approved == true && (inputs.source_ref == 'work/offer-archive-followup-20261220' || inputs.source_ref == 'work/hosseini-ai-test-lane-20261220' || inputs.source_ref == 'work/foundation-hardening' || inputs.source_ref == 'feature/assistant-offline-engine-20261224' || inputs.source_ref == 'feature/app-display-name-hosseini-20261224')
+    if: inputs.build_approved == true && (inputs.source_ref == 'main' || inputs.source_ref == 'work/offer-archive-followup-20261220' || inputs.source_ref == 'work/hosseini-ai-test-lane-20261220' || inputs.source_ref == 'work/foundation-hardening' || inputs.source_ref == 'feature/assistant-offline-engine-20261224' || inputs.source_ref == 'feature/app-display-name-hosseini-20261224')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -49,7 +50,7 @@ jobs:
             exit 1
           fi
           case "$SOURCE_REF" in
-            work/offer-archive-followup-20261220|work/hosseini-ai-test-lane-20261220|work/foundation-hardening|feature/assistant-offline-engine-20261224|feature/app-display-name-hosseini-20261224) ;;
+            main|work/offer-archive-followup-20261220|work/hosseini-ai-test-lane-20261220|work/foundation-hardening|feature/assistant-offline-engine-20261224|feature/app-display-name-hosseini-20261224) ;;
             *) echo "::error::Source ref is not in the reviewed APK allowlist."; exit 1 ;;
           esac
 
