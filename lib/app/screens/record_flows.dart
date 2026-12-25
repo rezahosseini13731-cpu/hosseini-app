@@ -1317,12 +1317,32 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
               Text('فیلترها را تغییر بده یا عبارت جست‌وجو را پاک کن.',
                 style: TextStyle(color: HColors.muted, fontSize: 11)),
             ]),
-          ) else for (final p in rows) _PropertyFileTile(
-            property: p,
-            cardView: cardView,
-            selectedDeal: dealFilter,
-            propertyIds: rows.map((item) => item.id).toList(growable: false),
-          ),
+          ) else if (cardView)
+            GridView.builder(
+              key: const Key('files-property-grid'),
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: rows.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 12,
+                childAspectRatio: .78,
+              ),
+              itemBuilder: (context, index) => _PropertyFileTile(
+                property: rows[index],
+                cardView: true,
+                selectedDeal: dealFilter,
+                propertyIds: rows.map((item) => item.id).toList(growable: false),
+              ),
+            )
+          else
+            for (final p in rows) _PropertyFileTile(
+              property: p,
+              cardView: false,
+              selectedDeal: dealFilter,
+              propertyIds: rows.map((item) => item.id).toList(growable: false),
+            ),
            SizedBox(height: 12),
            Text(
             'این فهرست هنوز از داده‌های نمونه و موقت استفاده می‌کند. پیشنهادهای فروش و اجاره در مدل مستقل معامله در مراحل بعدی تکمیل می‌شوند.',
@@ -1519,7 +1539,7 @@ class _PropertyFileTile extends StatelessWidget {
         : '${shownOffers.length} پیشنهاد معامله';
 
     return Card(
-      margin:  EdgeInsets.only(bottom: 10),
+      margin: cardView ? EdgeInsets.zero : const EdgeInsets.only(bottom: 10),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
@@ -1528,13 +1548,13 @@ class _PropertyFileTile extends StatelessWidget {
         child: cardView
           ? SizedBox(
               key: Key('property-card-${p.id}'),
-              height: 178,
+              height: 226,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
                   Hero(
                     tag: 'property-image-${p.id}',
-                    child: _propertyImage(size: null, height: 178, radius: 0),
+                    child: _propertyImage(size: null, height: 226, radius: 0),
                   ),
                    DecoratedBox(
                     decoration: BoxDecoration(
