@@ -58,6 +58,20 @@ void main() {
     expect(result.outcome, MatchOutcome.reviewRequired);
     expect(result.criteria.any((x) => x.key == 'size' && x.state == CriterionState.unknown), isTrue);
   });
+  test('fractional size is unknown rather than concatenated into another integer', () {
+    const fractionalSize = MatchPropertyInput(id: 11, title: 'دفتر نمونه', type: 'اداری',
+      neighborhood: 'ونک', size: '۱۸۵٫۵', status: 'فعال', verificationStatus: 'تأییدشده');
+    final result = matcher.evaluate(need: need(), property: fractionalSize, offer: sale);
+    expect(result.outcome, MatchOutcome.reviewRequired);
+    expect(result.criteria.singleWhere((x) => x.key == 'size').state, CriterionState.unknown);
+  });
+  test('multiple numeric size values are ambiguous and remain unknown', () {
+    const ambiguousSize = MatchPropertyInput(id: 11, title: 'دفتر نمونه', type: 'اداری',
+      neighborhood: 'ونک', size: '۱۸۵ تا ۱۹۰', status: 'فعال', verificationStatus: 'تأییدشده');
+    final result = matcher.evaluate(need: need(), property: ambiguousSize, offer: sale);
+    expect(result.outcome, MatchOutcome.reviewRequired);
+    expect(result.criteria.singleWhere((x) => x.key == 'size').state, CriterionState.unknown);
+  });
   test('sale budget compares Persian digits and billion Toman units', () {
     final result = matcher.evaluate(need: need(budget: '۱۳۰ میلیارد'), property: property, offer: sale);
     expect(result.outcome, MatchOutcome.matched);
