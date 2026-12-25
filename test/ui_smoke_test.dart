@@ -125,10 +125,10 @@ void main() {
     expect(find.byKey(const Key('home-daily-quote')), findsOneWidget);
     expect(find.text('برنامه‌های امروز'), findsOneWidget);
     expect(find.text('پیگیری‌های مهم'), findsNothing);
-    expect(find.text('مشتریان اخیر'), findsNothing);
+    expect(find.text('مشتریان اخیر'), findsOneWidget);
     expect(find.text('مشتریان نیازمند توجه'), findsNothing);
-    expect(find.text('جستجوی فایل، مشتری، محله'), findsOneWidget);
-    expect(find.text('آگهی‌های فعال'), findsOneWidget);
+    expect(find.text('جستجوی ملک یا مشتری'), findsOneWidget);
+    expect(find.text('ملک‌های فعال'), findsOneWidget);
     expect(find.byKey(const Key('nav-destination-home')), findsOneWidget);
     expect(find.byKey(const Key('nav-create-action')), findsOneWidget);
     expect(find.byTooltip('پیگیری‌ها'), findsNothing);
@@ -204,24 +204,20 @@ void main() {
     expect(find.text('روز کاری خوبی داشته باشید'), findsNothing);
   });
 
-  testWidgets('home motivation stays fixed for the whole day', (tester) async {
+  testWidgets('Canva welcome header remains stable without daily quote state', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await pumpDashboard(tester);
     await tester.pumpAndSettle();
 
-    final quoteFinder = find.descendant(
-      of: find.byKey(const Key('home-daily-quote')),
-      matching: find.byType(Text),
-    ).first;
-    final quote = tester.widget<Text>(quoteFinder).data;
-    expect(quote, isNotNull);
+    expect(find.text('خوش آمدی'), findsOneWidget);
+    expect(find.text('فایل‌ها، مشتری‌ها و برنامه امروز را یک‌جا مدیریت کن.'), findsOneWidget);
     expect(find.byKey(const Key('home-motivation-card')), findsNothing);
     await tester.pump(const Duration(seconds: 8));
-    expect(tester.widget<Text>(quoteFinder).data, quote);
+    expect(find.text('خوش آمدی'), findsOneWidget);
 
     final preferences = await SharedPreferences.getInstance();
-    expect(preferences.getInt('home_motivation_index'), 0);
-    expect(preferences.getString('home_motivation_day'), isNotNull);
+    expect(preferences.getInt('home_motivation_index'), isNull);
+    expect(preferences.getString('home_motivation_day'), isNull);
   });
 
   testWidgets('active listings use horizontal photo and plaque cards', (tester) async {
@@ -259,7 +255,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('nav-destination-people')), findsOneWidget);
     expect(find.byKey(const Key('nav-destination-followups')), findsNothing);
-    expect(find.byTooltip('فایل‌ها'), findsOneWidget);
+    expect(find.byTooltip('املاک'), findsOneWidget);
     expect(find.byTooltip('پیگیری‌ها'), findsNothing);
     await tester.tap(find.byKey(const Key('nav-destination-files')));
     await tester.pumpAndSettle();
