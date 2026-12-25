@@ -12,7 +12,10 @@ void main() {
 
     await tester.pumpWidget(MaterialApp(
       theme: HosseiniTheme.light,
-      home: const PropertiesScreen(),
+      home: const Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(body: PropertiesScreen()),
+      ),
     ));
     await tester.pumpAndSettle();
 
