@@ -203,14 +203,14 @@ class _DockDestination extends StatelessWidget {
                       curve: Curves.easeOutCubic,
                       child: selected
                           ? Padding(
-                              padding: const EdgeInsetsDirectional.only(start: 7),
+                              padding: const EdgeInsetsDirectional.only(start: 5),
                               child: Text(
                                 data.label,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   color: foreground,
-                                  fontSize: 10,
+                                  fontSize: 9,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
