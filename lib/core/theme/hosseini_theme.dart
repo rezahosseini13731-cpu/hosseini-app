@@ -59,7 +59,7 @@ class HosseiniPaletteColors {
   static HosseiniPaletteColors forPalette(HosseiniPalette palette) => switch (palette) {
     HosseiniPalette.sageGreen => const HosseiniPaletteColors(
       primary: Color(0xFF2F6F5E), secondary: Color(0xFF4F8574), accent: Color(0xFFE4ECE6),
-      outline: Color(0xFFDCE5DE), surface: Color(0xFFFFFFFF), canvas: Color(0xFFEEF1EC),
+      outline: Color(0xFFDCE5DE), surface: Color(0xFFFFFFFF), canvas: Color(0xFFF3F6F2),
       ink: Color(0xFF1D2320), muted: Color(0xFF5B645F), dockIconMuted: Color(0xFF68736D),
       placeholder: Color(0xFF8D958F), iconChip: Color(0xFFE6EEE8), icon: Color(0xFF2F6F5E),
       gold: Color(0xFF2F6F5E), success: Color(0xFF4F9871), favorite: Color(0xFFC2453D),
