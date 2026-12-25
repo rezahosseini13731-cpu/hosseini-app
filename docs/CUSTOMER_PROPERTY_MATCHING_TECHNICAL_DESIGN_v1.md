@@ -22,7 +22,7 @@ The matcher receives immutable snapshots:
 The UI adapters translate the existing prototype records into these snapshots. The matcher does not import Flutter widgets or screen stores.
 
 Current source model limitations:
-- CustomerNeed has no lifecycle/status field. Existing needs are treated as active; deleting a need removes it from the in-memory profile.
+- CustomerNeed has no lifecycle/status field. Existing needs are treated as active unless their owning customer profile is in the explicit «بدون نتیجه / بایگانی» stage; archived customers and their needs are excluded from active suggestions. Deleting a need removes it from the in-memory profile.
 - The current property form has one free-text budget field and one area string; it does not encode mandatory vs preferred flags. For this MVP, each non-empty criterion is treated as a required constraint. This is intentionally conservative and must be revisited when the Owner approves a richer criterion catalogue.
 - Rent budget is not safely comparable because the existing field does not separate deposit from monthly rent. The engine returns REVIEW_REQUIRED when a rent need contains a budget; it never converts deposit/monthly rent or invents a ratio.
 - Sale budget is interpreted as a maximum price ceiling. A numeric amount with an explicit or implicit Toman unit is compared only when both sides contain exactly one unambiguous amount. “قیمت توافقی” and multi-number strings remain unknown.
