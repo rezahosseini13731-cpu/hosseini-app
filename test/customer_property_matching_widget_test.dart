@@ -66,4 +66,23 @@ void main() {
     expect(find.text('پرونده شخص'), findsOneWidget);
     expect(CustomerRecords.instance.historyFor(personId), hasLength(before));
   });
+
+  testWidgets('archived customers are not shown as active property suggestions',
+      (tester) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    CustomerRecords.instance.updateStage(1, 'بدون نتیجه / بایگانی');
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: PropertyMatchingSection(propertyId: 1)),
+    ));
+    await tester.tap(find.text('مشتریان منطبق با این فایل'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مشتری نمونه اول'), findsNothing);
+    expect(find.textContaining('مورد منطبق یا نیازمند بررسی پیدا نشد'), findsOneWidget);
+    CustomerRecords.instance.updateStage(1, 'مشتری جدید');
+  });
 }
