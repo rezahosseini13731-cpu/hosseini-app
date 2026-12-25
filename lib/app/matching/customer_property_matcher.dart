@@ -185,7 +185,8 @@ class CustomerPropertyMatcher {
         ? _passed(detail) : _failed(detail);
   }
   String _normalizeText(String value) => value.trim().replaceAll('ي', 'ی')
-      .replaceAll('ك', 'ک').replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+      .replaceAll('ك', 'ک').replaceAll('\u200c', ' ')
+      .replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
   List<String> _splitAreas(String value) => value
       .split(RegExp(r'[,،;؛/|]|\s+و\s+'))
       .map(_normalizeText).where((x) => x.isNotEmpty).toSet().toList();
