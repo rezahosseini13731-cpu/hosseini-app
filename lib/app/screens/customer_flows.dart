@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../matching/matching_widgets.dart';
 
 import '../../core/theme/hosseini_theme.dart';
 import '../../core/utils/contact_actions.dart';
@@ -695,14 +696,14 @@ class CustomerDetailScreen extends StatelessWidget {
               ]),
               if (profile.needs.isEmpty)
                  _CustomerEmpty(message: 'نیازی ثبت نشده است؛ اطلاعات ناقص را حدس نزنید.'),
-              for (final need in profile.needs)
+              for (final need in profile.needs) ...[
                 Card(
                   child: ListTile(
                     title: Text('${need.deal} · ${need.propertyType}'),
                     subtitle: Text([
                       if (need.areas.isNotEmpty) 'محدوده: ${need.areas}',
                       if (need.minSize.isNotEmpty || need.maxSize.isNotEmpty)
-                        'متراژ: ${need.minSize.isEmpty ? 'نامشخص' : need.minSize} تا ${need.maxSize.isEmpty ? 'نامشخص' : need.maxSize}',
+                        'متراژ: ${need.minSize.isEmpty ? 'نامشخص' : need.minSize} تا ${need.maxSize.isEmpty ? 'نامشخص' : need.maxSize} متر',
                       if (need.budget.isNotEmpty) 'بودجه: ${need.budget}',
                     ].join('\n')),
                     trailing: IconButton(
@@ -712,7 +713,9 @@ class CustomerDetailScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-               SizedBox(height: 16),
+                CustomerNeedMatchingSection(personId: personId, need: need),
+              ],
+              SizedBox(height: 16),
                SectionHeading(title: 'ثبت تعامل'),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final kind in ['تماس', 'پیام', 'یادداشت', 'ارسال فایل', 'بازدید', 'مذاکره'])

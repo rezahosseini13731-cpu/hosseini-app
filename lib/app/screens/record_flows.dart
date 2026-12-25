@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../matching/matching_widgets.dart';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -1896,6 +1897,7 @@ class PropertyDetailScreen extends StatelessWidget {
             )),
           ],
            SizedBox(height: 12),
+          PropertyMatchingSection(propertyId: p.id),
           _PropertyRelatedWorkSection(propertyId: p.id),
           if (_propertyDetailItems(p).isNotEmpty) ...[
              SizedBox(height: 12),
