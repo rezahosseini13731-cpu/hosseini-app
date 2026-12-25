@@ -1326,7 +1326,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
                 crossAxisCount: 2,
                 mainAxisSpacing: 10,
                 crossAxisSpacing: 10,
-                mainAxisExtent: 228,
+                mainAxisExtent: 240,
               ),
               itemCount: rows.length,
               itemBuilder: (context, index) => _PropertyFileTile(
@@ -1547,13 +1547,13 @@ class _PropertyFileTile extends StatelessWidget {
         child: cardView
           ? SizedBox(
               key: Key('property-card-${p.id}'),
-              height: 228,
+              height: 240,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
                   Hero(
                     tag: 'property-image-${p.id}',
-                    child: _propertyImage(size: null, height: 228, radius: 0),
+                    child: _propertyImage(size: null, height: 240, radius: 0),
                   ),
                    DecoratedBox(
                     decoration: BoxDecoration(
