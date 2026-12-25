@@ -24,10 +24,10 @@ void main() {
     );
 
     expect(find.byTooltip('خانه'), findsOneWidget);
-    expect(find.byTooltip('فایل‌ها'), findsOneWidget);
-    expect(find.byTooltip('مشتری‌ها'), findsOneWidget);
+    expect(find.byTooltip('املاک'), findsOneWidget);
+    expect(find.byTooltip('اشخاص'), findsOneWidget);
     expect(find.byTooltip('پیگیری‌ها'), findsNothing);
-    expect(find.text('مشتری‌ها'), findsNothing);
+    expect(find.text('اشخاص'), findsNothing);
     expect(find.byKey(const Key('nav-create-action')), findsOneWidget);
     expect(find.byType(HosseiniNavigationDock), findsOneWidget);
   });
