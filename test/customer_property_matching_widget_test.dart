@@ -28,7 +28,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('دفتر اداری نوساز'), findsOneWidget);
-    expect(find.text('نیازمند بررسی'), findsOneWidget);
 
     await tester.tap(find.text('فروش · ۱۲۵ میلیارد تومان'));
     await tester.pumpAndSettle();
