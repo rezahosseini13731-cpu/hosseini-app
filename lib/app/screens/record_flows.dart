@@ -1317,9 +1317,28 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
               Text('فیلترها را تغییر بده یا عبارت جست‌وجو را پاک کن.',
                 style: TextStyle(color: HColors.muted, fontSize: 11)),
             ]),
-          ) else for (final p in rows) _PropertyFileTile(
+          ) else if (cardView)
+            GridView.builder(
+              key: const Key('files-property-grid'),
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                mainAxisExtent: 228,
+              ),
+              itemCount: rows.length,
+              itemBuilder: (context, index) => _PropertyFileTile(
+                property: rows[index],
+                cardView: true,
+                selectedDeal: dealFilter,
+                propertyIds: rows.map((item) => item.id).toList(growable: false),
+              ),
+            )
+          else for (final p in rows) _PropertyFileTile(
             property: p,
-            cardView: cardView,
+            cardView: false,
             selectedDeal: dealFilter,
             propertyIds: rows.map((item) => item.id).toList(growable: false),
           ),
@@ -1528,13 +1547,13 @@ class _PropertyFileTile extends StatelessWidget {
         child: cardView
           ? SizedBox(
               key: Key('property-card-${p.id}'),
-              height: 178,
+              height: 228,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
                   Hero(
                     tag: 'property-image-${p.id}',
-                    child: _propertyImage(size: null, height: 178, radius: 0),
+                    child: _propertyImage(size: null, height: 228, radius: 0),
                   ),
                    DecoratedBox(
                     decoration: BoxDecoration(
