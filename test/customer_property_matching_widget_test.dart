@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hosseini_app/app/matching/matching_widgets.dart';
 import 'package:hosseini_app/app/screens/customer_flows.dart';
-import 'package:hosseini_app/app/screens/record_flows.dart';
 
 void main() {
   testWidgets('customer need results open the canonical property record',
