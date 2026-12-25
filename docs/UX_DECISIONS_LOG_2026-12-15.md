@@ -1394,3 +1394,19 @@ The owner approved a restrained animation for the existing HOSSEINI logo on the 
 **Implementation authorization:** The owner explicitly authorized implementation on the existing dedicated launch-screen branch, including focused tests and documentation. This does not authorize APK/IPA creation, PR merge, release, deployment, backend/API/database/migration changes, new dependencies, or modifications to `main`.
 
 **Validation boundary:** Automated widget tests can verify threshold, pulse range, immediate exit after readiness, precache ordering and reduced-motion behavior. Real cold-start timing and visual quality still require device verification on Android and iOS.
+
+
+## Owner decision — preserve Canva Create (+) motion and modal behavior (2026-12-25)
+
+**Decision:** Preserve the actual interaction behavior in the Owner-supplied Canva-generated code when implementing the HOSSEINI Create (+) flow. This is not permission to redesign the domain workflow.
+
+- The registration menu enters from the bottom with a coordinated fade-in and smooth upward motion.
+- A dark translucent scrim appears simultaneously behind it, dims the source screen, and prevents interaction with the page underneath (including taps and scrolling).
+- The scrim and menu are one modal layer. Dismissing it restores the original screen and state.
+- Selecting **ثبت ملک** dismisses the menu before the form is shown; the two surfaces must not visibly stack. The property form then rises from the bottom with the same fade-and-move motion language.
+- Form close/back returns to the registration menu; menu close returns to the originating screen. Preserve entered form values during navigation within the flow unless explicitly discarded.
+- Use the same transition pattern for the other approved Create actions. Current approved action inventory is exactly **ثبت ملک، ثبت مشتری، ثبت بازدید**. This supersedes older provisional five-action inventories that included follow-up and quick note. Follow-ups remain in their own workflow/calendar.
+- Keep the already-approved responsive proportions (menu about one-third and form about 70% of usable viewport height), safe-area handling, and keyboard visibility/reachability rules.
+- Exact duration, easing, opacity, blur strength and other animation constants remain OPEN; do not guess them. Honor reduced-motion preferences without losing modal state clarity or navigation behavior.
+
+**Authority:** The Canva code is the visual/interaction reference. Existing GitHub domain, form, validation, and business rules remain authoritative for application logic. No backend/API/database/migration, real-data, build, release, or deployment change is included.

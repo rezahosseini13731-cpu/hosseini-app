@@ -2714,3 +2714,39 @@ The owner approved and authorized implementation of a restrained breathing anima
 **Approval boundary:** Source changes, documentation and focused tests only. No APK/IPA build, PR merge, release, deployment, production-data access, or changes to `main` are authorized by this work.
 
 **Remaining verification:** CI/widget tests must complete for the new commit. Actual cold-start behavior and visual quality still require owner testing on Android and iOS.
+
+
+## 2026-12-25 — Owner decision: multiple customer needs and two-way property matching
+
+The Owner confirmed that one customer may hold multiple independent active purchase/rent requests with different criteria. The approved product experience is two-way: each property file shows its matching customers, and each customer request shows matching property offers. The result is linked to canonical Person and Property records; one physical property may have multiple independent sale/rent Offers, each evaluated separately.
+
+- **Architecture record:** [Customer / Property Matching Architecture v1](CUSTOMER_PROPERTY_MATCHING_ARCHITECTURE_v1.md).
+- **Domain contract updated:** docs/HOSSEINI_CANONICAL_DATA_DOMAIN_CONTRACT_DRAFT_2026-12-20.md now records the multiple-active-needs decision and links the matching architecture.
+- **Current source inspection:** lib/app/screens/customer_flows.dart already models and adds/removes multiple CustomerNeed entries in prototype in-memory state. A complete shared matching engine and two-way match-result views were not verified in the reviewed source.
+- **Core rule:** matching is deterministic application/domain logic, not a GitHub Agent or LLM task. Required criteria govern eligibility; unknown required facts produce «نیازمند بررسی» unless another required criterion already fails; optional preferences only explain/order eligible results. No numeric score.
+- **Safety boundary:** matches do not create customer interest, sent links, follow-ups, negotiations, or visits. Archived/unavailable offers are not active suggestions. No status changes solely due to elapsed time.
+- **Not performed:** no Flutter/FastAPI source implementation, API, database, migration, hosseini_ai.db, backup, persistence, real-data connection, tests, APK build, merge, release, or deployment.
+- **Next step:** prepare a focused technical design and test plan; source implementation requires separate explicit Owner authorization.
+
+## 2026-12-25 — Android / iOS Liquid Glass source inspection
+
+The approved UI specification calls for a restrained frosted Liquid Glass treatment with consistent behavior on Android and iOS. The reviewed Flutter source already contains BackdropFilter blur in the navigation dock (lib/app/shell/hosseini_navigation_dock.dart), the Create sheet (lib/app/shell/app_shell.dart), and the reusable HosseiniGlass widget (lib/core/widgets/hosseini_glass.dart). The current dock glass fill is relatively opaque and the Create sheet surface is set to 94% opacity, which can make blur/transmission visually subtle against a pale or uniform background. The default palette is sage green, not the icy-blue reference.
+
+This source inspection does not prove what the installed APK rendered on the user's particular Android device; no device screenshot or real-device visual test was available in this review. Android is not inherently excluded from Flutter blur. The likely issue is the strength/visibility and consistency of the current glass implementation, not an iPhone-only design rule. A separate Android/iOS visual QA pass should compare the same screen, build SHA, palette, and background before any implementation changes.
+
+
+## 2026-12-25 — Owner-approved Canva Create (+) menu and form transition behavior
+
+The Owner explicitly approved preserving the interaction choreography present in the supplied Canva-generated HTML/CSS/JavaScript reference. This is a **visual/interaction specification**, not a replacement for the already-approved HOSSEINI domain rules, form validation, data contracts, or business workflows.
+
+- Opening the central Create (+) action reveals the compact registration menu from the bottom edge with a coordinated fade-in and smooth upward movement.
+- At the same time, a dark translucent scrim appears behind the menu. It dims the originating screen and blocks taps, scrolling, and other interaction with the underlying page while the menu is active.
+- The menu and scrim form one modal interaction layer. Dismissal by the supported close/outside/back action removes the layer and returns to the exact originating screen/state.
+- Selecting **ثبت ملک** first dismisses the menu state; the menu and form must never remain visibly stacked. The property-registration form then enters from the bottom using the same visual motion language (smooth upward movement with fade-in). The transition should feel continuous rather than like an unrelated page jump.
+- The form's close/back behavior returns to the registration menu; closing the menu returns to the original screen. Preserve entered values when moving within the flow unless the Owner explicitly discards them.
+- Apply the same menu-to-form transition pattern to the other currently approved Create actions, while each form's fields, validation, and business behavior continue to come from the canonical HOSSEINI specifications.
+- Keep the menu's current Owner-approved action inventory: **ثبت ملک، ثبت مشتری، ثبت بازدید**. Earlier five-action lists containing follow-up and quick-note entries were provisional and are superseded by this later decision. Follow-up creation remains in the Follow-ups workflow/calendar, not in this Create menu.
+- The menu remains approximately one-third of usable viewport height and the selected form approximately 70%, as responsive proportions rather than fixed pixel heights. Respect safe areas and keyboard resizing/scrolling requirements already recorded above.
+- Motion timings, easing curves, exact opacity values, blur/scrim strength, and platform-specific implementation details remain **OPEN** unless explicitly approved from the source reference; do not invent numerical animation parameters. Respect reduced-motion settings while preserving the same state transitions and clear feedback.
+
+**Source and boundary:** The supplied Canva export contains the menu, scrim, animation, and form-opening behavior. Preserve that behavior when translating the approved design into Flutter; do not simplify it to a static menu or remove the scrim. This decision does not authorize changing domain logic, backend/API/database/migrations, real-data access, APK/IPA build, release, or deployment.
