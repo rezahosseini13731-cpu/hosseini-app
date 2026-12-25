@@ -1,13 +1,12 @@
-import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/theme/hosseini_theme.dart';
 import '../../core/utils/jalali_date.dart';
 import 'appearance_screen.dart';
+import 'customer_flows.dart' show CustomerDetailScreen, CustomerRecords;
 
 import 'follow_up_flows.dart' show FollowUpRecords, FollowUpTask;
 import 'record_flows.dart' show DemoRecords, PropertyDetailScreen;
@@ -20,204 +19,158 @@ export 'person_profile_screen.dart' show PeopleDirectoryScreen, PersonProfileScr
 export 'follow_up_flows.dart' show FollowUpsScreen, FollowUpFullDetailScreen, FollowUpRecords, showFollowUpTaskComposer;
 
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({super.key, this.onOpenFollowUps});
+  const DashboardScreen({
+    super.key,
+    this.onOpenFollowUps,
+    this.onOpenProperties,
+    this.onOpenPeople,
+  });
+
   final VoidCallback? onOpenFollowUps;
+  final VoidCallback? onOpenProperties;
+  final VoidCallback? onOpenPeople;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObserver {
-  static const _messages = [
-    (headline: 'اگه برنده بشی زنده می‌مونی، اگه ببازی می‌میری، اگه مبارزه نکنی نمی‌تونی ببری!', source: 'ارن'),
-    (headline: 'من وقت این رو ندارم که نگران درستی و نادرستی باشم، یه داستان ترسناک هیچوقت پایان خوشحال کننده‌ای نخواهد داشت!', source: 'ارن'),
-    (headline: 'برای پیشی گرفتن از هیولاها، باید حاضر باشید تا انسانیت خودتون رو دور بندازید!', source: 'آرمین'),
-    (headline: 'آدم‌هایی که توان دور انداختن چیزهای با ارزش رو ندارن، هیچوقت نمی‌تونن امیدوار باشن که چیزی را تغییر بدن!', source: 'آرمین'),
-    (headline: 'فقط افراد پیروز حق زندگی کردن دارن! این دنیا به همین اندازه ظالمه!', source: 'میکاسا'),
-    (headline: 'درسته این دنیا بی‌رحمه، اما درعین‌حال خیلی زیباست!', source: 'میکاسا'),
-  ];
-
-  static const _dayKeyPreference = 'home_motivation_day';
-  static const _indexPreference = 'home_motivation_index';
-
-  int _messageIndex = 0;
-  Timer? _midnightTimer;
-
-  String _dayKey(DateTime date) => '${JalaliDate.fromGregorian(date).year}-${JalaliDate.fromGregorian(date).month}-${JalaliDate.fromGregorian(date).day}';
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _loadDailyMessage();
-    _scheduleMidnightRefresh();
-  }
-
-  Future<void> _loadDailyMessage() async {
-    final now = tehranBusinessDateTime();
-    final today = _dayKey(now);
-    final preferences = await SharedPreferences.getInstance();
-    final savedDay = preferences.getString(_dayKeyPreference);
-    var index = preferences.getInt(_indexPreference) ?? 0;
-    index %= _messages.length;
-    if (savedDay != today) {
-      if (savedDay != null) index = (index + 1) % _messages.length;
-      await preferences.setInt(_indexPreference, index);
-      await preferences.setString(_dayKeyPreference, today);
-    }
-    if (mounted) setState(() => _messageIndex = index);
-  }
-
-  void _scheduleMidnightRefresh() {
-    _midnightTimer?.cancel();
-    final now = tehranBusinessDateTime();
-    final nextMidnight = DateTime.utc(now.year, now.month, now.day + 1);
-    final untilMidnight = nextMidnight.difference(now);
-    _midnightTimer = Timer(untilMidnight.isNegative ? Duration.zero : untilMidnight, () async {
-      await _loadDailyMessage();
-      if (mounted) _scheduleMidnightRefresh();
-    });
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      _loadDailyMessage();
-      _scheduleMidnightRefresh();
-    }
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _midnightTimer?.cancel();
-    super.dispose();
-  }
-
+class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final tehranNow = tehranBusinessDateTime();
     final jalali = JalaliDate.fromGregorian(tehranNow);
-    final message = _messages[_messageIndex];
 
     return DecoratedBox(
-      decoration:  BoxDecoration(gradient: HColors.canvasGradient),
+      decoration: BoxDecoration(gradient: HColors.canvasGradient),
       child: ListView(
-      padding:  EdgeInsets.fromLTRB(18, 14, 18, 112),
-      children: [
-        Row(
-          children: [
-            SizedBox(
-              key:  Key('home-brand-avatar'),
-              width: 44,
-              height: 44,
-              child: Image.asset(
-                'logo.png',
-                key:  Key('home-brand-logo'),
+        padding: const EdgeInsets.fromLTRB(18, 14, 18, 112),
+        children: [
+          Row(
+            children: [
+              SizedBox(
+                key: const Key('home-brand-avatar'),
                 width: 44,
                 height: 44,
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.high,
+                child: Image.asset(
+                  'logo.png',
+                  key: const Key('home-brand-logo'),
+                  width: 44,
+                  height: 44,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high,
+                ),
               ),
-            ),
-             SizedBox(width: 10),
-             Flexible(
-              child: Text(
-                'HOSSEINI',
-                textDirection: TextDirection.ltr,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, letterSpacing: 2),
+              const SizedBox(width: 10),
+              const Flexible(
+                child: Text(
+                  'HOSSEINI',
+                  textDirection: TextDirection.ltr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, letterSpacing: 2),
+                ),
               ),
-            ),
-             Spacer(),
-            _HomeDateButton(
-              weekday: persianWeekday(tehranNow),
-              date: jalali.dayMonth,
-              onTap: widget.onOpenFollowUps,
-            ),
-            IconButton(
-              tooltip: 'ظاهر برنامه',
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) =>  AppearanceScreen()),
+              const Spacer(),
+              _HomeDateButton(
+                weekday: persianWeekday(tehranNow),
+                date: jalali.dayMonth,
+                onTap: widget.onOpenFollowUps,
               ),
-              icon: Icon(Icons.palette_outlined, color: HColors.primary),
-            ),
-          ],
-        ),
-         SizedBox(height: 14),
-         _HomeSearchBar(),
-        Padding(
-          key:  Key('home-daily-quote'),
-          padding:  EdgeInsets.only(top: 18, left: 2, right: 2),
-          child: AnimatedSwitcher(
-            duration:  Duration(milliseconds: 260),
+              IconButton(
+                tooltip: 'ظاهر برنامه',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const AppearanceScreen()),
+                ),
+                icon: Icon(Icons.palette_outlined, color: HColors.primary),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Padding(
+            key: const Key('home-daily-quote'),
+            padding: const EdgeInsetsDirectional.only(start: 2, end: 2),
             child: Column(
-              key: ValueKey(_messageIndex),
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  message.headline,
-                  textAlign: TextAlign.right,
-                  textDirection: TextDirection.rtl,
+                  'خوش آمدی',
                   style: TextStyle(
-                    fontSize: 13,
-                    height: 1.9,
-                    fontWeight: FontWeight.w400,
-                    color: HColors.muted,
+                    fontSize: 21,
+                    height: 1.5,
+                    fontWeight: FontWeight.w600,
+                    color: HColors.ink,
                   ),
                 ),
-                 SizedBox(height: 3),
+                const SizedBox(height: 3),
                 Text(
-                  message.source,
-                  textAlign: TextAlign.right,
-                  textDirection: TextDirection.rtl,
-                  style:  TextStyle(fontSize: 10, height: 1.2, fontWeight: FontWeight.w400, color: HColors.muted),
+                  'فایل‌ها، مشتری‌ها و برنامه امروز را یک‌جا مدیریت کن.',
+                  style: TextStyle(fontSize: 12, height: 1.8, color: HColors.muted),
                 ),
               ],
             ),
           ),
-        ),
-        const SizedBox(height: 22),
-        const _HomeSectionHeading(title: 'برنامه‌های امروز'),
-        AnimatedBuilder(
-          animation: FollowUpRecords.instance,
-          builder: (context, _) {
-            final tasks = FollowUpRecords.instance.forDashboard(tehranNow);
-            if (tasks.isEmpty) return _DailyPlanEmpty(onTap: widget.onOpenFollowUps);
-            return Container(
-              decoration: BoxDecoration(
-                gradient: HColors.cardGradient,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: HColors.outline),
-                boxShadow:  [BoxShadow(color: HColors.cardShadow, blurRadius: 18, offset: Offset(0, 6))],
-              ),
-              foregroundDecoration:  BoxDecoration(
-                border: Border(top: BorderSide(color: HColors.cardTopHighlight, width: 1)),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              child: Column(children: [
-                for (var i = 0; i < tasks.length; i++) ...[
-                  if (i > 0)  Divider(height: 1),
-                  ListTile(
-                    minLeadingWidth: 36,
-                    contentPadding:  EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-                    leading:  _HomeIconChip(icon: Icons.event_note_outlined),
-                    title: Text(tasks[i].title, style:  TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
-                    subtitle: Text(_dashboardTaskSubtitle(tasks[i], tehranNow), style: TextStyle(fontSize: 11, color: HColors.muted)),
-                    trailing:  Icon(Icons.chevron_left_rounded, size: 20, color: HColors.muted),
-                    onTap: widget.onOpenFollowUps,
-                  ),
-                ],
-              ]),
-            );
-          },
-        ),
-        const SizedBox(height: 28),
-        const _HomeSectionHeading(title: 'آگهی‌های فعال'),
-        _ActiveListings(),
-        const SizedBox(height: 24),
-      ],
+          const SizedBox(height: 14),
+          const _HomeSearchBar(),
+          const SizedBox(height: 24),
+          _HomeSectionHeading(
+            title: 'برنامه امروز',
+            actionLabel: 'تقویم',
+            onAction: widget.onOpenFollowUps,
+          ),
+          AnimatedBuilder(
+            animation: FollowUpRecords.instance,
+            builder: (context, _) {
+              final tasks = FollowUpRecords.instance.forDashboard(tehranNow);
+              if (tasks.isEmpty) return _DailyPlanEmpty(onTap: widget.onOpenFollowUps);
+              return Container(
+                decoration: BoxDecoration(
+                  gradient: HColors.cardGradient,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: HColors.outline),
+                  boxShadow: [
+                    BoxShadow(color: HColors.cardShadow, blurRadius: 18, offset: const Offset(0, 6)),
+                  ],
+                ),
+                foregroundDecoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: HColors.cardTopHighlight, width: 1)),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                child: Column(children: [
+                  for (var i = 0; i < tasks.length; i++) ...[
+                    if (i > 0) const Divider(height: 1),
+                    ListTile(
+                      minLeadingWidth: 36,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+                      leading: const _HomeIconChip(icon: Icons.event_note_outlined),
+                      title: Text(tasks[i].title,
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                      subtitle: Text(
+                        _dashboardTaskSubtitle(tasks[i], tehranNow),
+                        style: TextStyle(fontSize: 11, color: HColors.muted),
+                      ),
+                      trailing: Icon(Icons.chevron_left_rounded, size: 20, color: HColors.muted),
+                      onTap: widget.onOpenFollowUps,
+                    ),
+                  ],
+                ]),
+              );
+            },
+          ),
+          const SizedBox(height: 26),
+          _HomeSectionHeading(
+            title: 'ملک‌های فعال',
+            actionLabel: 'همه',
+            onAction: widget.onOpenProperties,
+          ),
+          _ActiveListings(),
+          const SizedBox(height: 24),
+          _HomeSectionHeading(
+            title: 'مشتریان اخیر',
+            actionLabel: 'همه',
+            onAction: widget.onOpenPeople,
+          ),
+          const _RecentClients(),
+        ],
       ),
     );
   }
@@ -234,18 +187,28 @@ String _dashboardTaskSubtitle(FollowUpTask task, DateTime now) {
 }
 
 class _HomeSectionHeading extends StatelessWidget {
-  const _HomeSectionHeading({required this.title});
+  const _HomeSectionHeading({required this.title, this.actionLabel, this.onAction});
   final String title;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding:  EdgeInsets.only(bottom: 10),
-    child: Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Text(title, style:  TextStyle(
-        fontSize: 12, fontWeight: FontWeight.w400, color: HColors.muted,
-      )),
-    ),
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Row(children: [
+      Text(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: HColors.ink)),
+      const Spacer(),
+      if (actionLabel != null && onAction != null)
+        TextButton(
+          onPressed: onAction,
+          style: TextButton.styleFrom(
+            minimumSize: const Size(0, 32),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          child: Text(actionLabel!, style: TextStyle(fontSize: 11, color: HColors.primary)),
+        ),
+    ]),
   );
 }
 
@@ -298,24 +261,32 @@ class _HomeSearchBar extends StatelessWidget {
   const _HomeSearchBar();
 
   @override
-  Widget build(BuildContext context) => Container(
-    height: 44,
-    padding:  EdgeInsets.symmetric(horizontal: 16),
-    decoration: BoxDecoration(
-      gradient: HColors.cardGradient,
-      borderRadius: BorderRadius.circular(22),
-      border: Border.all(color: HColors.outline, width: 1),
-      boxShadow:  [BoxShadow(color: HColors.cardShadow, blurRadius: 18, offset: Offset(0, 6))],
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(22),
+    child: BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: HColors.glassFill,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: HColors.glassBorder, width: 1),
+          boxShadow: [
+            BoxShadow(color: HColors.cardShadow, blurRadius: 18, offset: const Offset(0, 6)),
+          ],
+        ),
+        child: Row(children: [
+          Icon(Icons.search_rounded, size: 18, color: HColors.muted),
+          const SizedBox(width: 9),
+          Expanded(child: Text('جستجوی ملک یا مشتری',
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: HColors.placeholder),
+            maxLines: 1, overflow: TextOverflow.ellipsis)),
+          const SizedBox(width: 8),
+          Icon(Icons.tune_rounded, size: 18, color: HColors.muted),
+        ]),
+      ),
     ),
-    child: Row(children: [
-       Icon(Icons.search_rounded, size: 18, color: HColors.muted),
-       SizedBox(width: 9),
-       Expanded(child: Text('جستجوی فایل، مشتری، محله',
-        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: HColors.placeholder),
-        maxLines: 1, overflow: TextOverflow.ellipsis)),
-       SizedBox(width: 8),
-       Icon(Icons.tune_rounded, size: 18, color: HColors.muted),
-    ]),
   );
 }
 
@@ -345,7 +316,7 @@ class _ActiveListings extends StatelessWidget {
       }
       return SizedBox(
         key: const Key('home-active-listings'),
-        height: 178,
+        height: 226,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           reverse: false,
@@ -502,6 +473,146 @@ class _ListingGlassChip extends StatelessWidget {
   );
 }
  
+class _RecentClients extends StatelessWidget {
+  const _RecentClients();
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: DemoRecords.instance,
+    builder: (context, _) => AnimatedBuilder(
+      animation: CustomerRecords.instance,
+      builder: (context, _) {
+        final people = DemoRecords.instance.people
+            .where((person) => person.roles.contains('مشتری'))
+            .toList()
+          ..sort((a, b) {
+            final aHistory = CustomerRecords.instance.historyFor(a.id);
+            final bHistory = CustomerRecords.instance.historyFor(b.id);
+            final aAt = aHistory.isEmpty ? DemoRecords.instance.lastPersonUpdateAt(a.id) : aHistory.first.occurredAt;
+            final bAt = bHistory.isEmpty ? DemoRecords.instance.lastPersonUpdateAt(b.id) : bHistory.first.occurredAt;
+            if (aAt == null && bAt == null) return b.id.compareTo(a.id);
+            if (aAt == null) return 1;
+            if (bAt == null) return -1;
+            return bAt.compareTo(aAt);
+          });
+
+        if (people.isEmpty) {
+          return const _CompactEmpty(
+            icon: Icons.people_outline_rounded,
+            message: 'هنوز مشتری‌ای ثبت نشده است.',
+          );
+        }
+
+        return SizedBox(
+          key: const Key('home-recent-clients'),
+          height: 116,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: EdgeInsets.zero,
+            itemCount: people.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 10),
+            itemBuilder: (context, index) {
+              final person = people[index];
+              final profile = CustomerRecords.instance.profileFor(person.id);
+              final history = CustomerRecords.instance.historyFor(person.id);
+              final lastActivity = history.isEmpty ? null : history.first;
+              final words = person.name.trim().split(RegExp(r'\s+')).where((word) => word.isNotEmpty).take(2);
+              final initials = words.map((word) => String.fromCharCode(word.runes.first)).join();
+              final request = profile.needs.isNotEmpty
+                  ? '${profile.needs.first.deal} · ${profile.needs.first.propertyType}'
+                  : person.areas.trim().isNotEmpty ? person.areas : 'نیاز هنوز ثبت نشده';
+              final dateLabel = lastActivity == null
+                  ? 'بدون تعامل ثبت‌شده'
+                  : JalaliDate.fromGregorian(tehranBusinessDateTime(lastActivity.occurredAt)).dayMonth;
+              final archived = profile.stage.contains('بایگانی');
+              final statusColor = archived
+                  ? HColors.muted
+                  : profile.stage.contains('مذاکره') || profile.stage.contains('موفق')
+                      ? HColors.success
+                      : HColors.primary;
+
+              return SizedBox(
+                width: 258,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                    child: Material(
+                      color: HColors.glassFill,
+                      child: InkWell(
+                      key: Key('home-recent-client-${person.id}'),
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => CustomerDetailScreen(personId: person.id),
+                      )),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: HColors.glassBorder),
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(color: HColors.cardShadow, blurRadius: 14, offset: const Offset(0, 4)),
+                          ],
+                        ),
+                        child: Row(children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: statusColor.withValues(alpha: .14),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Text(initials,
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: statusColor)),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(person.name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                                const SizedBox(height: 3),
+                                Text(request, maxLines: 1, overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontSize: 10, color: HColors.muted)),
+                                const SizedBox(height: 4),
+                                Row(children: [
+                                  Container(width: 6, height: 6,
+                                    decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle)),
+                                  const SizedBox(width: 5),
+                                  Expanded(
+                                    child: Text(profile.stage, maxLines: 1, overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(fontSize: 9, color: statusColor)),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  SizedBox(
+                                    width: 58,
+                                    child: Text(dateLabel, maxLines: 1, overflow: TextOverflow.ellipsis,
+                                      textAlign: TextAlign.end,
+                                      style: TextStyle(fontSize: 9, color: HColors.muted)),
+                                  ),
+                                ]),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Icon(Icons.chevron_left_rounded, size: 17, color: HColors.muted),
+                        ]),
+                      ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
+    ),
+  );
+}
+
 class _DailyPlanEmpty extends StatelessWidget {
   const _DailyPlanEmpty({this.onTap});
   final VoidCallback? onTap;
