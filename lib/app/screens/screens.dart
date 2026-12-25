@@ -261,24 +261,32 @@ class _HomeSearchBar extends StatelessWidget {
   const _HomeSearchBar();
 
   @override
-  Widget build(BuildContext context) => Container(
-    height: 44,
-    padding:  EdgeInsets.symmetric(horizontal: 16),
-    decoration: BoxDecoration(
-      gradient: HColors.cardGradient,
-      borderRadius: BorderRadius.circular(22),
-      border: Border.all(color: HColors.outline, width: 1),
-      boxShadow:  [BoxShadow(color: HColors.cardShadow, blurRadius: 18, offset: Offset(0, 6))],
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(22),
+    child: BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: HColors.glassFill,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: HColors.glassBorder, width: 1),
+          boxShadow: [
+            BoxShadow(color: HColors.cardShadow, blurRadius: 18, offset: const Offset(0, 6)),
+          ],
+        ),
+        child: Row(children: [
+          Icon(Icons.search_rounded, size: 18, color: HColors.muted),
+          const SizedBox(width: 9),
+          Expanded(child: Text('جستجوی ملک یا مشتری',
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: HColors.placeholder),
+            maxLines: 1, overflow: TextOverflow.ellipsis)),
+          const SizedBox(width: 8),
+          Icon(Icons.tune_rounded, size: 18, color: HColors.muted),
+        ]),
+      ),
     ),
-    child: Row(children: [
-       Icon(Icons.search_rounded, size: 18, color: HColors.muted),
-       SizedBox(width: 9),
-       Expanded(child: Text('جستجوی ملک یا مشتری',
-        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: HColors.placeholder),
-        maxLines: 1, overflow: TextOverflow.ellipsis)),
-       SizedBox(width: 8),
-       Icon(Icons.tune_rounded, size: 18, color: HColors.muted),
-    ]),
   );
 }
 
@@ -527,9 +535,11 @@ class _RecentClients extends StatelessWidget {
                 width: 258,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(20),
-                  child: Material(
-                    color: HColors.glassFill,
-                    child: InkWell(
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                    child: Material(
+                      color: HColors.glassFill,
+                      child: InkWell(
                       key: Key('home-recent-client-${person.id}'),
                       onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                         builder: (_) => CustomerDetailScreen(personId: person.id),
@@ -585,6 +595,7 @@ class _RecentClients extends StatelessWidget {
                           const SizedBox(width: 4),
                           Icon(Icons.chevron_left_rounded, size: 17, color: HColors.muted),
                         ]),
+                      ),
                       ),
                     ),
                   ),
