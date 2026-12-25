@@ -27,12 +27,12 @@ class HosseiniNavigationDock extends StatelessWidget {
       selectedIcon: Icons.home_rounded,
     ),
     _DockItemData(
-      label: 'فایل‌ها',
+      label: 'املاک',
       icon: Icons.domain_outlined,
       selectedIcon: Icons.domain_rounded,
     ),
     _DockItemData(
-      label: 'مشتری‌ها',
+      label: 'اشخاص',
       icon: Icons.people_outline_rounded,
       selectedIcon: Icons.people_rounded,
     ),
@@ -154,7 +154,7 @@ class _DockDestination extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = selected ? HColors.ink : HColors.dockIconMuted;
+    final foreground = selected ? HColors.onPhoto : HColors.dockIconMuted;
 
     return Semantics(
       button: true,
@@ -183,8 +183,9 @@ class _DockDestination extends StatelessWidget {
                     colors: [HColors.activePillHighlight, HColors.activePillFill],
                   ) : null,
                 ),
-                child: Column(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     AnimatedSwitcher(
                       duration: duration,
@@ -194,12 +195,32 @@ class _DockDestination extends StatelessWidget {
                         selected ? data.selectedIcon : data.icon,
                         key: ValueKey(selected),
                         color: foreground,
-                        size: 22,
+                        size: 18,
                       ),
                     ),
-                    // Labels remain available to assistive technology and
-                    // tooltips; the visible dock intentionally uses icons only.
-
+                    AnimatedSize(
+                      duration: duration,
+                      curve: Curves.easeOutCubic,
+                      child: selected
+                          ? Padding(
+                              padding: const EdgeInsetsDirectional.only(start: 5),
+                              child: SizedBox(
+                                width: 26,
+                                child: Text(
+                                  data.label,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: foreground,
+                                    fontSize: 8,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : const SizedBox(width: 0),
+                    ),
                   ],
                 ),
               ),

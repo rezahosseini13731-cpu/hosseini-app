@@ -144,7 +144,11 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      DashboardScreen(onOpenFollowUps: () => setState(() => index = 3)),
+      DashboardScreen(
+        onOpenFollowUps: () => setState(() => index = 3),
+        onOpenProperties: () => setState(() => index = 1),
+        onOpenPeople: () => setState(() => index = 2),
+      ),
       const PropertiesScreen(),
       const PeopleDirectoryScreen(),
       const FollowUpsScreen(),

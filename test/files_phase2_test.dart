@@ -25,13 +25,15 @@ Future<void> pumpFiles(WidgetTester tester, {double width = 400, double textScal
 }
 
 void main() {
-  testWidgets('card view uses compact 178px full-width property cards', (tester) async {
+  testWidgets('card view uses the Canva two-column photo-card layout', (tester) async {
     await pumpFiles(tester);
 
     final card = find.byKey(const Key('property-card-4'));
     await tester.ensureVisible(card);
     expect(card, findsOneWidget);
-    expect(tester.getSize(card).height, 178);
+    expect(tester.getSize(card).height, greaterThan(220));
+    expect(tester.getSize(card).height, lessThan(235));
+    expect(find.byKey(const Key('files-property-grid')), findsOneWidget);
     expect(find.text('رهن ۸ میلیارد · اجاره ۸۰ میلیون'), findsOneWidget);
   });
 
