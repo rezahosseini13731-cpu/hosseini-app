@@ -273,7 +273,7 @@ class _HomeSearchBar extends StatelessWidget {
     child: Row(children: [
        Icon(Icons.search_rounded, size: 18, color: HColors.muted),
        SizedBox(width: 9),
-       Expanded(child: Text('جستجوی فایل، مشتری، محله',
+       Expanded(child: Text('جستجوی ملک یا مشتری',
         style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: HColors.placeholder),
         maxLines: 1, overflow: TextOverflow.ellipsis)),
        SizedBox(width: 8),
