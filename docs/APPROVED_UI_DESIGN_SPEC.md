@@ -1057,3 +1057,19 @@ The breathing effect is conditional on real startup work still being pending. It
 The launch screen supports an optional local startup-initialization future. The current prototype does not yet have a substantial asynchronous startup task connected by default; do not invent artificial work to force the animation to appear. Wire real local initialization into this hook when such work exists.
 
 **Implementation status:** Implemented on the dedicated launch-screen branch with widget tests. Device-level Android/iOS cold-start validation remains outstanding. This does not authorize APK/IPA builds, merge, release, deployment, or backend/data changes.
+
+
+## Create (+) — Canva menu and form transition (Owner-approved 2026-12-25)
+
+Preserve the menu and form-opening interaction from the Owner-supplied Canva-generated code. Treat this as a visual and interaction contract; do not replace existing HOSSEINI domain or form logic with prototype Canva data behavior.
+
+1. **Open menu:** the compact Create (+) registration menu rises from the bottom with a smooth upward movement and coordinated fade-in.
+2. **Backdrop:** simultaneously show a dark translucent scrim behind the menu. It dims the current page and blocks all interaction with the underlying content while the menu is open.
+3. **Choose action:** when an action is selected, dismiss the menu state before presenting the selected form. Do not leave the menu visible behind or on top of the form.
+4. **Open form:** the selected form enters from the bottom using the same smooth movement-and-fade language. Keep the transition continuous and visually consistent with the menu opening.
+5. **Back/close:** closing the form returns to the registration menu; closing the menu returns to the exact originating screen/state. Preserve entered values while navigating within the flow unless the user explicitly discards them.
+6. **Action inventory:** the currently approved Create menu contains only **ثبت ملک، ثبت مشتری، ثبت بازدید**. Older candidate inventories containing follow-up and quick-note actions are superseded. Follow-up work remains accessible from the Follow-ups workflow/calendar.
+7. **Responsive behavior:** retain the approved menu height of approximately one-third and form height of approximately 70% of usable viewport height, adapting to safe areas and keyboard appearance. Keep the focused field visible and the primary action reachable.
+8. **Accessibility:** respect reduced-motion preferences. When motion is reduced, preserve the same state order, modal scrim, interaction blocking, and clear transition feedback without relying on animation.
+
+The exact motion duration, easing, opacity values, blur and scrim strength are not numerically frozen here. Do not invent values; inspect and preserve the source behavior where available, then validate on Android and iOS. This specification does not authorize changes to form fields, validation, domain logic, backend, API, database, migrations, or production data.
