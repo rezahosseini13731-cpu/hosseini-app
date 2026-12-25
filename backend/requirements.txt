@@ -1,0 +1,6 @@
+# Runtime dependencies, pinned exactly. Dependency policy is recorded in
+# docs/BACKEND_STAGE1_ENVIRONMENT_AND_SKELETON_2026-12-25.md (PROPOSED).
+# Bump through a reviewed pull request; never widen to open ranges.
+fastapi==0.168.4
+pydantic==2.14.4
+uvicorn==0.58.0
