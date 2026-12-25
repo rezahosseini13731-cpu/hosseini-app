@@ -47,3 +47,8 @@ The first property-management experience increment is implemented and CI-verifie
 Still open for later increments: numeric area/price range search refinement, dedicated offer-detail navigation, customer portal intake/live matching, durable media and storage, video, maps, floor plans, LiDAR, 3D tours, and real-device validation.
 
 Security and backend persistence remain deferred by explicit owner instruction. No real business data, APK/IPA release, merge or deployment is allowed at this stage.
+
+
+## 2026-12-25 — Customer / Property matching architecture recorded
+
+Owner-approved product direction is documented in [CUSTOMER_PROPERTY_MATCHING_ARCHITECTURE_v1.md](CUSTOMER_PROPERTY_MATCHING_ARCHITECTURE_v1.md): multiple independent active needs per customer, one deterministic shared matching service, offer-aware matching, and bidirectional navigation from property files and customer profiles. The current prototype supports multiple in-memory customer needs, but the shared matching engine and both result views are not yet implemented. Backend, persistence, real-data access, migrations, and APK work are outside this documentation increment and remain separately gated.
