@@ -17,7 +17,6 @@ on:
           - work/remove-launch-screen-20261223
           - feature/assistant-ui-offline-preview-20261223
           - feature/assistant-offline-engine-20261224
-      - feature/canva-dashboard-visual-refresh-20261225
           - main
         default: work/foundation-hardening
   pull_request:
