@@ -25,9 +25,9 @@ Current source model limitations:
 - CustomerNeed has no lifecycle/status field. Existing needs are treated as active unless their owning customer profile is in the explicit «بدون نتیجه / بایگانی» stage; archived customers and their needs are excluded from active suggestions. Deleting a need removes it from the in-memory profile.
 - The current property form has one free-text budget field and one area string; it does not encode mandatory vs preferred flags. For this MVP, each non-empty criterion is treated as a required constraint. This is intentionally conservative and must be revisited when the Owner approves a richer criterion catalogue.
 - Rent budget is not safely comparable because the existing field does not separate deposit from monthly rent. The engine returns REVIEW_REQUIRED when a rent need contains a budget; it never converts deposit/monthly rent or invents a ratio.
-- Sale budget is interpreted as a maximum price ceiling. A numeric amount with an explicit or implicit Toman unit is compared only when both sides contain exactly one unambiguous amount. “قیمت توافقی” and multi-number strings remain unknown.
-- Area values are interpreted as a list of acceptable exact neighborhood names separated by comma/Arabic comma/semicolon/slash/pipe or «و».
-- Size values are integer square meters. Unknown or invalid values remain unknown; they are not zero.
+- Sale budget is interpreted as a maximum price ceiling. A numeric amount with an explicit or implicit Toman unit is compared only when both sides contain one unambiguous amount; for an offer that explicitly labels both «قیمت کل» and «قیمت هر متر», only the labelled total price is compared. “قیمت توافقی” and other ambiguous multi-number strings remain unknown.
+- Area values are interpreted as a list of acceptable exact neighborhood names separated by comma/Arabic comma/semicolon/slash/pipe or «و». Persian/Arabic letter variants and zero-width non-joiner spacing are normalized; broader neighborhood aliases are not inferred.
+- Size values are integer square meters. Fractional or multi-number size strings are treated as unknown rather than concatenated into a different integer. Unknown or invalid values remain unknown; they are not zero.
 
 ## 3. Eligibility and outcome precedence
 
