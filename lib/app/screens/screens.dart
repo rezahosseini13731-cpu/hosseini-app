@@ -354,7 +354,7 @@ class _ActiveListingCardState extends State<_ActiveListingCard> {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: 258,
+    width: 238,
     child: ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: Material(
@@ -586,8 +586,12 @@ class _RecentClients extends StatelessWidget {
                                       style: TextStyle(fontSize: 9, color: statusColor)),
                                   ),
                                   const SizedBox(width: 4),
-                                  Text(dateLabel, maxLines: 1, overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(fontSize: 9, color: HColors.muted)),
+                                  SizedBox(
+                                    width: 58,
+                                    child: Text(dateLabel, maxLines: 1, overflow: TextOverflow.ellipsis,
+                                      textAlign: TextAlign.end,
+                                      style: TextStyle(fontSize: 9, color: HColors.muted)),
+                                  ),
                                 ]),
                               ],
                             ),
