@@ -198,8 +198,13 @@ class CustomerPropertyMatcher {
     return output.replaceAll('٬', '').replaceAll(',', '').replaceAll(' ', '');
   }
   int? _parsePositiveInteger(String value) {
-    final cleaned = _digits(value).replaceAll(RegExp(r'[^0-9]'), '');
-    final parsed = int.tryParse(cleaned);
+    final normalized = _digits(value);
+    // Decimal or multi-value input must not be collapsed into a different
+    // integer (for example, 185.5 must never become 1855 square meters).
+    if (RegExp(r'[.٫]').hasMatch(normalized)) return null;
+    final matches = RegExp(r'\\d+').allMatches(normalized).toList();
+    if (matches.length != 1) return null;
+    final parsed = int.tryParse(matches.single.group(0)!);
     return parsed != null && parsed > 0 ? parsed : null;
   }
   int? _parseTomanAmount(String value) {
