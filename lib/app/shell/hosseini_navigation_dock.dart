@@ -195,7 +195,7 @@ class _DockDestination extends StatelessWidget {
                         selected ? data.selectedIcon : data.icon,
                         key: ValueKey(selected),
                         color: foreground,
-                        size: 22,
+                        size: 18,
                       ),
                     ),
                     AnimatedSize(
@@ -204,13 +204,16 @@ class _DockDestination extends StatelessWidget {
                       child: selected
                           ? Padding(
                               padding: const EdgeInsetsDirectional.only(start: 5),
-                              child: Text(
-                                data.label,
-                                maxLines: 1,
+                              child: SizedBox(
+                                width: 26,
+                                child: Text(
+                                  data.label,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   color: foreground,
-                                  fontSize: 9,
+                                  fontSize: 8,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
