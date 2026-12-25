@@ -210,7 +210,7 @@ Proposed conceptual fields:
 - optional notes
 - need lifecycle/status and timestamps
 
-The customer-information field scope above is frozen. The exact handling of multiple/changed needs, per-criterion validation and matching classification still requires a separate decision only where it is genuinely blocking; do not reopen the frozen customer field catalogue proactively.
+The customer-information field scope above is frozen. **Owner decision on 2026-12-25:** one customer may have multiple independent active CustomerNeed records at the same time; different purchase/rent intents or materially different criteria must remain separate needs rather than overwrite one another. Per-criterion validation and matching classification are specified at the product-architecture level in docs/CUSTOMER_PROPERTY_MATCHING_ARCHITECTURE_v1.md; exact production schema, API and persistence contracts remain OPEN. Do not reopen the frozen customer field catalogue proactively.
 
 Approved need concepts:
 - transaction type: purchase, rent/lease, or both;
@@ -739,3 +739,12 @@ The draft also incorporates the earlier read-only Flutter/legacy-backend field c
 - This document has not been approved as a final domain contract or database schema.
 
 **Exact next step:** Owner reviews the proposed entity boundaries and relationship semantics first. After that, revise this draft based on explicit decisions; do not start implementation automatically.
+
+
+---
+
+## 2026-12-25 — Customer / Property matching architecture decision
+
+The Owner approved multiple concurrent independent customer needs and the two-way matching experience. See [Customer / Property Matching Architecture v1](CUSTOMER_PROPERTY_MATCHING_ARCHITECTURE_v1.md) for the approved product behavior, proposed deterministic matching rules, UI navigation, freshness requirements, test matrix, and implementation boundaries.
+
+This decision does not approve a database schema, API, backend, migration, persistent storage, or connection of real customer/property data. The current domain contract remains a draft; implementation requires a separate technical design and explicit authorization.
