@@ -508,7 +508,7 @@ class _RecentClients extends StatelessWidget {
               final profile = CustomerRecords.instance.profileFor(person.id);
               final history = CustomerRecords.instance.historyFor(person.id);
               final lastActivity = history.isEmpty ? null : history.first;
-              final words = person.name.trim().split(RegExp(r'\\s+')).where((word) => word.isNotEmpty).take(2);
+              final words = person.name.trim().split(RegExp(r'\s+')).where((word) => word.isNotEmpty).take(2);
               final initials = words.map((word) => String.fromCharCode(word.runes.first)).join();
               final request = profile.needs.isNotEmpty
                   ? '${profile.needs.first.deal} · ${profile.needs.first.propertyType}'
