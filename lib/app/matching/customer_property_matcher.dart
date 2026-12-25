@@ -208,7 +208,10 @@ class CustomerPropertyMatcher {
     return parsed != null && parsed > 0 ? parsed : null;
   }
   int? _parseTomanAmount(String value) {
-    final normalized = _digits(value);
+    // Property offers may include both total price and price per square meter.
+    // The explicitly labelled total is the comparable offer amount.
+    final totalPrice = RegExp(r'قیمت\s*کل\s*[:：]?\s*([^·|]+)').firstMatch(value);
+    final normalized = _digits(totalPrice?.group(1) ?? value);
     final numbers = RegExp(r'\d+').allMatches(normalized).toList();
     if (numbers.length != 1) return null;
     final amount = int.tryParse(numbers.single.group(0)!);
