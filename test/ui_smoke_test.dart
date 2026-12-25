@@ -123,7 +123,7 @@ void main() {
     expect(tester.getSize(pageFinder).height, greaterThan(0));
     expect(find.byType(AppShell), findsOneWidget);
     expect(find.byKey(const Key('home-daily-quote')), findsOneWidget);
-    expect(find.text('برنامه‌های امروز'), findsOneWidget);
+    expect(find.text('برنامه امروز'), findsOneWidget);
     expect(find.text('پیگیری‌های مهم'), findsNothing);
     expect(find.text('مشتریان اخیر'), findsOneWidget);
     expect(find.text('مشتریان نیازمند توجه'), findsNothing);
@@ -194,14 +194,19 @@ void main() {
   testWidgets('dashboard is minimal and shows meaningful empty states', (tester) async {
     await pumpDashboard(tester);
     await tester.pumpAndSettle();
-    expect(find.text('برنامه‌های امروز'), findsOneWidget);
+    expect(find.text('برنامه امروز'), findsOneWidget);
     expect(find.text('پیگیری‌های مهم'), findsNothing);
-    expect(find.text('مشتریان اخیر'), findsNothing);
     expect(find.text('مشتریان نیازمند توجه'), findsNothing);
-    expect(find.text('آگهی‌های فعال'), findsOneWidget);
+    expect(find.text('ملک‌های فعال'), findsOneWidget);
     expect(find.text('فایل‌های اخیر'), findsNothing);
-    expect(find.text('جستجوی فایل، مشتری، محله'), findsOneWidget);
+    expect(find.text('جستجوی ملک یا مشتری'), findsOneWidget);
     expect(find.text('روز کاری خوبی داشته باشید'), findsNothing);
+    await tester.dragUntilVisible(
+      find.text('مشتریان اخیر'),
+      find.byType(Scrollable).first,
+      const Offset(0, -260),
+    );
+    expect(find.text('مشتریان اخیر'), findsOneWidget);
   });
 
   testWidgets('Canva welcome header remains stable without daily quote state', (tester) async {
