@@ -2714,3 +2714,22 @@ The owner approved and authorized implementation of a restrained breathing anima
 **Approval boundary:** Source changes, documentation and focused tests only. No APK/IPA build, PR merge, release, deployment, production-data access, or changes to `main` are authorized by this work.
 
 **Remaining verification:** CI/widget tests must complete for the new commit. Actual cold-start behavior and visual quality still require owner testing on Android and iOS.
+
+
+## 2026-12-25 — Owner decision: multiple customer needs and two-way property matching
+
+The Owner confirmed that one customer may hold multiple independent active purchase/rent requests with different criteria. The approved product experience is two-way: each property file shows its matching customers, and each customer request shows matching property offers. The result is linked to canonical Person and Property records; one physical property may have multiple independent sale/rent Offers, each evaluated separately.
+
+- **Architecture record:** [Customer / Property Matching Architecture v1](CUSTOMER_PROPERTY_MATCHING_ARCHITECTURE_v1.md).
+- **Domain contract updated:** docs/HOSSEINI_CANONICAL_DATA_DOMAIN_CONTRACT_DRAFT_2026-12-20.md now records the multiple-active-needs decision and links the matching architecture.
+- **Current source inspection:** lib/app/screens/customer_flows.dart already models and adds/removes multiple CustomerNeed entries in prototype in-memory state. A complete shared matching engine and two-way match-result views were not verified in the reviewed source.
+- **Core rule:** matching is deterministic application/domain logic, not a GitHub Agent or LLM task. Required criteria govern eligibility; unknown required facts produce «نیازمند بررسی» unless another required criterion already fails; optional preferences only explain/order eligible results. No numeric score.
+- **Safety boundary:** matches do not create customer interest, sent links, follow-ups, negotiations, or visits. Archived/unavailable offers are not active suggestions. No status changes solely due to elapsed time.
+- **Not performed:** no Flutter/FastAPI source implementation, API, database, migration, hosseini_ai.db, backup, persistence, real-data connection, tests, APK build, merge, release, or deployment.
+- **Next step:** prepare a focused technical design and test plan; source implementation requires separate explicit Owner authorization.
+
+## 2026-12-25 — Android / iOS Liquid Glass source inspection
+
+The approved UI specification calls for a restrained frosted Liquid Glass treatment with consistent behavior on Android and iOS. The reviewed Flutter source already contains BackdropFilter blur in the navigation dock (lib/app/shell/hosseini_navigation_dock.dart), the Create sheet (lib/app/shell/app_shell.dart), and the reusable HosseiniGlass widget (lib/core/widgets/hosseini_glass.dart). The current dock glass fill is relatively opaque and the Create sheet surface is set to 94% opacity, which can make blur/transmission visually subtle against a pale or uniform background. The default palette is sage green, not the icy-blue reference.
+
+This source inspection does not prove what the installed APK rendered on the user's particular Android device; no device screenshot or real-device visual test was available in this review. Android is not inherently excluded from Flutter blur. The likely issue is the strength/visibility and consistency of the current glass implementation, not an iPhone-only design rule. A separate Android/iOS visual QA pass should compare the same screen, build SHA, palette, and background before any implementation changes.
