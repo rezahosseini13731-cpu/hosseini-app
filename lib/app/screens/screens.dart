@@ -162,7 +162,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             actionLabel: 'همه',
             onAction: widget.onOpenProperties,
           ),
-          const _ActiveListings(),
+          _ActiveListings(),
           const SizedBox(height: 24),
           _HomeSectionHeading(
             title: 'مشتریان اخیر',
