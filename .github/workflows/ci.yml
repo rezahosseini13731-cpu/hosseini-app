@@ -87,3 +87,52 @@ jobs:
 
       - name: Run regression tests
         run: flutter test
+      - name: Configure Google Maven Central mirror for approved feature APK
+        if: github.event_name == 'pull_request' && github.head_ref == 'feat/canva-initial-property-intake'
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/maven-central-mirror.gradle" <<'EOF'
+          def mavenCentralMirror = "https://maven-central.storage-download.googleapis.com/maven2/"
+
+          gradle.beforeSettings { settings ->
+              settings.pluginManagement.repositories {
+                  gradlePluginPortal()
+                  maven {
+                      name = "GoogleMavenCentralMirror"
+                      url = uri(mavenCentralMirror)
+                  }
+              }
+              settings.dependencyResolutionManagement.repositories {
+                  maven {
+                      name = "GoogleMavenCentralMirror"
+                      url = uri(mavenCentralMirror)
+                  }
+              }
+          }
+
+          gradle.beforeProject { project ->
+              project.buildscript.repositories {
+                  maven {
+                      name = "GoogleMavenCentralMirror"
+                      url = uri(mavenCentralMirror)
+                  }
+              }
+          }
+          EOF
+
+      - name: Build approved HOSSEINI Android debug APK
+        if: github.event_name == 'pull_request' && github.head_ref == 'feat/canva-initial-property-intake'
+        env:
+          HOSSEINI_AI_TEST_API_URL: ""
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          flutter build apk --debug --dart-define="HOSSEINI_AI_TEST_API_URL=$HOSSEINI_AI_TEST_API_URL"
+
+      - name: Upload HOSSEINI Android debug APK
+        if: github.event_name == 'pull_request' && github.head_ref == 'feat/canva-initial-property-intake'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: hosseini-canva-feature-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7

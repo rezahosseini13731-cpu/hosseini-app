@@ -145,6 +145,10 @@ class FollowUpRecords extends ChangeNotifier {
   }
 
   void updateStatus(int id, String status) {
+    if (status == 'انجام‌شده') {
+      completeAndRemove(id);
+      return;
+    }
     if (![...followUpOpenStatuses, ...followUpClosedStatuses].contains(status)) throw ArgumentError.value(status, 'status');
     final i = _tasks.indexWhere((t) => t.id == id);
     if (i < 0) throw ArgumentError.value(id, 'id', 'Task not found');
@@ -154,6 +158,17 @@ class FollowUpRecords extends ChangeNotifier {
     _tasks[i] = old.copyWith(status: status, activity: [
       FollowUpActivity(_activityId++, 'وضعیت پیگیری تغییر کرد', '${old.status} ← ${status}', now), ...old.activity,
     ]);
+    notifyListeners();
+  }
+  /// Completing a personal daily task removes it from the active calendar.
+  /// Customer interactions are recorded separately in CustomerRecords.
+  void completeAndRemove(int id) {
+    final i = _tasks.indexWhere((task) => task.id == id);
+    if (i < 0) throw ArgumentError.value(id, 'id', 'Task not found');
+    if (followUpClosedStatuses.contains(_tasks[i].status)) {
+      throw StateError('این کار قبلاً بسته شده است.');
+    }
+    _tasks.removeAt(i);
     notifyListeners();
   }
   void reschedule(int id, DateTime dueAt) {
@@ -329,7 +344,6 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
     builder:(context,_) {
     final now=tehranBusinessDateTime(), open=FollowUpRecords.instance.tasks.where((t)=>followUpOpenStatuses.contains(t.status)).toList();
     final groups=['عقب‌افتاده','امروز','آینده'];
-    final done=FollowUpRecords.instance.tasks.where((t)=>t.status=='انجام‌شده').toList();
     final cancelled=FollowUpRecords.instance.tasks.where((t)=>t.status=='ردشده / لغوشده').toList();
     final dayTasks=FollowUpRecords.instance.forDay(selectedDay).where((t)=>!followUpClosedStatuses.contains(t.status)).toList();
     final archiveOfferFollowUps=DemoRecords.instance.archiveFollowUpsForDay(selectedDay);
@@ -407,7 +421,7 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
         if(dayTasks.isEmpty && archiveOfferFollowUps.isEmpty)
           const _Empty('برای این روز پیگیری ثبت نشده است.')
         else ...[
-          for(final t in dayTasks) _TaskRow(task:t,expanded:expandedId==t.id,onToggle:()=>_toggleTask(t.id),onComplete:()=>FollowUpRecords.instance.updateStatus(t.id,'انجام‌شده'),onReschedule:()=>_reschedule(t),onCancel:()=>_cancel(t)),
+          for(final t in dayTasks) _TaskRow(task:t,expanded:expandedId==t.id,onToggle:()=>_toggleTask(t.id),onComplete:()=>FollowUpRecords.instance.completeAndRemove(t.id),onReschedule:()=>_reschedule(t),onCancel:()=>_cancel(t)),
           if(archiveOfferFollowUps.isNotEmpty) ...[
             const Padding(
               padding: EdgeInsetsDirectional.fromSTEB(4, 12, 4, 6),
@@ -426,7 +440,6 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
       ),
       const SizedBox(height:10),
       for(final group in groups) _TaskGroup(title:group,tasks:open.where((t)=>_bucket(t,now)==group).toList(),initiallyExpanded:true,expandedId:expandedId,onToggleTask:_toggleTask,onComplete:(t)=>FollowUpRecords.instance.updateStatus(t.id,'انجام‌شده'),onReschedule:_reschedule,onCancel:_cancel),
-      _TaskGroup(title:'کارهای انجام‌شده',tasks:done,initiallyExpanded:false,expandedId:expandedId,onToggleTask:_toggleTask,onComplete:(_){},onReschedule:(_ )async{},onCancel:(_ )async{}),
       _TaskGroup(title:'ردشده / لغوشده',tasks:cancelled,initiallyExpanded:false,expandedId:expandedId,onToggleTask:_toggleTask,onComplete:(_){},onReschedule:(_ )async{},onCancel:(_ )async{}),
     ]);
   });

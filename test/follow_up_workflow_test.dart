@@ -185,10 +185,10 @@ void main() {
     store.updateStatus(done.id, 'انجام‌شده');
     store.updateStatus(cancelled.id, 'ردشده / لغوشده');
 
-    expect(store.taskById(done.id)!.status, 'انجام‌شده');
+    expect(store.taskById(done.id), isNull);
     expect(store.taskById(cancelled.id)!.status, 'ردشده / لغوشده');
-    expect(() => store.reschedule(done.id, due.add(const Duration(days: 1))), throwsStateError);
-    expect(() => store.updateStatus(done.id, 'در حال پیگیری'), throwsStateError);
+    expect(() => store.reschedule(done.id, due.add(const Duration(days: 1))), throwsArgumentError);
+    expect(() => store.updateStatus(done.id, 'در حال پیگیری'), throwsArgumentError);
     expect(() => store.updateStatus(cancelled.id, 'منتظر پاسخ'), throwsStateError);
   });
 
@@ -346,8 +346,9 @@ void main() {
     expect(updated.dueAt, due);
     expect(updated.activity.first.title, 'جزئیات پیگیری ویرایش شد');
     store.updateStatus(task.id, 'انجام‌شده');
+    expect(store.taskById(task.id), isNull);
     expect(() => store.updateTaskDetails(task.id, title: 'ویرایش ممنوع', description: ''),
-      throwsStateError);
+      throwsArgumentError);
   });
 
 }

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/hosseini_theme.dart';
 import 'hosseini_navigation_dock.dart';
-import '../screens/record_flows.dart' show PropertyFormScreen;
+import '../screens/record_flows.dart' show PropertyFormScreen, DemoRecords;
 import '../screens/customer_flows.dart' show QuickCustomerFormScreen;
 import '../screens/screens.dart';
 
@@ -75,8 +75,8 @@ class _AppShellState extends State<AppShell> {
                           onTap: () { selectedAction = 'property'; Navigator.pop(sheetContext); }),
                         _CreateGridAction(icon: Icons.person_add_alt_1_rounded, title: 'ثبت مشتری',
                           onTap: () { selectedAction = 'customer'; Navigator.pop(sheetContext); }),
-                        _CreateGridAction(icon: Icons.visibility_outlined, title: 'ثبت بازدید',
-                          onTap: () { selectedAction = 'visit'; Navigator.pop(sheetContext); }),
+                        _CreateGridAction(icon: Icons.checklist_rounded, title: 'کار روزانه یا پیگیری',
+                          onTap: () { selectedAction = 'task'; Navigator.pop(sheetContext); }),
                       ],
                     ),
                   ),
@@ -122,7 +122,17 @@ class _AppShellState extends State<AppShell> {
               builder: (_) => PersonProfileScreen(id: personId),
             ));
           },
-          onSaved: (personId, completeProfile) {
+          onSaved: (personId, completeProfile, contactAt) {
+            if (contactAt != null) {
+              final matches = DemoRecords.instance.people.where((person) => person.id == personId);
+              final customerName = matches.isEmpty ? 'مشتری' : matches.first.name;
+              FollowUpRecords.instance.addTask(
+                title: 'تماس یا مراجعه با ' + customerName,
+                type: 'یادآوری',
+                dueAt: contactAt,
+                personId: personId,
+              );
+            }
             if (completeProfile) {
               Navigator.of(context).push(MaterialPageRoute<void>(
                 builder: (_) => PersonProfileScreen(id: personId),
@@ -135,9 +145,9 @@ class _AppShellState extends State<AppShell> {
       ));
       return;
     }
-    if (action == 'visit') {
+    if (action == 'task') {
       setState(() => index = 3);
-      await showFollowUpTaskComposer(context, initialType: 'بازدید');
+      await showFollowUpTaskComposer(context, initialType: 'یادآوری');
     }
   }
 

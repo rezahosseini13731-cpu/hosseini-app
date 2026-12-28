@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -107,7 +108,48 @@ Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
   await tester.pumpAndSettle();
 }
 
+const _secureStorageChannel = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
+final _secureValues = <String, String>{};
+
+void _installSecureStorageMock() {
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(_secureStorageChannel, (call) async {
+    final args = call.arguments is Map
+        ? Map<dynamic, dynamic>.from(call.arguments as Map)
+        : <dynamic, dynamic>{};
+    final key = args['key']?.toString() ?? '';
+    switch (call.method) {
+      case 'read':
+        return _secureValues[key];
+      case 'write':
+        _secureValues[key] = args['value']?.toString() ?? '';
+        return null;
+      case 'delete':
+        _secureValues.remove(key);
+        return null;
+      case 'deleteAll':
+        _secureValues.clear();
+        return null;
+      case 'readAll':
+        return Map<String, String>.from(_secureValues);
+      case 'containsKey':
+        return _secureValues.containsKey(key);
+      default:
+        return null;
+    }
+  });
+}
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() {
+    _secureValues.clear();
+    _installSecureStorageMock();
+  });
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_secureStorageChannel, null);
+  });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets('app shell opens immediately when launch is disabled for tests', (tester) async {
@@ -528,173 +570,34 @@ void main() {
       containsAll(['نیاز مشتری ثبت شد', 'تغییر مرحله', 'تغییر اولویت']));
   });
 
-  testWidgets('central create action exposes only property, customer and visit paths', (tester) async {
+  testWidgets('central create action exposes property, customer and daily task paths', (tester) async {
     await pumpAppShell(tester);
-    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('ثبت مورد جدید'));
     await tester.pumpAndSettle();
     expect(find.text('ایجاد مورد جدید'), findsOneWidget);
     expect(find.text('ثبت ملک'), findsOneWidget);
     expect(find.text('ثبت مشتری'), findsOneWidget);
-    expect(find.text('ثبت بازدید'), findsOneWidget);
+    expect(find.text('کار روزانه یا پیگیری'), findsOneWidget);
+    expect(find.text('ثبت بازدید'), findsNothing);
     expect(find.text('ثبت پیگیری'), findsNothing);
-    expect(find.text('یادداشت سریع'), findsNothing);
-    await tester.tap(find.text('ثبت بازدید'));
+    await tester.tap(find.text('کار روزانه یا پیگیری'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('quick-followup-title')), findsOneWidget);
-    await tester.tap(find.byTooltip('بازگشت و نگه‌داری پیش‌نویس'));
-    await tester.pumpAndSettle();
   });
 
-  testWidgets('property wizard validates and adds an in-memory record', (tester) async {
+  testWidgets('property composer opens the approved one-page initial form', (tester) async {
     await pumpAppShell(tester);
-    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('ثبت مورد جدید'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('ثبت ملک'));
     await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('property-title')), findsNothing);
-    await tester.tap(find.byKey(const Key('property-type')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('اداری').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('property-deal')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('فروش').last);
-    await tester.pumpAndSettle();
-    await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
-    await tester.tap(find.byKey(const Key('property-wizard-next')));
-    await tester.pumpAndSettle();
-
-    await tester.enterText(find.byKey(const Key('property-neighborhood')), 'ونک');
-    await tester.pumpAndSettle();
-    if (find.text('ونک').evaluate().isNotEmpty) {
-      await tester.tap(find.text('ونک').last);
-      await tester.pumpAndSettle();
-    }
-    await tester.enterText(find.byKey(const Key('property-size')), '۱۲۰');
-    await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
-    await tester.tap(find.byKey(const Key('property-wizard-next')));
-    await tester.pumpAndSettle();
-    await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
-    await tester.tap(find.byKey(const Key('property-wizard-next')));
-    await tester.pumpAndSettle();
-
-    await tester.enterText(find.byKey(const Key('property-sale-total')), '125000000000');
-    await tester.enterText(find.byKey(const Key('property-sale-per-meter')), '125000000');
-    await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
-    await tester.tap(find.byKey(const Key('property-wizard-next')));
-    await tester.pumpAndSettle();
-    await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
-    await tester.tap(find.byKey(const Key('property-wizard-next')));
-    await tester.pumpAndSettle();
-
-    await scrollFormTo(tester, find.byKey(const Key('property-add-new-photos')));
-    expect(find.byKey(const Key('property-add-new-photos')), findsOneWidget);
-    expect(find.byKey(const Key('property-add-new-videos')), findsOneWidget);
+    expect(find.text('ثبت ملک جدید'), findsOneWidget);
+    expect(find.byKey(const Key('property-owner-name')), findsOneWidget);
+    await scrollFormTo(tester, find.byKey(const Key('property-address')));
+    expect(find.byKey(const Key('property-address')), findsOneWidget);
     await scrollFormTo(tester, find.byKey(const Key('property-save')));
-    await tester.tap(find.byKey(const Key('property-save')));
-    await tester.pumpAndSettle();
-
-    // Saving the property already pops the modal form.
-    await tester.pumpAndSettle();
-    expect(
-      DemoRecords.instance.properties.any((item) => item.title == 'اداری فروش'),
-      isTrue,
-      reason: 'The wizard should persist the newly created property in the in-memory prototype store.',
-    );
-    expect(find.byKey(const Key('home-daily-quote')), findsOneWidget,
-      reason: 'Closing the property composer must return to the dashboard that opened it.');
-    expect(find.byKey(const Key('app-main-pages')), findsOneWidget);
-    expect(find.byKey(const Key('nav-destination-home')), findsOneWidget);
-  });
-
-  testWidgets('rent property form separates deposit and monthly rent', (tester) async {
-    await pumpAppShell(tester);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('ثبت مورد جدید'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('ثبت ملک'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('property-type')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('مسکونی').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('property-deal')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('اجاره').last);
-    await tester.pumpAndSettle();
-    await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
-    await tester.tap(find.byKey(const Key('property-wizard-next')));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('property-neighborhood')), 'ونک');
-    await tester.pumpAndSettle();
-    if (find.text('ونک').evaluate().isNotEmpty) {
-      await tester.tap(find.text('ونک').last);
-      await tester.pumpAndSettle();
-    }
-    await tester.enterText(find.byKey(const Key('property-size')), '۱۲۰');
-    await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
-    await tester.tap(find.byKey(const Key('property-wizard-next')));
-    await tester.pumpAndSettle();
-    await scrollFormTo(tester, find.byKey(const Key('property-wizard-next')));
-    await tester.tap(find.byKey(const Key('property-wizard-next')));
-    await tester.pumpAndSettle();
-    await scrollFormTo(tester, find.byKey(const Key('property-rent-deposit')));
-    expect(find.byKey(const Key('property-rent-deposit')), findsOneWidget);
-    expect(find.byKey(const Key('property-rent-monthly')), findsOneWidget);
-    expect(find.byKey(const Key('property-sale-total')), findsNothing);
-    expect(find.byKey(const Key('property-sale-per-meter')), findsNothing);
-    await tester.enterText(find.byKey(const Key('property-rent-deposit')), '5000000000');
-    await tester.ensureVisible(find.byKey(const Key('property-rent-monthly')));
-    await tester.enterText(find.byKey(const Key('property-rent-monthly')), '90000000');
-    await tester.pumpAndSettle();
-    expect(find.text('پنج میلیارد تومان'), findsOneWidget);
-    expect(find.text('نود میلیون تومان'), findsOneWidget);
-  });
-
-  testWidgets('property draft can be resumed within the current session', (tester) async {
-    await pumpAppShell(tester);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('ثبت مورد جدید'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('ثبت ملک'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('property-type')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('اداری').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('property-deal')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('فروش').last);
-    await tester.pumpAndSettle();
-    await scrollFormTo(tester, find.byKey(const Key('property-save-draft')));
-    await scrollFormTo(tester, find.byKey(const Key('property-save-draft')));
-    await tester.tap(find.byKey(const Key('property-save-draft')));
-    await tester.pumpAndSettle();
-    final savedDraftId = DemoRecords.instance.propertyDrafts.first.id;
-
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('property-form-scroll')), findsNothing,
-      reason: 'Saving a draft should close the property composer.');
-    await pumpPropertiesScreen(tester);
-    await scrollFormTo(tester, find.text('پیش‌نویس‌های ناتمام'));
-    await tester.tap(find.text('پیش‌نویس‌های ناتمام'));
-    await tester.pumpAndSettle();
-    expect(find.text('اداری فروش').last, findsOneWidget);
-    expect(find.byKey(const Key('property-title')), findsNothing);
-    // The save-draft SnackBar can cover the lower part of the list after the
-    // composer is popped. Let its normal display duration finish before tapping.
-    await tester.pump(const Duration(seconds: 5));
-    await tester.pumpAndSettle();
-    final draftRow = find.byKey(Key('property-draft-$savedDraftId'));
-    expect(draftRow, findsOneWidget);
-    await tester.ensureVisible(draftRow);
-    await tester.tap(draftRow);
-    await tester.pumpAndSettle();
-    expect(find.byType(PropertyFormScreen), findsOneWidget);
-    expect(find.text('دسته‌بندی'), findsOneWidget);
+    expect(find.byKey(const Key('property-save')), findsOneWidget);
+    expect(find.byKey(const Key('property-wizard-next')), findsNothing);
   });
 
   testWidgets('person form supports both owner and customer roles', (tester) async {
@@ -723,47 +626,50 @@ void main() {
     expect(find.byKey(const Key('person-open-instagram')), findsOneWidget);
   });
 
-  testWidgets('quick customer sheet saves optional details and opens canonical profile', (tester) async {
+  testWidgets('quick customer form records one initial need and opens canonical profile', (tester) async {
     await pumpAppShell(tester);
-    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('ثبت مورد جدید'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('ثبت مشتری'));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byKey(const Key('quick-customer-name')), '۱۲۳۴۵');
-    await tester.enterText(find.byKey(const Key('quick-customer-phone')), '09121112222');
     await scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
     await tester.tap(find.byKey(const Key('quick-customer-save')));
     await tester.pumpAndSettle();
     expect(find.text('نام باید شامل حروف باشد.'), findsOneWidget);
+
     await tester.enterText(find.byKey(const Key('quick-customer-name')), 'مشتری سریع تست');
-    await tester.enterText(find.byKey(const Key('quick-customer-budget')), '۵۰ میلیارد');
-    await tester.enterText(find.byKey(const Key('quick-customer-min-area')), '۱۵۰');
-    await tester.enterText(find.byKey(const Key('quick-customer-max-area')), '۱۰۰');
-    await tester.enterText(find.byKey(const Key('quick-customer-locations')), 'ونک');
-    await scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
-    await scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
-    await tester.tap(find.byKey(const Key('quick-customer-save')));
+    await tester.tap(find.byKey(const Key('quick-customer-property-type')));
     await tester.pumpAndSettle();
-    expect(find.text('حداقل متراژ نمی‌تواند از حداکثر متراژ بیشتر باشد.'), findsOneWidget);
-    await tester.enterText(find.byKey(const Key('quick-customer-max-area')), '۲۰۰');
-    await scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
+    await tester.tap(find.text('آپارتمان').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('quick-customer-budget')), '۵۰۰۰۰۰۰۰۰۰۰');
+    await tester.enterText(find.byKey(const Key('quick-customer-locations')), 'ونک');
+    await tester.enterText(find.byKey(const Key('quick-customer-notes')), 'یادداشت اولیه مشتری');
+    await tester.tap(find.byKey(const Key('quick-customer-stage')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('آماده خرید').last);
+    await tester.pumpAndSettle();
     await scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
     await tester.tap(find.byKey(const Key('quick-customer-save')));
-    // The form intentionally remains in a saving state while the owner chooses
-    // the post-save action in the dialog; pump one frame instead of settling
-    // while its progress indicator is animating.
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('ذخیره و تکمیل پروفایل'));
     await tester.pumpAndSettle();
 
+    final person = DemoRecords.instance.people.firstWhere((item) => item.name == 'مشتری سریع تست');
+    final profile = CustomerRecords.instance.profileFor(person.id);
+    expect(person.phone, isEmpty, reason: 'Customer phone is optional in the Canva initial form.');
+    expect(profile.needs, hasLength(1));
+    expect(profile.needs.single.deal, 'فروش');
+    expect(profile.needs.single.propertyType, 'مسکونی');
+    expect(profile.needs.single.documentType, 'مسکونی');
+    expect(profile.needs.single.budget, '۵۰٬۰۰۰٬۰۰۰٬۰۰۰');
+    expect(profile.stage, 'آماده خرید');
+    expect(CustomerRecords.instance.historyFor(person.id).any(
+      (item) => item.kind == 'یادداشت' && item.detail == 'یادداشت اولیه مشتری',
+    ), isTrue);
     expect(find.text('مشتری سریع تست'), findsOneWidget);
-    await tester.tap(find.text('اطلاعات مشتری'));
-    await tester.pumpAndSettle();
-    expect(find.text('۵۰ میلیارد'), findsOneWidget);
-    expect(find.text('۱۵۰ تا ۲۰۰ متر'), findsOneWidget);
-    expect(find.text('ونک'), findsWidgets);
   });
 
   testWidgets('quick customer creation stops on duplicate Iranian mobile and opens existing profile', (tester) async {
@@ -776,16 +682,19 @@ void main() {
     final countBefore = store.people.length;
 
     await pumpAppShell(tester);
-    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('ثبت مورد جدید'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('ثبت مشتری'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('quick-customer-name')), 'نام متفاوت');
     await tester.enterText(find.byKey(const Key('quick-customer-phone')), '۰۹۱۲۹۹۹۸۸۷۷');
+    await tester.tap(find.byKey(const Key('quick-customer-property-type')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('دفتر کار').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('quick-customer-budget')), '۵۰۰۰۰۰۰۰۰۰');
     await scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
     await tester.tap(find.byKey(const Key('quick-customer-save')));
-    // Duplicate review opens while the save indicator is active.
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('این شماره قبلاً ثبت شده است'), findsOneWidget);
