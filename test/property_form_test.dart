@@ -45,6 +45,12 @@ Future<void> _openNewPropertyForm(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _scrollTo(WidgetTester tester, Finder target) async {
+  final scrollable = find.byType(Scrollable).last;
+  await tester.dragUntilVisible(target, scrollable, const Offset(0, -260));
+  await tester.pumpAndSettle();
+}
+
 Future<void> _select(WidgetTester tester, String key, String value) async {
   await tester.tap(find.byKey(Key(key)));
   await tester.pumpAndSettle();
@@ -70,8 +76,11 @@ void main() {
     expect(find.byKey(const Key('property-form-scroll')), findsOneWidget);
     expect(find.byKey(const Key('property-wizard-next')), findsNothing);
     expect(find.byKey(const Key('property-owner-name')), findsOneWidget);
+    await _scrollTo(tester, find.byKey(const Key('property-address')));
     expect(find.byKey(const Key('property-address')), findsOneWidget);
+    await _scrollTo(tester, find.byKey(const Key('property-map-link')));
     expect(find.byKey(const Key('property-map-link')), findsOneWidget);
+    await _scrollTo(tester, find.byKey(const Key('property-size')));
     expect(find.byKey(const Key('property-size')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('property-type')));
@@ -84,7 +93,7 @@ void main() {
   testWidgets('empty property draft is rejected without creating a blank record', (tester) async {
     await _openNewPropertyForm(tester);
     final before = DemoRecords.instance.properties.length;
-    await tester.ensureVisible(find.byKey(const Key('property-save-draft')));
+    await _scrollTo(tester, find.byKey(const Key('property-save-draft')));
     await tester.tap(find.byKey(const Key('property-save-draft')));
     await tester.pumpAndSettle();
     expect(DemoRecords.instance.properties, hasLength(before));
@@ -94,12 +103,16 @@ void main() {
 
   testWidgets('sale and rent financial fields are mutually conditional', (tester) async {
     await _openNewPropertyForm(tester);
+    await _scrollTo(tester, find.byKey(const Key('property-sale-total')));
     expect(find.byKey(const Key('property-sale-total')), findsOneWidget);
+    await _scrollTo(tester, find.byKey(const Key('property-sale-per-meter')));
     expect(find.byKey(const Key('property-sale-per-meter')), findsOneWidget);
     expect(find.byKey(const Key('property-rent-deposit')), findsNothing);
 
     await _select(tester, 'property-deal', 'اجاره');
+    await _scrollTo(tester, find.byKey(const Key('property-rent-deposit')));
     expect(find.byKey(const Key('property-rent-deposit')), findsOneWidget);
+    await _scrollTo(tester, find.byKey(const Key('property-rent-monthly')));
     expect(find.byKey(const Key('property-rent-monthly')), findsOneWidget);
     expect(find.byKey(const Key('property-sale-total')), findsNothing);
     expect(find.byKey(const Key('property-sale-per-meter')), findsNothing);
@@ -119,7 +132,7 @@ void main() {
     await tester.tap(find.text('باز کردن فرم ملک'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('property-owner-name')), 'مالک پیش‌نویس');
-    await tester.ensureVisible(find.byKey(const Key('property-save-draft')));
+    await _scrollTo(tester, find.byKey(const Key('property-save-draft')));
     await tester.tap(find.byKey(const Key('property-save-draft')));
     await tester.pumpAndSettle();
 
