@@ -643,7 +643,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('مسکونی').last);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('quick-customer-budget')), '۵۰ میلیارد');
+    await tester.enterText(find.byKey(const Key('quick-customer-budget')), '۵۰۰۰۰۰۰۰۰۰۰');
     await tester.enterText(find.byKey(const Key('quick-customer-locations')), 'ونک');
     await tester.enterText(find.byKey(const Key('quick-customer-notes')), 'یادداشت اولیه مشتری');
     await tester.tap(find.byKey(const Key('quick-customer-stage')));
@@ -661,7 +661,7 @@ void main() {
     expect(profile.needs, hasLength(1));
     expect(profile.needs.single.deal, 'فروش');
     expect(profile.needs.single.propertyType, 'مسکونی');
-    expect(profile.needs.single.budget, '۵۰ میلیارد');
+    expect(profile.needs.single.budget, '۵۰۰۰۰۰۰۰۰۰۰');
     expect(profile.stage, 'آماده خرید');
     expect(CustomerRecords.instance.historyFor(person.id).any(
       (item) => item.kind == 'یادداشت' && item.detail == 'یادداشت اولیه مشتری',
@@ -689,7 +689,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('اداری').last);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('quick-customer-budget')), '۵ میلیارد');
+    await tester.enterText(find.byKey(const Key('quick-customer-budget')), '۵۰۰۰۰۰۰۰۰۰');
     await scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
     await tester.tap(find.byKey(const Key('quick-customer-save')));
     await tester.pump(const Duration(milliseconds: 100));
