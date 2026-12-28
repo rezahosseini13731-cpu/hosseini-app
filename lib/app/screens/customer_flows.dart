@@ -266,8 +266,6 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
 
   String _normalizeName(String value) => value.trim().replaceAll(RegExp(r'\s+'), ' ');
   String _normalizeDigits(String value) => ContactActions.normalizePhone(value);
-  String _normalizeNumber(String value) => normalizePersianDigits(value)
-      .replaceAll('٬', '').replaceAll(',', '').replaceAll('٫', '.').trim();
   List<TextInputFormatter> get _numericFormatters => [
     FilteringTextInputFormatter.allow(RegExp(r'[0-9۰-۹٠-٩٬,٫.]')),
     const PersianThousandsInputFormatter(),
@@ -326,15 +324,6 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
     if (!RegExp(r'^09[0-9]{9}$').hasMatch(normalized)) {
       return 'شماره باید موبایل ایرانی و با قالب 09xxxxxxxxx باشد.';
     }
-    return null;
-  }
-
-  String? _validateArea(String? value) {
-    if (value == null || value.trim().isEmpty) return null;
-    final normalized = _normalizeNumber(value);
-    if (!RegExp(r'^[0-9]+$').hasMatch(normalized)) return 'متراژ باید عدد صحیح باشد.';
-    final parsed = int.tryParse(normalized);
-    if (parsed == null || parsed <= 0) return 'متراژ باید عددی بزرگ‌تر از صفر باشد.';
     return null;
   }
 
