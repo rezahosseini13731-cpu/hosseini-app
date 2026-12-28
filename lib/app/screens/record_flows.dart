@@ -3675,7 +3675,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   Future<void> saveDraft() async {
     if (widget.existing != null || _savingDraft) return;
     final hasMeaningfulInput = [
-      type, deal, neighborhood.text, size.text, notes.text, ownerName.text, ownerPhone.text,
+      neighborhood.text, size.text, notes.text, ownerName.text, ownerPhone.text,
       guardName.text, guardPhone.text, address.text, mapLink.text, documentType.text,
       saleTotalPrice.text, salePricePerMeter.text,
       rentDeposit.text, rentMonthly.text, buildingAge.text, floor.text,
