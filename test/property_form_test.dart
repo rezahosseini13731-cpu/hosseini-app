@@ -45,9 +45,14 @@ Future<void> _openNewPropertyForm(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _scrollTo(WidgetTester tester, Finder target) async {
-  final scrollable = find.byType(Scrollable).last;
-  await tester.dragUntilVisible(target, scrollable, const Offset(0, -260));
+Future<void> _scrollTo(WidgetTester tester, Finder target, {Offset delta = const Offset(0, -260)}) async {
+  final scrollSurface = find.byKey(const Key('property-form-scroll'));
+  for (var attempt = 0; attempt < 30 && target.evaluate().isEmpty; attempt++) {
+    await tester.drag(scrollSurface, delta);
+    await tester.pumpAndSettle();
+  }
+  expect(target, findsOneWidget, reason: 'The property form should build the requested lazy field after scrolling.');
+  await tester.ensureVisible(target.first);
   await tester.pumpAndSettle();
 }
 
@@ -83,6 +88,7 @@ void main() {
     await _scrollTo(tester, find.byKey(const Key('property-size')));
     expect(find.byKey(const Key('property-size')), findsOneWidget);
 
+    await _scrollTo(tester, find.byKey(const Key('property-type')), delta: const Offset(0, 900));
     await tester.tap(find.byKey(const Key('property-type')));
     await tester.pumpAndSettle();
     for (final category in ['اداری', 'مسکونی', 'تجاری', 'مستغلات', 'ویلایی', 'زمین', 'کلنگی']) {
