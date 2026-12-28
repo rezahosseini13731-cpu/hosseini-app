@@ -1759,7 +1759,8 @@ class PropertyDetailScreen extends StatelessWidget {
       final matches = DemoRecords.instance.properties.where((p) => p.id == id);
       if (matches.isEmpty) return const Scaffold(body: Center(child: Text('پرونده پیدا نشد.')));
       final p = matches.first;
-      final ownerContact = p.ownerPersonId == null ? null : DemoRecords.instance.people.where((person) => person.id == p.ownerPersonId).firstOrNull;
+      final ownerMatches = p.ownerPersonId == null ? <PersonRecord>[] : DemoRecords.instance.people.where((person) => person.id == p.ownerPersonId).toList();
+      final ownerContact = ownerMatches.isEmpty ? null : ownerMatches.first;
       final adjacentPropertyIds = propertyIds ?? DemoRecords.instance.properties
           .map((item) => item.id).toList(growable: false);
       final propertyPhotos = DemoRecords.instance.mediaFor(p.id);
