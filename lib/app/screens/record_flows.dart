@@ -3216,7 +3216,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   @override
   void dispose() {
     _neighborhoodFocus.dispose();
-    for (final c in [neighborhood, size, price, saleTotalPrice, salePricePerMeter, rentDeposit, rentMonthly, notes, buildingAge, floor, unitCount,
+    for (final c in [neighborhood, ownerName, ownerPhone, guardName, guardPhone, address, mapLink, documentType, size, price, saleTotalPrice, salePricePerMeter, rentDeposit, rentMonthly, notes, buildingAge, floor, unitCount,
       bedrooms, parking, elevator, storage, ceilingHeight, usableCeilingHeight, landArea,
       buildingArea, frontage, doorwayWidth, landLength, landWidth, floorCount, yardArea,
       usage, goodwill, rentalIncome, viewingSchedule, viewingNotes, ...ownerShares.values]) {
