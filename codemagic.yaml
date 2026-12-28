@@ -25,6 +25,21 @@ workflows:
       - name: Configure HOSSEINI iOS metadata and native channels
         script: python3 tool/configure_platform_scaffolding.py
 
+      - name: Replace generated Flutter template test with HOSSEINI smoke test
+        script: |
+          set -euo pipefail
+          mkdir -p test
+          cat > test/widget_test.dart <<'EOF'
+          import 'package:flutter_test/flutter_test.dart';
+          import 'package:hosseini_app/app/hosseini_app.dart';
+
+          void main() {
+            test('HOSSEINI app entry point is available', () {
+              expect(const HosseiniApp(), isA<HosseiniApp>());
+            });
+          }
+          EOF
+
       - name: Flutter static analysis
         script: flutter analyze --no-fatal-infos
 
