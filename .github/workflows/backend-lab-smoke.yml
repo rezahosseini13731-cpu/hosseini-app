@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - test/codespaces-backend-lab
+  pull_request:
+    branches:
+      - test/codespaces-backend-lab
   workflow_dispatch:
 
 permissions:
