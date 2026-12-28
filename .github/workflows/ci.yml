@@ -121,18 +121,18 @@ jobs:
           EOF
 
       - name: Build approved HOSSEINI Android debug APK
-        if: github.event_name == 'pull_request' && github.head_ref == 'feat/canva-initial-property-intake'
+        if: github.event_name == 'pull_request' && (github.head_ref == 'feat/canva-initial-property-intake' || github.head_ref == 'test/flutter-backend-health-diagnostic')
         env:
           HOSSEINI_AI_TEST_API_URL: ""
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"
-          flutter build apk --debug --dart-define="HOSSEINI_AI_TEST_API_URL=$HOSSEINI_AI_TEST_API_URL"
+          flutter build apk --debug --dart-define="HOSSEINI_AI_TEST_API_URL=$HOSSEINI_AI_TEST_API_URL" --dart-define="HOSSEINI_BACKEND_LAB_URL="
 
       - name: Upload HOSSEINI Android debug APK
-        if: github.event_name == 'pull_request' && github.head_ref == 'feat/canva-initial-property-intake'
+        if: github.event_name == 'pull_request' && (github.head_ref == 'feat/canva-initial-property-intake' || github.head_ref == 'test/flutter-backend-health-diagnostic')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: hosseini-canva-feature-debug-apk
+          name: hosseini-backend-health-diagnostic-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 7
