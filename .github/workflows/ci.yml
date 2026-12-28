@@ -88,7 +88,7 @@ jobs:
       - name: Run regression tests
         run: flutter test
       - name: Configure Google Maven Central mirror for approved feature APK
-        if: github.event_name == 'pull_request' && github.head_ref == 'feat/canva-initial-property-intake'
+        if: github.event_name == 'pull_request' && (github.head_ref == 'feat/canva-initial-property-intake' || github.head_ref == 'test/flutter-backend-health-diagnostic')
         run: |
           mkdir -p "$HOME/.gradle/init.d"
           cat > "$HOME/.gradle/init.d/maven-central-mirror.gradle" <<'EOF'
