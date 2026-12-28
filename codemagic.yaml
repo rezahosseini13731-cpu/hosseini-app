@@ -1,0 +1,47 @@
+# HOSSEINI iOS validation only.
+# No automatic triggers: start this workflow manually from Codemagic.
+# This produces an unsigned Simulator .app; it cannot be installed on a physical iPhone.
+workflows:
+  hosseini-ios-simulator:
+    name: HOSSEINI iOS Simulator validation (unsigned)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      flutter: 3.50.2
+      xcode: 27.2
+      cocoapods: default
+    scripts:
+      - name: Verify the committed dependency lockfile
+        script: |
+          test -s pubspec.lock
+          flutter pub get --enforce-lockfile
+
+      - name: Test native platform configuration
+        script: python3 -m unittest discover -s tool/tests -p 'test_*.py'
+
+      - name: Generate the iOS native project
+        script: flutter create --platforms=ios --project-name hosseini_app .
+
+      - name: Configure HOSSEINI iOS metadata and native channels
+        script: python3 tool/configure_platform_scaffolding.py
+
+      - name: Flutter static analysis
+        script: flutter analyze --no-fatal-infos
+
+      - name: Flutter regression tests
+        script: flutter test
+
+      - name: Build unsigned iOS Simulator app
+        script: flutter build ios --simulator --debug --no-codesign
+
+      - name: Package the simulator artifact
+        script: |
+          set -euo pipefail
+          APP_PATH="$(find build/ios/iphonesimulator -maxdepth 1 -name '*.app' -print -quit)"
+          test -n "$APP_PATH"
+          mkdir -p out
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" out/HOSSEINI-iOS-Simulator.zip
+
+    artifacts:
+      - out/HOSSEINI-iOS-Simulator.zip
+      - /tmp/xcodebuild_logs/*.log
