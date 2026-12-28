@@ -616,6 +616,8 @@ class DemoRecords extends ChangeNotifier {
     if (previous.title != value.title || previous.type != value.type ||
         previous.neighborhood != value.neighborhood || previous.size != value.size ||
         previous.status != value.status || previous.notes != value.notes ||
+        previous.address != value.address || previous.mapLink != value.mapLink ||
+        previous.documentType != value.documentType || previous.ownerPersonId != value.ownerPersonId ||
         previous.details != value.details) {
       _recordActivity(value.id, 'مشخصات ملک ویرایش شد',
         '${previous.title} · ${previous.neighborhood} ← ${value.title} · ${value.neighborhood}');
@@ -818,7 +820,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
         .map((person) => '${person.name} ${person.phone}').join(' ')).join(' ');
     final d = p.details;
     return [
-      p.title, p.neighborhood, p.type, p.size, p.status, p.notes, offerText, ownerText,
+      p.title, p.neighborhood, p.type, p.size, p.status, p.notes, p.address, p.mapLink, p.documentType, offerText, ownerText,
       p.verificationStatus, d.buildingAge, d.floor, d.unitCount, d.bedrooms,
       d.parking, d.elevator, d.storage, d.ceilingHeight, d.usableCeilingHeight,
       d.landArea, d.buildingArea, d.frontage, d.doorwayWidth, d.landLength,
@@ -1757,6 +1759,7 @@ class PropertyDetailScreen extends StatelessWidget {
       final matches = DemoRecords.instance.properties.where((p) => p.id == id);
       if (matches.isEmpty) return const Scaffold(body: Center(child: Text('پرونده پیدا نشد.')));
       final p = matches.first;
+      final ownerContact = p.ownerPersonId == null ? null : DemoRecords.instance.people.where((person) => person.id == p.ownerPersonId).firstOrNull;
       final adjacentPropertyIds = propertyIds ?? DemoRecords.instance.properties
           .map((item) => item.id).toList(growable: false);
       final propertyPhotos = DemoRecords.instance.mediaFor(p.id);
@@ -1909,7 +1912,13 @@ class PropertyDetailScreen extends StatelessWidget {
            SizedBox(height: 14),
           _PropertyValiditySection(propertyId: p.id),
            SizedBox(height: 12),
-          _InfoCard(items: [('متراژ اصلی', '${p.size} متر'), ('وضعیت ملک', p.status)]),
+          _InfoCard(items: [
+            ('متراژ اصلی', '${p.size} متر'), ('وضعیت ملک', p.status),
+            if (p.address.isNotEmpty) ('آدرس دقیق', p.address),
+            if (p.documentType.isNotEmpty) ('نوع سند', p.documentType),
+            if (p.mapLink.isNotEmpty) ('لینک نقشه', p.mapLink),
+            if (ownerContact != null) ('مالک و تماس', '${ownerContact.name} · ${ownerContact.phone}'),
+          ]),
            SizedBox(height: 12),
           _OwnershipSection(propertyId: p.id),
           if (DemoRecords.instance.offersFor(p.id).isNotEmpty) ...[
