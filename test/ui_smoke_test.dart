@@ -633,7 +633,7 @@ void main() {
 
     await tester.enterText(find.byKey(const Key('quick-customer-name')), '۱۲۳۴۵');
     await tester.enterText(find.byKey(const Key('quick-customer-phone')), '09121112222');
-    await _scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
+    await scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
     await tester.tap(find.byKey(const Key('quick-customer-save')));
     await tester.pumpAndSettle();
     expect(find.text('نام باید شامل حروف باشد.'), findsOneWidget);
@@ -650,7 +650,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('آماده خرید').last);
     await tester.pumpAndSettle();
-    await _scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
+    await scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
     await tester.tap(find.byKey(const Key('quick-customer-save')));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('ذخیره و تکمیل پروفایل'));
@@ -690,7 +690,7 @@ void main() {
     await tester.tap(find.text('اداری').last);
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('quick-customer-budget')), '۵ میلیارد');
-    await _scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
+    await scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
     await tester.tap(find.byKey(const Key('quick-customer-save')));
     await tester.pump(const Duration(milliseconds: 100));
 
