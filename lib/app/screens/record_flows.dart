@@ -3607,6 +3607,22 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     return values;
   }
 
+  Future<void> _confirmInitialClose() async {
+    final choice = await showDialog<String>(context: context, builder: (dialogContext) => AlertDialog(
+      title: const Text('بستن فرم ثبت ملک؟'),
+      content: const Text('اطلاعات واردشده را چه کار کنیم؟'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialogContext, 'continue'), child: const Text('ادامه ویرایش')),
+        TextButton(onPressed: () => Navigator.pop(dialogContext, 'save'), child: const Text('ذخیره به‌عنوان پیش‌نویس')),
+        TextButton(onPressed: () => Navigator.pop(dialogContext, 'discard'), child: const Text('دور ریختن اطلاعات')),
+      ],
+    ));
+    if (!mounted || choice == null || choice == 'continue') return;
+    if (choice == 'save') { await saveDraft(); return; }
+    await _draftStorage.delete(key: _draftStorageKey);
+    if (mounted) Navigator.pop(context);
+  }
+
   Future<void> _restoreEncryptedDraft() async {
     try {
       final raw = await _draftStorage.read(key: _draftStorageKey);
@@ -3769,9 +3785,123 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     Navigator.pop(context);
   }
 
+  Widget _buildInitialForm() {
+    final isSale = deal == 'فروش';
+    final showDocumentType = type == 'اداری' || type == 'مسکونی';
+    Widget section(String title) => Padding(
+      padding: const EdgeInsets.only(top: 18, bottom: 8),
+      child: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+    );
+    return Form(key: formKey, child: ListView(
+      key: const Key('property-form-scroll'),
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 30),
+      children: [
+        _choice('نوع معامله', deal, const ['فروش','اجاره'],
+          (v) => setState(() => deal = v ?? ''), key: const Key('property-deal'), required: true),
+        const SizedBox(height: 12),
+        _choice('نوع ملک', type, propertyTypes,
+          (v) => setState(() => type = v ?? ''), key: const Key('property-type'), required: true),
+        section('اطلاعات مالک'),
+        _field(ownerName, 'نام مالک', key: const Key('property-owner-name')),
+        _field(ownerPhone, 'شماره تماس مالک', key: const Key('property-owner-phone'), keyboardType: TextInputType.phone),
+        section('موقعیت ملک'),
+        _neighborhoodField(),
+        _field(address, 'آدرس دقیق', key: const Key('property-address')),
+        _field(mapLink, 'لوکیشن یا لینک نقشه', key: const Key('property-map-link'), keyboardType: TextInputType.url),
+        if (showDocumentType) ...[
+          section('نوع سند'),
+          _choice('نوع سند', documentType.text, const ['اداری','مسکونی'],
+            (v) { setState(() => documentType.text = v ?? ''); },
+            key: const Key('property-document-type')),
+        ],
+        section('اطلاعات نگهبان یا سرایدار'),
+        _field(guardName, 'نام نگهبان یا سرایدار', key: const Key('property-guard-name')),
+        _field(guardPhone, 'شماره تماس نگهبان یا سرایدار', key: const Key('property-guard-phone'), keyboardType: TextInputType.phone),
+        section('متراژ و شرایط مالی'),
+        _field(size, 'متراژ (مترمربع)', key: const Key('property-size'), keyboardType: TextInputType.number, validator: positiveNumber),
+        if (isSale) ...[
+          _field(saleTotalPrice, 'قیمت کل (تومان)', key: const Key('property-sale-total'), keyboardType: TextInputType.number,
+            validator: positiveNumber, onChanged: (_) {
+              if (_manualPricePerMeter) return;
+              final area = double.tryParse(_normalizeDigits(size.text).replaceAll(',', ''));
+              final total = double.tryParse(_normalizeDigits(saleTotalPrice.text).replaceAll(',', ''));
+              if (area != null && area > 0 && total != null) {
+                salePricePerMeter.text = (total / area).round().toString();
+              }
+            }),
+          _field(salePricePerMeter, 'قیمت هر متر (تومان)', key: const Key('property-sale-per-meter'), keyboardType: TextInputType.number,
+            validator: positiveNumber, onChanged: (_) => _manualPricePerMeter = true),
+        ] else ...[
+          _field(rentDeposit, 'ودیعه (تومان)', key: const Key('property-rent-deposit'), keyboardType: TextInputType.number, validator: nonNegativeNumber),
+          _field(rentMonthly, 'اجاره ماهانه (تومان)', key: const Key('property-rent-monthly'), keyboardType: TextInputType.number, validator: positiveNumber),
+        ],
+        section('یادداشت'),
+        TextFormField(controller: notes, key: const Key('property-notes'), minLines: 2, maxLines: 4,
+          decoration: const InputDecoration(labelText: 'یادداشت (اختیاری)', alignLabelWithHint: true)),
+        const SizedBox(height: 22),
+        FilledButton.icon(key: const Key('property-save'), onPressed: _savingDraft ? null : _saveInitialProperty,
+          icon: const Icon(Icons.check_rounded), label: const Text('ثبت ملک')),
+        OutlinedButton.icon(key: const Key('property-save-draft'), onPressed: _savingDraft ? null : saveDraft,
+          icon: const Icon(Icons.save_outlined), label: Text(_savingDraft ? 'در حال ذخیره…' : 'ذخیره به‌عنوان پیش‌نویس')),
+      ],
+    ));
+  }
+
+  Future<void> _saveInitialProperty() async {
+    if (type.isEmpty || deal.isEmpty || neighborhood.text.trim().isEmpty ||
+        positiveNumber(size.text) != null || size.text.trim().isEmpty ||
+        ownerName.text.trim().isEmpty || ownerPhone.text.trim().isEmpty ||
+        address.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('نوع معامله، نوع ملک، مالک، محله، آدرس و متراژ معتبر الزامی هستند.')));
+      return;
+    }
+    final validFinancial = deal == 'فروش'
+      ? positiveNumber(saleTotalPrice.text) == null && positiveNumber(salePricePerMeter.text) == null
+      : nonNegativeNumber(rentDeposit.text) == null && positiveNumber(rentMonthly.text) == null;
+    if (!validFinancial || (guardPhone.text.trim().isNotEmpty && !ContactActions.canUsePhone(guardPhone.text))) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('اطلاعات مالی یا شماره تماس سرایدار معتبر نیست.')));
+      return;
+    }
+    final ownerId = DemoRecords.instance.addPerson(PersonRecord(
+      id: 0, name: ownerName.text.trim(), phone: ownerPhone.text.trim(),
+      roles: const {'مالک'}, areas: neighborhood.text.trim()));
+    final guardPhoneValue = guardPhone.text.trim();
+    int? newGuardId;
+    if (guardName.text.trim().isNotEmpty || guardPhoneValue.isNotEmpty) {
+      if (guardName.text.trim().isEmpty || guardPhoneValue.isEmpty || !ContactActions.canUsePhone(guardPhoneValue)) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('برای ثبت نگهبان، نام و شماره تماس معتبر هر دو لازم است.')));
+        return;
+      }
+      newGuardId = DemoRecords.instance.addPerson(PersonRecord(
+        id: 0, name: guardName.text.trim(), phone: guardPhoneValue,
+        roles: const {'نگهبان/سرایدار'}, areas: neighborhood.text.trim()));
+    }
+    final terms = deal == 'فروش'
+      ? 'قیمت کل: ${formatPersianNumber(saleTotalPrice.text)} تومان · قیمت هر متر: ${formatPersianNumber(salePricePerMeter.text)} تومان'
+      : 'ودیعه: ${formatPersianNumber(rentDeposit.text)} تومان · اجاره ماهانه: ${formatPersianNumber(rentMonthly.text)} تومان';
+    final record = PropertyRecord(id: 0, title: _displayTitle, type: type,
+      neighborhood: neighborhood.text.trim(), size: size.text.trim(), status: 'فعال',
+      notes: notes.text.trim(), address: address.text.trim(), mapLink: mapLink.text.trim(),
+      documentType: documentType.text.trim(), ownerPersonId: ownerId);
+    DemoRecords.instance.addProperty(record, deal: deal, price: terms);
+    final propertyId = DemoRecords.instance.properties.first.id;
+    if (newGuardId != null) DemoRecords.instance.setPropertyGuard(propertyId, newGuardId, roleLabel: 'نگهبان');
+    await _draftStorage.delete(key: _draftStorageKey);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ملک ثبت شد.')));
+    Navigator.pop(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     const labels = ['دسته‌بندی', 'موقعیت', 'مشخصات', 'مالی', 'مالک و بازدید', 'رسانه و بازبینی'];
+    if (widget.existing == null) {
+      return Scaffold(
+        appBar: AppBar(leading: IconButton(tooltip: 'بستن', onPressed: _confirmInitialClose, icon: const Icon(Icons.close_rounded)), title: const Text('ثبت ملک جدید')),
+        body: _buildInitialForm(),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
