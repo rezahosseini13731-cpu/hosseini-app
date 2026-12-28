@@ -280,12 +280,12 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
     return null;
   }
 
-  String? _validateMoney(String? value, {bool required = false}) {
+  String? _validateMoney(String? value, {bool required = false, bool allowZero = false}) {
     final raw = (value ?? '').trim();
     if (raw.isEmpty) return required ? 'این فیلد الزامی است.' : null;
     final normalized = normalizePersianDigits(raw).replaceAll('٬', '').replaceAll(',', '').replaceAll('٫', '.');
     final amount = num.tryParse(normalized);
-    if (amount == null || amount < 0) return 'مبلغ معتبر وارد کن.';
+    if (amount == null || amount < 0 || (!allowZero && amount == 0)) return 'مبلغ معتبر وارد کن.';
     return null;
   }
 
@@ -529,7 +529,7 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
             else ...[
               TextFormField(key: const Key('quick-customer-deposit'), controller: deposit,
                 keyboardType: TextInputType.number, inputFormatters: _numericFormatters,
-                validator: (v) => _validateMoney(v, required: true),
+                validator: (v) => _validateMoney(v, required: true, allowZero: true),
                 decoration: const InputDecoration(labelText: 'ودیعه (تومان) *')),
               TextFormField(key: const Key('quick-customer-monthly-rent'), controller: monthlyRent,
                 keyboardType: TextInputType.number, inputFormatters: _numericFormatters,
