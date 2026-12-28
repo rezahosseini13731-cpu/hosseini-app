@@ -634,7 +634,6 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byKey(const Key('quick-customer-name')), '۱۲۳۴۵');
-    await tester.enterText(find.byKey(const Key('quick-customer-phone')), '09121112222');
     await scrollFormTo(tester, find.byKey(const Key('quick-customer-save')));
     await tester.tap(find.byKey(const Key('quick-customer-save')));
     await tester.pumpAndSettle();
@@ -660,6 +659,7 @@ void main() {
 
     final person = DemoRecords.instance.people.firstWhere((item) => item.name == 'مشتری سریع تست');
     final profile = CustomerRecords.instance.profileFor(person.id);
+    expect(person.phone, isEmpty, reason: 'Customer phone is optional in the Canva initial form.');
     expect(profile.needs, hasLength(1));
     expect(profile.needs.single.deal, 'فروش');
     expect(profile.needs.single.propertyType, 'مسکونی');
