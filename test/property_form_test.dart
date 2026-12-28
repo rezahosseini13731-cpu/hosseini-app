@@ -115,6 +115,7 @@ void main() {
     expect(find.byKey(const Key('property-sale-per-meter')), findsOneWidget);
     expect(find.byKey(const Key('property-rent-deposit')), findsNothing);
 
+    await _scrollTo(tester, find.byKey(const Key('property-deal')), delta: const Offset(0, 900));
     await _select(tester, 'property-deal', 'اجاره');
     await _scrollTo(tester, find.byKey(const Key('property-rent-deposit')));
     expect(find.byKey(const Key('property-rent-deposit')), findsOneWidget);
