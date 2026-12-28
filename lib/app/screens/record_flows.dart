@@ -2924,6 +2924,8 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   static const _draftStorage = FlutterSecureStorage();
   static const _draftStorageKey = 'hosseini.property.initial_draft.v1';
   bool _savingDraft = false;
+  bool _draftLoading = false;
+  bool _allowInitialClose = false;
   bool _manualPricePerMeter = false;
   int step = 0;
   Set<int> ownerIds = {};
@@ -3023,7 +3025,10 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.existing == null && widget.draft == null) _restoreEncryptedDraft();
+    if (widget.existing == null && widget.draft == null) {
+      _draftLoading = true;
+      _restoreEncryptedDraft();
+    }
     final savedOwners = widget.draft?.values['ownerIds'];
     if (savedOwners != null) {
       ownerIds = savedOwners.split(',').where((v) => v.isNotEmpty).map(int.parse).toSet();
@@ -3622,7 +3627,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     if (!mounted || choice == null || choice == 'continue') return;
     if (choice == 'save') { await saveDraft(); return; }
     await _draftStorage.delete(key: _draftStorageKey);
-    if (mounted) Navigator.pop(context);
+    if (mounted) { _allowInitialClose = true; Navigator.pop(context); }
   }
 
   Future<void> _restoreEncryptedDraft() async {
@@ -3649,10 +3654,12 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
         rentMonthly.text = values['rentMonthly'] ?? '';
         type = values['type'] ?? type;
         deal = values['deal'] ?? deal;
+        guardRole = values['guardRole'] ?? guardRole;
+        _manualPricePerMeter = values['manualPricePerMeter'] == 'true';
       });
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('بازیابی پیش‌نویس امن انجام نشد.')));
-    }
+    } finally { if (mounted) setState(() => _draftLoading = false); }
   }
 
   Future<void> saveDraft() async {
@@ -3681,7 +3688,8 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       final values = _draftValues();
       values.addAll({'ownerName': ownerName.text, 'ownerPhone': ownerPhone.text,
         'guardName': guardName.text, 'guardPhone': guardPhone.text, 'address': address.text,
-        'mapLink': mapLink.text, 'documentType': documentType.text});
+        'mapLink': mapLink.text, 'documentType': documentType.text,
+        'guardRole': guardRole, 'manualPricePerMeter': _manualPricePerMeter.toString()});
       await _draftStorage.write(key: _draftStorageKey, value: jsonEncode({'values': values, 'updatedAt': DateTime.now().toUtc().toIso8601String()}));
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('پیش‌نویس به‌صورت رمزگذاری‌شده ذخیره شد.')));
@@ -3795,6 +3803,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       padding: const EdgeInsets.only(top: 18, bottom: 8),
       child: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
     );
+    if (_draftLoading) return const Center(child: CircularProgressIndicator());
     return Form(key: formKey, child: ListView(
       key: const Key('property-form-scroll'),
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 30),
@@ -3818,6 +3827,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
             key: const Key('property-document-type')),
         ],
         section('اطلاعات نگهبان یا سرایدار'),
+        _choice('نوع ارتباط', guardRole, const ['نگهبان','سرایدار'], (v) => setState(() => guardRole = v ?? guardRole), key: const Key('property-guard-role')),
         _field(guardName, 'نام نگهبان یا سرایدار', key: const Key('property-guard-name')),
         _field(guardPhone, 'شماره تماس نگهبان یا سرایدار', key: const Key('property-guard-phone'), keyboardType: TextInputType.phone),
         section('متراژ و شرایط مالی'),
@@ -3900,10 +3910,13 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       documentType: documentType.text.trim(), ownerPersonId: ownerId);
     DemoRecords.instance.addProperty(record, deal: deal, price: terms);
     final propertyId = DemoRecords.instance.properties.first.id;
-    if (newGuardId != null) DemoRecords.instance.setPropertyGuard(propertyId, newGuardId, roleLabel: 'نگهبان');
+    if (newGuardId != null) DemoRecords.instance.setPropertyGuard(propertyId, newGuardId, roleLabel: guardRole);
+    await _draftStorage.delete(key: _draftStorageKey);
+    if (!mounted) return;
     await _draftStorage.delete(key: _draftStorageKey);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ملک ثبت شد.')));
+    _allowInitialClose = true;
     Navigator.pop(context);
   }
 
@@ -3911,9 +3924,12 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   Widget build(BuildContext context) {
     const labels = ['دسته‌بندی', 'موقعیت', 'مشخصات', 'مالی', 'مالک و بازدید', 'رسانه و بازبینی'];
     if (widget.existing == null) {
-      return Scaffold(
-        appBar: AppBar(leading: IconButton(tooltip: 'بستن', onPressed: _confirmInitialClose, icon: const Icon(Icons.close_rounded)), title: const Text('ثبت ملک جدید')),
-        body: _buildInitialForm(),
+      return WillPopScope(
+        onWillPop: () async { if (_allowInitialClose) return true; await _confirmInitialClose(); return false; },
+        child: Scaffold(
+          appBar: AppBar(leading: IconButton(tooltip: 'بستن', onPressed: _confirmInitialClose, icon: const Icon(Icons.close_rounded)), title: const Text('ثبت ملک جدید')),
+          body: _buildInitialForm(),
+        ),
       );
     }
     return Scaffold(
