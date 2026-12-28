@@ -216,7 +216,7 @@ class CustomerRecords extends ChangeNotifier {
 
 class QuickCustomerFormScreen extends StatefulWidget {
   const QuickCustomerFormScreen({super.key, required this.onSaved, required this.onOpenExisting});
-  final void Function(int personId, bool completeProfile) onSaved;
+  final void Function(int personId, bool completeProfile, DateTime? contactAt) onSaved;
   final void Function(int personId) onOpenExisting;
   @override State<QuickCustomerFormScreen> createState() => _QuickCustomerFormScreenState();
 }
@@ -226,10 +226,14 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
   final name = TextEditingController();
   final phone = TextEditingController();
   final budget = TextEditingController();
-  final minArea = TextEditingController();
-  final maxArea = TextEditingController();
+  final deposit = TextEditingController();
+  final monthlyRent = TextEditingController();
   final locations = TextEditingController();
-  final occupation = TextEditingController();
+  final notes = TextEditingController();
+  String deal = 'فروش';
+  String? propertyType;
+  String stage = 'مشتری جدید';
+  DateTime? contactAt;
   bool saving = false;
 
   @override
@@ -239,15 +243,19 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
     name.text = draft['name'] ?? '';
     phone.text = draft['phone'] ?? '';
     budget.text = draft['budget'] ?? '';
-    minArea.text = draft['minArea'] ?? '';
-    maxArea.text = draft['maxArea'] ?? '';
+    deposit.text = draft['deposit'] ?? '';
+    monthlyRent.text = draft['monthlyRent'] ?? '';
     locations.text = draft['locations'] ?? '';
-    occupation.text = draft['occupation'] ?? '';
+    notes.text = draft['notes'] ?? '';
+    deal = draft['deal'] ?? deal;
+    propertyType = draft['propertyType'];
+    stage = draft['stage'] ?? stage;
+    contactAt = DateTime.tryParse(draft['contactAt'] ?? '');
   }
 
   @override
   void dispose() {
-    for (final controller in [name, phone, budget, minArea, maxArea, locations, occupation]) {
+    for (final controller in [name, phone, budget, deposit, monthlyRent, locations, notes]) {
       controller.dispose();
     }
     super.dispose();
@@ -268,6 +276,46 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
     if (RegExp(r'^[0-9۰-۹٠-٩]+$').hasMatch(normalized)) return 'نام باید شامل حروف باشد.';
     return null;
   }
+
+  String? _validateMoney(String? value, {bool required = false}) {
+    final raw = (value ?? '').trim();
+    if (raw.isEmpty) return required ? 'این فیلد الزامی است.' : null;
+    final normalized = normalizePersianDigits(raw).replaceAll('٬', '').replaceAll(',', '').replaceAll('٫', '.');
+    final amount = num.tryParse(normalized);
+    if (amount == null || amount < 0) return 'مبلغ معتبر وارد کن.';
+    return null;
+  }
+
+  Future<DateTime?> _pickContactAt() async {
+    final now = tehranBusinessDateTime();
+    final date = await showDatePicker(
+      context: context,
+      initialDate: DateTime(now.year, now.month, now.day),
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: DateTime(now.year + 5),
+      helpText: 'انتخاب زمان تماس یا مراجعه',
+    );
+    if (date == null || !mounted) return null;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: now.hour, minute: now.minute),
+      helpText: 'انتخاب ساعت',
+    );
+    if (time == null) return null;
+    final utc = DateTime.utc(date.year, date.month, date.day, time.hour, time.minute)
+        .subtract(const Duration(hours: 3, minutes: 30));
+    if (!utc.isAfter(DateTime.now().toUtc())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('زمان تماس باید در آینده باشد.')),
+      );
+      return null;
+    }
+    return utc;
+  }
+
+  String _financialSummary() => deal == 'فروش'
+      ? budget.text.trim()
+      : 'ودیعه: ' + deposit.text.trim() + ' تومان · اجاره ماهانه: ' + monthlyRent.text.trim() + ' تومان';
 
   String? _validateMobile(String? value) {
     final normalized = _normalizeDigits(value ?? '');
@@ -307,8 +355,10 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
   void _closeAndKeepDraft() {
     CustomerRecords.instance.saveQuickCustomerDraft({
       'name': name.text, 'phone': phone.text, 'budget': budget.text,
-      'minArea': minArea.text, 'maxArea': maxArea.text,
-      'locations': locations.text, 'occupation': occupation.text,
+      'deposit': deposit.text, 'monthlyRent': monthlyRent.text,
+      'locations': locations.text, 'notes': notes.text, 'deal': deal,
+      'propertyType': propertyType ?? '', 'stage': stage,
+      'contactAt': contactAt?.toIso8601String() ?? '',
     });
     Navigator.pop(context);
   }
@@ -342,12 +392,14 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
 
   Future<void> _save() async {
     if (saving || !formKey.currentState!.validate()) return;
-    final min = minArea.text.trim().isEmpty ? null : int.tryParse(_normalizeNumber(minArea.text));
-    final max = maxArea.text.trim().isEmpty ? null : int.tryParse(_normalizeNumber(maxArea.text));
-    if (min != null && max != null && min > max) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('حداقل متراژ نمی‌تواند از حداکثر متراژ بیشتر باشد.')),
-      );
+    if (propertyType == null || propertyType!.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('نوع ملک را انتخاب کن.')));
+      return;
+    }
+    if ((deal == 'فروش' && _validateMoney(budget.text, required: true) != null) ||
+        (deal == 'اجاره' && (_validateMoney(deposit.text, required: true) != null ||
+          _validateMoney(monthlyRent.text, required: true) != null))) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('اطلاعات مالی درخواست مشتری کامل و معتبر نیست.')));
       return;
     }
     setState(() => saving = true);
@@ -366,14 +418,22 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
         roles: const {'مشتری'},
         areas: locations.text.trim(),
       ));
+      CustomerRecords.instance.addNeed(
+        personId,
+        deal: deal,
+        propertyType: propertyType!,
+        areas: locations.text.trim(),
+        budget: _financialSummary(),
+      );
       CustomerRecords.instance.updateQuickDetails(
         personId,
-        budget: budget.text,
-        minArea: minArea.text,
-        maxArea: maxArea.text,
+        budget: _financialSummary(),
         preferredLocations: locations.text,
-        occupation: occupation.text,
       );
+      CustomerRecords.instance.updateStage(personId, stage);
+      if (notes.text.trim().isNotEmpty) {
+        CustomerRecords.instance.logInteraction(personId, kind: 'یادداشت', detail: notes.text.trim());
+      }
       CustomerRecords.instance.clearQuickCustomerDraft();
       final completeProfile = await showDialog<bool>(
         context: context,
@@ -390,7 +450,7 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
       );
       if (!mounted || completeProfile == null) return;
       Navigator.pop(context);
-      widget.onSaved(personId, completeProfile);
+      widget.onSaved(personId, completeProfile, contactAt);
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('ثبت مشتری انجام نشد: $error')),
@@ -441,27 +501,65 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
               decoration:  InputDecoration(labelText: 'شماره موبایل ایرانی *'),
             ),
              SizedBox(height: 18),
-             Text('اطلاعات تکمیلی اختیاری', style: TextStyle(fontWeight: FontWeight.w800)),
-            TextFormField(key:  Key('quick-customer-budget'), controller: budget,
-              inputFormatters:  [PersianThousandsInputFormatter()],
-              decoration:  InputDecoration(labelText: 'بودجه یا توان مالی')),
-            Row(children: [
-              Expanded(child: TextFormField(
-                key:  Key('quick-customer-min-area'), controller: minArea,
-                keyboardType: TextInputType.number, inputFormatters: _numericFormatters, validator: _validateArea,
-                decoration:  InputDecoration(labelText: 'حداقل متراژ'),
-              )),
-               SizedBox(width: 8),
-              Expanded(child: TextFormField(
-                key:  Key('quick-customer-max-area'), controller: maxArea,
-                keyboardType: TextInputType.number, inputFormatters: _numericFormatters, validator: _validateArea,
-                decoration:  InputDecoration(labelText: 'حداکثر متراژ'),
-              )),
-            ]),
-            TextFormField(key:  Key('quick-customer-locations'), controller: locations,
-              decoration:  InputDecoration(labelText: 'محدوده یا محله‌های ترجیحی')),
-            TextFormField(key:  Key('quick-customer-occupation'), controller: occupation,
-              decoration:  InputDecoration(labelText: 'شرکت یا شغل')),
+             Text('درخواست اولیه', style: TextStyle(fontWeight: FontWeight.w800)),
+            DropdownButtonFormField<String>(
+              key: const Key('quick-customer-deal'),
+              initialValue: deal == 'فروش' ? 'خرید' : 'اجاره',
+              decoration: const InputDecoration(labelText: 'نیاز مشتری'),
+              items: const ['خرید', 'اجاره'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+              onChanged: (v) => setState(() => deal = v == 'اجاره' ? 'اجاره' : 'فروش'),
+            ),
+            DropdownButtonFormField<String>(
+              key: const Key('quick-customer-property-type'),
+              initialValue: propertyType,
+              decoration: const InputDecoration(labelText: 'نوع ملک *'),
+              items: propertyTypes.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+              onChanged: (v) => setState(() => propertyType = v),
+            ),
+            TextFormField(key: const Key('quick-customer-locations'), controller: locations,
+              decoration: const InputDecoration(labelText: 'منطقه یا محله موردنظر')),
+            if (deal == 'فروش')
+              TextFormField(key: const Key('quick-customer-budget'), controller: budget,
+                keyboardType: TextInputType.number, inputFormatters: _numericFormatters,
+                validator: (v) => _validateMoney(v, required: true),
+                decoration: const InputDecoration(labelText: 'بودجه خرید (تومان) *'))
+            else ...[
+              TextFormField(key: const Key('quick-customer-deposit'), controller: deposit,
+                keyboardType: TextInputType.number, inputFormatters: _numericFormatters,
+                validator: (v) => _validateMoney(v, required: true),
+                decoration: const InputDecoration(labelText: 'ودیعه (تومان) *')),
+              TextFormField(key: const Key('quick-customer-monthly-rent'), controller: monthlyRent,
+                keyboardType: TextInputType.number, inputFormatters: _numericFormatters,
+                validator: (v) => _validateMoney(v, required: true),
+                decoration: const InputDecoration(labelText: 'اجاره ماهانه (تومان) *')),
+            ],
+            DropdownButtonFormField<String>(
+              key: const Key('quick-customer-stage'),
+              initialValue: stage,
+              decoration: const InputDecoration(labelText: 'وضعیت اولیه مشتری'),
+              items: const ['مشتری جدید', 'آماده خرید', 'پیگیری', 'منتظر پاسخ']
+                  .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+              onChanged: (v) => setState(() => stage = v ?? stage),
+            ),
+            OutlinedButton.icon(
+              key: const Key('quick-customer-contact-at'),
+              onPressed: () async {
+                final picked = await _pickContactAt();
+                if (picked != null && mounted) setState(() => contactAt = picked);
+              },
+              icon: const Icon(Icons.event_available_outlined),
+              label: Text(contactAt == null ? 'زمان مراجعه یا تماس (اختیاری)' :
+                JalaliDate.fromGregorian(tehranBusinessDateTime(contactAt!)).formatted + ' · ' +
+                tehranBusinessDateTime(contactAt!).hour.toString().padLeft(2, '0') + ':' +
+                tehranBusinessDateTime(contactAt!).minute.toString().padLeft(2, '0')),
+            ),
+            if (contactAt != null)
+              Align(alignment: AlignmentDirectional.centerStart,
+                child: TextButton(onPressed: () => setState(() => contactAt = null),
+                  child: const Text('حذف زمان انتخاب‌شده'))),
+            TextFormField(key: const Key('quick-customer-notes'), controller: notes,
+              minLines: 2, maxLines: 4,
+              decoration: const InputDecoration(labelText: 'یادداشت (اختیاری)', alignLabelWithHint: true)),
              SizedBox(height: 18),
             FilledButton.icon(
               key:  Key('quick-customer-save'),
