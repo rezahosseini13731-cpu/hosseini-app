@@ -1,0 +1,7 @@
+# Local environment and tooling artifacts. Never commit real configuration.
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
