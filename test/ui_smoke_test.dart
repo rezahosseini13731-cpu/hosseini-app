@@ -593,6 +593,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ثبت ملک جدید'), findsOneWidget);
     expect(find.byKey(const Key('property-owner-name')), findsOneWidget);
+    await scrollFormTo(tester, find.byKey(const Key('property-address')));
     expect(find.byKey(const Key('property-address')), findsOneWidget);
     await scrollFormTo(tester, find.byKey(const Key('property-save')));
     expect(find.byKey(const Key('property-save')), findsOneWidget);
