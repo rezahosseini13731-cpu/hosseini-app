@@ -511,7 +511,7 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
               key:  Key('quick-customer-phone'), controller: phone,
               keyboardType: TextInputType.phone,
               validator: _validateMobile,
-              decoration:  InputDecoration(labelText: 'شماره موبایل ایرانی *'),
+              decoration:  InputDecoration(labelText: 'شماره موبایل ایرانی (اختیاری)'),
             ),
              SizedBox(height: 18),
              Text('درخواست اولیه', style: TextStyle(fontWeight: FontWeight.w800)),
