@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -107,7 +108,48 @@ Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
   await tester.pumpAndSettle();
 }
 
+const _secureStorageChannel = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
+final _secureValues = <String, String>{};
+
+void _installSecureStorageMock() {
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(_secureStorageChannel, (call) async {
+    final args = call.arguments is Map
+        ? Map<dynamic, dynamic>.from(call.arguments as Map)
+        : <dynamic, dynamic>{};
+    final key = args['key']?.toString() ?? '';
+    switch (call.method) {
+      case 'read':
+        return _secureValues[key];
+      case 'write':
+        _secureValues[key] = args['value']?.toString() ?? '';
+        return null;
+      case 'delete':
+        _secureValues.remove(key);
+        return null;
+      case 'deleteAll':
+        _secureValues.clear();
+        return null;
+      case 'readAll':
+        return Map<String, String>.from(_secureValues);
+      case 'containsKey':
+        return _secureValues.containsKey(key);
+      default:
+        return null;
+    }
+  });
+}
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() {
+    _secureValues.clear();
+    _installSecureStorageMock();
+  });
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_secureStorageChannel, null);
+  });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets('app shell opens immediately when launch is disabled for tests', (tester) async {
