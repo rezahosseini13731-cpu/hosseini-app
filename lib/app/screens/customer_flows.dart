@@ -11,6 +11,9 @@ import 'record_flows.dart' show DemoRecords, PersonRecord, propertyTypes;
 
 const customerStages = <String>[
   'مشتری جدید',
+  'آماده خرید',
+  'پیگیری',
+  'منتظر پاسخ',
   'در حال بررسی نیاز',
   'فایل معرفی‌شده',
   'در انتظار بازدید',
