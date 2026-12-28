@@ -145,6 +145,10 @@ class FollowUpRecords extends ChangeNotifier {
   }
 
   void updateStatus(int id, String status) {
+    if (status == 'انجام‌شده') {
+      completeAndRemove(id);
+      return;
+    }
     if (![...followUpOpenStatuses, ...followUpClosedStatuses].contains(status)) throw ArgumentError.value(status, 'status');
     final i = _tasks.indexWhere((t) => t.id == id);
     if (i < 0) throw ArgumentError.value(id, 'id', 'Task not found');
