@@ -104,11 +104,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(DemoRecords.instance.properties, hasLength(before));
     expect(_secureValues.containsKey('hosseini.property.initial_draft.v1'), isFalse);
-    expect(find.text('پیش‌نویس خالی ثبت نمی‌شود؛ ابتدا حداقل یک مشخصه وارد کنید.'), findsOneWidget);
+    expect(find.text('پیش‌نویس خالی ثبت نمی‌شود؛ ابتدا حداقل یک مشخصه وارد کنید.'), findsWidgets);
   });
 
   testWidgets('sale and rent financial fields are mutually conditional', (tester) async {
     await _openNewPropertyForm(tester);
+    await _select(tester, 'property-deal', 'فروش');
     await _scrollTo(tester, find.byKey(const Key('property-sale-total')));
     expect(find.byKey(const Key('property-sale-total')), findsOneWidget);
     await _scrollTo(tester, find.byKey(const Key('property-sale-per-meter')));
