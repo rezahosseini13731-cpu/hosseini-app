@@ -2,7 +2,7 @@
   "name": "HOSSEINI isolated backend lab",
   "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
   "postCreateCommand": "python -m pip install -r backend-lab/requirements.txt",
-  "postStartCommand": "bash -lc 'export HOSSEINI_LAB_MODE=1; export HOSSEINI_LAB_TOKEN=\"$(python -c \\\"import secrets; print(secrets.token_urlsafe(48))\\\")\"; cd backend-lab && nohup python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 </dev/null >/tmp/hosseini-backend-lab.log 2>&1 &'",
+  "postStartCommand": "export HOSSEINI_LAB_MODE=1 && export HOSSEINI_LAB_TOKEN=$(python -c 'import secrets; print(secrets.token_hex(32))') && cd backend-lab && nohup python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 >/tmp/hosseini-backend-lab.log 2>&1 </dev/null &",
   "forwardPorts": [8000],
   "portsAttributes": {
     "8000": {
