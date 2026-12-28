@@ -11,6 +11,7 @@ void main() {
       personId,
       deal: 'فروش',
       propertyType: 'اداری',
+      documentType: 'اداری',
       areas: 'ونک، جردن',
       budget: 'تا ۸۰ میلیارد تومان',
       minSize: '۱۰۰',
@@ -27,6 +28,8 @@ void main() {
     expect(profile.needs, hasLength(2));
     expect(profile.needs.map((need) => need.id).toSet(), {first.id, second.id});
     expect(profile.needs.map((need) => need.deal).toSet(), {'فروش', 'اجاره'});
+    expect(profile.needs.first.documentType, 'اداری');
+    expect(profile.needs.last.documentType, isEmpty);
     expect(profile.needs.last.budget, isEmpty);
     expect(customers.historyFor(personId).where((item) => item.kind == 'نیاز مشتری ثبت شد'), hasLength(2));
 
