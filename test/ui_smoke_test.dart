@@ -594,6 +594,7 @@ void main() {
     expect(find.text('ثبت ملک جدید'), findsOneWidget);
     expect(find.byKey(const Key('property-owner-name')), findsOneWidget);
     expect(find.byKey(const Key('property-address')), findsOneWidget);
+    await scrollFormTo(tester, find.byKey(const Key('property-save')));
     expect(find.byKey(const Key('property-save')), findsOneWidget);
     expect(find.byKey(const Key('property-wizard-next')), findsNothing);
   });
@@ -661,7 +662,7 @@ void main() {
     expect(profile.needs, hasLength(1));
     expect(profile.needs.single.deal, 'فروش');
     expect(profile.needs.single.propertyType, 'مسکونی');
-    expect(profile.needs.single.budget, '۵۰۰۰۰۰۰۰۰۰۰');
+    expect(profile.needs.single.budget, '۵۰٬۰۰۰٬۰۰۰٬۰۰۰');
     expect(profile.stage, 'آماده خرید');
     expect(CustomerRecords.instance.historyFor(person.id).any(
       (item) => item.kind == 'یادداشت' && item.detail == 'یادداشت اولیه مشتری',
