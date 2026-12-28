@@ -2,6 +2,7 @@
   "name": "HOSSEINI isolated backend lab",
   "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
   "postCreateCommand": "python -m pip install -r backend-lab/requirements.txt",
+  "postStartCommand": "bash backend-lab/scripts/start_codespaces_lab.sh",
   "forwardPorts": [8000],
   "portsAttributes": {
     "8000": {
