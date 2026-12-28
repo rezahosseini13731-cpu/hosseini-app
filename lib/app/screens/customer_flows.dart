@@ -9,6 +9,16 @@ import '../../core/utils/persian_numbers.dart';
 import '../../core/widgets/section_heading.dart';
 import 'record_flows.dart' show DemoRecords, PersonRecord, propertyTypes;
 
+const customerPropertyOptions = <String>['آپارتمان', 'دفتر کار', 'کلنگی', 'مستغلات'];
+
+String _customerDomainPropertyType(String label) => switch (label) {
+  'آپارتمان' => 'مسکونی',
+  'دفتر کار' => 'اداری',
+  'کلنگی' => 'کلنگی',
+  'مستغلات' => 'مستغلات',
+  _ => throw ArgumentError.value(label, 'propertyType', 'Unknown customer property type'),
+};
+
 const customerStages = <String>[
   'مشتری جدید',
   'آماده خرید',
@@ -34,10 +44,11 @@ class CustomerNeed {
     this.budget = '',
     this.minSize = '',
     this.maxSize = '',
+    this.documentType = '',
   });
 
   final int id;
-  final String deal, propertyType, areas, budget, minSize, maxSize;
+  final String deal, propertyType, areas, budget, minSize, maxSize, documentType;
 }
 
 class CustomerProfile {
@@ -169,12 +180,16 @@ class CustomerRecords extends ChangeNotifier {
     String budget = '',
     String minSize = '',
     String maxSize = '',
+    String documentType = '',
   }) {
     if (deal != 'فروش' && deal != 'اجاره') {
       throw ArgumentError.value(deal, 'deal', 'Need must be sale or rent');
     }
     if (propertyType != 'نامشخص' && !propertyTypes.contains(propertyType)) {
       throw ArgumentError.value(propertyType, 'propertyType', 'Unknown property type');
+    }
+    if (documentType.isNotEmpty && !const {'مسکونی', 'اداری'}.contains(documentType)) {
+      throw ArgumentError.value(documentType, 'documentType', 'Unknown document type');
     }
     final profile = ensureProfile(personId);
     final need = CustomerNeed(
@@ -185,9 +200,10 @@ class CustomerRecords extends ChangeNotifier {
       budget: budget.trim(),
       minSize: minSize.trim(),
       maxSize: maxSize.trim(),
+      documentType: documentType.trim(),
     );
     _profiles[personId] = profile.copyWith(needs: List.unmodifiable([...profile.needs, need]));
-    final summary = [deal, propertyType, areas.trim(), budget.trim()]
+    final summary = [deal, propertyType, documentType.trim(), areas.trim(), budget.trim()]
         .where((part) => part.isNotEmpty && part != 'نامشخص').join(' · ');
     _record(personId, 'نیاز مشتری ثبت شد', summary.isEmpty ? 'نیاز ناقص ثبت شد' : summary);
     notifyListeners();
@@ -235,6 +251,7 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
   final notes = TextEditingController();
   String deal = 'فروش';
   String? propertyType;
+  String? documentType;
   String stage = 'مشتری جدید';
   DateTime? contactAt;
   bool saving = false;
@@ -252,6 +269,9 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
     notes.text = draft['notes'] ?? '';
     deal = draft['deal'] ?? deal;
     propertyType = draft['propertyType'];
+    if (propertyType == 'مسکونی') propertyType = 'آپارتمان';
+    if (propertyType == 'اداری') propertyType = 'دفتر کار';
+    documentType = draft['documentType'];
     stage = draft['stage'] ?? stage;
     contactAt = DateTime.tryParse(draft['contactAt'] ?? '');
   }
@@ -320,7 +340,7 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
 
   String? _validateMobile(String? value) {
     final normalized = _normalizeDigits(value ?? '');
-    if (normalized.isEmpty) return 'شماره موبایل الزامی است.';
+    if (normalized.isEmpty) return null;
     if (!RegExp(r'^09[0-9]{9}$').hasMatch(normalized)) {
       return 'شماره باید موبایل ایرانی و با قالب 09xxxxxxxxx باشد.';
     }
@@ -349,7 +369,7 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
       'name': name.text, 'phone': phone.text, 'budget': budget.text,
       'deposit': deposit.text, 'monthlyRent': monthlyRent.text,
       'locations': locations.text, 'notes': notes.text, 'deal': deal,
-      'propertyType': propertyType ?? '', 'stage': stage,
+      'propertyType': propertyType ?? '', 'documentType': documentType ?? '', 'stage': stage,
       'contactAt': contactAt?.toIso8601String() ?? '',
     });
     Navigator.pop(context);
@@ -397,7 +417,7 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
     setState(() => saving = true);
     try {
       final normalizedPhone = _normalizeDigits(phone.text);
-      final phoneMatches = _phoneMatches(normalizedPhone);
+      final phoneMatches = normalizedPhone.isEmpty ? <PersonRecord>[] : _phoneMatches(normalizedPhone);
       if (phoneMatches.isNotEmpty) {
         await _openPhoneMatch(phoneMatches);
         return;
@@ -413,7 +433,8 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
       CustomerRecords.instance.addNeed(
         personId,
         deal: deal,
-        propertyType: propertyType!,
+        propertyType: _customerDomainPropertyType(propertyType!),
+        documentType: documentType ?? '',
         areas: locations.text.trim(),
         budget: _financialSummary(),
       );
@@ -505,9 +526,20 @@ class _QuickCustomerFormScreenState extends State<QuickCustomerFormScreen> {
               key: const Key('quick-customer-property-type'),
               initialValue: propertyType,
               decoration: const InputDecoration(labelText: 'نوع ملک *'),
-              items: propertyTypes.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-              onChanged: (v) => setState(() => propertyType = v),
+              items: customerPropertyOptions.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+              onChanged: (v) => setState(() {
+                propertyType = v;
+                documentType = v == 'آپارتمان' ? 'مسکونی' : v == 'دفتر کار' ? 'اداری' : null;
+              }),
             ),
+            if (propertyType == 'آپارتمان' || propertyType == 'دفتر کار')
+              DropdownButtonFormField<String>(
+                key: const Key('quick-customer-document-type'),
+                initialValue: documentType,
+                decoration: const InputDecoration(labelText: 'نوع سند'),
+                items: const ['مسکونی', 'اداری'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                onChanged: (v) => setState(() => documentType = v),
+              ),
             TextFormField(key: const Key('quick-customer-locations'), controller: locations,
               decoration: const InputDecoration(labelText: 'منطقه یا محله موردنظر')),
             if (deal == 'فروش')
@@ -791,6 +823,7 @@ class CustomerDetailScreen extends StatelessWidget {
                   child: ListTile(
                     title: Text('${need.deal} · ${need.propertyType}'),
                     subtitle: Text([
+                      if (need.documentType.isNotEmpty) 'نوع سند: ${need.documentType}',
                       if (need.areas.isNotEmpty) 'محدوده: ${need.areas}',
                       if (need.minSize.isNotEmpty || need.maxSize.isNotEmpty)
                         'متراژ: ${need.minSize.isEmpty ? 'نامشخص' : need.minSize} تا ${need.maxSize.isEmpty ? 'نامشخص' : need.maxSize} متر',
