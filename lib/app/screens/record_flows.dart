@@ -3884,29 +3884,34 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
         content: Text('نوع معامله، نوع ملک، مالک، محله، آدرس و متراژ معتبر الزامی هستند.')));
       return;
     }
+    final guardPhoneValue = guardPhone.text.trim();
+    final hasGuard = guardName.text.trim().isNotEmpty || guardPhoneValue.isNotEmpty;
+    if (deal == 'فروش' && salePricePerMeter.text.trim().isEmpty) {
+      final area = parsePersianNumber(size.text);
+      final total = parsePersianNumber(saleTotalPrice.text);
+      if (area != null && area > 0 && total != null && total > 0) {
+        salePricePerMeter.text = (total / area).round().toString();
+      }
+    }
     final validFinancial = deal == 'فروش'
-      ? positiveNumber(saleTotalPrice.text) == null && positiveNumber(salePricePerMeter.text) == null
-      : nonNegativeNumber(rentDeposit.text) == null && positiveNumber(rentMonthly.text) == null;
-    if (!validFinancial || (guardPhone.text.trim().isNotEmpty && !ContactActions.canUsePhone(guardPhone.text))) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('اطلاعات مالی یا شماره تماس سرایدار معتبر نیست.')));
+      ? saleTotalPrice.text.trim().isNotEmpty && salePricePerMeter.text.trim().isNotEmpty &&
+        positiveNumber(saleTotalPrice.text) == null && positiveNumber(salePricePerMeter.text) == null
+      : rentDeposit.text.trim().isNotEmpty && rentMonthly.text.trim().isNotEmpty &&
+        nonNegativeNumber(rentDeposit.text) == null && positiveNumber(rentMonthly.text) == null;
+    if (!validFinancial) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('اطلاعات مالی الزامی است و باید معتبر باشد.')));
       return;
     }
     if (!ContactActions.canUsePhone(ownerPhone.text) ||
-        (guardName.text.trim().isNotEmpty || guardPhone.text.trim().isNotEmpty) &&
-        (guardName.text.trim().isEmpty || guardPhone.text.trim().isEmpty || !ContactActions.canUsePhone(guardPhone.text))) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('شماره تماس مالک یا نگهبان معتبر نیست.')));
+        (hasGuard && (guardName.text.trim().isEmpty || guardPhoneValue.isEmpty || !ContactActions.canUsePhone(guardPhoneValue)))) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('شماره تماس مالک یا اطلاعات نگهبان/سرایدار معتبر نیست.')));
       return;
     }
     final ownerId = DemoRecords.instance.addPerson(PersonRecord(
       id: 0, name: ownerName.text.trim(), phone: ownerPhone.text.trim(),
       roles: const {'مالک'}, areas: neighborhood.text.trim()));
-    final guardPhoneValue = guardPhone.text.trim();
     int? newGuardId;
-    if (guardName.text.trim().isNotEmpty || guardPhoneValue.isNotEmpty) {
-      if (guardName.text.trim().isEmpty || guardPhoneValue.isEmpty || !ContactActions.canUsePhone(guardPhoneValue)) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('برای ثبت نگهبان، نام و شماره تماس معتبر هر دو لازم است.')));
-        return;
-      }
+    if (hasGuard) {
       newGuardId = DemoRecords.instance.addPerson(PersonRecord(
         id: 0, name: guardName.text.trim(), phone: guardPhoneValue,
         roles: const {'نگهبان/سرایدار'}, areas: neighborhood.text.trim()));
@@ -3921,8 +3926,6 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     DemoRecords.instance.addProperty(record, deal: deal, price: terms);
     final propertyId = DemoRecords.instance.properties.first.id;
     if (newGuardId != null) DemoRecords.instance.setPropertyGuard(propertyId, newGuardId, roleLabel: guardRole);
-    await _draftStorage.delete(key: _draftStorageKey);
-    if (!mounted) return;
     await _draftStorage.delete(key: _draftStorageKey);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ملک ثبت شد.')));
