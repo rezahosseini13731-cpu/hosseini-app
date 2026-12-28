@@ -53,6 +53,15 @@ void main() {
     expect(() => customers.logInteraction(personId, kind: 'تماس', detail: '  '), throwsArgumentError);
   });
 
+  test('Canva initial customer stages are valid profile stages', () {
+    final customers = CustomerRecords.instance;
+    const personId = 1;
+    for (final stage in ['آماده خرید', 'پیگیری', 'منتظر پاسخ']) {
+      customers.updateStage(personId, stage);
+      expect(customers.profileFor(personId).stage, stage);
+    }
+  });
+
   test('customer workflow requires an existing person with customer role', () {
     expect(
       () => CustomerRecords.instance.ensureProfile(2),
