@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'dart:convert';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../matching/matching_widgets.dart';
 
 import 'package:flutter/material.dart';
@@ -49,19 +51,25 @@ class PropertyRecord {
   const PropertyRecord({required this.id, required this.title, required this.type,
     required this.neighborhood, required this.size, required this.status,
     this.notes = '', this.details = const PropertyDetails(),
+    this.address = '', this.mapLink = '', this.documentType = '', this.ownerPersonId,
     this.verificationStatus = 'تأییدنشده', this.lastReviewedAt, this.lastVisitedAt,
     this.createdAt, this.updatedAt});
   final int id;
   final String title, type, neighborhood, size, status, notes, verificationStatus;
+  final String address, mapLink, documentType;
+  final int? ownerPersonId;
   final DateTime? lastReviewedAt, lastVisitedAt, createdAt, updatedAt;
   final PropertyDetails details;
   PropertyRecord copyWith({String? title, String? type, String? neighborhood,
     String? size, String? status, String? notes, PropertyDetails? details,
+    String? address, String? mapLink, String? documentType, int? ownerPersonId,
     String? verificationStatus, DateTime? lastReviewedAt, DateTime? lastVisitedAt,
     DateTime? createdAt, DateTime? updatedAt}) => PropertyRecord(
       id: id, title: title ?? this.title, type: type ?? this.type,
       neighborhood: neighborhood ?? this.neighborhood, size: size ?? this.size,
       status: status ?? this.status, notes: notes ?? this.notes, details: details ?? this.details,
+      address: address ?? this.address, mapLink: mapLink ?? this.mapLink,
+      documentType: documentType ?? this.documentType, ownerPersonId: ownerPersonId ?? this.ownerPersonId,
       verificationStatus: verificationStatus ?? this.verificationStatus,
       lastReviewedAt: lastReviewedAt ?? this.lastReviewedAt,
       lastVisitedAt: lastVisitedAt ?? this.lastVisitedAt,
@@ -2911,6 +2919,10 @@ class PropertyFormScreen extends StatefulWidget {
 }
 class _PropertyFormScreenState extends State<PropertyFormScreen> {
   final formKey = GlobalKey<FormState>();
+  static const _draftStorage = FlutterSecureStorage();
+  static const _draftStorageKey = 'hosseini.property.initial_draft.v1';
+  bool _savingDraft = false;
+  bool _manualPricePerMeter = false;
   int step = 0;
   Set<int> ownerIds = {};
   final Map<int, TextEditingController> ownerShares = {};
@@ -2923,6 +2935,13 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
 
   String _initial(String key, String fallback) => widget.draft?.values[key] ?? fallback;
   late final neighborhood = TextEditingController(text: _initial('neighborhood', widget.existing?.neighborhood ?? ''));
+  late final ownerName = TextEditingController(text: _initial('ownerName', ''));
+  late final ownerPhone = TextEditingController(text: _initial('ownerPhone', ''));
+  late final guardName = TextEditingController(text: _initial('guardName', ''));
+  late final guardPhone = TextEditingController(text: _initial('guardPhone', ''));
+  late final address = TextEditingController(text: _initial('address', widget.existing?.address ?? ''));
+  late final mapLink = TextEditingController(text: _initial('mapLink', widget.existing?.mapLink ?? ''));
+  late final documentType = TextEditingController(text: _initial('documentType', widget.existing?.documentType ?? ''));
   late final size = TextEditingController(text: _initial('size', widget.existing?.size ?? ''));
   late final price = TextEditingController(text: _initial('price',
     widget.existing == null ? '' : (DemoRecords.instance.primaryOfferFor(widget.existing!.id)?.price ?? '')));
@@ -3002,6 +3021,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.existing == null && widget.draft == null) _restoreEncryptedDraft();
     final savedOwners = widget.draft?.values['ownerIds'];
     if (savedOwners != null) {
       ownerIds = savedOwners.split(',').where((v) => v.isNotEmpty).map(int.parse).toSet();
@@ -3587,8 +3607,38 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     return values;
   }
 
-  void saveDraft() {
-    if (widget.existing != null) return;
+  Future<void> _restoreEncryptedDraft() async {
+    try {
+      final raw = await _draftStorage.read(key: _draftStorageKey);
+      if (!mounted || raw == null || raw.isEmpty) return;
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      if (decoded['values'] is! Map) return;
+      final values = (decoded['values'] as Map).map((key, value) => MapEntry(key.toString(), value.toString()));
+      setState(() {
+        neighborhood.text = values['neighborhood'] ?? '';
+        size.text = values['size'] ?? '';
+        ownerName.text = values['ownerName'] ?? '';
+        ownerPhone.text = values['ownerPhone'] ?? '';
+        guardName.text = values['guardName'] ?? '';
+        guardPhone.text = values['guardPhone'] ?? '';
+        address.text = values['address'] ?? '';
+        mapLink.text = values['mapLink'] ?? '';
+        documentType.text = values['documentType'] ?? '';
+        notes.text = values['notes'] ?? '';
+        saleTotalPrice.text = values['saleTotalPrice'] ?? '';
+        salePricePerMeter.text = values['salePricePerMeter'] ?? '';
+        rentDeposit.text = values['rentDeposit'] ?? '';
+        rentMonthly.text = values['rentMonthly'] ?? '';
+        type = values['type'] ?? type;
+        deal = values['deal'] ?? deal;
+      });
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('بازیابی پیش‌نویس امن انجام نشد.')));
+    }
+  }
+
+  Future<void> saveDraft() async {
+    if (widget.existing != null || _savingDraft) return;
     final hasMeaningfulInput = [
       type, deal, neighborhood.text, size.text, notes.text,
       saleTotalPrice.text, salePricePerMeter.text,
@@ -3607,11 +3657,19 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       ));
       return;
     }
-    DemoRecords.instance.savePropertyDraft(_draftValues(), draftId: widget.draft?.id);
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      content: Text('پیش‌نویس در حافظهٔ موقت این نشست ذخیره شد؛ پس از بستن برنامه باقی نمی‌ماند.'),
-    ));
-    Navigator.pop(context);
+    setState(() => _savingDraft = true);
+    try {
+      final values = _draftValues();
+      values.addAll({'ownerName': ownerName.text, 'ownerPhone': ownerPhone.text,
+        'guardName': guardName.text, 'guardPhone': guardPhone.text, 'address': address.text,
+        'mapLink': mapLink.text, 'documentType': documentType.text});
+      await _draftStorage.write(key: _draftStorageKey, value: jsonEncode({'values': values, 'updatedAt': DateTime.now().toUtc().toIso8601String()}));
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('پیش‌نویس به‌صورت رمزگذاری‌شده ذخیره شد.')));
+      Navigator.pop(context);
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ذخیرهٔ امن پیش‌نویس انجام نشد؛ اطلاعات در فرم باقی مانده‌اند.')));
+    } finally { if (mounted) setState(() => _savingDraft = false); }
   }
 
   void _nextStep() {
