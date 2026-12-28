@@ -2714,3 +2714,20 @@ The owner approved and authorized implementation of a restrained breathing anima
 **Approval boundary:** Source changes, documentation and focused tests only. No APK/IPA build, PR merge, release, deployment, production-data access, or changes to `main` are authorized by this work.
 
 **Remaining verification:** CI/widget tests must complete for the new commit. Actual cold-start behavior and visual quality still require owner testing on Android and iOS.
+
+
+## 2026-12-20 — Owner approval: bounded Groq synthetic live test
+
+The Owner explicitly approved one bounded live Groq API test using fictional synthetic fixtures only.
+
+- The test harness is being prepared in a separate branch/PR: [PR #9 — Add bounded Groq synthetic live benchmark](https://github.com/rezahosseini13731-cpu/hosseini-app/pull/9).
+- The fixed first-test model is `openai/gpt-oss-20b`; the run is limited to 8 Persian cases, at most 16 API requests, no automatic retries, 450 output tokens/request, and a 40-second request timeout.
+- Only four synthetic read-only tools are allowlisted: property search, people search, deterministic price calculation, and matching evaluation. No real records, production database, arbitrary SQL, or write/messaging/share tools are available.
+- The API key must be stored as the GitHub Actions secret `GROQ_API_KEY`; it must never be pasted into ChatGPT, committed, logged, or embedded in the mobile app.
+- The workflow is manually gated and defaults to no live request. It first runs offline safety tests and then, only after the Owner manually enables the live-test input, sends the bounded synthetic requests. The output artifact is retained for 7 days.
+- Groq's Free Plan and actual account/model quotas must be confirmed before execution. No paid-tier upgrade, payment method, or spend is approved.
+- Groq's current documentation says inference content is not retained by default but may be temporarily logged for reliability/abuse monitoring for up to 30 days unless eligible Zero Data Retention controls apply; retained data location is documented as US GCP. Synthetic-only prompts remain mandatory.
+
+**Current status:** PR #9 is open against `main`. No workflow run has occurred; no Groq account/key/payment method was created; no API request was sent. The workflow must be reviewed and merged into the default branch before manual dispatch is available. PR merge remains a separate Owner approval boundary.
+
+**Not authorized:** Flutter-to-provider connection, persistent API hosting, backend/API/database/schema/migration changes, production data access, APK/IPA build, release, or deployment. A successful benchmark will inform a separate integration plan; it will not by itself activate the assistant in the app.
