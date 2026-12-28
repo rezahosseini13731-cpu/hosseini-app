@@ -596,7 +596,9 @@ class DemoRecords extends ChangeNotifier {
     final now = DateTime.now().toUtc();
     properties.insert(0, PropertyRecord(id: id, title: value.title, type: value.type,
       neighborhood: value.neighborhood, size: value.size, status: value.status,
-      notes: value.notes, details: value.details, createdAt: now, updatedAt: now));
+      notes: value.notes, details: value.details, address: value.address, mapLink: value.mapLink,
+      documentType: value.documentType, ownerPersonId: value.ownerPersonId,
+      createdAt: now, updatedAt: now));
     final offer = OfferRecord(id: _nextOfferId++, propertyId: id,
       deal: deal, price: price, status: 'فعال');
     offers.insert(0, offer);
@@ -3245,9 +3247,9 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       v == null || v.trim().isEmpty ? 'این فیلد الزامی است.' : positiveNumber(v);
   String? requiredNonNegativeNumber(String? v) =>
       v == null || v.trim().isEmpty ? 'این فیلد الزامی است.' : nonNegativeNumber(v);
-  Widget _field(TextEditingController controller, String label, {Key? key, String? Function(String?)? validator, TextInputType? keyboardType}) =>
+  Widget _field(TextEditingController controller, String label, {Key? key, String? Function(String?)? validator, TextInputType? keyboardType, void Function(String)? onChanged}) =>
     Padding(padding: const EdgeInsets.only(top: 12), child: TextFormField(
-      key: key, controller: controller, validator: validator, keyboardType: keyboardType,
+      key: key, controller: controller, validator: validator, keyboardType: keyboardType, onChanged: onChanged,
       inputFormatters: keyboardType == null ? null : [
         FilteringTextInputFormatter.allow(RegExp(r'[0-9۰-۹٠-٩٬,٫.]')),
         const PersianThousandsInputFormatter(),
@@ -3656,7 +3658,8 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   Future<void> saveDraft() async {
     if (widget.existing != null || _savingDraft) return;
     final hasMeaningfulInput = [
-      type, deal, neighborhood.text, size.text, notes.text,
+      type, deal, neighborhood.text, size.text, notes.text, ownerName.text, ownerPhone.text,
+      guardName.text, guardPhone.text, address.text, mapLink.text, documentType.text,
       saleTotalPrice.text, salePricePerMeter.text,
       rentDeposit.text, rentMonthly.text, buildingAge.text, floor.text,
       unitCount.text, bedrooms.text, parking.text, elevator.text,
@@ -3818,7 +3821,12 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
         _field(guardName, 'نام نگهبان یا سرایدار', key: const Key('property-guard-name')),
         _field(guardPhone, 'شماره تماس نگهبان یا سرایدار', key: const Key('property-guard-phone'), keyboardType: TextInputType.phone),
         section('متراژ و شرایط مالی'),
-        _field(size, 'متراژ (مترمربع)', key: const Key('property-size'), keyboardType: TextInputType.number, validator: positiveNumber),
+        _field(size, 'متراژ (مترمربع)', key: const Key('property-size'), keyboardType: TextInputType.number, validator: positiveNumber, onChanged: (_) {
+          if (_manualPricePerMeter || deal != 'فروش') return;
+          final area = double.tryParse(_normalizeDigits(size.text).replaceAll(',', ''));
+          final total = double.tryParse(_normalizeDigits(saleTotalPrice.text).replaceAll(',', ''));
+          if (area != null && area > 0 && total != null) salePricePerMeter.text = (total / area).round().toString();
+        }),
         if (isSale) ...[
           _field(saleTotalPrice, 'قیمت کل (تومان)', key: const Key('property-sale-total'), keyboardType: TextInputType.number,
             validator: positiveNumber, onChanged: (_) {
@@ -3861,6 +3869,12 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       : nonNegativeNumber(rentDeposit.text) == null && positiveNumber(rentMonthly.text) == null;
     if (!validFinancial || (guardPhone.text.trim().isNotEmpty && !ContactActions.canUsePhone(guardPhone.text))) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('اطلاعات مالی یا شماره تماس سرایدار معتبر نیست.')));
+      return;
+    }
+    if (!ContactActions.canUsePhone(ownerPhone.text) ||
+        (guardName.text.trim().isNotEmpty || guardPhone.text.trim().isNotEmpty) &&
+        (guardName.text.trim().isEmpty || guardPhone.text.trim().isEmpty || !ContactActions.canUsePhone(guardPhone.text))) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('شماره تماس مالک یا نگهبان معتبر نیست.')));
       return;
     }
     final ownerId = DemoRecords.instance.addPerson(PersonRecord(
