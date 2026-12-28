@@ -75,8 +75,8 @@ class _AppShellState extends State<AppShell> {
                           onTap: () { selectedAction = 'property'; Navigator.pop(sheetContext); }),
                         _CreateGridAction(icon: Icons.person_add_alt_1_rounded, title: 'ثبت مشتری',
                           onTap: () { selectedAction = 'customer'; Navigator.pop(sheetContext); }),
-                        _CreateGridAction(icon: Icons.visibility_outlined, title: 'ثبت بازدید',
-                          onTap: () { selectedAction = 'visit'; Navigator.pop(sheetContext); }),
+                        _CreateGridAction(icon: Icons.checklist_rounded, title: 'کار روزانه یا پیگیری',
+                          onTap: () { selectedAction = 'task'; Navigator.pop(sheetContext); }),
                       ],
                     ),
                   ),
@@ -135,9 +135,9 @@ class _AppShellState extends State<AppShell> {
       ));
       return;
     }
-    if (action == 'visit') {
+    if (action == 'task') {
       setState(() => index = 3);
-      await showFollowUpTaskComposer(context, initialType: 'بازدید');
+      await showFollowUpTaskComposer(context, initialType: 'یادآوری');
     }
   }
 
