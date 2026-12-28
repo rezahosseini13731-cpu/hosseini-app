@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../../core/theme/hosseini_theme.dart';
 import '../../core/widgets/hosseini_orb.dart';
 import '../assistant/hosseini_offline_assistant.dart';
+import '../assistant/backend_lab_health_check.dart';
 
 class AssistantScreen extends StatefulWidget {
   const AssistantScreen({super.key});
@@ -14,6 +15,23 @@ class _AssistantScreenState extends State<AssistantScreen> {
   final _controller = TextEditingController();
   final _scrollController = ScrollController();
   final _assistant = HosseiniOfflineAssistant();
+  final _backendHealthCheck = BackendLabHealthCheck();
+  bool _checkingBackend = false;
+  String _backendHealthMessage = 'بدون اتصال شبکه';
+
+  Future<void> _checkBackendLab() async {
+    if (_checkingBackend) return;
+    setState(() => _checkingBackend = true);
+    final result = await _backendHealthCheck.check();
+    if (!mounted) return;
+    setState(() {
+      _checkingBackend = false;
+      _backendHealthMessage = result.message;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(result.message)),
+    );
+  }
   final List<_ChatEntry> _messages = [
     const _ChatEntry(
       fromUser: false,
@@ -114,7 +132,13 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 const SizedBox(width: 8),
                 Expanded(child: Text('دستیار محلی · داده‌های ساختگی',
                   style: TextStyle(color: HColors.ink, fontSize: 12, fontWeight: FontWeight.w600))),
-                Text('بدون اتصال شبکه', style: TextStyle(color: HColors.muted, fontSize: 10)),
+                TextButton(
+                  key: const Key('backend-lab-health-check'),
+                  onPressed: _checkingBackend ? null : _checkBackendLab,
+                  child: _checkingBackend
+                      ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                      : Text('بررسی اتصال', style: TextStyle(color: HColors.primary, fontSize: 10)),
+                ),
               ]),
             ),
           ),
@@ -125,6 +149,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
             children: [
               Center(child: HosseiniOrb(size: 76)),
               const SizedBox(height: 10),
+              Text(_backendHealthMessage, key: const Key('backend-lab-health-message'), textAlign: TextAlign.center,
+                style: TextStyle(color: HColors.muted, fontSize: 10)),
+              const SizedBox(height: 8),
               Text('دستیار هوشمند HOSSEINI', textAlign: TextAlign.center,
                 style: TextStyle(color: HColors.ink, fontSize: 17, fontWeight: FontWeight.w700)),
               const SizedBox(height: 5),
