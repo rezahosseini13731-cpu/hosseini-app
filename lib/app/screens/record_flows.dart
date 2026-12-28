@@ -2934,6 +2934,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   static const _draftStorage = FlutterSecureStorage();
   static const _draftStorageKey = 'hosseini.property.initial_draft.v1';
   bool _savingDraft = false;
+  bool _savingProperty = false;
   bool _draftLoading = false;
   bool _allowInitialClose = false;
   bool _manualPricePerMeter = false;
@@ -2991,7 +2992,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   late final viewingSchedule = TextEditingController(text: _initial('viewingSchedule', widget.existing?.details.viewingSchedule ?? ''));
   late final viewingNotes = TextEditingController(text: _initial('viewingNotes', widget.existing?.details.viewingNotes ?? ''));
   late String type = _initial('type', widget.existing == null ? '' : _normalizeType(widget.existing?.type));
-  late String deal = _initial('deal', widget.existing == null ? '' : (DemoRecords.instance.primaryOfferFor(widget.existing!.id)?.deal ?? ''));
+  late String deal = _initial('deal', widget.existing == null ? 'فروش' : (DemoRecords.instance.primaryOfferFor(widget.existing!.id)?.deal ?? ''));
   late String status = _initial('status', widget.existing?.status ?? 'فعال');
   late String participationIntent = _initial('participationIntent', widget.existing?.details.participationIntent ?? 'نامشخص');
   String get _displayTitle => [type, deal].where((part) => part.trim().isNotEmpty).join(' ');
@@ -3625,6 +3626,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   }
 
   Future<void> _confirmInitialClose() async {
+    if (_savingDraft || _savingProperty) return;
     final choice = await showDialog<String>(context: context, builder: (dialogContext) => AlertDialog(
       title: const Text('بستن فرم ثبت ملک؟'),
       content: const Text('اطلاعات واردشده را چه کار کنیم؟'),
@@ -3673,9 +3675,9 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   }
 
   Future<void> saveDraft() async {
-    if (widget.existing != null || _savingDraft) return;
+    if (widget.existing != null || _savingDraft || _savingProperty) return;
     final hasMeaningfulInput = [
-      neighborhood.text, size.text, notes.text, ownerName.text, ownerPhone.text,
+      type, neighborhood.text, size.text, notes.text, ownerName.text, ownerPhone.text,
       guardName.text, guardPhone.text, address.text, mapLink.text, documentType.text,
       saleTotalPrice.text, salePricePerMeter.text,
       rentDeposit.text, rentMonthly.text, buildingAge.text, floor.text,
@@ -3867,8 +3869,12 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
         TextFormField(controller: notes, key: const Key('property-notes'), minLines: 2, maxLines: 4,
           decoration: const InputDecoration(labelText: 'یادداشت (اختیاری)', alignLabelWithHint: true)),
         const SizedBox(height: 22),
-        FilledButton.icon(key: const Key('property-save'), onPressed: _savingDraft ? null : _saveInitialProperty,
-          icon: const Icon(Icons.check_rounded), label: const Text('ثبت ملک')),
+        FilledButton.icon(key: const Key('property-save'),
+          onPressed: (_savingDraft || _savingProperty) ? null : _saveInitialProperty,
+          icon: _savingProperty
+            ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
+            : const Icon(Icons.check_rounded),
+          label: Text(_savingProperty ? 'در حال ثبت…' : 'ثبت ملک')),
         OutlinedButton.icon(key: const Key('property-save-draft'), onPressed: _savingDraft ? null : saveDraft,
           icon: const Icon(Icons.save_outlined), label: Text(_savingDraft ? 'در حال ذخیره…' : 'ذخیره به‌عنوان پیش‌نویس')),
       ],
@@ -3907,6 +3913,9 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('شماره تماس مالک یا اطلاعات نگهبان/سرایدار معتبر نیست.')));
       return;
     }
+    if (_savingProperty) return;
+    setState(() => _savingProperty = true);
+    try {
     final ownerId = DemoRecords.instance.addPerson(PersonRecord(
       id: 0, name: ownerName.text.trim(), phone: ownerPhone.text.trim(),
       roles: const {'مالک'}, areas: neighborhood.text.trim()));
@@ -3928,9 +3937,18 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     if (newGuardId != null) DemoRecords.instance.setPropertyGuard(propertyId, newGuardId, roleLabel: guardRole);
     await _draftStorage.delete(key: _draftStorageKey);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ملک ثبت شد.')));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ملک ذخیره شد.')));
     _allowInitialClose = true;
     Navigator.pop(context);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('ثبت ملک انجام نشد: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingProperty = false);
+    }
   }
 
   @override
